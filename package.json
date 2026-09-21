@@ -22,9 +22,6 @@
     "test": "vitest run",
     "test:watch": "vitest"
   },
-  "resolutions": {
-    "prettier": "^3.4.2"
-  },
   "dependencies": {
     "@auth/prisma-adapter": "^2.8.0",
     "@better-auth/expo": "^1.2.12",
