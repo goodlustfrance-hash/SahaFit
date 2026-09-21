@@ -3,6 +3,7 @@
 import { getI18n } from "locales/server";
 import { UserRole } from "@prisma/client";
 
+import { prisma } from "@/shared/lib/prisma";
 import { setupAnalytics } from "@/shared/lib/analytics/server";
 import { LogEvents } from "@/shared/lib/analytics/events";
 import { ActionError, actionClient } from "@/shared/api/safe-actions";
@@ -23,6 +24,12 @@ export const signUpAction = actionClient.schema(signUpSchema).action(async ({ pa
         firstName: parsedInput.firstName,
         lastName: parsedInput.lastName,
       },
+    });
+
+    // The account type (individual or coach) lives with the training profile
+    await prisma.user.update({
+      where: { id: user.user.id },
+      data: { onboardingPreferences: { accountType: parsedInput.accountType } },
     });
 
     if (env.NEXT_PUBLIC_OPENPANEL_CLIENT_ID) {

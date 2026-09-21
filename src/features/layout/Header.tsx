@@ -36,31 +36,32 @@ export const Header = () => {
     <>
       <div className="navbar bg-base-100 dark:bg-black dark:text-gray-200 px-2 sm:px-4 rounded-tl-lg rounded-tr-lg">
         {/* Logo and Title */}
-        <div className="navbar-start flex items-center gap-2">
+        <div className="navbar-start w-auto flex-1 min-w-0">
           <Link
-            className="group flex items-center space-x-3 rounded-xl bg-gradient-to-r from-amber-400/10 to-yellow-400/10 hover:from-amber-400/20 hover:to-yellow-400/20 px-2 sm:px-4 py-2 transition-all duration-200 dark:text-amber-300 dark:bg-amber-900/20"
+            className="group flex min-w-0 items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400/10 to-yellow-400/10 px-2 py-1.5 transition-all duration-200 hover:from-amber-400/20 hover:to-yellow-400/20 sm:gap-3 sm:px-4 dark:bg-amber-900/20"
             href="/"
           >
-        <div className="relative flex-none">
             <Image
-                 alt="SahaFit logo"
-                 className="h-10 w-10 sm:h-8 sm:w-8 transition-transform duration-200 group-hover:rotate-[20deg] group-hover:scale-110"
-                 height={32}
-                 priority
-                 src={Logo}
-                 width={32}
-                 />
-            <div className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-amber-400 opacity-0 transition-opacity duration-200 group-hover:opacity-100"></div>
-         </div>
-            <div className="flex-col hidden sm:flex">
-              <span className="font-bold transition-colors duration-200 group-hover:text-amber-400 text-amber-600 dark:text-amber-300">SahaFit</span>
-            </div>
+              alt="SahaFit logo"
+              className="h-12 w-12 flex-none rounded-lg transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11"
+              height={48}
+              priority
+              src={Logo}
+              width={48}
+            />
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="text-lg font-extrabold tracking-tight text-amber-600 dark:text-amber-300">SahaFit</span>
+              <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-xs dark:text-amber-100/70">
+                Premium Fitness App
+              </span>
+            </span>
           </Link>
         </div>
 
         {/* User Menu */}
-        <div className="navbar-end">
-          <WorkoutStreakHeader />
+        <div className="navbar-end w-auto flex-none">
+          {/* Last 5 days of training: too cryptic and too wide for a phone header */}
+          <WorkoutStreakHeader className="hidden md:flex" />
           <ReleaseNotesDialog />
           <ThemeToggle />
           <LanguageSelector />

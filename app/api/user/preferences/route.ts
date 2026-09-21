@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
@@ -21,6 +22,7 @@ const preferencesSchema = z.object({
   goal: z.string().nullable().optional(),
   disciplines: z.array(z.string()).optional(),
   healthDataConsent: z.boolean().optional(),
+  accountType: z.enum(["individual", "coach"]).optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -60,9 +62,13 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "INVALID_INPUT", details: parsed.error.format() }, { status: 400 });
     }
 
+    // Merge, so that a client that does not know a key (accountType, disciplines...) does not erase it
+    const current = await prisma.user.findUnique({ where: { id: session.user.id }, select: { onboardingPreferences: true } });
+    const existing = (current?.onboardingPreferences ?? {}) as Record<string, unknown>;
+
     await prisma.user.update({
       where: { id: session.user.id },
-      data: { onboardingPreferences: parsed.data },
+      data: { onboardingPreferences: { ...existing, ...parsed.data } as Prisma.InputJsonValue },
     });
 
     return NextResponse.json({ success: true });

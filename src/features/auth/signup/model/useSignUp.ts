@@ -29,7 +29,7 @@ export const useSignUp = () => {
 
     onSuccess: async () => {
       const redirectUrl = searchParams.get("redirect");
-      const destination = redirectUrl || "/profile";
+      const destination = redirectUrl || "/onboarding";
       window.location.href = destination;
       // router.push(`/${paths.verifyEmail}?signin=true`);
     },

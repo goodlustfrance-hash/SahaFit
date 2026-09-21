@@ -32,6 +32,7 @@ export async function getSitemapData(): Promise<SitemapProgramData[]> {
       where: {
         visibility: ProgramVisibility.PUBLISHED,
         isActive: true,
+        ownerId: null, // personal programs stay out of search engines
       },
       select: {
         slug: true,

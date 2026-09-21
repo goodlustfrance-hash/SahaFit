@@ -159,7 +159,7 @@ export default function WorkoutStreakHeader({ className, streakCount = DEFAULT_S
   // Handle loading state
   if (sessionsLoading) {
     return (
-      <div aria-label="Loading workout streak" className={`flex gap-1 ${className}`} role="status">
+      <div aria-label="Loading workout streak" className={cn("flex gap-1", className)} role="status">
         {[...Array(streakCount)].map((_, i) => (
           <div
             aria-hidden="true"
@@ -174,7 +174,7 @@ export default function WorkoutStreakHeader({ className, streakCount = DEFAULT_S
   // Handle error state
   if (sessionsError) {
     return (
-      <div aria-label="Error loading workout streak" className={`flex gap-1 ${className}`} role="alert">
+      <div aria-label="Error loading workout streak" className={cn("flex gap-1", className)} role="alert">
         {[...Array(streakCount)].map((_, i) => (
           <div
             aria-hidden="true"

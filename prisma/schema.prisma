@@ -47,6 +47,7 @@ model User {
 
   // Training programs
   programEnrollments UserProgramEnrollment[]
+  ownedPrograms      Program[]
 
   @@map("user")
 }
@@ -562,6 +563,10 @@ model Program {
   visibility         ProgramVisibility            @default(DRAFT)
   participantCount   Int                          @default(0)
 
+  // Owner of a generated or coach-made program. Null for catalogue programs.
+  ownerId String?
+  owner   User?   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -570,6 +575,7 @@ model Program {
   enrollments UserProgramEnrollment[]
   coaches     ProgramCoach[]
 
+  @@index([ownerId])
   @@map("programs")
 }
 

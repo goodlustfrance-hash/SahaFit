@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "locales/client";
 
-import { DISCIPLINES, FITNESS_LEVELS, GOALS, SEXES, emptyFitnessProfile, type FitnessProfile } from "../model/fitness-profile.schema";
+import { ACCOUNT_TYPES, DISCIPLINES, FITNESS_LEVELS, GOALS, SEXES, emptyFitnessProfile, type FitnessProfile } from "../model/fitness-profile.schema";
 import { getFitnessProfileAction, saveFitnessProfileAction } from "../model/fitness-profile.action";
 
 import { cn } from "@/shared/lib/utils";
+import { Link } from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
-
 
 type Status = "loading" | "ready" | "saving" | "saved" | "error";
 
@@ -53,6 +53,10 @@ export function FitnessProfileForm() {
     }
   };
 
+  const accountTypeLabels = {
+    individual: { label: t("account_type.individual"), hint: t("account_type.individual_hint") },
+    coach: { label: t("account_type.coach"), hint: t("account_type.coach_hint") },
+  };
   const sexLabels = { male: t("fitness_profile.sex_male"), female: t("fitness_profile.sex_female"), other: t("fitness_profile.sex_other") };
   const levelLabels = {
     beginner: t("fitness_profile.level_beginner"),
@@ -94,6 +98,29 @@ export function FitnessProfileForm() {
 
   return (
     <form className="space-y-5" onSubmit={handleSubmit}>
+      <fieldset className={sectionClass}>
+        <legend className={legendClass}>{t("account_type.question")}</legend>
+        <div className="grid grid-cols-2 gap-3">
+          {ACCOUNT_TYPES.map((type) => (
+            <button
+              aria-pressed={profile.accountType === type}
+              className={cn(
+                "flex flex-col gap-1 rounded-xl border-2 p-3 text-center transition-colors",
+                profile.accountType === type
+                  ? "border-amber-500 bg-amber-500/10"
+                  : "border-slate-300 hover:border-amber-400 dark:border-slate-600",
+              )}
+              key={type}
+              onClick={() => update("accountType", type)}
+              type="button"
+            >
+              <span className="font-semibold text-slate-900 dark:text-white">{accountTypeLabels[type].label}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{accountTypeLabels[type].hint}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
       <fieldset className={sectionClass}>
         <legend className={legendClass}>{t("fitness_profile.level")}</legend>
         <div className="flex flex-wrap gap-2">
@@ -255,7 +282,14 @@ export function FitnessProfileForm() {
         <Button disabled={status === "saving"} size="large" type="submit">
           {status === "saving" ? t("commons.loading") : t("fitness_profile.save")}
         </Button>
-        {status === "saved" && <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">{t("fitness_profile.saved")}</p>}
+        {status === "saved" && (
+          <>
+            <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">{t("fitness_profile.saved")}</p>
+            <Link className="font-semibold text-amber-600 underline dark:text-amber-400" href="/programs/generate">
+              {t("program_generator.profile_cta")}
+            </Link>
+          </>
+        )}
         {status === "error" && <p className="text-sm font-medium text-red-600 dark:text-red-400">{t("fitness_profile.error")}</p>}
       </div>
     </form>

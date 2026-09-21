@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const ACCOUNT_TYPES = ["individual", "coach"] as const;
+export type AccountType = (typeof ACCOUNT_TYPES)[number];
 export const SEXES = ["male", "female", "other"] as const;
 export const FITNESS_LEVELS = ["beginner", "intermediate", "advanced"] as const;
 export const GOALS = ["lose_weight", "build_muscle", "get_stronger", "improve_endurance", "stay_fit", "competition"] as const;
@@ -13,6 +15,8 @@ const currentYear = new Date().getFullYear();
  * (goals, fitnessLevel, equipment, muscles, duration, weeklyFrequency), so web and mobile share one format.
  */
 export const fitnessProfileSchema = z.object({
+  /** Chosen at sign-up: an individual trains alone, a coach builds programs for other people. */
+  accountType: z.enum(ACCOUNT_TYPES),
   sex: z.enum(SEXES).nullable(),
   birthYear: z
     .number()
@@ -34,6 +38,7 @@ export const fitnessProfileSchema = z.object({
 export type FitnessProfile = z.infer<typeof fitnessProfileSchema>;
 
 export const emptyFitnessProfile: FitnessProfile = {
+  accountType: "individual",
   sex: null,
   birthYear: null,
   heightCm: null,
@@ -50,7 +55,11 @@ export const emptyFitnessProfile: FitnessProfile = {
 export function parseFitnessProfile(raw: unknown): FitnessProfile {
   if (!raw || typeof raw !== "object") return emptyFitnessProfile;
   const source = raw as Record<string, unknown>;
-  const candidate = { ...emptyFitnessProfile, ...source, goal: source.goal ?? (Array.isArray(source.goals) ? source.goals[0] : null) ?? null };
+  const candidate = {
+    ...emptyFitnessProfile,
+    ...source,
+    goal: source.goal ?? (Array.isArray(source.goals) ? source.goals[0] : null) ?? null,
+  };
   const parsed = fitnessProfileSchema.safeParse(candidate);
   if (parsed.success) return parsed.data;
 

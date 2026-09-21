@@ -14,6 +14,7 @@
     "import:exercises-full": "tsx scripts/import-exercises-with-attributes.ts",
     "import:exercise-db": "tsx scripts/import-free-exercise-db.ts",
     "videos:find": "tsx scripts/find-exercise-videos.ts",
+    "seed:programs": "tsx scripts/seed-sahafit-programs.ts",
     "db:seed": "pnpm run import:exercises-full ./data/sample-exercises.csv",
     "db:seed-workout-advanced": "tsx scripts/seed-workout-data-advanced.ts",
     "lint:fix": "next lint --fix",

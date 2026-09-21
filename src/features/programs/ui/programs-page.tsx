@@ -1,152 +1,106 @@
 import Image from "next/image";
-import { Crown, TrendingUp } from "lucide-react";
+import { ChevronRight, Sparkles } from "lucide-react";
 import { Locale } from "locales/types";
 import { getI18n } from "locales/server";
 
-import { getPublicPrograms } from "../actions/get-public-programs.action";
+import { getOwnedPrograms, getPublicPrograms, type PublicProgram } from "../actions/get-public-programs.action";
 import { ProgramCard } from "./program-card";
 
-
+import { DeleteProgramButton } from "@/features/program-generator/ui/delete-program-button";
+import { serverAuth } from "@/entities/user/model/get-server-session-user";
+import { Link } from "@/components/ui/link";
 
 interface ProgramsPageProps {
   locale: Locale;
 }
 
-export async function ProgramsPage({ locale }: ProgramsPageProps) {
-  const programs = await getPublicPrograms();
-  const t = await getI18n();
+const DISCIPLINE_ORDER = ["fitness", "boxing", "muay_thai", "mma", "grappling"] as const;
 
-  if (programs.length === 0) {
-    return (
-      <div className="flex flex-col h-full flex-1 bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-        <div className="flex flex-col items-center justify-center flex-1 p-6">
-          <div className="mb-6">
-            <Image
-              alt="Mascotte SahaFit triste"
-              className="object-contain w-20 h-20"
-              height={80}
-              priority
-              src="/images/emojis/SahaFitCry.png"
-              width={80}
-            />
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold mb-3 text-slate-800 dark:text-slate-200 text-center">
-            {t("programs.no_programs_available")}
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-center max-w-md">{t("programs.no_programs_available_description")}</p>
-        </div>
-      </div>
-    );
+export async function ProgramsPage({ locale }: ProgramsPageProps) {
+  const t = await getI18n();
+  const user = await serverAuth();
+  const [programs, ownedPrograms] = await Promise.all([getPublicPrograms(), user ? getOwnedPrograms(user.id) : Promise.resolve([])]);
+
+  const disciplineLabels: Record<string, string> = {
+    fitness: t("fitness_profile.discipline_fitness"),
+    boxing: t("fitness_profile.discipline_boxing"),
+    mma: t("fitness_profile.discipline_mma"),
+    muay_thai: t("fitness_profile.discipline_muay_thai"),
+    grappling: t("fitness_profile.discipline_grappling"),
+  };
+
+  // Catalogue grouped by discipline; programs made in the admin area with another category come last
+  const groups = new Map<string, PublicProgram[]>();
+  for (const key of DISCIPLINE_ORDER) groups.set(key, []);
+  for (const program of programs) {
+    const key = groups.has(program.category) ? program.category : "other";
+    groups.set(key, [...(groups.get(key) ?? []), program]);
   }
 
   return (
     <main className="flex flex-col bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      {/* Hero Section - Style Apple moderne */}
       <header className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-[#f59e0b] via-[#f59e0b] to-[#fbbf24]" />
-        <div className="absolute inset-0 opacity-30">
-          <div
-            className="w-full h-full"
-            style={{
-              backgroundImage:
-                "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
-            }}
-          />
-        </div>
-
-        <div className="relative p-6 sm:p-8">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <div className="flex items-center gap-3 mb-3">
-                <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">{t("programs.workout_programs")}</h1>
-                <div className="relative">
-                  <span className="bg-yellow-400 text-black px-3 py-1 rounded-full text-xs font-bold shadow-lg">{t("commons.new")}</span>
-                  <div className="absolute -inset-1 bg-yellow-400/20 rounded-full animate-ping" />
-                </div>
-              </div>
-              <p className="text-white/90 text-base sm:text-lg leading-relaxed max-w-lg">{t("programs.workout_programs_description")}</p>
-            </div>
-
-            <div className="relative ml-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 relative">
-                <Image
-                  alt="Mascotte SahaFit"
-                  className="object-contain w-full h-full"
-                  height={80}
-                  priority
-                  src="/images/emojis/SahaFitBiceps.png"
-                  width={80}
-                />
-                <div className="absolute -top-2 -right-2 bg-yellow-400 rounded-full p-1.5 shadow-lg">
-                  <Crown className="text-black w-3 h-3" />
-                </div>
-              </div>
-            </div>
+        <div className="relative flex items-start justify-between p-6 sm:p-8">
+          <div className="flex-1">
+            <h1 className="mb-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">{t("programs.workout_programs")}</h1>
+            <p className="max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">{t("programs.workout_programs_description")}</p>
           </div>
+          <Image
+            alt="Mascotte SahaFit"
+            className="ml-4 h-16 w-16 object-contain sm:h-20 sm:w-20"
+            height={80}
+            priority
+            src="/images/emojis/SahaFitBiceps.png"
+            width={80}
+          />
         </div>
       </header>
 
-      <section className="flex-1 p-4 sm:p-6 space-y-8">
-        {/* Programs Grid */}
-        {programs.length > 0 && (
-          <div>
-            <h2 className="sr-only">{t("programs.available_programs")}</h2>
+      <section className="flex-1 space-y-8 p-4 sm:p-6">
+        {/* Program generator */}
+        <Link
+          className="group flex items-center gap-4 rounded-2xl border-2 border-amber-500/60 bg-amber-500/10 p-4 !no-underline transition-colors hover:bg-amber-500/20 sm:p-5"
+          href="/programs/generate"
+        >
+          <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-amber-500 text-amber-950">
+            <Sparkles className="h-6 w-6" />
+          </span>
+          <span className="flex-1">
+            <span className="block text-lg font-bold text-slate-900 dark:text-white">{t("program_generator.cta_title")}</span>
+            <span className="block text-sm text-slate-600 dark:text-slate-300">{t("program_generator.cta_description")}</span>
+          </span>
+          <ChevronRight className="h-6 w-6 flex-none text-amber-600 transition-transform group-hover:translate-x-1 dark:text-amber-400" />
+        </Link>
 
-            {/* Grille asymétrique mobile-first */}
-            <div aria-label={t("programs.workout_programs")} className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6" role="list">
-              {programs.map((program, index) => (
-                <article
-                  className={"relative animate-fade-in-up"}
-                  key={program.id}
-                  role="listitem"
-                  style={{
-                    animationDelay: `${index * 100}ms`,
-                    animationFillMode: "both",
-                  }}
-                >
-                  <ProgramCard locale={locale} program={program} size={index === 0 ? "medium" : "medium"} />
+        {ownedPrograms.length > 0 && (
+          <div>
+            <h2 className="mb-3 text-xl font-bold text-slate-900 dark:text-white">{t("program_generator.my_programs")}</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6" role="list">
+              {ownedPrograms.map((program) => (
+                <article key={program.id} role="listitem">
+                  <ProgramCard locale={locale} program={program} size="medium" />
+                  <DeleteProgramButton programId={program.id} />
                 </article>
               ))}
             </div>
-
-            {/* Coming Soon Section - Style plus moderne */}
-            <aside className="mt-12 relative">
-              <div className="bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl p-3 sm:p-8 text-center relative">
-                <div className="absolute -top-2 -right-2 sm:top-4 sm:right-4">
-                  <Image
-                    alt="Mascotte SahaFit excitée"
-                    className="object-contain w-10 h-10 sm:w-12 sm:h-12 opacity-60"
-                    height={48}
-                    src="/images/emojis/SahaFitWooow.png"
-                    width={48}
-                  />
-                </div>
-
-
-                <div className="flex items-center justify-center gap-3 mb-4">
-                  <TrendingUp className="text-[#f59e0b] w-6 h-6" />
-                  <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200">{t("programs.more_programs_coming_title")}</h3>
-                </div>
-
-                <p className="text-slate-600 dark:text-slate-400 mb-6 max-w-md mx-auto leading-relaxed">
-                  {t("programs.more_programs_coming_description")}
-                </p>
-
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                  <span className="bg-[#f59e0b]/10 text-[#f59e0b] px-4 py-2 rounded-full font-medium border border-[#f59e0b]/20 transition-all duration-200 hover:bg-[#f59e0b]/20">
-                    {t("programs.coming_strength")}
-                  </span>
-                  <span className="bg-[#f59e0b]/10 text-[#f59e0b] px-4 py-2 rounded-full font-medium border border-[#f59e0b]/20 transition-all duration-200 hover:bg-[#f59e0b]/20">
-                    {t("programs.coming_cardio")}
-                  </span>
-                  <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 px-4 py-2 rounded-full font-medium border border-purple-200 dark:border-purple-800 transition-all duration-200 hover:bg-purple-200 dark:hover:bg-purple-900/50">
-                    {t("programs.coming_yoga")}
-                  </span>
-                </div>
-              </div>
-            </aside>
           </div>
         )}
+
+        {[...groups.entries()]
+          .filter(([, list]) => list.length > 0)
+          .map(([key, list]) => (
+            <div key={key}>
+              <h2 className="mb-3 text-xl font-bold text-slate-900 dark:text-white">{disciplineLabels[key] ?? t("programs.available_programs")}</h2>
+              <div aria-label={disciplineLabels[key] ?? t("programs.available_programs")} className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6" role="list">
+                {list.map((program) => (
+                  <article key={program.id} role="listitem">
+                    <ProgramCard locale={locale} program={program} size="medium" />
+                  </article>
+                ))}
+              </div>
+            </div>
+          ))}
       </section>
     </main>
   );

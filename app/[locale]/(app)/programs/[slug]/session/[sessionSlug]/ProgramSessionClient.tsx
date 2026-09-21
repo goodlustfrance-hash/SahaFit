@@ -12,6 +12,7 @@ import { WorkoutSessionHeader } from "@/features/workout-session/ui/workout-sess
 import { useWorkoutSession } from "@/features/workout-session/model/use-workout-session";
 import { SessionAccessGuard } from "@/features/programs/ui/session-access-guard";
 import { getSessionDescription, getSessionTitle, getSessionSlug, getProgramTitle } from "@/features/programs/lib/translations-mapper";
+import { formatSuggestedSets } from "@/features/programs/lib/format-suggested-sets";
 import { startProgramSession } from "@/features/programs/actions/start-program-session.action";
 import { enrollInProgram } from "@/features/programs/actions/enroll-program.action";
 import { completeProgramSession } from "@/features/programs/actions/complete-program-session.action";
@@ -248,8 +249,13 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
                           <h3 className="font-medium text-gray-900 dark:text-white">{exerciseName}</h3>
                         </div>
                         <div className="text-right">
-                          <span className="text-sm text-gray-500 dark:text-gray-400">
-                            {exercise.suggestedSets.length} {t("programs.set", { count: exercise.suggestedSets.length })}
+                          <span className="block text-base font-bold text-amber-600 dark:text-amber-400">
+                            {formatSuggestedSets(exercise.suggestedSets) ?? exercise.suggestedSets.length}
+                          </span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                            {exercise.suggestedSets.some((set) => set.types.includes("TIME"))
+                              ? t("programs.set", { count: exercise.suggestedSets.length })
+                              : t("program_generator.sets_reps")}
                           </span>
                         </div>
                       </div>

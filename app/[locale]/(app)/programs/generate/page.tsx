@@ -1,0 +1,57 @@
+import { Metadata } from "next";
+import { getI18n } from "locales/server";
+
+import { prisma } from "@/shared/lib/prisma";
+import { ProgramGeneratorForm } from "@/features/program-generator/ui/program-generator-form";
+import { GENERATOR_DURATIONS, type GeneratorInput } from "@/features/program-generator/model/build-program-plan";
+import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { serverAuth } from "@/entities/user/model/get-server-session-user";
+import { Link } from "@/components/ui/link";
+
+export const metadata: Metadata = { robots: { index: false } };
+
+export default async function GenerateProgramPage() {
+  const t = await getI18n();
+  const user = await serverAuth();
+
+  const row = user ? await prisma.user.findUnique({ where: { id: user.id }, select: { onboardingPreferences: true } }) : null;
+  const profile = parseFitnessProfile(row?.onboardingPreferences);
+
+  // The form starts from the training profile, every choice can still be changed
+  const wantedMinutes = profile.duration ?? 45;
+  const initial: GeneratorInput = {
+    discipline: profile.disciplines[0] ?? "fitness",
+    level: profile.fitnessLevel ?? "beginner",
+    goal: profile.goal ?? "stay_fit",
+    sessionsPerWeek: Math.min(6, Math.max(2, profile.weeklyFrequency)),
+    sessionMinutes: GENERATOR_DURATIONS.reduce((best, d) => (Math.abs(d - wantedMinutes) < Math.abs(best - wantedMinutes) ? d : best), 45),
+    weeks: 4,
+    equipment: "home",
+    title: "",
+  };
+
+  return (
+    <main className="mx-auto w-full max-w-2xl px-3 py-6 sm:px-6">
+      <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t("program_generator.page_title")}</h1>
+      <p className="mb-6 mt-1 text-sm text-slate-600 dark:text-slate-400">
+        {profile.accountType === "coach" ? t("program_generator.page_subtitle_coach") : t("program_generator.page_subtitle")}
+      </p>
+
+      {user ? (
+        <ProgramGeneratorForm initial={initial} isCoach={profile.accountType === "coach"} />
+      ) : (
+        <div className="rounded-2xl border border-slate-200 p-6 text-center dark:border-slate-700">
+          <p className="mb-4 text-slate-700 dark:text-slate-300">{t("program_generator.login_required")}</p>
+          <div className="flex flex-col items-center gap-2">
+            <Link className="font-semibold text-amber-600 underline dark:text-amber-400" href="/auth/signin?redirect=/programs/generate">
+              {t("commons.login")}
+            </Link>
+            <Link className="font-semibold text-amber-600 underline dark:text-amber-400" href="/auth/signup?redirect=/programs/generate">
+              {t("commons.register")}
+            </Link>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

@@ -1,6 +1,6 @@
 # SahaFit — Plan de développement
 
-Dernière mise à jour : 21 septembre 2026
+Dernière mise à jour : 22 septembre 2026
 
 ## 1. Point de départ
 
@@ -38,14 +38,32 @@ Ces deux décisions changent le plan. Tant qu'elles ne sont pas prises, le déve
 
 Chaque jalon est livrable et testable seul. Les durées supposent un développement assisté, avec des retours réguliers du propriétaire.
 
-### Jalon 1 — Profil sportif du particulier (1 semaine)
+### Jalon 1 — Profil sportif du particulier — livré le 21 septembre 2026
 
 - Écran « Mon profil sportif » : sexe, année de naissance, taille, poids, niveau, objectif, disciplines, fréquence et durée des séances.
 - Résumé du profil sur la page Profil, modification à tout moment.
 - Même format de données pour le web et la future application mobile.
 - Données sensibles (poids, santé) : consentement explicite, suppression possible.
 
-### Jalon 2 — Générateur de programme guidé (2 semaines)
+### Jalon 2 — Générateur de programme guidé — première version livrée le 22 septembre 2026
+
+Livré :
+
+- Choix « Particulier » ou « Coach » à l'inscription et dans le profil sportif.
+- Page « Générer mon programme » : discipline, niveau, objectif, matériel, fréquence, durée des séances, durée du programme, nom libre.
+- Moteur de génération : séances types par discipline, séries, répétitions ou rounds, progression sur un cycle de 4 semaines.
+- 16 exercices de combat ajoutés à la bibliothèque (shadow boxing, sac de frappe, sprawl, crevette, relevé technique…), sans photo pour l'instant.
+- Catalogue de 11 programmes publics, recréé par `pnpm run seed:programs`.
+- « Mes programmes » : programmes personnels, accessibles par lien, supprimables. Un programme créé par un coach affiche son nom.
+- Tableau de bord des statistiques : séances, temps, volume, régularité, exercices les plus travaillés.
+
+Reste à faire :
+
+- Faire valider le contenu des séances par un coach de chaque discipline (fichier `src/features/program-generator/model/generator-templates.ts`).
+- Photos ou vidéos pour les exercices de combat.
+- Modifier un programme généré : remplacer un exercice, changer les séries.
+
+Cahier des charges initial :
 
 - À partir du profil : proposition d'un programme de plusieurs semaines (fréquence, durée, niveau, objectif, matériel).
 - Disciplines : fitness général, boxe, MMA, boxe thaï, grappling. Chaque discipline a ses séances types (préparation physique, cardio, renforcement spécifique).

@@ -2,12 +2,14 @@
 
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { ClipboardList, Dumbbell } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { signUpSchema } from "../schema/signup.schema";
 
 import type { SignUpSchema } from "../schema/signup.schema";
 
+import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
 import { ProviderButton } from "@/features/auth/ui/ProviderButton";
 import { useSignUp } from "@/features/auth/signup/model/useSignUp";
@@ -24,10 +26,14 @@ export const SignUpForm = () => {
 
   const form = useZodForm({
     schema: signUpSchema,
-    defaultValues: { firstName: "", lastName: "", email: "", password: "", verifyPassword: "" },
+    defaultValues: { firstName: "", lastName: "", email: "", password: "", verifyPassword: "", accountType: "individual" },
   });
 
   const { signUp } = useSignUp();
+  const accountTypeLabels = {
+    individual: { label: t("account_type.individual"), hint: t("account_type.individual_hint") },
+    coach: { label: t("account_type.coach"), hint: t("account_type.coach_hint") },
+  };
 
   async function onSubmit(values: SignUpSchema) {
     if (values.password !== values.verifyPassword) {
@@ -49,6 +55,38 @@ export const SignUpForm = () => {
           return onSubmit(values);
         }}
       >
+        <FormField
+          control={form.control}
+          name="accountType"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("account_type.question")}</FormLabel>
+              <div className="grid grid-cols-2 gap-3" role="radiogroup">
+                {(["individual", "coach"] as const).map((type) => (
+                  <button
+                    aria-checked={field.value === type}
+                    className={cn(
+                      "flex flex-col items-center gap-1 rounded-xl border-2 p-3 text-center transition-colors",
+                      field.value === type
+                        ? "border-amber-500 bg-amber-500/10"
+                        : "border-slate-300 hover:border-amber-400 dark:border-slate-600",
+                    )}
+                    key={type}
+                    onClick={() => field.onChange(type)}
+                    role="radio"
+                    type="button"
+                  >
+                    {type === "coach" ? <ClipboardList className="h-6 w-6 text-amber-500" /> : <Dumbbell className="h-6 w-6 text-amber-500" />}
+                    <span className="font-semibold">{accountTypeLabels[type].label}</span>
+                    <span className="text-xs text-muted-foreground">{accountTypeLabels[type].hint}</span>
+                  </button>
+                ))}
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <div className="grid grid-cols-2 gap-4">
           <FormField
             control={form.control}

@@ -6,6 +6,7 @@ export const signUpSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
   verifyPassword: z.string().min(8),
+  accountType: z.enum(["individual", "coach"]),
 });
 
 export type SignUpSchema = z.infer<typeof signUpSchema>;
