@@ -34,7 +34,7 @@ export function AgeInput({ value, onChange }: AgeInputProps) {
               min="13"
               onChange={(e) => onChange(Number(e.target.value))}
               style={{
-                background: `linear-gradient(to right, #4F8EF7 0%, #4F8EF7 ${((value - 13) / 87) * 100}%, rgb(229 231 235 / 0.3) ${((value - 13) / 87) * 100}%, rgb(229 231 235 / 0.3) 100%)`,
+                background: `linear-gradient(to right, #f59e0b 0%, #f59e0b ${((value - 13) / 87) * 100}%, rgb(229 231 235 / 0.3) ${((value - 13) / 87) * 100}%, rgb(229 231 235 / 0.3) 100%)`,
               }}
               type="range"
               value={value}

@@ -9,10 +9,8 @@ import { PEPTIDE_CALCULATOR_SEO } from "./seo/config";
 import { DEFAULT_INPUT } from "./lib/presets";
 
 import { getServerUrl } from "@/shared/lib/server-url";
-import { env } from "@/env";
 import { RelatedTools } from "@/components/tools/RelatedTools";
 import { generateSEOMetadata, SEOScripts } from "@/components/seo/SEOHead";
-import { HorizontalBottomBanner, HorizontalTopBanner } from "@/components/ads";
 
 const PATH = "/tools/peptide-calculator";
 
@@ -51,7 +49,7 @@ export default async function PeptideCalculatorPage({ params }: { params: Promis
               operatingSystem: "Any",
               isAccessibleForFree: true,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-              author: { "@type": "Organization", name: "WorkoutCool", url: getServerUrl() },
+              author: { "@type": "Organization", name: "SahaFit", url: getServerUrl() },
               description: seo.description,
               inLanguage: locale,
               dateModified: new Date().toISOString().split("T")[0],
@@ -90,13 +88,7 @@ export default async function PeptideCalculatorPage({ params }: { params: Promis
         type="application/ld+json"
       />
 
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800">
-        {(env.NEXT_PUBLIC_TOP_PEPTIDE_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_TOP_PEPTIDE_PLACEMENT_ID) && (
-          <HorizontalTopBanner
-            adSlot={env.NEXT_PUBLIC_TOP_PEPTIDE_BANNER_AD_SLOT}
-            ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_TOP_PEPTIDE_PLACEMENT_ID}
-          />
-        )}
+      <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white dark:from-gray-900 dark:to-gray-800">
 
         <div className="container relative z-10 mx-auto max-w-5xl px-2 py-6 sm:px-4">
           <PeptideCalculatorClient
@@ -118,12 +110,6 @@ export default async function PeptideCalculatorPage({ params }: { params: Promis
           />
         </div>
 
-        {(env.NEXT_PUBLIC_BOTTOM_PEPTIDE_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_PEPTIDE_PLACEMENT_ID) && (
-          <HorizontalBottomBanner
-            adSlot={env.NEXT_PUBLIC_BOTTOM_PEPTIDE_BANNER_AD_SLOT}
-            ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_PEPTIDE_PLACEMENT_ID}
-          />
-        )}
       </div>
     </>
   );

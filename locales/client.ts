@@ -2,6 +2,8 @@
 
 import { createI18nClient } from "next-international/client";
 
+import fr from "./fr";
+
 // NOTE: Also update middleware.ts to support locale
 export const languages = ["en", "fr", "es", "zh-CN", "ru", "pt"];
 
@@ -38,7 +40,7 @@ export const { useI18n, useScopedI18n, I18nProviderClient, useChangeLocale, defi
     // Uncomment to use custom segment name
     // segmentName: 'locale',
     // Uncomment to set fallback locale
-    // fallbackLocale: en,
+    fallbackLocale: fr,
   },
 );
 

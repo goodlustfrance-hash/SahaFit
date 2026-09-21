@@ -2,10 +2,17 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Hide the floating Next.js badge: it covers the bottom navigation on phones
+  devIndicators: false,
+  // Lets phones and other devices on the local network use the dev server (http://<PC address>:3000)
+  allowedDevOrigins: ["192.168.1.22", "192.168.*.*", "10.*.*.*", "*.local"],
   images: {
     unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
+      { protocol: "https", hostname: "cdn.jsdelivr.net" },
+      { protocol: "https", hostname: "img.youtube.com" },
+      { protocol: "https", hostname: "i.ytimg.com" },
       { protocol: "http", hostname: "192.168.1.12" },
       { protocol: "http", hostname: "localhost" },
       { protocol: "https", hostname: "www.facebook.com" },

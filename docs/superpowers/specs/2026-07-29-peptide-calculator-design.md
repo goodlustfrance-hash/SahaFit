@@ -276,7 +276,7 @@ un LLM. Pas d'anaphore vers le paragraphe précédent dans ces ouvertures.
 
 - Positionnement « outil de conversion », jamais « conseil de dosage ».
 - Disclaimer sous le résultat **et** en fin de page.
-- `dateModified` réel, `author` = Organization WorkoutCool.
+- `dateModified` réel, `author` = Organization SahaFit.
 - Aucune recommandation de dose, aucun lien sortant vers un vendeur de peptides.
 
 ### Maillage

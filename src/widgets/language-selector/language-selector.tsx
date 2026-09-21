@@ -59,7 +59,7 @@ export function LanguageSelector() {
           role="button"
           tabIndex={0}
         >
-          <Languages className="w-5 h-5 text-blue-500 dark:text-blue-400" />
+          <Languages className="w-5 h-5 text-amber-500 dark:text-amber-400" />
         </div>
       </div>
       <ul

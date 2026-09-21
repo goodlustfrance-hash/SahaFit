@@ -83,7 +83,7 @@ export default function UserLeaderboardPosition() {
                     : position === 3
                       ? "bg-amber-600"
                       : position <= 10
-                        ? "bg-[#4F8EF7]"
+                        ? "bg-[#f59e0b]"
                         : "bg-base-300 dark:bg-gray-700 text-base-content dark:text-gray-300"
               }`}
             >

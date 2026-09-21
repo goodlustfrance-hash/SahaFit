@@ -16,7 +16,7 @@ export default {
     workouts_per_week: "entraînements/semaine",
     last_workout: "Dernier entraînement",
     page_title: "Classement des Champions",
-    page_subtitle: "Grimpez au sommet et devenez une légende Workout.cool",
+    page_subtitle: "Grimpez au sommet et devenez une légende SahaFit",
     period_all_time: "Global",
     period_monthly: "Mois",
     period_weekly: "Semaine",
@@ -111,318 +111,6 @@ export default {
       later_button: "Plus tard",
       start_button: "C'est parti !",
     },
-  },
-  premium: {
-    checkout_error: "Erreur lors de la commande",
-    premium_required_title: "Premium Requis",
-    premium_required_subtitle: "Ceci est un accès premium. Passez Premium pour accéder à tout le contenu premium.",
-    premium_required_button: "Passer Premium",
-    already_premium: "Vous profitez de Workout.cool Premium",
-    no_ads: "Sans publicités",
-    upgrade: "Passer Premium",
-
-    // Checkout
-    checkout: {
-      processing: "Traitement...",
-    },
-
-    // Pricing
-    pricing: {
-      month: "mois",
-      year: "année",
-      monthly: "Mensuel",
-      yearly: "Annuel",
-      discount: "-48%",
-    },
-
-    // Hero Section
-    hero: {
-      badge: "Open-Source & Auto-hébergement TOUJOURS gratuits",
-      title: "Entraînez-vous librement, soutenez la mission",
-      subtitle: "Pour ceux qui croient au projet et qui veulent (re)-croire en eux avec des power boosters !",
-      stats: {
-        athletes: {
-          count: "12.4K+",
-          label: "Athlètes actifs",
-        },
-        series: {
-          count: "1.2M+",
-          label: "Séries enregistrées",
-        },
-        rating: {
-          count: "4.9/5",
-          label: "Note de la communauté",
-        },
-        progression: {
-          count: "+23%",
-          label: "Progression moyenne",
-        },
-      },
-    },
-
-    // Mission Banner
-    mission: {
-      supporters_count: "234",
-      supporters_text: "supporters aident la mission",
-      limited: "Limité",
-      early_access: "places d'accès anticipé",
-    },
-
-    // Plans
-    plans: {
-      monthly: "Mensuel",
-      yearly: "Annuel",
-      yearly_discount: "-48%",
-      per_month: "/mois",
-      per_year: "/an",
-
-      free: {
-        name: "GRATUIT",
-        price: "0€",
-        period: "/pour toujours",
-        price_label: "0€/pour toujours",
-        badge: "Open-Source • Toujours Gratuit",
-        description: "Toutes les fonctions essentielles pour s'entraîner",
-        features: [
-          "Génération d'exercices avec vidéos",
-          "Historique type GitHub de tes séances (6 mois)",
-          "Partage et reprise de séances (bientôt)",
-          "Auto-hébergement possible",
-          "Code source disponible",
-        ],
-        button: "Votre plan actuel",
-        footer_note: "Aucune inscription requise • Accès complet pour toujours",
-      },
-
-      premium: {
-        name: "PREMIUM ⭐",
-        price_label: "7,90€/mois ou 49€/an",
-        badge: "PLUS POPULAIRE • Pour les passionnés",
-        description: "Toutes les fonctions + accès anticipé",
-        footer_monthly: "Rejoignez la communauté passionnée ! 🔥",
-        footer_yearly: "Merci pour le soutien annuel ! 🙏",
-        yearly_price_note: "/mois",
-        features: [
-          "...tout du plan Gratuit",
-          "Pas de publicités",
-          "Historique illimité (vs 6 mois gratuit)",
-          "Suivi des progrès avec statistiques avancées (volume, progression, PR)",
-          "Programmes d'entraînement pré-conçus",
-          "Chat privé avec un coach 1:1",
-          "Accès anticipé aux nouvelles features",
-        ],
-      },
-    },
-
-    // Buttons and Actions
-    actions: {
-      processing: "Traitement...",
-      go_premium: "Passer Premium",
-      sign_in_continue: "Passer Premium",
-      upgrade_now: "Mettre à niveau maintenant",
-      current_plan: "Votre plan actuel",
-    },
-
-    // Trust Elements
-    trust: {
-      gdpr_compliant: "100% conforme RGPD",
-      money_back: "Garantie satisfait ou remboursé 30 jours",
-      cancel_anytime: "1 clic pour annuler, aucun engagement",
-      secure_payment: "100% paiement sécurisé via Stripe",
-    },
-
-    // Feature Comparison
-    comparison: {
-      title: "Comparaison détaillée des fonctionnalités",
-      subtitle: "Tout ce que vous devez savoir sur ce qui est inclus dans chaque plan",
-      features_label: "Fonctionnalités",
-      headers: {
-        features: "Fonctionnalités",
-        free: "Gratuit",
-        premium: "Premium",
-      },
-      categories: {
-        equipment: "Équipements & Exercices",
-        tracking: "Suivi & Analyses",
-        programs: "Programmes & IA",
-        community: "Communauté & Partage",
-        support: "Support & Projet",
-      },
-      features: {
-        exercise_library: "Bibliothèque d'exercices",
-        custom_exercise: "Exercices personnalisés",
-        video_tutorials: "Tutoriels vidéo",
-        workout_history: "Historique d'entraînement",
-        progress_statistics: "Statistiques de progression",
-        personal_records: "Suivi des records personnels",
-        volume_analytics: "Analyses de volume & progression",
-        predesigned_programs: "Programmes pré-conçus",
-        personalized_recommendations: "Recommandations personnalisées",
-        pro_templates: "Templates pro (Powerlifting, bodybuilding, etc.)",
-        community_access: "Accès communauté",
-        discord_community: "Communauté Discord",
-        private_chat: "Chat privé 1:1 avec coach",
-        community_support: "Support communautaire",
-        priority_support: "Support prioritaire",
-        early_access: "Accès anticipé aux fonctionnalités",
-        beta_testing: "Accès aux tests bêta",
-      },
-      values: {
-        basic: "Basique",
-        complete: "Complet",
-        unlimited: "Illimité",
-        professional: "Professionnel",
-        six_months: "6 mois",
-        limited: "Limité",
-        all_programs: "Tous les programmes",
-        public: "Public",
-        vip_access: "Accès VIP",
-        private_channels: "Canaux privés",
-        soon: "Bientôt",
-        hd_slowmo: "4K + Ralenti",
-        early_access: "Accès Anticipé",
-      },
-    },
-
-    // FAQ
-    faq: {
-      title: "Questions fréquemment posées",
-      subtitle: "Tout ce que vous devez savoir sur Workout.cool et notre mission",
-      items: [
-        {
-          question: "Pourquoi payer si c'est open-source ?",
-          answer:
-            "Excellente question ! Le code restera toujours gratuit, mais maintenir les serveurs, la base de données et l'infrastructure coûte de l'argent. Votre contribution nous aide à garder l'outil gratuit pour tous. C'est un modèle gagnant-gagnant : vous obtenez les fonctionnalités premium, la communauté garde l'accès gratuit !",
-        },
-        {
-          question: "Puis-je auto-héberger Workout.cool ?",
-          answer:
-            "Absolument ! Toute la base de code est disponible sur GitHub sous licence MIT. Vous pouvez la déployer sur vos propres serveurs, la personnaliser comme vous voulez et l'utiliser complètement gratuitement. L'auto-hébergement vous donne un contrôle total sur vos données et votre confidentialité d'entraînement.",
-        },
-        {
-          question: "Mes données d'entraînement sont-elles sécurisées ?",
-          answer:
-            "Oui ! Nous sommes conformes RGPD, utilisons des connexions chiffrées et stockons vos données en sécurité. De plus, comme nous sommes open-source, vous pouvez auditer nos pratiques de sécurité. Vous pouvez aussi exporter vos données à tout moment ou auto-héberger pour un contrôle complet.",
-        },
-        {
-          question: "Puis-je annuler mon abonnement à tout moment ?",
-          answer:
-            "Bien sûr ! Aucun contrat, aucun engagement. Annulez en un clic à tout moment. Vous gardez l'accès jusqu'à la fin de votre période de facturation actuelle, et vous pouvez toujours redémarrer plus tard. Vos données d'entraînement restent accessibles même si vous repassez en gratuit.",
-        },
-        {
-          question: "Y a-t-il des exercices pour les débutants ?",
-          answer:
-            "Définitivement ! Notre bibliothèque d'exercices couvre tous les niveaux de fitness, des débutants complets aux athlètes avancés. Les vidéos et instructions aident les débutants à trouver les exercices appropriés, et nos tutoriels vidéo montrent la bonne forme.",
-        },
-        {
-          question: "Comment fonctionne le suivi des progrès ?",
-          answer:
-            "Chaque série, répétition, poids et temps est automatiquement enregistré. Vous obtenez un historique d'entraînement style GitHub montrant votre régularité, plus des analyses détaillées sur le volume, la progression et les records personnels. Les utilisateurs Premium obtiennent des graphiques et insights avancés.",
-        },
-        {
-          question: "Puis-je importer des données d'autres apps ?",
-          answer:
-            "Bientôt. Nous supporterons les imports CSV pour les données de base (reps & poids). Si vous changez d'une autre app fitness, notre équipe support peut aider à migrer votre historique d'entraînement.",
-        },
-        {
-          question: "L'app fonctionne-t-elle hors ligne ?",
-          answer:
-            "Le suivi d'entraînement principal fonctionne hors ligne. Vous pouvez enregistrer séries et reps sans connexion internet pour 10 entraînements. Les vidéos d'exercices et la synchronisation cloud nécessitent internet. Toutes vos données hors ligne se synchronisent automatiquement quand vous êtes de nouveau en ligne.",
-        },
-        {
-          question: "Y a-t-il des programmes pour les femmes ?",
-          answer:
-            "Absolument ! Et il y aura plus de programmes à l'avenir. Nous y travaillons. Les plans Supporter et Premium incluront tous les futurs programmes spécialisés pour différents objectifs : force, tonification, powerlifting, bodybuilding, et plus !",
-        },
-        {
-          question: "Puis-je créer mes propres programmes ?",
-          answer: "Malheureusement, non. Nous y travaillons !",
-        },
-      ],
-      additional_support: {
-        title: "Vous avez encore des questions ?",
-        description: "Notre communauté axée fitness est là pour vous aider à réussir",
-        community: "Support communautaire (discord ou hello@workout.cool)",
-        discussions: "Discussions ouvertes (github/discord)",
-        roadmap: "Roadmap transparente (github)",
-      },
-    },
-
-    // Final CTA
-    final_cta: {
-      motivation: "Continue à pousser ! 💪",
-      title: "Prêt à soutenir la mission ?",
-      subtitle: "Rejoignez des milliers de passionnés de fitness qui croient en la liberté d'entraînement open-source",
-      values: [
-        {
-          title: "Communauté d'abord",
-          description: "Construit par et pour la communauté fitness",
-        },
-        {
-          title: "Toujours transparent",
-          description: "Code open-source, financement transparent",
-        },
-        {
-          title: "Projet passion",
-          description: "15 ans de passion !",
-        },
-      ],
-      quote: {
-        text: "Nous croyons que les outils fitness doivent être accessibles à tous. Votre soutien nous aide à maintenir cette vision tout en continuant à innover.",
-        author: "— L'équipe Workout.cool",
-      },
-    },
-
-    // Premium Active State
-    premium_active: {
-      title: "Premium Actif ! 💪",
-      supporting: "Mission soutenue 💚",
-    },
-
-    // Legacy translations (keeping for compatibility)
-    premium_active_title: "Premium Actif",
-    premium_active_subtitle: "Toutes les fonctionnalités débloquées",
-    free_intro_title: "Tu as déjà beaucoup gratuitement...",
-    free_intro_text:
-      "Workout.cool est une application de fitness gratuite et open-source utilisée quotidiennement par plus de 60 000 utilisateurs. Elle est construite avec amour (pas avec l'argent des VCs ^^) et nous coûte du temps et de l'argent réels pour la maintenir en ligne.",
-    donation_story_text:
-      "Au début, nous fonctionnions grâce aux dons. Mais comme vous pouvez l'imaginer, les dons n'étaient pas suffisants pour couvrir les coûts de développement et de fonctionnement. Nous avons donc créé un package qui nous aidera à garder les lumières allumées et à débloquer quelques super-pouvoirs en cours de route.",
-    health_upgrade_text: "Si Workout.cool vous aide à améliorer votre santé, pensez à passer Premium :D !",
-    unlock_features_text: "Débloquez des fonctionnalités avancées et soutenez le fitness open-source.",
-    invest_yourself_quote: "Ne lésinez jamais sur le fitness et les livres — investissez en vous-même !",
-    support_mission: "Soutenir la mission",
-    best_value_badge: "MEILLEURE VALEUR",
-    annual_plan: "Annuel",
-    monthly_plan: "Mensuel",
-    discount_badge: "40% de réduction",
-    per_month: "/mois",
-    feature_all_programs: "Tous les programmes d'entraînement",
-    feature_progress_tracking: "Suivi des progrès",
-    coming_soon: "(bientôt)",
-    feature_future_updates: "Tous les futurs programmes et mises à jour",
-    feature_priority_support: "Support prioritaire",
-    save_yearly: "Économisez 40% par an",
-    processing: "Traitement...",
-    cta_annual: "Soutenir + économiser 40%",
-    cta_monthly: "Débloquer mon plan complet",
-    thank_supporting: "Merci de votre soutien.",
-    no_pressure: "Aucune pression. Vous pouvez passer à Premium à tout moment.",
-    keep_pushing: "continue à pousser ! huhu",
-    still_unsure: "Toujours pas sûr ? Pas de souci. Workout.cool restera toujours gratuit et open-source.",
-    support_helps: "Mais si vous croyez en ce que nous construisons et que vous pouvez vous le permettre, votre soutien aidera 💚",
-    self_hosting: "Auto-hébergement",
-    community: "Communauté",
-    mit_license: "Licence MIT",
-    pricing_year: "an",
-    pricing_month: "mois",
-    conversion_flow_title: "Redirection en cours...",
-    conversion_flow_message: "Vous avez été connecté avec succès ! Redirection vers le checkout...",
-    redirecting_to_checkout: "Redirection vers le checkout",
-
-    // Premium Gate
-    premium_feature: "Fonctionnalité Premium",
-    upgrade_to_access_feature: "Passez à premium pour accéder à cette fonctionnalité",
-    unlock_all_features: "Débloquez toutes les fonctionnalités et soutenez le développement",
   },
   breadcrumbs: {
     home: "Accueil",
@@ -520,7 +208,6 @@ export default {
         gain_fast_desc: "Prendre 1 kg par semaine - Croissance musculaire maximale",
       },
       results: {
-        overview: "Vue d'ensemble de vos zones",
         title: "Vos Résultats",
         bmr: "MB",
         bmr_explanation:
@@ -599,6 +286,7 @@ export default {
         "Votre fréquence cardiaque maximale réelle d'un test d'effort ou d'un entraînement à effort maximal. Plus précis que les estimations basées sur l'âge.",
 
       results: {
+        overview: "Vue d'ensemble de vos zones",
         title: "Vos Zones de Fréquence Cardiaque",
         max_heart_rate: "Fréquence Cardiaque Maximale",
         heart_rate_reserve: "Réserve de Fréquence Cardiaque",
@@ -1474,99 +1162,15 @@ export default {
     title: "Nouveautés",
     release_notes: "Notes",
     notes: {
-      note_2026_03_23: {
-        title: "🚀 Sponsors, Pubs & Next.js 16 !",
-        content:
-          "<li>Nouveau <strong>système de sponsors</strong> : découvre nos partenaires dans la sidebar et le carousel mobile</li><li>Regarde une courte pub avant ta séance pour <strong>soutenir le projet gratuitement</strong> : ou passe Premium pour sauter</li><li>Migration vers <strong>Next.js 16</strong> pour un chargement plus rapide et de meilleures performances</li><li>Nouveau <strong>carousel swipeable</strong> sur mobile pour parcourir les sponsors</li><li>Meilleur support du <strong>mode clair</strong> sur les dialogues de workout</li>",
-      },
-      note_2025_10_29: {
-        title: "🍑 Nouveau Programme Booty Disponible !",
-        content:
-          "<li>Un tout nouveau <a href='/programs/booty-pump' class='text-blue-500 hover:underline'>programme Booty</a> est maintenant disponible !</li><li>Ciblez et renforcez vos fessiers avec des entraînements spécialisés</li><li>Conçu pour des résultats maximaux et une croissance musculaire</li><li>Rejoignez le programme dès aujourd'hui ! 💪</li>",
-      },
-      note_2025_08_18: {
-        title: "🏆 Nouvelle Fonctionnalité Classement !",
-        content:
-          "<li>Nouveau <strong>classement</strong> pour concourir avec les autres champions d'entraînement</li><li>Voir les classements par périodes <strong>tous temps, mensuel et hebdomadaire</strong></li><li>Suivez votre position parmi les meilleurs performers</li><li>Motivez-vous pour gravir le classement ! 🚀</li>",
-      },
-      note_2025_07_09: {
-        title: "🎯 Sélection d'exercices, Favoris & Nouveaux Outils",
-        content:
-          "<li>Nouvelle <strong>sélection d'exercices</strong> lors de la création d'entraînements (étape 3)</li><li>Système d'<strong>exercices favoris</strong> pour marquer vos mouvements préférés</li><li>Nouveaux <em>outils fitness</em> : calculateur d'IMC et zones de fréquence cardiaque</li><li>Cartes de programmes améliorées</li><li>Nouveaux contributeurs rejoignent le projet ! 🚀</li>",
-      },
-      note_2025_07_02: {
-        title: "🛠️ Auto-hébergement, Russe & Nouveaux Outils",
-        content:
-          "Amélioration de l'<strong>auto-hébergement</strong>, ajout du support <strong>russe</strong>, et introduction de nouveaux <em>outils fitness</em> dont un calculateur de calories. 🚀",
-      },
-      note_2025_06_23: {
-        title: "🇵🇹 Support Portugais & Bannière de Don",
-        content:
-          "L'app supporte maintenant le <strong>portugais</strong> ! Nous avons aussi ajouté une <em>bannière de don</em> pour aider à supporter les coûts du projet via <a href='https://github.com/sponsors/snouzy' target='_blank' rel='noopener' class='text-blue-500 hover:underline'>GitHub Sponsors</a> ou <a href='https://ko-fi.com/workoutcool' target='_blank' rel='noopener' class='text-blue-500 hover:underline'>Ko-fi</a>.",
-      },
-      note_2025_06_22: {
-        title: "🌍 Nouvelles langues & amélioration des performances !",
-        content:
-          "L'application est maintenant disponible en chinois et en russe ! Nous avons aussi amélioré les performances du glisser-déposer pour une expérience plus fluide. ⚡",
-      },
-      note_2025_06_19: {
-        title: "📱 Maintenant disponible en PWA !",
-        content:
-          "Workout.cool v1.2 est maintenant une Progressive Web App ! Installez-la sur votre téléphone pour une expérience d'application native avec accès hors ligne.",
-      },
-      note_2025_06_18: {
-        title:
-          "🚀 Numéro #1 sur <a href='https://news.ycombinator.com/item?id=44309320' target='_blank' rel='noopener' class='text-blue-500 hover:underline'>Hacker News</a> !",
-        content:
-          "Workout.cool a atteint le <strong>top spot</strong> sur Hacker News ! Merci à tous pour le support incroyable — bienvenue à tous les nouveaux utilisateurs ! 💪",
-      },
-      note_2025_06_01: {
-        title: "🎉 Nouveau : Dialogue des notes de version",
-        content: "Vous pouvez maintenant voir les nouveautés directement depuis l'en-tête ! Restez à l'écoute pour plus de mises à jour.",
-      },
-      note_2025_05_20: {
-        title: "Améliorations de l'interface",
-        content: "Amélioration de la réactivité mobile et ajout d'effets de survol subtils aux boutons.",
+      note_2026_09_21: {
+        title: "✨ Bienvenue sur SahaFit !",
+        content: "SahaFit est <strong>100 % gratuit</strong> : toutes les fonctionnalités, les programmes et les statistiques sont accessibles à tous, sans abonnement ni publicité.",
       },
     },
   },
 
-  // Premium Upsell Alert
-  donation_alert: {
-    title: "Débloquez des fonctionnalités avancées avec Workout.cool Premium",
-    or: "ou",
-  },
 
-  // Donation Modal
-  donation_modal: {
-    support_via: "Soutenir via...",
-    title: "Soutenez le projet",
-    congrats: "Félicitations pour la séance ! 🎉",
-    subtitle: "Cette app vous aide gratuitement, mais elle a un coût réel pour moi...",
-    costs_title: "La réalité des coûts",
-    costs_description:
-      "Actuellement, les donations ne couvrent même pas les coûts de base : serveurs, authentification, infrastructure, base de données, etc.",
-    open_source_title: "100% Open Source",
-    open_source_description:
-      "Cette app est entièrement gratuite et open source. Aucun profit n'est généré - c'est un projet de passion pour aider la communauté et aider les gens à faire du sport.",
-    no_ads: "Pas de pub",
-    no_tracking: "Pas de tracking",
-    impact_title: "Votre impact",
-    impact_3_euros: "• Même 3€ couvrent 1 semaine de serveur",
-    impact_support: "• Votre soutien garde l'app gratuite pour tous",
-    impact_footer: "Chaque don, même petit, fait une vraie différence ! 🙏",
-    later_button: "Plus tard",
-    support_button: "Soutenir le projet",
-    watch_ad: "Regarder une pub pour soutenir le projet",
-    or: "ou",
-  },
 
-  exercise_modal: {
-    pr_title: "Tendance des records personnels",
-    unlock_insights: "Débloquer les analyses avancées",
-    feature_pr: "Records personnels",
-    feature_volume: "Suivi du volume",
-  },
 
   // Contact Support
   contact_support: "Contacter le support",
@@ -1869,7 +1473,7 @@ export default {
     replace: "Remplacer",
     loading: "Chargement...",
     image_deleted: "L'image a été supprimée",
-    discover_workoutcool: "Découvrir gratuitement",
+    discover_sahafit: "Découvrir gratuitement",
     received_just_now: "Reçu à l'instant",
     copied: "Copié",
     url_copied: "L'URL a été copiée",
@@ -2048,60 +1652,5 @@ export default {
     },
     "workout#one": "séance",
     "workout#other": "séances",
-  },
-  ads: {
-    advertise: "Publicité",
-    click_to_advertise: "Votre marque ici →",
-    sponsor_fitdistance: "Le logiciel pour les coachs sportifs",
-    sponsor_nutripure: "Compléments premium, transparence totale",
-    sponsor_nutri_and_co: "La Nutra comme réflexe du quotidien",
-    visit_sponsor: "Visiter",
-    rewarded_dialog_title: "Prêt à t'entraîner ?",
-    rewarded_dialog_subtitle: "Regarde une courte pub pour débloquer ta séance : ça permet de garder Workout.cool gratuit.",
-    rewarded_watch_ad: "Regarder la pub & commencer",
-    rewarded_or: "ou",
-    rewarded_go_premium: "Plus jamais de pubs",
-    rewarded_premium_hint: "Les membres Premium ne voient jamais de pubs et démarrent instantanément",
-    dialog_title: "Votre marque, vue par 657K+ sportifs",
-    dialog_description:
-      "Workout.cool est l'app où les passionnés de fitness construisent leurs séances chaque jour. Placez votre marque devant eux.",
-
-    authority_title: "#1 sur Google pour 'workout'",
-    authority_subtitle: "Aussi #1 sur Bing, DuckDuckGo et Yandex",
-    total_visits_label: "Portée totale (Fév. 2026)",
-    page_views_label: "Pages vues (Fév. 2026)",
-    unique_visitors_label: "Visiteurs uniques (Fév. 2026)",
-    device_split_label: "Répartition appareils",
-    from_last_month: "vs mois précédent",
-    audience_quality: "Qui voit votre marque",
-    audience_insight: "69.7% hommes, 18-44 ans dominant — l'audience exacte qui achète fitness, nutrition et produits de performance.",
-    top_countries: "Top pays",
-    more_countries: "autres",
-    similarweb_placeholder: "Répartition du trafic par pays — SimilarWeb",
-    pricing_starting_at: "À partir de",
-    month: "mois",
-    feature_logo_link: "Votre logo et lien sur chaque page du site",
-    feature_visitors: "304 133 visiteurs uniques voient votre marque",
-    feature_targeted: "70% hommes, 18-44 ans — acheteurs fitness à forte intention",
-    feature_premium_placement: "Placement premium : sidebar + bannières in-content",
-    feature_dofollow: "Backlink dofollow depuis un domaine haute autorité — boostez votre SEO",
-    cta_book: "Réserver mon emplacement",
-    cta_subtext: "Annulable à tout moment. En ligne sous 24h après paiement.",
-    onboarding_title: "Onboarding Sponsor",
-    onboarding_description:
-      "Merci pour votre paiement ! Remplissez les détails de votre marque ci-dessous et votre pub sera en ligne sous 24h.",
-    onboarding_brand_name: "Nom de la marque",
-    onboarding_email: "Email de contact",
-    onboarding_website: "URL du site web",
-    onboarding_logo: "URL du logo",
-    onboarding_logo_hint: "Lien direct vers votre logo (PNG ou SVG, min 200x200px)",
-    onboarding_tagline: "Slogan",
-    onboarding_notes: "Notes complémentaires",
-    onboarding_notes_placeholder: "Exigences particulières, placement préféré, objectifs de campagne...",
-    onboarding_submit: "Envoyer mon sponsoring",
-    onboarding_success_title: "C'est tout bon !",
-    onboarding_success_description:
-      "Nous avons bien reçu vos informations. Votre pub sera en ligne sous 24 heures. Vous recevrez un email de confirmation.",
-    optional: "optionnel",
   },
 } as const;

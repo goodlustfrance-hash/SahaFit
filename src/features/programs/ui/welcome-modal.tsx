@@ -39,7 +39,7 @@ export function WelcomeModal({
           particleCount: 100,
           spread: 70,
           origin: { y: 0.6 },
-          colors: ["#4F8EF7", "#25CB78", "#FFD700"],
+          colors: ["#f59e0b", "#f59e0b", "#FFD700"],
         });
       }, 300);
     }
@@ -52,7 +52,7 @@ export function WelcomeModal({
       particleCount: 200,
       spread: 120,
       origin: { y: 0.5 },
-      colors: ["#4F8EF7", "#25CB78", "#FFD700"],
+      colors: ["#f59e0b", "#f59e0b", "#FFD700"],
     });
     setTimeout(() => {
       onJoin();
@@ -81,10 +81,10 @@ export function WelcomeModal({
             <div className="relative inline-block mb-4">
               <div className="w-24 h-24 mx-auto relative animate-bounce">
                 <Image
-                  alt="WorkoutCool Mascot"
+                  alt="SahaFit Mascot"
                   className="object-contain"
                   height={96}
-                  src="/images/emojis/WorkoutCoolSwag.png"
+                  src="/images/emojis/SahaFitSwag.png"
                   width={96}
                 />
               </div>
@@ -93,16 +93,16 @@ export function WelcomeModal({
               </div>
             </div>
 
-            <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-[#4F8EF7] to-[#25CB78] bg-clip-text text-transparent">
+            <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] bg-clip-text text-transparent">
               {t("programs.welcome_modal.welcome_title", { programTitle })}
             </h2>
             <p className="text-gray-600 dark:text-gray-400">{t("programs.welcome_modal.subtitle")}</p>
           </div>
 
           {/* Program quick info */}
-          <div className="bg-gradient-to-r from-[#4F8EF7]/10 to-[#25CB78]/10 rounded-xl p-4 space-y-3">
+          <div className="bg-gradient-to-r from-[#f59e0b]/10 to-[#fbbf24]/10 rounded-xl p-4 space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-[#4F8EF7] rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-[#f59e0b] rounded-lg flex items-center justify-center">
                 <Zap className="text-white" size={16} />
               </div>
               <div>
@@ -112,7 +112,7 @@ export function WelcomeModal({
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-[#25CB78] rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-[#f59e0b] rounded-lg flex items-center justify-center">
                 <Calendar className="text-white" size={16} />
               </div>
               <div>
@@ -122,7 +122,7 @@ export function WelcomeModal({
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-[#4F8EF7] rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-[#f59e0b] rounded-lg flex items-center justify-center">
                 <Target className="text-white" size={16} />
               </div>
               <div>
@@ -135,7 +135,7 @@ export function WelcomeModal({
           {/* Tips */}
           {/* <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
             <div className="flex gap-3">
-              <Image alt="Tip" className="object-contain" height={32} src="/images/emojis/WorkoutCoolHappy.png" width={32} />
+              <Image alt="Tip" className="object-contain" height={32} src="/images/emojis/SahaFitHappy.png" width={32} />
               <div className="text-sm">
                 <p className="font-semibold text-yellow-800 dark:text-yellow-200 mb-1">Astuce du coach</p>
                 <p className="text-yellow-700 dark:text-yellow-300">
@@ -151,7 +151,7 @@ export function WelcomeModal({
               {t("programs.welcome_modal.later_button")}
             </Button>
             <Button
-              className="flex-1 bg-gradient-to-r from-[#4F8EF7] to-[#25CB78] hover:from-[#4F8EF7]/80 hover:to-[#25CB78]/80 text-white border-0"
+              className="flex-1 bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] hover:from-[#f59e0b]/80 hover:to-[#fbbf24]/80 text-white border-0"
               onClick={handleJoin}
               size="large"
             >

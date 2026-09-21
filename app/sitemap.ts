@@ -3,7 +3,7 @@ import { MetadataRoute } from "next/types";
 import { getSitemapData } from "@/features/programs/actions/get-sitemap-data.action";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://www.workout.cool";
+  const baseUrl = "https://www.sahafit.com";
   const currentDate = new Date().toISOString();
 
   // Static routes with locale support
@@ -132,12 +132,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly" as const,
       priority: 0.2,
     },
-    {
-      url: `${baseUrl}/legal/sales-terms`,
-      lastModified: currentDate,
-      changeFrequency: "yearly" as const,
-      priority: 0.2,
-    },
     // Legal pages for all locales
     ...locales.flatMap((locale) => [
       {
@@ -148,12 +142,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
       {
         url: `${baseUrl}/${locale}/legal/terms`,
-        lastModified: currentDate,
-        changeFrequency: "yearly" as const,
-        priority: 0.2,
-      },
-      {
-        url: `${baseUrl}/${locale}/legal/sales-terms`,
         lastModified: currentDate,
         changeFrequency: "yearly" as const,
         priority: 0.2,

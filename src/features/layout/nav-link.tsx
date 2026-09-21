@@ -56,7 +56,7 @@ export default function NavLink({
       {isAccordion && (
         <div className="absolute top-3 flex flex-col items-center gap-1 ltr:-left-5 rtl:-right-5">
           <div
-            className={cn("size-[5px] rounded-full bg-gray-700/50 dark:bg-gray-600", pathName === href && "bg-primary dark:bg-[#6683F8]")}
+            className={cn("size-[5px] rounded-full bg-gray-700/50 dark:bg-gray-600", pathName === href && "bg-primary dark:bg-[#fbbf24]")}
           ></div>
           <div className="h-[26px] w-px rounded-full bg-gray-300 dark:bg-gray"></div>
         </div>
@@ -65,7 +65,7 @@ export default function NavLink({
       {isSubAccordion && (
         <div className="absolute top-3 flex flex-col items-center gap-1 ltr:-left-4 rtl:-right-4">
           <div
-            className={`size-[5px] rounded-full bg-gray-700/50 dark:bg-gray-600 ${pathName === href && "bg-primary dark:bg-[#6683F8]"}`}
+            className={`size-[5px] rounded-full bg-gray-700/50 dark:bg-gray-600 ${pathName === href && "bg-primary dark:bg-[#fbbf24]"}`}
           ></div>
           <div className="h-6 w-px rounded-full bg-gray-300 dark:bg-gray"></div>
         </div>

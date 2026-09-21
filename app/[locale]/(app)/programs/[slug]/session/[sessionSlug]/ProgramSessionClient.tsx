@@ -25,10 +25,9 @@ interface ProgramSessionClientProps {
   week: ProgramWeek;
   session: ProgramSessionWithExercises;
   isAuthenticated: boolean;
-  isPremium: boolean;
 }
 
-export function ProgramSessionClient({ program, week, session, isAuthenticated, isPremium }: ProgramSessionClientProps) {
+export function ProgramSessionClient({ program, week, session, isAuthenticated }: ProgramSessionClientProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const router = useRouter();
@@ -48,8 +47,6 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated, 
   // Access control context
   const accessContext = {
     isAuthenticated,
-    isPremium,
-    isSessionPremium: session.isPremium,
   };
 
   const handleStartWorkout = async () => {
@@ -200,7 +197,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated, 
     >
       <div className="flex flex-col h-screen">
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#4F8EF7] to-[#25CB78] text-white p-4">
+        <div className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] text-white p-4">
           <div className="flex items-center gap-4 mb-2">
             <Button
               className="text-white hover:bg-white/20"
@@ -244,7 +241,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated, 
                     const exerciseName = locale === "fr" ? exercise.exercise.name : exercise.exercise.nameEn;
                     return (
                       <div className="flex items-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg" key={exercise.id}>
-                        <div className="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-4">
+                        <div className="w-8 h-8 bg-amber-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-4">
                           {index + 1}
                         </div>
                         <div className="flex-1">
@@ -264,7 +261,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated, 
               {/* Start workout button */}
               <footer className="flex justify-center">
                 <Button
-                  className="bg-gradient-to-r from-[#4F8EF7] to-[#25CB78] hover:from-[#4F8EF7]/80 hover:to-[#25CB78]/80 text-white px-8 py-4 text-lg font-bold rounded-xl flex items-center gap-3"
+                  className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] hover:from-[#f59e0b]/80 hover:to-[#fbbf24]/80 text-white px-8 py-4 text-lg font-bold rounded-xl flex items-center gap-3"
                   disabled={isLoading}
                   onClick={handleStartWorkout}
                 >

@@ -135,7 +135,7 @@ export const ExercisesSelection = ({
     return (
       <div className="space-y-6">
         <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-amber-600" />
           <p className="mt-4 text-slate-600 dark:text-slate-400">{t("workout_builder.loading.exercises")}</p>
         </div>
       </div>
@@ -180,10 +180,10 @@ export const ExercisesSelection = ({
           </DndContext>
           <div className="border border-t-0 border-slate-200 dark:border-slate-800 rounded-b-lg bg-white dark:bg-slate-900">
             <button
-              className="w-full flex items-center gap-3 py-4 px-4 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors"
+              className="w-full flex items-center gap-3 py-4 px-4 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950 transition-colors"
               onClick={onAdd}
             >
-              <div className="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center">
+              <div className="h-8 w-8 rounded-full bg-amber-600 flex items-center justify-center">
                 <Plus className="h-4 w-4 text-white" />
               </div>
               <span className="font-medium">{t("commons.add")}</span>

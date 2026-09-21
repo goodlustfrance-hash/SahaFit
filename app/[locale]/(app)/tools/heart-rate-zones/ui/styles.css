@@ -51,7 +51,7 @@ input[type="range"]::-moz-range-track {
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  background: #3B82F6;
+  background: #f59e0b;
   height: 32px;
   width: 32px;
   border-radius: 50%;
@@ -62,7 +62,7 @@ input[type="range"]::-webkit-slider-thumb {
 
 input[type="range"]::-moz-range-thumb {
   border: none;
-  background: #3B82F6;
+  background: #f59e0b;
   height: 32px;
   width: 32px;
   border-radius: 50%;

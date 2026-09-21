@@ -18,8 +18,6 @@ import {
   CalorieResults,
 } from "app/[locale]/(app)/tools/calorie-calculator/shared/calorie-formulas.utils";
 
-import { env } from "@/env";
-import { HorizontalBottomBanner } from "@/components/ads";
 
 interface FormulaResult {
   name: string;
@@ -54,19 +52,19 @@ export function CalorieCalculatorComparison() {
       name: t("tools.calorie-calculator-hub.mifflin-st-jeor.title"),
       formula: "mifflin",
       results: null,
-      gradient: { from: "from-[#4F8EF7]", to: "to-[#238BE6]" },
+      gradient: { from: "from-[#f59e0b]", to: "to-[#f59e0b]" },
     },
     {
       name: t("tools.calorie-calculator-hub.harris-benedict.title"),
       formula: "harris",
       results: null,
-      gradient: { from: "from-[#25CB78]", to: "to-[#22C55E]" },
+      gradient: { from: "from-[#fbbf24]", to: "to-[#22C55E]" },
     },
     {
       name: t("tools.calorie-calculator-hub.katch-mcardle.title"),
       formula: "katch",
       results: null,
-      gradient: { from: "from-[#FF5722]", to: "to-[#EF4444]" },
+      gradient: { from: "from-[#f59e0b]", to: "to-[#EF4444]" },
     },
     {
       name: t("tools.calorie-calculator-hub.cunningham.title"),
@@ -147,17 +145,11 @@ export function CalorieCalculatorComparison() {
 
           <GoalSelector onChange={(goal) => updateInput("goal", goal)} value={inputs.goal} />
 
-          {(env.NEXT_PUBLIC_BOTTOM_CALORIE_CALCULATOR_COMPARISON_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_CALORIE_COMPARISON_PLACEMENT_ID) && (
-            <HorizontalBottomBanner
-              adSlot={env.NEXT_PUBLIC_BOTTOM_CALORIE_CALCULATOR_COMPARISON_AD_SLOT}
-              ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_CALORIE_COMPARISON_PLACEMENT_ID}
-            />
-          )}
           {/* Calculate Button */}
           <button
             aria-label={t("tools.calorie-calculator.calculate")}
             className={
-              "w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#3B82F6] text-white font-bold text-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/25 active:scale-[0.98] touch-manipulation"
+              "w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#f59e0b] text-white font-bold text-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/25 active:scale-[0.98] touch-manipulation"
             }
             disabled={isCalculating}
             onClick={handleCalculate}
@@ -238,7 +230,7 @@ export function CalorieCalculatorComparison() {
                             const { diff, percentage } = getResultDifference(formula.results, baseline);
                             return (
                               <div
-                                className={`text-sm font-semibold ${diff > 0 ? "text-orange-600" : diff < 0 ? "text-blue-600" : "text-gray-600"}`}
+                                className={`text-sm font-semibold ${diff > 0 ? "text-orange-600" : diff < 0 ? "text-amber-600" : "text-gray-600"}`}
                               >
                                 {diff > 0 ? "+" : ""}
                                 {diff} cal ({percentage > 0 ? "+" : ""}

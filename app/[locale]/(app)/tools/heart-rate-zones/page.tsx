@@ -9,9 +9,7 @@ import { HEART_RATE_ZONES_SEO } from "app/[locale]/(app)/tools/heart-rate-zones/
 import { calculateHeartRateZones } from "app/[locale]/(app)/tools/heart-rate-zones/lib/utils";
 
 import { getServerUrl } from "@/shared/lib/server-url";
-import { env } from "@/env";
 import { generateSEOMetadata, SEOScripts } from "@/components/seo/SEOHead";
-import { HorizontalBottomBanner, HorizontalTopBanner } from "@/components/ads";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -112,7 +110,7 @@ export default async function HeartRateZonesPage({ params }: { params: Promise<{
             },
             author: {
               "@type": "Organization",
-              name: "WorkoutCool",
+              name: "SahaFit",
             },
             datePublished: "2024-01-01",
             dateModified: new Date().toISOString().split("T")[0],
@@ -147,12 +145,12 @@ export default async function HeartRateZonesPage({ params }: { params: Promise<{
             dateModified: new Date().toISOString(),
             author: {
               "@type": "Organization",
-              name: "WorkoutCool",
+              name: "SahaFit",
               url: getServerUrl(),
             },
             publisher: {
               "@type": "Organization",
-              name: "WorkoutCool",
+              name: "SahaFit",
               logo: {
                 "@type": "ImageObject",
                 url: `${getServerUrl()}/logo.png`,
@@ -177,13 +175,7 @@ export default async function HeartRateZonesPage({ params }: { params: Promise<{
         }}
         type="application/ld+json"
       />
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800">
-        {(env.NEXT_PUBLIC_TOP_HEART_ZONES_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_TOP_HEART_ZONES_PLACEMENT_ID) && (
-          <HorizontalTopBanner
-            adSlot={env.NEXT_PUBLIC_TOP_HEART_ZONES_BANNER_AD_SLOT}
-            ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_TOP_HEART_ZONES_PLACEMENT_ID}
-          />
-        )}
+      <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white dark:from-gray-900 dark:to-gray-800">
         <div className="container mx-auto px-2 sm:px-4 py-6 max-w-4xl relative z-10">
           {/* SEO-optimized header */}
           <div className="text-center mb-8">
@@ -200,12 +192,6 @@ export default async function HeartRateZonesPage({ params }: { params: Promise<{
             <SEOOptimizedContentServer />
           </div>
         </div>
-        {(env.NEXT_PUBLIC_BOTTOM_HEART_ZONES_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_HEART_ZONES_PLACEMENT_ID) && (
-          <HorizontalBottomBanner
-            adSlot={env.NEXT_PUBLIC_BOTTOM_HEART_ZONES_BANNER_AD_SLOT}
-            ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_HEART_ZONES_PLACEMENT_ID}
-          />
-        )}
       </div>
     </>
   );

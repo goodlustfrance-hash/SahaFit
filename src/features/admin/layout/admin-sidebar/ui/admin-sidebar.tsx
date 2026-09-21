@@ -56,7 +56,7 @@ export const AdminSidebar = () => {
                 className={cn(
                   "group flex items-center rounded-lg px-3 py-3 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-blue-50 text-blue-700 dark:bg-blue-900/50 dark:text-blue-400"
+                    ? "bg-amber-50 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400"
                     : "text-gray-700 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white",
                 )}
                 href={item.href}
@@ -66,7 +66,7 @@ export const AdminSidebar = () => {
                   className={cn(
                     "mr-3 h-5 w-5 flex-shrink-0",
                     isActive
-                      ? "text-blue-600 dark:text-blue-400"
+                      ? "text-amber-600 dark:text-amber-400"
                       : "text-gray-400 group-hover:text-gray-600 dark:text-gray-400 dark:group-hover:text-gray-300",
                   )}
                 />
@@ -82,7 +82,7 @@ export const AdminSidebar = () => {
         {/* Footer */}
         <div className="border-t border-gray-200 p-4 dark:border-gray-700">
           <div className="text-xs text-gray-500 dark:text-gray-400">
-            <p>WorkoutCool Admin</p>
+            <p>SahaFit Admin</p>
             <p className="mt-1">Version {version.version}</p>
           </div>
         </div>

@@ -53,3 +53,6 @@ scripts/personal/
 product-development/
 .claude/
 .cache/
+
+# Local copy of the variables to import into Vercel (contains secrets)
+.env.vercel

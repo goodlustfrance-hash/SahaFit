@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 const MUSCLE_CONFIGS: Record<string, string> = {
   ABDOMINALS: "bg-red-500",
   BICEPS: "bg-purple-500",
-  BACK: "bg-blue-500",
+  BACK: "bg-amber-500",
   CHEST: "bg-green-500",
   SHOULDERS: "bg-orange-500",
   OBLIQUES: "bg-pink-500",
@@ -32,10 +32,10 @@ export function ExerciseListItemOverlay({ exercise, muscle }: { exercise: Exerci
 
   return (
     <div
-      className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-600 rounded-lg shadow-2xl shadow-blue-500/20 select-none"
+      className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-600 rounded-lg shadow-2xl shadow-amber-500/20 select-none"
       style={{ scale: "1.03", opacity: 0.95 }}
     >
-      <GripVertical className="h-4 w-4 sm:h-5 sm:w-5 text-blue-400 animate-pulse" />
+      <GripVertical className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400 animate-pulse" />
       {exercise.fullVideoImageUrl && (
         <div className="relative h-8 w-8 sm:h-10 sm:w-10 rounded overflow-hidden shrink-0 bg-slate-200 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/50">
           <Image
@@ -114,7 +114,7 @@ export const ExerciseListItem = React.memo(function ExerciseListItem({
     <div
       className={`border-b select-none transition-all duration-200 ${
         isGhost
-          ? "border-dashed border-blue-300 dark:border-blue-700 bg-blue-50/40 dark:bg-blue-950/20 rounded-lg"
+          ? "border-dashed border-amber-300 dark:border-amber-700 bg-amber-50/40 dark:bg-amber-950/20 rounded-lg"
           : "flex items-center gap-2 sm:gap-3 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
       } p-2 sm:p-3`}
       ref={setNodeRef}
@@ -133,7 +133,7 @@ export const ExerciseListItem = React.memo(function ExerciseListItem({
       ) : (
         <>
           <div
-            className="cursor-grab active:cursor-grabbing touch-none select-none p-1.5 -m-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 active:bg-blue-100 dark:active:bg-blue-900/30 transition-colors"
+            className="cursor-grab active:cursor-grabbing touch-none select-none p-1.5 -m-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 active:bg-amber-100 dark:active:bg-amber-900/30 transition-colors"
             style={{ touchAction: "none" }}
             {...attributes}
             {...listeners}
@@ -183,7 +183,7 @@ export const ExerciseListItem = React.memo(function ExerciseListItem({
           </Button>
 
           <button
-            className="p-1 sm:p-2 text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+            className="p-1 sm:p-2 text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
             onClick={() => { setModalTab("statistics"); playVideo.setTrue(); }}
           >
             <BarChart3 className="h-4 w-4" />
@@ -193,7 +193,7 @@ export const ExerciseListItem = React.memo(function ExerciseListItem({
             <Trash2 className="h-4 w-4" />
           </button>
 
-          {exercise.fullVideoUrl && <ExerciseVideoModal defaultTab={modalTab} exercise={exercise} onOpenChange={playVideo.toggle} open={playVideo.value} />}
+          <ExerciseVideoModal defaultTab={modalTab} exercise={exercise} onOpenChange={playVideo.toggle} open={playVideo.value} />
         </>
       )}
     </div>

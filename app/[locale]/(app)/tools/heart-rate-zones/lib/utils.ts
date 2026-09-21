@@ -26,8 +26,8 @@ export function calculateHeartRateZones(age: number, t: TFunction): HeartRateRes
       minHR: Math.round(maxHeartRate * 0.5),
       maxHR: Math.round(maxHeartRate * 0.6),
       emoji: "🚶",
-      color: "text-blue-600",
-      bgColor: "bg-blue-100",
+      color: "text-amber-600",
+      bgColor: "bg-amber-100",
       description: t("tools.heart-rate-zones.zones.warm_up.description"),
     },
     {

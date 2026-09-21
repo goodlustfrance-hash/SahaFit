@@ -21,7 +21,7 @@ const sizeClasses = {
 };
 
 const variantClasses = {
-  primary: "bg-blue-500 dark:bg-blue-400",
+  primary: "bg-amber-500 dark:bg-amber-400",
   secondary: "bg-gray-500 dark:bg-gray-400",
   success: "bg-green-500 dark:bg-green-400",
   warning: "bg-yellow-500 dark:bg-yellow-400",

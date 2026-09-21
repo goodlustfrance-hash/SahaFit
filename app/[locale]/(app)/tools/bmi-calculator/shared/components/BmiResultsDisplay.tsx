@@ -18,7 +18,7 @@ export function BmiResultsDisplay({ result }: BmiResultsDisplayProps) {
       case "moderate_thinness":
         return "text-red-600 dark:text-red-400";
       case "mild_thinness":
-        return "text-blue-600 dark:text-blue-400";
+        return "text-amber-600 dark:text-amber-400";
       case "normal":
         return "text-green-600 dark:text-green-400";
       case "overweight":
@@ -75,7 +75,7 @@ export function BmiResultsDisplay({ result }: BmiResultsDisplayProps) {
       case "moderate_thinness":
         return "from-red-500 to-red-600";
       case "mild_thinness":
-        return "from-blue-500 to-blue-600";
+        return "from-amber-500 to-amber-600";
       case "normal":
         return "from-green-500 to-green-600";
       case "overweight":
@@ -165,7 +165,7 @@ export function BmiResultsDisplay({ result }: BmiResultsDisplayProps) {
               {result.detailedInfo.weightToLose ? t("bmi-calculator.weight_to_lose") : t("bmi-calculator.weight_to_gain")}
             </h3>
             <div
-              className={`flex items-center gap-2 text-lg font-bold ${result.detailedInfo.weightToLose ? "text-red-600 dark:text-red-400" : "text-blue-600 dark:text-blue-400"}`}
+              className={`flex items-center gap-2 text-lg font-bold ${result.detailedInfo.weightToLose ? "text-red-600 dark:text-red-400" : "text-amber-600 dark:text-amber-400"}`}
             >
               {result.detailedInfo.weightToLose ? <TrendingDownIcon className="w-5 h-5" /> : <TrendingUpIcon className="w-5 h-5" />}
               {result.detailedInfo.weightToLose || result.detailedInfo.weightToGain} kg
@@ -189,7 +189,7 @@ export function BmiResultsDisplay({ result }: BmiResultsDisplayProps) {
             <span className="text-base-content/70">16.0 - 16.9</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-blue-600 dark:text-blue-400">{t("bmi-calculator.category_mild_thinness")}</span>
+            <span className="text-amber-600 dark:text-amber-400">{t("bmi-calculator.category_mild_thinness")}</span>
             <span className="text-base-content/70">17.0 - 18.4</span>
           </div>
           <div className="flex justify-between">
@@ -222,7 +222,7 @@ export function BmiResultsDisplay({ result }: BmiResultsDisplayProps) {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
           <div className="text-center p-2 bg-base-200 dark:bg-base-300/20 rounded">
             <div className="font-semibold">{"< 0.74"}</div>
-            <div className="text-blue-600">{t("bmi-calculator.underweight")}</div>
+            <div className="text-amber-600">{t("bmi-calculator.underweight")}</div>
           </div>
           <div className="text-center p-2 bg-base-200 dark:bg-base-300/20 rounded">
             <div className="font-semibold">0.74 - 1.0</div>
@@ -255,12 +255,12 @@ export function BmiResultsDisplay({ result }: BmiResultsDisplayProps) {
       </div>
 
       {/* BMI Limitations */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-4">
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-4">
         <div className="flex items-start gap-3">
-          <InfoIcon className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+          <InfoIcon className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
           <div>
-            <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">{t("bmi-calculator.limitations_title")}</h4>
-            <p className="text-sm text-blue-800 dark:text-blue-200">{t("bmi-calculator.limitations_text")}</p>
+            <h4 className="font-semibold text-amber-800 dark:text-amber-200 mb-2">{t("bmi-calculator.limitations_title")}</h4>
+            <p className="text-sm text-amber-800 dark:text-amber-200">{t("bmi-calculator.limitations_text")}</p>
           </div>
         </div>
       </div>

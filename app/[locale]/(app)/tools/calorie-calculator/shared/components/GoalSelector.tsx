@@ -26,7 +26,7 @@ export function GoalSelector({ value, onChange }: GoalSelectorProps) {
   const GOAL_COLORS: Record<Goal, { border: string; bg: string; text: string }> = {
     lose_fast: { border: "border-red-500", bg: "from-red-500/20 to-red-600/10", text: "text-red-600" },
     lose_slow: { border: "border-orange-500", bg: "from-orange-500/20 to-orange-600/10", text: "text-orange-600" },
-    maintain: { border: "border-blue-500", bg: "from-blue-500/20 to-blue-600/10", text: "text-blue-600" },
+    maintain: { border: "border-amber-500", bg: "from-amber-500/20 to-amber-600/10", text: "text-amber-600" },
     gain_slow: { border: "border-green-500", bg: "from-green-500/20 to-green-600/10", text: "text-green-600" },
     gain_fast: { border: "border-purple-500", bg: "from-purple-500/20 to-purple-600/10", text: "text-purple-600" },
   };

@@ -25,7 +25,7 @@ export function ActivityLevelSelector({ value, onChange }: ActivityLevelSelector
 
   const ACTIVITY_COLORS: Record<ActivityLevel, { border: string; bg: string; text: string }> = {
     sedentary: { border: "border-gray-400", bg: "from-gray-400/20 to-gray-500/10", text: "text-gray-600" },
-    light: { border: "border-blue-400", bg: "from-blue-400/20 to-blue-500/10", text: "text-blue-600" },
+    light: { border: "border-amber-400", bg: "from-amber-400/20 to-amber-500/10", text: "text-amber-600" },
     moderate: { border: "border-green-500", bg: "from-green-500/20 to-green-600/10", text: "text-green-600" },
     active: { border: "border-orange-500", bg: "from-orange-500/20 to-orange-600/10", text: "text-orange-600" },
     very_active: { border: "border-red-500", bg: "from-red-500/20 to-red-600/10", text: "text-red-600" },

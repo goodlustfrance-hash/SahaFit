@@ -37,7 +37,7 @@ export function ShareButton({
 
   // Variant classes
   const variantClasses = {
-    default: "bg-[#4F8EF7] hover:bg-[#4F8EF7]/80 text-white",
+    default: "bg-[#f59e0b] hover:bg-[#f59e0b]/80 text-white",
     ghost: "bg-transparent hover:bg-white/10 text-current",
   };
 

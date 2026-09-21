@@ -18,12 +18,12 @@ export function ResultsDisplay({ results }: ResultsDisplayProps) {
   const [activeModal, setActiveModal] = useState<string | null>(null);
 
   return (
-    <div className="bg-gradient-to-br from-[#4F8EF7]/10 to-[#238BE6]/10 dark:from-[#4F8EF7]/5 dark:to-[#238BE6]/5 rounded-2xl border-2 border-[#4F8EF7]/30 dark:border-[#4F8EF7]/20 p-6 sm:p-8 animate-fadeIn">
+    <div className="bg-gradient-to-br from-[#f59e0b]/10 to-[#f59e0b]/10 dark:from-[#f59e0b]/5 dark:to-[#f59e0b]/5 rounded-2xl border-2 border-[#f59e0b]/30 dark:border-[#f59e0b]/20 p-6 sm:p-8 animate-fadeIn">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-[#4F8EF7] to-[#238BE6] bg-clip-text text-transparent">
+        <h2 className="text-2xl font-bold bg-gradient-to-r from-[#f59e0b] to-[#f59e0b] bg-clip-text text-transparent">
           {t("tools.calorie-calculator.results.title")}
         </h2>
-        <Image alt="Happy" className="opacity-90 animate-bounce" height={48} src="/images/emojis/WorkoutCoolHappy.png" width={48} />
+        <Image alt="Happy" className="opacity-90 animate-bounce" height={48} src="/images/emojis/SahaFitHappy.png" width={48} />
       </div>
 
       {/* Main Results */}
@@ -66,12 +66,12 @@ export function ResultsDisplay({ results }: ResultsDisplayProps) {
           <div className="text-sm text-base-content/60 dark:text-base-content/50 font-medium">kcal</div>
         </div>
 
-        <div className="bg-gradient-to-br from-[#4F8EF7]/30 to-[#238BE6]/20 dark:from-[#4F8EF7]/20 dark:to-[#238BE6]/10 rounded-xl p-4 text-center border-2 border-[#4F8EF7]/40 dark:border-[#4F8EF7]/30 transition-all duration-300 hover:scale-105">
-          <div className="text-sm text-[#4F8EF7] dark:text-[#4F8EF7]/90 mb-1 font-bold uppercase tracking-wider">
+        <div className="bg-gradient-to-br from-[#f59e0b]/30 to-[#f59e0b]/20 dark:from-[#f59e0b]/20 dark:to-[#f59e0b]/10 rounded-xl p-4 text-center border-2 border-[#f59e0b]/40 dark:border-[#f59e0b]/30 transition-all duration-300 hover:scale-105">
+          <div className="text-sm text-[#f59e0b] dark:text-[#f59e0b]/90 mb-1 font-bold uppercase tracking-wider">
             {t("tools.calorie-calculator.results.target")}
           </div>
-          <div className="text-3xl font-black text-[#4F8EF7] dark:text-[#4F8EF7]/90">{results.targetCalories.toLocaleString()}</div>
-          <div className="text-sm text-[#4F8EF7] dark:text-[#4F8EF7]/90 font-bold">kcal</div>
+          <div className="text-3xl font-black text-[#f59e0b] dark:text-[#f59e0b]/90">{results.targetCalories.toLocaleString()}</div>
+          <div className="text-sm text-[#f59e0b] dark:text-[#f59e0b]/90 font-bold">kcal</div>
         </div>
       </div>
 
@@ -121,10 +121,10 @@ export function ResultsDisplay({ results }: ResultsDisplayProps) {
             </div>
           </div>
 
-          <div className="group bg-base-100/70 dark:bg-base-100/30 backdrop-blur-sm rounded-xl p-3 sm:p-4 border border-base-content/10 transition-all duration-300 hover:scale-105 hover:border-blue-500/30 active:scale-[0.98] relative">
+          <div className="group bg-base-100/70 dark:bg-base-100/30 backdrop-blur-sm rounded-xl p-3 sm:p-4 border border-base-content/10 transition-all duration-300 hover:scale-105 hover:border-amber-500/30 active:scale-[0.98] relative">
             <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500/20 to-blue-600/10 dark:from-blue-500/15 dark:to-blue-600/5">
-                <DropletIcon className="w-5 h-5 text-blue-500 dark:text-blue-400" />
+              <div className="p-2 rounded-lg bg-gradient-to-br from-amber-500/20 to-amber-600/10 dark:from-amber-500/15 dark:to-amber-600/5">
+                <DropletIcon className="w-5 h-5 text-amber-500 dark:text-amber-400" />
               </div>
               <div className="text-sm text-base-content/70 dark:text-base-content/60 font-medium">
                 {t("tools.calorie-calculator.results.fat")}
@@ -133,14 +133,14 @@ export function ResultsDisplay({ results }: ResultsDisplayProps) {
             <div className="text-xl font-bold text-base-content dark:text-base-content/90">{results.fatGrams}g</div>
             <div className="text-xs text-base-content/60 dark:text-base-content/50 mt-1">{results.fatGrams * 9} kcal</div>
             <div className="absolute -top-1 -right-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
-              <div className="bg-blue-500 text-white text-xs px-2 py-1 rounded-lg font-medium">30%</div>
+              <div className="bg-amber-500 text-white text-xs px-2 py-1 rounded-lg font-medium">30%</div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Info Message */}
-      <div className="mt-6 p-4 bg-gradient-to-r from-[#4F8EF7]/5 to-[#238BE6]/5 dark:from-[#4F8EF7]/10 dark:to-[#238BE6]/10 rounded-xl border border-[#4F8EF7]/20 dark:border-[#4F8EF7]/30">
+      <div className="mt-6 p-4 bg-gradient-to-r from-[#f59e0b]/5 to-[#f59e0b]/5 dark:from-[#f59e0b]/10 dark:to-[#f59e0b]/10 rounded-xl border border-[#f59e0b]/20 dark:border-[#f59e0b]/30">
         <p className="text-sm text-base-content/70 dark:text-base-content/60 text-center">
           {t("tools.calorie-calculator.results.disclaimer")}
         </p>

@@ -1,6 +1,6 @@
-# Self-Hosting Workout-Cool
+# Self-Hosting SahaFit
 
-Deploy **Workout-Cool** on your own server using Docker. This guide provides two deployment options with step-by-step instructions.
+Deploy **SahaFit** on your own server using Docker. This guide provides two deployment options with step-by-step instructions.
 
 ---
 
@@ -33,11 +33,11 @@ Before you begin, ensure your server meets these requirements:
 
 ## 🚀 Quick Start
 
-**Prefer watching?** Watch our [3-minute video guide on self-hosting Workout.Cool](https://www.youtube.com/watch?v=HQecjb0CfAo):
+**Prefer watching?** Watch our [3-minute video guide on self-hosting SahaFit](https://www.youtube.com/watch?v=HQecjb0CfAo):
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=HQecjb0CfAo">
-    <img src="https://img.youtube.com/vi/HQecjb0CfAo/maxresdefault.jpg" alt="Self-Host Workout.Cool in 3 Minutes Video Guide" style="max-width: 400px;">
+    <img src="https://img.youtube.com/vi/HQecjb0CfAo/maxresdefault.jpg" alt="Self-Host SahaFit in 3 Minutes Video Guide" style="max-width: 400px;">
   </a>
 </p>
 
@@ -56,8 +56,8 @@ ssh your-user@your-server-ip
 ```bash
 mkdir -p ~/apps
 cd ~/apps
-git clone https://github.com/Snouzy/workout-cool.git
-cd workout-cool
+git clone <your-repository-url> sahafit
+cd sahafit
 ```
 
 #### 3. Configure Environment Variables
@@ -98,11 +98,11 @@ This option automatically sets up both the application and PostgreSQL database.
 # Database Configuration (Docker Compose)
 POSTGRES_USER=my-user
 POSTGRES_PASSWORD=my-password
-POSTGRES_DB=workout-cool
+POSTGRES_DB=sahafit
 DB_HOST=postgres
 DB_PORT=5432
 
-DATABASE_URL=postgresql://username:password@postgres:5432/workout-cool
+DATABASE_URL=postgresql://username:password@postgres:5432/sahafit
 ```
 
 **Deploy:**
@@ -125,14 +125,14 @@ Use this option if you have an existing PostgreSQL database.
 
 ```bash
 # Database Configuration (External Database)
-DATABASE_URL=postgresql://username:password@your-db-host:5432/workout-cool
+DATABASE_URL=postgresql://username:password@your-db-host:5432/sahafit
 ```
 
 **Deploy:**
 
 ```bash
-docker build -t workout-cool .
-docker run -d --name workout-cool -p 3000:3000 --env-file .env workout-cool
+docker build -t sahafit .
+docker run -d --name sahafit -p 3000:3000 --env-file .env sahafit
 ```
 
 **Access:**
@@ -196,7 +196,7 @@ Use this if you're more familiar with Nginx.
 2. **Create Nginx config:**
 
     ```bash
-    sudo nano /etc/nginx/sites-available/workout-cool
+    sudo nano /etc/nginx/sites-available/sahafit
     ```
 
     Add:
@@ -216,7 +216,7 @@ Use this if you're more familiar with Nginx.
     ```
 3.  **Enable and reload:**
     ```bash
-    sudo ln -s /etc/nginx/sites-available/workout-cool /etc/nginx/sites-enabled/
+    sudo ln -s /etc/nginx/sites-available/sahafit /etc/nginx/sites-enabled/
     sudo nginx -t && sudo systemctl reload nginx
     ```
 4. **Get an HTTPS certificate:**
@@ -257,18 +257,18 @@ docker compose up -d --build
 
 ```bash
 # Start/Stop container
-docker start workout-cool
-docker stop workout-cool
+docker start sahafit
+docker stop sahafit
 
 # View logs
-docker logs -f workout-cool
+docker logs -f sahafit
 
 # Update application
 git pull
-docker build -t workout-cool .
-docker stop workout-cool
-docker rm workout-cool
-docker run -d --name workout-cool -p 3000:3000 --env-file .env workout-cool
+docker build -t sahafit .
+docker stop sahafit
+docker rm sahafit
+docker run -d --name sahafit -p 3000:3000 --env-file .env sahafit
 ```
 
 ---
@@ -280,16 +280,16 @@ docker run -d --name workout-cool -p 3000:3000 --env-file .env workout-cool
 #### Application Won't Start
 ```bash
 # Check logs
-docker compose logs workout_cool  # or docker logs workout-cool
+docker compose logs sahafit  # or docker logs sahafit
 
 # Verify environment variables using docker compose
-docker compose exec workout_cool env | grep DATABASE_URL  # or docker exec workout-cool env | grep DATABASE_URL
+docker compose exec sahafit env | grep DATABASE_URL  # or docker exec sahafit env | grep DATABASE_URL
 ```
 
 #### Database Connection Issues
 ```bash
 # Test database connectivity (Docker Compose)
-docker compose exec postgres psql -U postgres -d workout_cool -c "SELECT 1;"
+docker compose exec postgres psql -U postgres -d sahafit -c "SELECT 1;"
 
 # Check database status
 docker compose ps postgres
@@ -312,8 +312,7 @@ If you encounter issues:
 1. **Check the logs**: Use `docker compose logs` or `docker logs`
 2. **Verify configuration**: Ensure all environment variables are set correctly
 3. **Database connectivity**: Test database connection manually
-4. **Search existing issues** or create a new one on [GitHub](https://github.com/Snouzy/workout-cool/issues)
-5. **Join our [Discord community](https://discord.gg/NtrsUBuHUB)** for support
+4. **Contact us** at hello@sahafit.com
 
 ---
 
@@ -326,9 +325,8 @@ If you encounter issues:
 - [Next.js Deployment Guide](https://nextjs.org/docs/deployment)
 - [Caddy Documentation](https://caddyserver.com/docs/install)
 
-### Community & Support
-- **GitHub**: [Repository](https://github.com/Snouzy/workout-cool) | [Issues](https://github.com/Snouzy/workout-cool/issues)
-- **Discord**: [Join our community](https://discord.gg/NtrsUBuHUB)
+### Support
+- **Email**: hello@sahafit.com
 
 ---
 

@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { Check } from "lucide-react";
-import { useI18n, useCurrentLocale } from "locales/client";
+import { useI18n } from "locales/client";
 import { ExerciseAttributeValueEnum } from "@prisma/client";
 
 import { EQUIPMENT_CONFIG } from "../model/equipment-config";
@@ -122,7 +122,6 @@ function EquipmentCard({ equipment, isSelected, onToggle }: EquipmentCardProps) 
 }
 
 export function EquipmentSelection({ onToggleEquipment, selectedEquipment }: EquipmentSelectionProps) {
-  const locale = useCurrentLocale();
 
   return (
     <div className="space-y-6">
@@ -145,16 +144,6 @@ export function EquipmentSelection({ onToggleEquipment, selectedEquipment }: Equ
         ))}
       </div>
 
-      {/* {locale === "fr" ? (
-        <NutripureAffiliateBanner />
-      ) : (
-        (env.NEXT_PUBLIC_EQUIPMENT_SELECTION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_EQUIPMENT_SELECTION_PLACEMENT_ID) && (
-          <HorizontalBottomBanner
-            adSlot={env.NEXT_PUBLIC_EQUIPMENT_SELECTION_BANNER_AD_SLOT}
-            ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_EQUIPMENT_SELECTION_PLACEMENT_ID}
-          />
-        )
-      )} */}
       {/* <ActionBar onClearEquipment={onClearEquipment} selectedCount={selectedEquipment.length} /> */}
     </div>
   );

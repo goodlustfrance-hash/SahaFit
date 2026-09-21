@@ -22,7 +22,7 @@
       "@/*": [
         "./src/*"
       ],
-      "@/workoutcool/*": [
+      "@/sahafit/*": [
         "./src/*"
       ],
       "@emails/*": [

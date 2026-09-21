@@ -6,8 +6,6 @@ import { getI18n } from "locales/server";
 import { getPublicPrograms } from "../actions/get-public-programs.action";
 import { ProgramCard } from "./program-card";
 
-import { env } from "@/env";
-import { HorizontalBottomBanner, HorizontalTopBanner } from "@/components/ads";
 
 
 interface ProgramsPageProps {
@@ -24,11 +22,11 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
         <div className="flex flex-col items-center justify-center flex-1 p-6">
           <div className="mb-6">
             <Image
-              alt="Mascotte WorkoutCool triste"
+              alt="Mascotte SahaFit triste"
               className="object-contain w-20 h-20"
               height={80}
               priority
-              src="/images/emojis/WorkoutCoolCry.png"
+              src="/images/emojis/SahaFitCry.png"
               width={80}
             />
           </div>
@@ -44,14 +42,8 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
   return (
     <main className="flex flex-col bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
       {/* Hero Section - Style Apple moderne */}
-      {(env.NEXT_PUBLIC_TOP_PROGRAMS_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_TOP_PROGRAMS_PLACEMENT_ID) && (
-        <HorizontalTopBanner
-          adSlot={env.NEXT_PUBLIC_TOP_PROGRAMS_BANNER_AD_SLOT}
-          ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_TOP_PROGRAMS_PLACEMENT_ID}
-        />
-      )}
       <header className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#4F8EF7] via-[#4F8EF7] to-[#25CB78]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#f59e0b] via-[#f59e0b] to-[#fbbf24]" />
         <div className="absolute inset-0 opacity-30">
           <div
             className="w-full h-full"
@@ -78,11 +70,11 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
             <div className="relative ml-4">
               <div className="w-16 h-16 sm:w-20 sm:h-20 relative">
                 <Image
-                  alt="Mascotte WorkoutCool"
+                  alt="Mascotte SahaFit"
                   className="object-contain w-full h-full"
                   height={80}
                   priority
-                  src="/images/emojis/WorkoutCoolBiceps.png"
+                  src="/images/emojis/SahaFitBiceps.png"
                   width={80}
                 />
                 <div className="absolute -top-2 -right-2 bg-yellow-400 rounded-full p-1.5 shadow-lg">
@@ -122,23 +114,17 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
               <div className="bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl p-3 sm:p-8 text-center relative">
                 <div className="absolute -top-2 -right-2 sm:top-4 sm:right-4">
                   <Image
-                    alt="Mascotte WorkoutCool excitée"
+                    alt="Mascotte SahaFit excitée"
                     className="object-contain w-10 h-10 sm:w-12 sm:h-12 opacity-60"
                     height={48}
-                    src="/images/emojis/WorkoutCoolWooow.png"
+                    src="/images/emojis/SahaFitWooow.png"
                     width={48}
                   />
                 </div>
 
-                {(env.NEXT_PUBLIC_BOTTOM_PROGRAMS_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_PROGRAMS_PLACEMENT_ID) && (
-                  <HorizontalBottomBanner
-                    adSlot={env.NEXT_PUBLIC_BOTTOM_PROGRAMS_BANNER_AD_SLOT}
-                    ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_PROGRAMS_PLACEMENT_ID}
-                  />
-                )}
 
                 <div className="flex items-center justify-center gap-3 mb-4">
-                  <TrendingUp className="text-[#4F8EF7] w-6 h-6" />
+                  <TrendingUp className="text-[#f59e0b] w-6 h-6" />
                   <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200">{t("programs.more_programs_coming_title")}</h3>
                 </div>
 
@@ -147,10 +133,10 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center gap-3">
-                  <span className="bg-[#4F8EF7]/10 text-[#4F8EF7] px-4 py-2 rounded-full font-medium border border-[#4F8EF7]/20 transition-all duration-200 hover:bg-[#4F8EF7]/20">
+                  <span className="bg-[#f59e0b]/10 text-[#f59e0b] px-4 py-2 rounded-full font-medium border border-[#f59e0b]/20 transition-all duration-200 hover:bg-[#f59e0b]/20">
                     {t("programs.coming_strength")}
                   </span>
-                  <span className="bg-[#25CB78]/10 text-[#25CB78] px-4 py-2 rounded-full font-medium border border-[#25CB78]/20 transition-all duration-200 hover:bg-[#25CB78]/20">
+                  <span className="bg-[#f59e0b]/10 text-[#f59e0b] px-4 py-2 rounded-full font-medium border border-[#f59e0b]/20 transition-all duration-200 hover:bg-[#f59e0b]/20">
                     {t("programs.coming_cardio")}
                   </span>
                   <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 px-4 py-2 rounded-full font-medium border border-purple-200 dark:border-purple-800 transition-all duration-200 hover:bg-purple-200 dark:hover:bg-purple-900/50">

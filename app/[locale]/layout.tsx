@@ -19,7 +19,6 @@ import { Version } from "@/components/version";
 import { TailwindIndicator } from "@/components/utils/TailwindIndicator";
 import { NextTopLoader } from "@/components/ui/next-top-loader";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
-import { VerticalLeftBanner, VerticalRightBanner, AdBlockerForPremium } from "@/components/ads";
 
 import "@/shared/styles/globals.css";
 
@@ -148,8 +147,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     },
     twitter: {
       card: "summary_large_image",
-      site: SiteConfig.seo.twitterHandle,
-      creator: SiteConfig.seo.twitterHandle,
       title: localizedData.title,
       description: localizedData.description,
       images: [
@@ -162,15 +159,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       ],
     },
     alternates: {
-      canonical: "https://www.workout.cool",
+      canonical: "https://www.sahafit.com",
       languages: {
-        "fr-FR": "https://www.workout.cool/fr",
-        "en-US": "https://www.workout.cool/en",
-        "es-ES": "https://www.workout.cool/es",
-        "pt-PT": "https://www.workout.cool/pt",
-        "ru-RU": "https://www.workout.cool/ru",
-        "zh-CN": "https://www.workout.cool/zh-CN",
-        "x-default": "https://www.workout.cool",
+        "fr-FR": "https://www.sahafit.com/fr",
+        "en-US": "https://www.sahafit.com/en",
+        "es-ES": "https://www.sahafit.com/es",
+        "pt-PT": "https://www.sahafit.com/pt",
+        "ru-RU": "https://www.sahafit.com/ru",
+        "zh-CN": "https://www.sahafit.com/zh-CN",
+        "x-default": "https://www.sahafit.com",
       },
     },
     authors: [{ name: SiteConfig.company.name, url: getServerUrl() }],
@@ -196,7 +193,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       shortcut: "/images/favicon.ico",
     },
     other: {
-      "msapplication-TileColor": "#FF5722",
+      "msapplication-TileColor": "#f59e0b",
       "msapplication-TileImage": "/android-chrome-192x192.png",
     },
   };
@@ -246,50 +243,12 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
         <head>
           <meta charSet="UTF-8" />
           <meta content="width=device-width, initial-scale=1, maximum-scale=1 viewport-fit=cover" name="viewport" />
-          {/* {env.NEXT_PUBLIC_AD_PROVIDER !== "custom" && ( */}
-          <>
-            <meta content={env.NEXT_PUBLIC_AD_CLIENT} name="google-adsense-account" />
-
-            <script
-              async
-              crossOrigin="anonymous"
-              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${env.NEXT_PUBLIC_AD_CLIENT}`}
-            />
-
-            {/* Ezoic Privacy Scripts */}
-            <script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js" />
-            <script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js" />
-
-            {/* Ezoic Header Script */}
-            <script async src="//www.ezojs.com/ezoic/sa.min.js" />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `
-                    window.ezstandalone = window.ezstandalone || {};
-                    ezstandalone.cmd = ezstandalone.cmd || [];
-                    ezstandalone.cmd.push(function() {
-                      ezstandalone.enable();
-                      ezstandalone.initRewardedAds({
-                        anchor: true,
-                        interstitial: true,
-                        video: true,
-                        sideRails: true
-                      });
-                    });
-                    window.ezRewardedAds = window.ezRewardedAds || {};
-                    window.ezRewardedAds.cmd = window.ezRewardedAds.cmd || [];
-                  `,
-              }}
-            />
-          </>
-          {/* )} */}
-
           {/* PWA Meta Tags */}
           <meta content="yes" name="apple-mobile-web-app-capable" />
           <meta content="default" name="apple-mobile-web-app-status-bar-style" />
-          <meta content="Workout Cool" name="apple-mobile-web-app-title" />
+          <meta content="SahaFit" name="apple-mobile-web-app-title" />
           <meta content="yes" name="mobile-web-app-capable" />
-          <meta content="#FF5722" name="msapplication-TileColor" />
+          <meta content="#f59e0b" name="msapplication-TileColor" />
           <meta content="/android-chrome-192x192.png" name="msapplication-TileImage" />
 
           {/* PWA Manifest */}
@@ -298,16 +257,16 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
           <link as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="preload" />
 
           {/* Alternate hreflang for i18n */}
-          <link href="https://www.workout.cool/fr" hrefLang="fr" rel="alternate" />
-          <link href="https://www.workout.cool/en" hrefLang="en" rel="alternate" />
-          <link href="https://www.workout.cool/es" hrefLang="es" rel="alternate" />
-          <link href="https://www.workout.cool/pt" hrefLang="pt" rel="alternate" />
-          <link href="https://www.workout.cool/ru" hrefLang="ru" rel="alternate" />
-          <link href="https://www.workout.cool/zh-CN" hrefLang="zh-CN" rel="alternate" />
-          <link href="https://www.workout.cool" hrefLang="x-default" rel="alternate" />
+          <link href="https://www.sahafit.com/fr" hrefLang="fr" rel="alternate" />
+          <link href="https://www.sahafit.com/en" hrefLang="en" rel="alternate" />
+          <link href="https://www.sahafit.com/es" hrefLang="es" rel="alternate" />
+          <link href="https://www.sahafit.com/pt" hrefLang="pt" rel="alternate" />
+          <link href="https://www.sahafit.com/ru" hrefLang="ru" rel="alternate" />
+          <link href="https://www.sahafit.com/zh-CN" hrefLang="zh-CN" rel="alternate" />
+          <link href="https://www.sahafit.com" hrefLang="x-default" rel="alternate" />
 
           {/* Theme color for PWA */}
-          <meta content="#FF5722" name="theme-color" />
+          <meta content="#f59e0b" name="theme-color" />
 
           {/* Impact site verification */}
           {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
@@ -353,15 +312,11 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
             <FavoriteExercisesSynchronizer />
             <WorkoutSessionsSynchronizer />
             <ThemeSynchronizer />
-            {/* <AdSenseAutoAds /> */}
-            <AdBlockerForPremium />
-            <NextTopLoader color="#FF5722" delay={100} showSpinner={false} />
+            <NextTopLoader color="#f59e0b" delay={100} showSpinner={false} />
 
             <div className="flex items-center justify-center min-h-screen w-full max-sm:min-h-full">
               <div className="flex items-start gap-2 w-full max-sm:gap-0 justify-center">
-                <VerticalLeftBanner />
                 <div className="min-w-0 sm:min-w-auto w-full sm:w-auto">{children}</div>
-                <VerticalRightBanner />
               </div>
             </div>
             <Version />

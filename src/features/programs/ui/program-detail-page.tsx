@@ -11,12 +11,10 @@ import {
   Calendar,
   Timer,
   Dumbbell,
-  Lock,
   Trophy,
   Users,
   Zap,
   CheckCircle2,
-  Unlock,
   ArrowRight,
 } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
@@ -24,7 +22,6 @@ import { useCurrentLocale, useI18n } from "locales/client";
 import { getProgramProgress } from "../actions/get-program-progress.action";
 import { ProgramDetail } from "../actions/get-program-by-slug.action";
 
-import { useIsPremium } from "@/shared/lib/premium/use-premium";
 import { getSlugForLocale } from "@/shared/lib/locale-slug";
 import { ATTRIBUTE_VALUE_TRANSLATION_KEYS, getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
 import { WelcomeModal } from "@/features/programs/ui/welcome-modal";
@@ -38,9 +35,7 @@ import {
   getWeekDescription,
   getWeekTitle,
 } from "@/features/programs/lib/translations-mapper";
-import { env } from "@/env";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
-import { HorizontalBottomBanner, HorizontalTopBanner } from "@/components/ads";
 
 
 interface ProgramDetailPageProps {
@@ -60,7 +55,6 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
   const searchParams = useSearchParams();
   const router = useRouter();
   const currentLocale = useCurrentLocale();
-  const isPremium = useIsPremium();
   const programTitle = getProgramTitle(program, currentLocale);
   const programDescription = getProgramDescription(program, currentLocale);
   const currentWeekFull = program.weeks.find((w) => w.weekNumber === selectedWeek);
@@ -179,24 +173,18 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
     <div className="flex-1 flex flex-col overflow-hidden relative">
       <div className="flex-1 overflow-y-auto overflow-x-hidden pb-20">
         <Breadcrumbs items={breadcrumbItems} />
-        {(env.NEXT_PUBLIC_TOP_PROGRAM_DETAILS_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_TOP_PROGRAM_DETAILS_PLACEMENT_ID) && (
-          <HorizontalTopBanner
-            adSlot={env.NEXT_PUBLIC_TOP_PROGRAM_DETAILS_BANNER_AD_SLOT}
-            ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_TOP_PROGRAM_DETAILS_PLACEMENT_ID}
-          />
-        )}
         {/* Hero Image Section with Gamification */}
-        <div className="relative h-40 sm:h-64 bg-gradient-to-br from-[#4F8EF7] to-[#25CB78]">
+        <div className="relative h-40 sm:h-64 bg-gradient-to-br from-[#f59e0b] to-[#fbbf24]">
           <Image alt={programTitle} className="absolute inset-0 object-cover opacity-30" fill src={program.image} />
           <div className="absolute inset-0 bg-black/20"></div>
 
           {/* Mascot Emoji */}
           <div className="absolute top-4 right-4 w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full border-2 border-white/30 flex items-center justify-center">
             <Image
-              alt="Mascotte WorkoutCool"
+              alt="Mascotte SahaFit"
               className="w-12 h-12 object-contain"
               height={48}
-              src="/images/emojis/WorkoutCoolSwag.png"
+              src="/images/emojis/SahaFitSwag.png"
               width={48}
             />
           </div>
@@ -204,16 +192,15 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
           <div className="relative h-full flex items-end p-6">
             <div className="text-white flex-1">
               <div className="flex items-center gap-2 mb-3">
-                <span className="bg-[#4F8EF7] text-white px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                <span className="bg-[#f59e0b] text-white px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
                   <Zap size={12} />
                   {t(`levels.${program.level}` as keyof typeof t)}
                 </span>
-                <span className="bg-[#25CB78] text-white px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                <span className="bg-[#f59e0b] text-white px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
                   <Users size={12} />
                   {program.participantCount}+
                 </span>
                 {/* TODO: i18n category */}
-                {/* {program.isPremium && <span className="bg-yellow-500 text-white px-3 py-1 rounded-full text-xs font-medium">Premium</span>} */}
               </div>
               <h1 className="text-3xl font-bold mb-2">{programTitle}</h1>
               {/* TODO: i18n category */}
@@ -249,34 +236,9 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                 {/* User Progress - Only show if authenticated */}
                 {isAuthenticated && <ProgramProgress programId={program.id} />}
 
-                {/* Early Access Teaser Section - Only show if not premium */}
-                {!isPremium && (
-                  <div className="relative bg-gradient-to-r from-blue-50 to-green-50 dark:from-blue-900/20 dark:to-green-900/20 border-2 border-dashed border-blue-200 dark:border-blue-700 rounded-xl p-6 overflow-hidden">
-                    {/* Subtle animation background */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#4F8EF7]/5 to-[#25CB78]/5 animate-pulse"></div>
-
-                    <div className="relative z-10">
-                      <div className="flex items-start gap-4">
-                        <div className="flex-shrink-0">
-                          <div className="w-12 h-12 bg-gradient-to-r from-[#4F8EF7] to-[#25CB78] rounded-full flex items-center justify-center">
-                            <Trophy className="text-white" size={24} />
-                          </div>
-                        </div>
-
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">{t("programs.important_info")}</h3>
-                          </div>
-
-                          <p className="text-sm text-gray-600 dark:text-gray-400  italic">💡 {t("programs.donation_teaser")}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
 
                 {/* Gamified Community Stats */}
-                <div className="bg-gradient-to-r from-[#4F8EF7]/10 to-[#25CB78]/10 border-2 border-[#4F8EF7]/20 rounded-xl p-4">
+                <div className="bg-gradient-to-r from-[#f59e0b]/10 to-[#fbbf24]/10 border-2 border-[#f59e0b]/20 rounded-xl p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="flex -space-x-2">
@@ -284,13 +246,13 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                           alt="Communauté"
                           className="w-10 h-10 object-contain"
                           height={40}
-                          src="/images/emojis/WorkoutCoolHappy.png"
+                          src="/images/emojis/SahaFitHappy.png"
                           width={40}
                         />
                       </div>
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-sm font-bold text-[#4F8EF7]">{t("programs.community")}</span>
+                          <span className="text-sm font-bold text-[#f59e0b]">{t("programs.community")}</span>
                         </div>
                         <span className="text-sm text-gray-600 dark:text-gray-400">
                           +{program.participantCount} {t("programs.community_count")}
@@ -305,48 +267,48 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                   </div>
                 </div>
 
-                <div className="bg-white dark:bg-gray-800 border-2 border-[#25CB78]/20 rounded-xl p-4">
+                <div className="bg-white dark:bg-gray-800 border-2 border-[#f59e0b]/20 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-4">
-                    <h3 className="font-bold text-lg text-[#4F8EF7]">{t("programs.characteristics")}</h3>
+                    <h3 className="font-bold text-lg text-[#f59e0b]">{t("programs.characteristics")}</h3>
                   </div>
 
                   {/* Compact Layout - Mobile: List, Desktop: 2 columns */}
                   <div className="space-y-4 md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-4 md:space-y-0">
                     <div className="flex items-center gap-4">
-                      <BarChart3 className="text-[#4F8EF7] flex-shrink-0" size={20} />
+                      <BarChart3 className="text-[#f59e0b] flex-shrink-0" size={20} />
                       <span className="text-base font-medium text-gray-900 dark:text-white">
                         {t(`levels.${program.level}` as keyof typeof t)}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-4">
-                      <Target className="text-[#25CB78] flex-shrink-0" size={20} />
+                      <Target className="text-[#f59e0b] flex-shrink-0" size={20} />
                       <span className="text-base font-medium text-gray-900 dark:text-white">{getAttributeValueLabel(program.type, t)}</span>
                     </div>
 
                     <div className="flex items-center gap-4">
-                      <Clock className="text-[#4F8EF7] flex-shrink-0" size={20} />
+                      <Clock className="text-[#f59e0b] flex-shrink-0" size={20} />
                       <span className="text-base font-medium text-gray-900 dark:text-white">
                         {program.durationWeeks} {t("programs.weeks")}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-4">
-                      <Calendar className="text-[#25CB78] flex-shrink-0" size={20} />
+                      <Calendar className="text-[#f59e0b] flex-shrink-0" size={20} />
                       <span className="text-base font-medium text-gray-900 dark:text-white">
                         {program.sessionsPerWeek} {t("programs.sessions_per_week")}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-4">
-                      <Timer className="text-[#4F8EF7] flex-shrink-0" size={20} />
+                      <Timer className="text-[#f59e0b] flex-shrink-0" size={20} />
                       <span className="text-base font-medium text-gray-900 dark:text-white">
                         ~{program.sessionDurationMin} {t("programs.session_duration")}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-4">
-                      <Dumbbell className="text-[#25CB78] flex-shrink-0" size={20} />
+                      <Dumbbell className="text-[#f59e0b] flex-shrink-0" size={20} />
                       <span className="text-base font-medium text-gray-900 dark:text-white">
                         {program.equipment.map((equipment, index) => {
                           const isFirst = index === 0;
@@ -366,21 +328,21 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
 
                 {/* Gamified Coaches Section */}
                 {program.coaches.length > 0 && (
-                  <div className="bg-gradient-to-r from-[#25CB78]/10 to-[#4F8EF7]/10 border-2 border-[#25CB78]/20 rounded-xl p-5">
+                  <div className="bg-gradient-to-r from-[#fbbf24]/10 to-[#f59e0b]/10 border-2 border-[#f59e0b]/20 rounded-xl p-5">
                     <div className="flex items-center gap-2 mb-4">
-                      <h3 className="text-lg font-bold text-[#25CB78]">{t("programs.your_coach", { count: program.coaches.length })}</h3>
-                      <div className="bg-[#25CB78] text-white px-2 py-1 rounded-full text-xs font-bold">{program.coaches.length}</div>
+                      <h3 className="text-lg font-bold text-[#f59e0b]">{t("programs.your_coach", { count: program.coaches.length })}</h3>
+                      <div className="bg-[#f59e0b] text-white px-2 py-1 rounded-full text-xs font-bold">{program.coaches.length}</div>
                     </div>
                     <div className="flex gap-6 overflow-x-auto pb-2">
                       {program.coaches.map((coach) => (
                         <div
-                          className="flex flex-col items-center gap-3 flex-shrink-0 p-3 bg-white dark:bg-gray-800 rounded-xl border-2 border-[#25CB78]/20 hover:border-[#25CB78] transition-all duration-200 ease-in-out"
+                          className="flex flex-col items-center gap-3 flex-shrink-0 p-3 bg-white dark:bg-gray-800 rounded-xl border-2 border-[#f59e0b]/20 hover:border-[#f59e0b] transition-all duration-200 ease-in-out"
                           key={coach.id}
                         >
                           <div className="relative">
                             <Image
                               alt={coach.name}
-                              className="w-24 h-24 rounded-full border-3 border-[#25CB78] object-cover"
+                              className="w-24 h-24 rounded-full border-3 border-[#f59e0b] object-cover"
                               height={96}
                               src={coach.image}
                               width={96}
@@ -390,7 +352,7 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                                 alt="Coachs"
                                 className="w-6 h-6 object-contain"
                                 height={24}
-                                src="/images/emojis/WorkoutCoolLove.png"
+                                src="/images/emojis/SahaFitLove.png"
                                 width={24}
                               />
                             </div>
@@ -437,8 +399,8 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                       return (
                         <div className="bg-white dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-8 text-center">
                           <div className="flex flex-col items-center gap-3">
-                            <div className="w-16 h-16 bg-gradient-to-r from-[#4F8EF7]/20 to-[#25CB78]/20 rounded-full flex items-center justify-center">
-                              <Timer className="text-[#4F8EF7]" size={32} />
+                            <div className="w-16 h-16 bg-gradient-to-r from-[#f59e0b]/20 to-[#fbbf24]/20 rounded-full flex items-center justify-center">
+                              <Timer className="text-[#f59e0b]" size={32} />
                             </div>
                             <h4 className="font-bold text-gray-900 dark:text-white text-lg">{t("programs.sessions_coming_soon")}</h4>
                             <p className="text-sm text-gray-600 dark:text-gray-400 max-w-md">{t("programs.sessions_in_creation")}</p>
@@ -457,10 +419,8 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                         <div
                           className={`bg-white dark:bg-gray-800 rounded-xl p-4 border-2 cursor-pointer transition-all duration-200 ease-in-out flex items-center gap-4 ${
                             isCompleted
-                              ? "border-[#25CB78] bg-[#25CB78]/5"
-                              : session.isPremium
-                                ? "border-yellow-200 dark:border-yellow-800 bg-yellow-50/50 dark:bg-yellow-900/10 hover:border-yellow-300 hover:scale-[1.02]"
-                                : "border-[#25CB78]/20 hover:border-[#25CB78] hover:scale-[1.02]"
+                              ? "border-[#f59e0b] bg-[#f59e0b]/5"
+                              : "border-[#f59e0b]/20 hover:border-[#f59e0b] hover:scale-[1.02]"
                           }`}
                           key={session.id}
                           onClick={() => {
@@ -472,22 +432,12 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                             <div
                               className={`w-8 sm:w-12 h-8 sm:h-12 rounded-xl flex items-center justify-center flex-shrink-0 font-bold text-white ${
                                 isCompleted
-                                  ? "bg-[#25CB78]"
-                                  : session.isPremium
-                                    ? isPremium
-                                      ? "bg-[#4F8EF7]"
-                                      : "bg-yellow-500"
-                                    : "bg-[#25CB78]"
+                                  ? "bg-[#f59e0b]"
+                                  : "bg-[#f59e0b]"
                               }`}
                             >
                               {isCompleted ? (
                                 <CheckCircle2 size={18} />
-                              ) : session.isPremium ? (
-                                isPremium ? (
-                                  <Unlock size={18} />
-                                ) : (
-                                  <Lock size={18} />
-                                )
                               ) : (
                                 <span className="text-lg">{session.sessionNumber}</span>
                               )}
@@ -497,21 +447,16 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                           {/* Session Info */}
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1">
-                              <h4 className={`font-bold ${isCompleted ? "text-[#25CB78]" : "text-gray-900 dark:text-white"}`}>
+                              <h4 className={`font-bold ${isCompleted ? "text-[#f59e0b]" : "text-gray-900 dark:text-white"}`}>
                                 {sessionName}
                               </h4>
                               {isCompleted && (
-                                <div className="bg-[#25CB78] text-white px-2 py-1 rounded-full text-xs font-bold">
+                                <div className="bg-[#f59e0b] text-white px-2 py-1 rounded-full text-xs font-bold">
                                   {t("programs.completed")}
                                 </div>
                               )}
-                              {!isCompleted && !session.isPremium && (
-                                <div className="bg-[#25CB78] text-white px-2 py-1 rounded-full text-xs font-bold">{t("programs.free")}</div>
-                              )}
-                              {!isCompleted && session.isPremium && (
-                                <div className="bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-bold">
-                                  {t("programs.premium")}
-                                </div>
+                              {!isCompleted && (
+                                <div className="bg-[#f59e0b] text-white px-2 py-1 rounded-full text-xs font-bold">{t("programs.free")}</div>
                               )}
                             </div>
                             {sessionDescription && (
@@ -525,7 +470,7 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                           {/* Status Icon */}
                           <div className="w-10 h-10 flex items-center justify-center">
                             {isCompleted ? (
-                              <CheckCircle2 className="text-[#25CB78]" size={24} />
+                              <CheckCircle2 className="text-[#f59e0b]" size={24} />
                             ) : (
                               <ArrowRight className="text-gray-600 dark:text-gray-400" size={24} />
                             )}
@@ -535,12 +480,6 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                     });
                   })()}
                 </div>
-                {(env.NEXT_PUBLIC_BOTTOM_PROGRAM_DETAILS_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_PROGRAM_DETAILS_PLACEMENT_ID) && (
-                  <HorizontalBottomBanner
-                    adSlot={env.NEXT_PUBLIC_BOTTOM_PROGRAM_DETAILS_BANNER_AD_SLOT}
-                    ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_PROGRAM_DETAILS_PLACEMENT_ID}
-                  />
-                )}
               </div>
             </div>
           )}
@@ -552,11 +491,11 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
         <div className="absolute bottom-2 right-0 left-0 max-w-sm mx-auto px-4 z-[10]">
           <button
             className={
-              "w-full bg-gradient-to-r from-[#4F8EF7] to-[#25CB78] hover:from-[#4F8EF7]/90 hover:to-[#25CB78]/90 text-white px-6 py-4 font-bold border-2 border-white/20 hover:scale-[1.02] transition-all duration-200 ease-in-out z-1 flex items-center justify-center gap-2 shadow-xl rounded-full"
+              "w-full bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] hover:from-[#f59e0b]/90 hover:to-[#fbbf24]/90 text-white px-6 py-4 font-bold border-2 border-white/20 hover:scale-[1.02] transition-all duration-200 ease-in-out z-1 flex items-center justify-center gap-2 shadow-xl rounded-full"
             }
             onClick={handleCTAClick}
           >
-            <Image alt="Rejoindre" className="w-6 h-6 object-contain" height={24} src="/images/emojis/WorkoutCoolSwag.png" width={24} />
+            <Image alt="Rejoindre" className="w-6 h-6 object-contain" height={24} src="/images/emojis/SahaFitSwag.png" width={24} />
             <div className="flex flex-col items-center">
               <span className="text-base">{isAuthenticated && hasJoinedProgram ? t("programs.continue") : t("programs.join_cta")}</span>
             </div>
@@ -567,7 +506,7 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
 
       {/* Program Completed Message */}
       {isProgramCompleted && (
-        <div className="absolute bottom-2 right-0 left-0 max-w-xs mx-auto bg-gradient-to-r from-[#25CB78] to-[#4F8EF7] text-white px-4 py-3 rounded-full font-bold border-2 border-white/20 z-1 flex items-center justify-center gap-2">
+        <div className="absolute bottom-2 right-0 left-0 max-w-xs mx-auto bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] text-white px-4 py-3 rounded-full font-bold border-2 border-white/20 z-1 flex items-center justify-center gap-2">
           <Trophy className="text-white" size={18} />
           {t("programs.program_completed")}
           <CheckCircle2 className="text-white" size={18} />

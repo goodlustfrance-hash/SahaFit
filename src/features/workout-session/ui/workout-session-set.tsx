@@ -168,7 +168,7 @@ export function WorkoutSessionSet({ set, setIndex, onChange, onFinish, onRemove 
           className={`text-white text-xs font-bold px-3 py-1 rounded-full shadow transition-all duration-500 ${
             set.completed
               ? "bg-green-500 dark:bg-green-700 dark:text-green-100"
-              : "bg-blue-500 dark:bg-blue-900 dark:text-blue-300"
+              : "bg-amber-500 dark:bg-amber-900 dark:text-amber-300"
           }`}
         >
           {set.completed ? "✓" : ""} SET {setIndex + 1}

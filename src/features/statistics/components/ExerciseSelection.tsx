@@ -115,7 +115,7 @@ export const ExerciseSelection: React.FC<ExerciseSelectionProps> = ({ open, onOp
           <button
             className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
               selectedMuscle === muscle
-                ? "bg-blue-500 text-white"
+                ? "bg-amber-500 text-white"
                 : "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600"
             }`}
             key={muscle}

@@ -1,0 +1,15 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+export function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  if (!pathname.startsWith('/fr') && !pathname.startsWith('/en')) {
+    return NextResponse.redirect(new URL(`/fr${pathname}`, request.url));
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ['/((?!_next|api|favicon.ico).*)'],
+};

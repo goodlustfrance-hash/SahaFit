@@ -147,8 +147,6 @@ export function generateSEOMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      site: SiteConfig.seo.twitterHandle,
-      creator: SiteConfig.seo.twitterHandle,
       title: fullTitle,
       description: finalDescription,
       images: [

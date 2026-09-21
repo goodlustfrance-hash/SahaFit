@@ -17,10 +17,7 @@ import { useWorkoutSession } from "@/features/workout-session/model/use-workout-
 import { useSyncWorkoutSessions } from "@/features/workout-session/model/use-sync-workout-sessions";
 import { ExerciseVideoModal } from "@/features/workout-builder/ui/exercise-video-modal";
 import { useSyncFavoriteExercises } from "@/features/workout-builder/hooks/use-sync-favorite-exercises";
-import { env } from "@/env";
-import { PremiumUpsellAlert } from "@/components/ui/premium-upsell-alert";
 import { Button } from "@/components/ui/button";
-import { HorizontalBottomBanner } from "@/components/ads";
 
 export function WorkoutSessionSets({
   showCongrats,
@@ -145,7 +142,6 @@ export function WorkoutSessionSets({
   return (
     <div className="w-full max-w-3xl mx-auto pb-8 px-3 sm:px-6">
       <div className="mb-6">
-        <PremiumUpsellAlert />
       </div>
       <ol className="relative border-l-2 ml-2 border-slate-200 dark:border-slate-700">
         {session.exercises.map((ex, idx) => {
@@ -188,7 +184,7 @@ export function WorkoutSessionSets({
                     />
                     <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-200">
                       <Button className="bg-white/80" size="icon" variant="ghost">
-                        <Play className="h-4 w-4 text-blue-600" />
+                        <Play className="h-4 w-4 text-amber-600" />
                       </Button>
                     </div>
                   </div>
@@ -197,14 +193,14 @@ export function WorkoutSessionSets({
                   className={cn(
                     "text-xl leading-[1.3] flex-1",
                     idx === currentExerciseIndex
-                      ? "font-bold text-blue-600"
-                      : "text-slate-700 dark:text-slate-300 transition-colors hover:text-blue-500",
+                      ? "font-bold text-amber-600"
+                      : "text-slate-700 dark:text-slate-300 transition-colors hover:text-amber-500",
                   )}
                 >
                   <span className="text-xl leading-[1.3] flex-1">{exerciseName}</span>
-                  {details?.introduction && (
+                  {(details?.introduction || details?.description) && (
                     <span
-                      className="flex text-xs mt-1 text-slate-500 dark:text-slate-400 underline cursor-pointer hover:text-blue-600"
+                      className="flex text-xs mt-1 text-slate-500 dark:text-slate-400 underline cursor-pointer hover:text-amber-600"
                       onClick={(e) => {
                         e.stopPropagation();
                         setVideoModal({ open: true, exerciseId: ex.id });
@@ -216,7 +212,7 @@ export function WorkoutSessionSets({
                 </div>
               </div>
               {/* Modale vidéo */}
-              {details && details.fullVideoUrl && videoModal.open && videoModal.exerciseId === ex.id && (
+              {details && videoModal.open && videoModal.exerciseId === ex.id && (
                 <ExerciseVideoModal
                   exercise={details}
                   onOpenChange={(open) => setVideoModal({ open, exerciseId: open ? ex.id : undefined })}
@@ -257,7 +253,7 @@ export function WorkoutSessionSets({
                     </Button>
                     <Button
                       aria-label="Exercice suivant"
-                      className="flex-1 flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-xl border border-blue-600 transition-all duration-200 active:scale-95 focus:ring-2 focus:ring-blue-400"
+                      className="flex-1 flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl border border-amber-600 transition-all duration-200 active:scale-95 focus:ring-2 focus:ring-amber-400"
                       onClick={handleNextExercise}
                     >
                       <ArrowRight className="h-5 w-5" />
@@ -283,12 +279,6 @@ export function WorkoutSessionSets({
         </div>
       )}
 
-      {(env.NEXT_PUBLIC_BOTTOM_WORKOUT_SESSION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_WORKOUT_SESSION_PLACEMENT_ID) && (
-        <HorizontalBottomBanner
-          adSlot={env.NEXT_PUBLIC_BOTTOM_WORKOUT_SESSION_BANNER_AD_SLOT}
-          ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_WORKOUT_SESSION_PLACEMENT_ID}
-        />
-      )}
     </div>
   );
 }

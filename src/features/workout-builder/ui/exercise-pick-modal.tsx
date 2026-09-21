@@ -71,7 +71,7 @@ export function ExercisePickModal({ exercise, muscle, isOpen, onClose, onConfirm
           <div className="flex-1">
             <h3 className="font-bold text-lg text-slate-900 dark:text-slate-100">{exerciseName}</h3>
             <div className="flex items-center gap-2 mt-2">
-              <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100" variant="outline">
+              <Badge className="bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100" variant="outline">
                 {t(`workout_builder.muscles.${muscle.toLowerCase()}` as keyof typeof t)}
               </Badge>
               {mechanicsTypeValue && (
@@ -158,7 +158,7 @@ export function ExercisePickModal({ exercise, muscle, isOpen, onClose, onConfirm
             <Button size="small" variant="outline">
               Cancel
             </Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white" onClick={handleConfirm} size="small">
+            <Button className="bg-amber-600 hover:bg-amber-700 text-white" onClick={handleConfirm} size="small">
               ⭐ Confirm Pick
             </Button>
           </form>

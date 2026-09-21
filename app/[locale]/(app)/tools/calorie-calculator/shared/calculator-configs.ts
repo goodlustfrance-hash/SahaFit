@@ -8,8 +8,8 @@ export const calculatorConfigs: Record<string, CalculatorConfig> = {
     name: "Oxford Calculator",
     description: "Uses the Oxford formula for calorie calculation",
     buttonGradient: {
-      from: "#4F8EF7",
-      to: "#238BE6",
+      from: "#f59e0b",
+      to: "#f59e0b",
     },
   },
   "mifflin-st-jeor": {

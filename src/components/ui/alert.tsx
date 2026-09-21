@@ -16,7 +16,7 @@ const alertVariants = cva(
           "border-yellow-500/50 bg-yellow-50/50 text-yellow-700 dark:border-yellow-500/30 dark:bg-yellow-900/30 dark:text-yellow-400 [&>svg]:text-yellow-600 dark:[&>svg]:text-yellow-400",
         success:
           "border-green-500/50 bg-green-50/50 text-green-600 dark:border-green-500/30 dark:bg-green-900/30 dark:text-green-400 [&>svg]:text-green-600 dark:[&>svg]:text-green-400",
-        info: "border-blue-500/50 bg-blue-50/50 text-blue-600 dark:border-blue-500/30 dark:bg-blue-900/30 dark:text-blue-400 [&>svg]:text-blue-600 dark:[&>svg]:text-blue-400",
+        info: "border-amber-500/50 bg-amber-50/50 text-amber-600 dark:border-amber-500/30 dark:bg-amber-900/30 dark:text-amber-400 [&>svg]:text-amber-600 dark:[&>svg]:text-amber-400",
       },
     },
     defaultVariants: {

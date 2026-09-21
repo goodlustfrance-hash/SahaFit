@@ -13,7 +13,6 @@
 
 - **General questions** → use GitHub Discussions
 - **Bug reports or features** → open an Issue
-- **Live chat** → [Join our Discord](https://discord.gg/NtrsUBuHUB)
 
 ---
 
@@ -33,6 +32,6 @@ We credit contributors in:
 - release notes (for impactful work)
 - internal documentation if relevant
 
-Thanks again for contributing to Workout Cool! 💪
+Thanks again for contributing to SahaFit! 💪
 
 Questions? Just open an issue or ping a maintainer.

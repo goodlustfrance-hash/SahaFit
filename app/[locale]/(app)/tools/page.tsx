@@ -5,8 +5,6 @@ import { Metadata } from "next";
 import { CalculatorIcon, ScaleIcon, HeartIcon, DumbbellIcon, RepeatIcon, SyringeIcon } from "lucide-react";
 import { getI18n } from "locales/server";
 
-import { env } from "@/env";
-import { HorizontalBottomBanner, HorizontalTopBanner } from "@/components/ads";
 
 interface FitnessTool {
   id: string;
@@ -22,24 +20,24 @@ const fitnessTools: FitnessTool[] = [
   {
     id: "calorie-calculator",
     icon: <CalculatorIcon className="w-8 h-8" />,
-    emoji: "WorkoutCoolChief.png",
-    gradientFrom: "from-[#4F8EF7]",
-    gradientTo: "to-[#238BE6]",
+    emoji: "SahaFitChief.png",
+    gradientFrom: "from-[#f59e0b]",
+    gradientTo: "to-[#f59e0b]",
     href: "/tools/calorie-calculator",
   },
   {
     id: "bmi-calculator",
     icon: <HeartIcon className="w-8 h-8" />,
-    emoji: "WorkoutCoolLove.png",
-    gradientFrom: "from-[#FF5722]",
+    emoji: "SahaFitLove.png",
+    gradientFrom: "from-[#f59e0b]",
     gradientTo: "to-[#EF4444]",
     href: "/tools/bmi-calculator",
   },
   {
     id: "macro-calculator",
     icon: <ScaleIcon className="w-8 h-8" />,
-    emoji: "WorkoutCoolBiceps.png",
-    gradientFrom: "from-[#25CB78]",
+    emoji: "SahaFitBiceps.png",
+    gradientFrom: "from-[#fbbf24]",
     gradientTo: "to-[#22C55E]",
     href: "/tools/macro-calculator",
     coming_soon: true,
@@ -47,7 +45,7 @@ const fitnessTools: FitnessTool[] = [
   {
     id: "heart-rate-calculator",
     icon: <HeartIcon className="w-8 h-8" />,
-    emoji: "WorkoutCoolMedical.png",
+    emoji: "SahaFitMedical.png",
     gradientFrom: "from-[#8B5CF6]",
     gradientTo: "to-[#7C3AED]",
     href: "/tools/heart-rate-zones",
@@ -55,7 +53,7 @@ const fitnessTools: FitnessTool[] = [
   {
     id: "peptide-calculator",
     icon: <SyringeIcon className="w-8 h-8" />,
-    emoji: "WorkoutCoolMedical.png",
+    emoji: "SahaFitMedical.png",
     gradientFrom: "from-[#06B6D4]",
     gradientTo: "to-[#0891B2]",
     href: "/tools/peptide-calculator",
@@ -63,7 +61,7 @@ const fitnessTools: FitnessTool[] = [
   {
     id: "one-rep-max",
     icon: <DumbbellIcon className="w-8 h-8" />,
-    emoji: "WorkoutCoolRich.png",
+    emoji: "SahaFitRich.png",
     gradientFrom: "from-[#F59E0B]",
     gradientTo: "to-[#EF4444]",
     href: "/tools/one-rep-max",
@@ -86,15 +84,9 @@ export default async function ToolsPage() {
 
   return (
     <div className="light:bg-white dark:bg-base-200">
-      {(env.NEXT_PUBLIC_TOP_TOOLS_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_TOP_TOOLS_PLACEMENT_ID) && (
-        <HorizontalTopBanner
-          adSlot={env.NEXT_PUBLIC_TOP_TOOLS_BANNER_AD_SLOT}
-          ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_TOP_TOOLS_PLACEMENT_ID}
-        />
-      )}
       <div className="container mx-auto px-4 py-8 sm:py-12">
         <div className="mb-8 sm:mb-12 text-center">
-          <h1 className="text-4xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-[#4F8EF7] to-[#25CB78] bg-clip-text text-transparent">
+          <h1 className="text-4xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] bg-clip-text text-transparent">
             {t("tools.title")}
           </h1>
           <p className="text-lg sm:text-xl text-base-content/70 max-w-2xl mx-auto">{t("tools.subtitle")}</p>
@@ -132,7 +124,7 @@ export default async function ToolsPage() {
                         }`}
                       >
                         <Image
-                          alt="Workout Cool Emoji"
+                          alt="SahaFit Emoji"
                           className="object-contain"
                           height={48}
                           src={`/images/emojis/${tool.emoji}`}
@@ -195,7 +187,7 @@ export default async function ToolsPage() {
                       }`}
                     >
                       <Image
-                        alt="Workout Cool Emoji"
+                        alt="SahaFit Emoji"
                         className="object-contain"
                         height={48}
                         src={`/images/emojis/${tool.emoji}`}
@@ -236,14 +228,6 @@ export default async function ToolsPage() {
           })}
         </div>
 
-        {(env.NEXT_PUBLIC_BOTTOM_TOOLS_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_TOOLS_PLACEMENT_ID) && (
-          <div className="mt-12">
-            <HorizontalBottomBanner
-              adSlot={env.NEXT_PUBLIC_BOTTOM_TOOLS_BANNER_AD_SLOT}
-              ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_TOOLS_PLACEMENT_ID}
-            />
-          </div>
-        )}
         <div className="mt-6 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-base-200/50 backdrop-blur-sm border border-base-content/10">
             <RepeatIcon className="w-5 h-5 text-primary" />

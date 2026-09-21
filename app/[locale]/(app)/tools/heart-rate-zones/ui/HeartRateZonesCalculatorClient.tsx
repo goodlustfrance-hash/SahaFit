@@ -7,8 +7,6 @@ import { useI18n } from "locales/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import "./styles.css";
-import { env } from "@/env";
-import { InArticle } from "@/components/ads";
 
 const simpleHeartRateSchema = z.object({
   age: z.coerce.number().min(1).max(120),
@@ -60,8 +58,8 @@ export function HeartRateZonesCalculatorClient({ defaultAge = 30, defaultResults
         minHR: Math.round(maxHeartRate * 0.5),
         maxHR: Math.round(maxHeartRate * 0.6),
         emoji: "🚶",
-        color: "text-blue-600",
-        bgColor: "bg-blue-100",
+        color: "text-amber-600",
+        bgColor: "bg-amber-100",
         description: t("tools.heart-rate-zones.zones.warm_up.description"),
       },
       {
@@ -127,14 +125,14 @@ export function HeartRateZonesCalculatorClient({ defaultAge = 30, defaultResults
 
         {/* Age slider */}
         <div className="mb-4">
-          <div className="text-6xl font-bold text-blue-600 mb-4 text-center">{age}</div>
+          <div className="text-6xl font-bold text-amber-600 mb-4 text-center">{age}</div>
           <input
             className="w-full h-4 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
             max="120"
             min="1"
             onChange={(e) => setValue("age", parseInt(e.target.value))}
             style={{
-              background: `linear-gradient(to right, #3B82F6 0%, #3B82F6 ${(age / 120) * 100}%, #E5E7EB ${(age / 120) * 100}%, #E5E7EB 100%)`,
+              background: `linear-gradient(to right, #f59e0b 0%, #f59e0b ${(age / 120) * 100}%, #E5E7EB ${(age / 120) * 100}%, #E5E7EB 100%)`,
             }}
             type="range"
             value={age}
@@ -231,9 +229,8 @@ export function HeartRateZonesCalculatorClient({ defaultAge = 30, defaultResults
               ))}
             </div>
           </div>
-          {env.NEXT_PUBLIC_IN_ARTICLE_HEART_ZONES_AD_SLOT_3 && <InArticle adSlot={env.NEXT_PUBLIC_IN_ARTICLE_HEART_ZONES_AD_SLOT_3} />}
           {/* Simple tips */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-3xl p-3 sm:p-8">
+          <div className="bg-amber-50 dark:bg-amber-900/20 rounded-3xl p-3 sm:p-8">
             <div className="text-center mb-6">
               <div className="text-5xl mb-2">💡</div>
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{t("tools.heart-rate-zones.tips.title")}</h3>

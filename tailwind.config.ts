@@ -38,7 +38,7 @@ const config: Config = {
           radial-gradient(circle at 91% 59%, rgba(252, 252, 252, 0.06) 0%, rgba(252, 252, 252, 0.06) 44%, transparent 44%, transparent 100%),
           radial-gradient(circle at 52% 82%, rgba(223, 223, 223, 0.06) 0%, rgba(223, 223, 223, 0.06) 87%, transparent 87%, transparent 100%),
           radial-gradient(circle at 84% 89%, rgba(160, 160, 160, 0.06) 0%, rgba(160, 160, 160, 0.06) 57%, transparent 57%, transparent 100%),
-          linear-gradient(90deg, #fef2a4, #a6ffed)
+          linear-gradient(90deg, #fef3c7, #fde68a)
         `,
         "hero-dark": `
           radial-gradient(circle at 82% 60%, rgba(200, 200, 200, 0.04) 0%, rgba(200, 200, 200, 0.04) 69%, transparent 69%, transparent 100%),
@@ -80,7 +80,7 @@ const config: Config = {
           DEFAULT: "#171718",
           dark: "#232324",
         },
-        primary: "#238BE6",
+        primary: "#F59E0B",
         green: {
           "100": "#DCFCE7",
           "200": "#D9F9EB",
@@ -135,9 +135,9 @@ const config: Config = {
           light: "#DCFCE7",
         },
         warning: "#EAB308",
-        "light-theme": "#F4F7FF",
+        "light-theme": "#FFFBEB",
         "light-orange": "#FFEDD5",
-        "light-blue": "#E0F2FE",
+        "light-blue": "#FEF3C7",
         "light-purple": "#F3E8FF",
       },
       boxShadow: {
@@ -208,6 +208,6 @@ const config: Config = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
+  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography"), require("daisyui")],
 };
 export default config;

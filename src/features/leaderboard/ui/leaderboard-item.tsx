@@ -76,7 +76,7 @@ const LeaderboardItem: React.FC<{ user: TopWorkoutUser; rank: number }> = ({ use
 
       {/* Workout Score - Right aligned on desktop */}
       <div className="flex flex-col items-end">
-        <div className="text-xl sm:text-2xl font-bold text-[#4F8EF7] dark:text-[#4F8EF7]">{user.totalWorkouts}</div>
+        <div className="text-xl sm:text-2xl font-bold text-[#f59e0b] dark:text-[#f59e0b]">{user.totalWorkouts}</div>
         <div className="text-xs text-gray-600 dark:text-gray-500">{t("leaderboard.workouts").toLowerCase()}</div>
       </div>
     </div>

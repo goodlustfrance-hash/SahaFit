@@ -5,8 +5,8 @@ import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { useI18n } from "locales/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Input } from "@/workoutcool/components/ui/input";
-import { Button } from "@/workoutcool/components/ui/button";
+import { Input } from "@/sahafit/components/ui/input";
+import { Button } from "@/sahafit/components/ui/button";
 import { updatePasswordAction } from "@/features/update-password/model/update-password.action";
 import { brandedToast } from "@/components/ui/toast";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";

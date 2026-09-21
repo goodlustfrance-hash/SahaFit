@@ -12,7 +12,7 @@ import { Link } from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 
 const BADGE_COLORS = [
-  "bg-blue-100 text-blue-700 border-blue-300 dark:bg-blue-900 dark:text-blue-100 dark:border-blue-800",
+  "bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-900 dark:text-amber-100 dark:border-amber-800",
   "bg-green-100 text-green-700 border-green-300 dark:bg-green-900 dark:text-green-100 dark:border-green-800",
   "bg-red-100 text-red-700 border-red-300 dark:bg-red-900 dark:text-red-300 dark:border-red-700",
   "bg-purple-100 text-purple-700 border-purple-300 dark:bg-purple-900 dark:text-purple-100 dark:border-purple-800",
@@ -164,7 +164,7 @@ export function WorkoutSessionList() {
               <div className="flex gap-2 items-center mt-2 sm:mt-0">
                 {isActive && (
                   <Link className="w-auto flex items-center gap-2 flex-col" href="/" variant="nav">
-                    <Play className="w-7 h-7 text-blue-500 dark:text-blue-400" />
+                    <Play className="w-7 h-7 text-amber-500 dark:text-amber-400" />
                     <span className="sr-only">{t("workout_builder.session.back_to_workout")}</span>
                     <span>{t("workout_builder.session.back_to_workout")}</span>
                   </Link>
@@ -184,7 +184,7 @@ export function WorkoutSessionList() {
                       size="icon"
                       variant="ghost"
                     >
-                      <Repeat2 className="w-7 h-7 text-blue-500 dark:text-blue-400" />
+                      <Repeat2 className="w-7 h-7 text-amber-500 dark:text-amber-400" />
                     </Button>
                   </div>
                 )}

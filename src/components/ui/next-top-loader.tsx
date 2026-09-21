@@ -75,7 +75,7 @@ const isAnchorOfCurrentUrl = (currentUrl: string, newUrl: string) => {
 };
 
 export const NextTopLoader = ({
-  color = "#FF5722",
+  color = "#f59e0b",
   height = 3,
   showSpinner = true,
   crawl = true,

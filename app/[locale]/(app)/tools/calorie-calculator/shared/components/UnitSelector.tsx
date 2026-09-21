@@ -21,25 +21,25 @@ export function UnitSelector({ value, onChange }: UnitSelectorProps) {
         <button
           className={`group flex items-center justify-center gap-3 py-4 px-4 rounded-2xl border-2 transition-all duration-300 ${
             value === "metric"
-              ? "border-[#25CB78] bg-gradient-to-br from-[#25CB78]/20 to-[#22C55E]/10 text-[#25CB78] dark:from-[#25CB78]/15 dark:to-[#22C55E]/5 scale-[1.02]"
-              : "border-base-content/15 dark:border-base-content/10 hover:border-[#25CB78]/50 bg-base-100 dark:bg-base-200/30 hover:bg-base-200/50"
+              ? "border-[#f59e0b] bg-gradient-to-br from-[#fbbf24]/20 to-[#22C55E]/10 text-[#f59e0b] dark:from-[#fbbf24]/15 dark:to-[#22C55E]/5 scale-[1.02]"
+              : "border-base-content/15 dark:border-base-content/10 hover:border-[#f59e0b]/50 bg-base-100 dark:bg-base-200/30 hover:bg-base-200/50"
           }`}
           onClick={() => onChange("metric")}
         >
           <div
             className={`p-2 rounded-lg transition-all duration-300 ${
-              value === "metric" ? "bg-[#25CB78]/20 dark:bg-[#25CB78]/15" : "bg-base-200 dark:bg-base-300/20 group-hover:bg-[#25CB78]/10"
+              value === "metric" ? "bg-[#f59e0b]/20 dark:bg-[#f59e0b]/15" : "bg-base-200 dark:bg-base-300/20 group-hover:bg-[#f59e0b]/10"
             }`}
           >
             <GlobeIcon
               className={`w-5 h-5 transition-colors duration-300 ${
-                value === "metric" ? "text-[#25CB78]" : "text-base-content/60 group-hover:text-[#25CB78]/70"
+                value === "metric" ? "text-[#f59e0b]" : "text-base-content/60 group-hover:text-[#f59e0b]/70"
               }`}
             />
           </div>
           <span
             className={`font-semibold transition-colors duration-300 ${
-              value === "metric" ? "text-[#25CB78]" : "text-base-content/70 dark:text-base-content/60"
+              value === "metric" ? "text-[#f59e0b]" : "text-base-content/70 dark:text-base-content/60"
             }`}
           >
             {t("tools.calorie-calculator.metric")}

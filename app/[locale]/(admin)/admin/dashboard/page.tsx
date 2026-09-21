@@ -64,14 +64,14 @@ async function DashboardStats() {
     <div className="grid gap-4 md:gap-6">
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
         <div className="group col-span-3">
-          <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-blue-50 to-blue-100 p-5 transition-all duration-200 ease-in-out hover:scale-[1.02] hover:border-blue-300 dark:border-gray-700 dark:from-blue-950/50 dark:to-blue-900/30 dark:hover:border-blue-600">
+          <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-amber-50 to-amber-100 p-5 transition-all duration-200 ease-in-out hover:scale-[1.02] hover:border-amber-300 dark:border-gray-700 dark:from-amber-950/50 dark:to-amber-900/30 dark:hover:border-amber-600">
             <div className="flex items-start justify-between">
               <div>
                 <div className="mb-2 flex items-center space-x-2">
-                  <div className="rounded-xl bg-blue-500 p-2">
+                  <div className="rounded-xl bg-amber-500 p-2">
                     <Users className="h-5 w-5 text-white" />
                   </div>
-                  <span className="text-xs font-medium uppercase tracking-wider text-blue-600 dark:text-blue-400">Communauté</span>
+                  <span className="text-xs font-medium uppercase tracking-wider text-amber-600 dark:text-amber-400">Communauté</span>
                 </div>
                 <h3 className="text-3xl font-bold text-gray-900 dark:text-white">{stats.totalUsers.toLocaleString()}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300">
@@ -80,7 +80,7 @@ async function DashboardStats() {
                 </p>
               </div>
               <div className="transition-transform duration-200 group-hover:rotate-6">
-                <Image alt="Happy mascot" className="h-12 w-12" height={48} src="/images/emojis/WorkoutCoolHappy.png" width={48} />
+                <Image alt="Happy mascot" className="h-12 w-12" height={48} src="/images/emojis/SahaFitHappy.png" width={48} />
               </div>
             </div>
           </div>
@@ -95,7 +95,7 @@ async function DashboardStats() {
                   alt="Swag mascot"
                   className="h-8 w-8 transition-transform duration-200 group-hover:scale-110"
                   height={32}
-                  src="/images/emojis/WorkoutCoolSwag.png"
+                  src="/images/emojis/SahaFitSwag.png"
                   width={32}
                 />
               </div>
@@ -118,7 +118,7 @@ async function DashboardStats() {
                   alt="Wooow mascot"
                   className="h-8 w-8 transition-transform duration-200 group-hover:scale-110"
                   height={32}
-                  src="/images/emojis/WorkoutCoolWooow.png"
+                  src="/images/emojis/SahaFitWooow.png"
                   width={32}
                 />
               </div>
@@ -136,7 +136,7 @@ async function DashboardStats() {
                   alt="Love mascot"
                   className="h-8 w-8 transition-transform duration-200 group-hover:scale-110"
                   height={32}
-                  src="/images/emojis/WorkoutCoolBiceps.png"
+                  src="/images/emojis/SahaFitBiceps.png"
                   width={32}
                 />
               </div>
@@ -148,14 +148,14 @@ async function DashboardStats() {
 
         {/* Growth Card */}
         <div className="group">
-          <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-cyan-50 to-blue-100 p-4 transition-all duration-200 ease-in-out hover:scale-[1.02] hover:border-cyan-300 dark:border-gray-700 dark:from-cyan-950/50 dark:to-blue-900/30 dark:hover:border-cyan-600">
+          <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-cyan-50 to-amber-100 p-4 transition-all duration-200 ease-in-out hover:scale-[1.02] hover:border-cyan-300 dark:border-gray-700 dark:from-cyan-950/50 dark:to-amber-900/30 dark:hover:border-cyan-600">
             <div className="mb-3 flex items-center justify-between">
               <div className="rounded-xl bg-cyan-500 p-2">
                 <Image
                   alt="Teeth mascot"
                   className="h-8 w-8 transition-transform duration-200 group-hover:scale-110"
                   height={32}
-                  src="/images/emojis/WorkoutCoolTeeths.png"
+                  src="/images/emojis/SahaFitTeeths.png"
                   width={32}
                 />
               </div>
@@ -208,12 +208,12 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center space-x-4">
-        <div className="rounded-2xl bg-gradient-to-r from-blue-500 to-purple-600 p-3">
+        <div className="rounded-2xl bg-gradient-to-r from-amber-500 to-purple-600 p-3">
           <Target className="h-6 w-6 text-white" />
         </div>
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Dashboard Admin</h1>
-          <p className="text-gray-600 dark:text-gray-300">WorkoutCool Admin</p>
+          <p className="text-gray-600 dark:text-gray-300">SahaFit Admin</p>
         </div>
       </div>
 

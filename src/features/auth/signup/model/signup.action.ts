@@ -41,6 +41,11 @@ export const signUpAction = actionClient.schema(signUpSchema).action(async ({ pa
     return user;
   } catch (error) {
     console.error(error);
-    throw new ActionError(t("backend_errors.EMAIL_ALREADY_EXISTS"));
+    // Only report "email already exists" when that is really what happened
+    const code = (error as { body?: { code?: string } })?.body?.code;
+    if (code === "USER_ALREADY_EXISTS") {
+      throw new ActionError(t("backend_errors.EMAIL_ALREADY_EXISTS"));
+    }
+    throw new ActionError(t("error.generic_error"));
   }
 });

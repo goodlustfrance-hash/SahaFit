@@ -38,8 +38,8 @@ export async function generateMetadata({ params }: SessionDetailPageProps): Prom
     openGraph: {
       title: sessionMetadata.title,
       description: sessionMetadata.description,
-      url: `https://www.workout.cool/${locale}/programs/${slug}/session/${sessionSlug}`,
-      siteName: "Workout Cool",
+      url: `https://www.sahafit.com/${locale}/programs/${slug}/session/${sessionSlug}`,
+      siteName: "SahaFit",
       images: [
         {
           url: imageUrl,
@@ -56,18 +56,17 @@ export async function generateMetadata({ params }: SessionDetailPageProps): Prom
       title: sessionMetadata.title,
       description: sessionMetadata.description,
       images: [imageUrl],
-      creator: "@WorkoutCool",
     },
     alternates: {
-      canonical: `https://www.workout.cool/${locale}/programs/${slug}/session/${sessionSlug}`,
+      canonical: `https://www.sahafit.com/${locale}/programs/${slug}/session/${sessionSlug}`,
       languages: {
-        "fr-FR": `https://www.workout.cool/fr/programs/${slug}/session/${sessionSlug}`,
-        "en-US": `https://www.workout.cool/en/programs/${slug}/session/${sessionSlug}`,
-        "es-ES": `https://www.workout.cool/es/programs/${slug}/session/${sessionSlug}`,
-        "pt-PT": `https://www.workout.cool/pt/programs/${slug}/session/${sessionSlug}`,
-        "ru-RU": `https://www.workout.cool/ru/programs/${slug}/session/${sessionSlug}`,
-        "zh-CN": `https://www.workout.cool/zh-CN/programs/${slug}/session/${sessionSlug}`,
-        "x-default": `https://www.workout.cool/programs/${slug}/session/${sessionSlug}`,
+        "fr-FR": `https://www.sahafit.com/fr/programs/${slug}/session/${sessionSlug}`,
+        "en-US": `https://www.sahafit.com/en/programs/${slug}/session/${sessionSlug}`,
+        "es-ES": `https://www.sahafit.com/es/programs/${slug}/session/${sessionSlug}`,
+        "pt-PT": `https://www.sahafit.com/pt/programs/${slug}/session/${sessionSlug}`,
+        "ru-RU": `https://www.sahafit.com/ru/programs/${slug}/session/${sessionSlug}`,
+        "zh-CN": `https://www.sahafit.com/zh-CN/programs/${slug}/session/${sessionSlug}`,
+        "x-default": `https://www.sahafit.com/programs/${slug}/session/${sessionSlug}`,
       },
     },
     robots: {
@@ -98,7 +97,6 @@ export default async function SessionDetailPage({ params }: SessionDetailPagePro
 
   // Pass authentication and premium status
   const isAuthenticated = !!authSession?.user;
-  const isPremium = authSession?.user?.isPremium || false;
 
   const t = await getI18n();
   const sessionTitle = getSessionTitle(response.session, locale);
@@ -130,7 +128,7 @@ export default async function SessionDetailPage({ params }: SessionDetailPagePro
     locale,
     title: `${sessionTitle} - ${programTitle}`,
     description: response.session.description || `${sessionTitle} workout session`,
-    url: `https://www.workout.cool/${locale}/programs/${slug}/session/${sessionSlug}`,
+    url: `https://www.sahafit.com/${locale}/programs/${slug}/session/${sessionSlug}`,
     image: response.session.exercises[0]?.exercise.fullVideoImageUrl || undefined,
     sessionData: {
       duration: Math.round(response.session.exercises.length * 3), // Estimate 3 min per exercise
@@ -149,7 +147,6 @@ export default async function SessionDetailPage({ params }: SessionDetailPagePro
       <Breadcrumbs items={breadcrumbItems} />
       <ProgramSessionClient
         isAuthenticated={isAuthenticated}
-        isPremium={isPremium}
         program={response.program}
         session={response.session}
         week={response.week}

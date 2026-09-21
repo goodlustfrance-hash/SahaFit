@@ -48,7 +48,7 @@ export function ReleaseNotesDialog({ onOpen, onClose, showNotificationBadge = tr
         <div className="tooltip tooltip-bottom z-10" data-tip={t("commons.changelog")}>
           <div className="relative">
             <Button aria-label={t("release_notes.release_notes")} className="rounded-full hover:bg-slate-200" size="small" variant="ghost">
-              <Bell className="text-blue-500 dark:text-blue-400 h-6 w-6" />
+              <Bell className="text-amber-500 dark:text-amber-400 h-6 w-6" />
             </Button>
             {showNotificationBadge && <ChangelogNotificationBadge show={showBadge} size="small" variant="primary" />}
           </div>

@@ -30,8 +30,8 @@ export function FAQSection() {
   return (
     <div className="mt-12 bg-base-200/30 dark:bg-base-200/20 rounded-2xl border border-base-content/10 dark:border-base-content/5 p-6 sm:p-8">
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 rounded-lg bg-gradient-to-br from-[#4F8EF7]/20 to-[#238BE6]/10">
-          <HelpCircleIcon className="w-6 h-6 text-[#4F8EF7]" />
+        <div className="p-2 rounded-lg bg-gradient-to-br from-[#f59e0b]/20 to-[#f59e0b]/10">
+          <HelpCircleIcon className="w-6 h-6 text-[#f59e0b]" />
         </div>
         <h2 className="text-2xl font-bold text-base-content dark:text-base-content/90">{t("tools.calorie-calculator.faq.title")}</h2>
       </div>

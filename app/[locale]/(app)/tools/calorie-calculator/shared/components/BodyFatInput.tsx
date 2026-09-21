@@ -36,7 +36,7 @@ export function BodyFatInput({ value, onChange }: BodyFatInputProps) {
               onChange={(e) => onChange(Number(e.target.value))}
               step="0.5"
               style={{
-                background: `linear-gradient(to right, #FF5722 0%, #FF5722 ${((value - 5) / 45) * 100}%, rgb(229 231 235 / 0.3) ${((value - 5) / 45) * 100}%, rgb(229 231 235 / 0.3) 100%)`,
+                background: `linear-gradient(to right, #f59e0b 0%, #f59e0b ${((value - 5) / 45) * 100}%, rgb(229 231 235 / 0.3) ${((value - 5) / 45) * 100}%, rgb(229 231 235 / 0.3) 100%)`,
               }}
               type="range"
               value={value}

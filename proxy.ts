@@ -6,7 +6,7 @@ import { getSessionCookie } from "better-auth/cookies";
 function detectUserLocale(request: NextRequest): string {
   const acceptLanguage = request.headers.get("accept-language");
 
-  if (!acceptLanguage) return "en";
+  if (!acceptLanguage) return "fr";
 
   // Parse Accept-Language header
   const languages = acceptLanguage
@@ -38,12 +38,12 @@ function detectUserLocale(request: NextRequest): string {
     }
   }
 
-  return "en"; // fallback
+  return "fr"; // fallback
 }
 
 const I18nMiddleware = createI18nMiddleware({
   locales: ["en", "fr", "es", "zh-CN", "ru", "pt"],
-  defaultLocale: "en",
+  defaultLocale: "fr",
   urlMappingStrategy: "rewrite",
 });
 

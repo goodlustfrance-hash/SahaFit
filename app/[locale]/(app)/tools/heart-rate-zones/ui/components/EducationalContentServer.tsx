@@ -10,7 +10,7 @@ export async function EducationalContentServer() {
       emoji: "🚶",
       name: t("tools.heart-rate-zones.zones.warm_up.name"),
       intensity: "50-60%",
-      color: "bg-blue-100 text-blue-700",
+      color: "bg-amber-100 text-amber-700",
       benefits: t("tools.heart-rate-zones.zones.warm_up.benefits"),
       example: t("tools.heart-rate-zones.zones.warm_up.example"),
     },
@@ -148,7 +148,7 @@ export async function EducationalContentServer() {
       </div>
 
       {/* Fun Facts */}
-      <div className="bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-3xl p-8">
+      <div className="bg-gradient-to-r from-cyan-50 to-amber-50 dark:from-cyan-900/20 dark:to-amber-900/20 rounded-3xl p-8">
         <div className="text-center mb-8">
           <div className="text-5xl mb-4">🤓</div>
           <h2 className="text-3xl font-bold text-gray-900 dark:text-white">{t("tools.heart-rate-zones.quick_facts.title")}</h2>
@@ -176,8 +176,8 @@ export async function EducationalContentServer() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div className="bg-blue-100 dark:bg-blue-900/30 rounded-2xl p-4 text-center">
-            <p className="font-bold text-blue-700 dark:text-blue-300">{t("commons.monday")}</p>
+          <div className="bg-amber-100 dark:bg-amber-900/30 rounded-2xl p-4 text-center">
+            <p className="font-bold text-amber-700 dark:text-amber-300">{t("commons.monday")}</p>
             <div className="text-3xl my-2">🚶</div>
             <p className="text-sm">{t("tools.heart-rate-zones.weekly_plan.monday.title")}</p>
             <p className="text-xs opacity-75">{t("tools.heart-rate-zones.weekly_plan.monday.description")}</p>
@@ -200,8 +200,8 @@ export async function EducationalContentServer() {
             <p className="text-sm">{t("tools.heart-rate-zones.weekly_plan.thursday.title")}</p>
             <p className="text-xs opacity-75">{t("tools.heart-rate-zones.weekly_plan.thursday.description")}</p>
           </div>
-          <div className="bg-blue-100 dark:bg-blue-900/30 rounded-2xl p-4 text-center">
-            <p className="font-bold text-blue-700 dark:text-blue-300">{t("commons.friday")}</p>
+          <div className="bg-amber-100 dark:bg-amber-900/30 rounded-2xl p-4 text-center">
+            <p className="font-bold text-amber-700 dark:text-amber-300">{t("commons.friday")}</p>
             <div className="text-3xl my-2">🚶</div>
             <p className="text-sm">{t("tools.heart-rate-zones.weekly_plan.friday.title")}</p>
             <p className="text-xs opacity-75">{t("tools.heart-rate-zones.weekly_plan.friday.description")}</p>

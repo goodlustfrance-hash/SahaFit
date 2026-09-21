@@ -6,9 +6,7 @@ import { CalorieCalculatorClient } from "app/[locale]/(app)/tools/calorie-calcul
 import { calculatorConfigs } from "app/[locale]/(app)/tools/calorie-calculator/shared/calculator-configs";
 
 import { getServerUrl } from "@/shared/lib/server-url";
-import { env } from "@/env";
 import { generateSEOMetadata, SEOScripts } from "@/components/seo/SEOHead";
-import { HorizontalTopBanner } from "@/components/ads";
 import "../styles.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -71,9 +69,6 @@ export default async function HarrisBenedictCalculatorPage({ params }: { params:
         title={t("tools.harris-benedict.meta.title")}
       />
       <div className="light:bg-white dark:bg-base-200/20">
-        {env.NEXT_PUBLIC_TOP_HARRIS_BENEDICT_CALCULATOR_AD_SLOT && (
-          <HorizontalTopBanner adSlot={env.NEXT_PUBLIC_TOP_HARRIS_BENEDICT_CALCULATOR_AD_SLOT} />
-        )}
         <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8 max-w-4xl">
           {/* Back to hub */}
           <Link
@@ -85,7 +80,7 @@ export default async function HarrisBenedictCalculatorPage({ params }: { params:
           </Link>
 
           <div className="mb-8 text-center">
-            <h1 className="text-4xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-[#25CB78] to-[#22C55E] bg-clip-text text-transparent animate-fadeIn">
+            <h1 className="text-4xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-[#fbbf24] to-[#22C55E] bg-clip-text text-transparent animate-fadeIn">
               {t("tools.harris-benedict.title")}
             </h1>
             <p
@@ -98,7 +93,7 @@ export default async function HarrisBenedictCalculatorPage({ params }: { params:
 
           {/* Educational Section */}
           <div
-            className="mb-8 bg-gradient-to-br from-[#25CB78]/5 to-[#22C55E]/5 dark:from-[#25CB78]/10 dark:to-[#22C55E]/10 rounded-2xl border border-[#25CB78]/20 dark:border-[#25CB78]/30 p-6 animate-fadeIn"
+            className="mb-8 bg-gradient-to-br from-[#fbbf24]/5 to-[#22C55E]/5 dark:from-[#fbbf24]/10 dark:to-[#22C55E]/10 rounded-2xl border border-[#f59e0b]/20 dark:border-[#f59e0b]/30 p-6 animate-fadeIn"
             style={{ animationDelay: "0.2s" }}
           >
             <h2 className="text-xl font-bold mb-3 text-base-content dark:text-base-content/90">

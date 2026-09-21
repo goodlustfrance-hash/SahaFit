@@ -41,7 +41,7 @@ export function ExerciseCard({ exercise, muscle, onShuffle, onPick, onDelete }: 
 
   return (
     <TooltipProvider>
-      <Card className="group relative overflow-hidden bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:shadow-lg transition-all duration-200 hover:border-blue-200 dark:hover:border-blue-800">
+      <Card className="group relative overflow-hidden bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:shadow-lg transition-all duration-200 hover:border-amber-200 dark:hover:border-amber-800">
         <CardHeader className="relative p-0">
           {/* Image/Vidéo thumbnail */}
           <div className="relative h-48 bg-gradient-to-br from-slate-200 to-slate-200 dark:from-slate-700 dark:to-slate-800">
@@ -73,7 +73,7 @@ export function ExerciseCard({ exercise, muscle, onShuffle, onPick, onDelete }: 
 
             {/* Badge du muscle en haut à gauche */}
             <div className="absolute top-3 left-3">
-              <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100" variant="outline">
+              <Badge className="bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100" variant="outline">
                 {t(`workout_builder.muscles.${muscle.toLowerCase()}` as keyof typeof t)}
               </Badge>
             </div>
@@ -158,7 +158,7 @@ export function ExerciseCard({ exercise, muscle, onShuffle, onPick, onDelete }: 
           {/* Actions */}
           <div className="flex items-center gap-2">
             <Button
-              className="flex-1 text-blue-600 border-blue-200 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-800 dark:hover:bg-blue-950"
+              className="flex-1 text-amber-600 border-amber-200 hover:bg-amber-50 dark:text-amber-400 dark:border-amber-800 dark:hover:bg-amber-950"
               onClick={() => onShuffle(exercise.id, muscle)}
               size="small"
               variant="outline"
@@ -166,14 +166,14 @@ export function ExerciseCard({ exercise, muscle, onShuffle, onPick, onDelete }: 
               <Shuffle className="h-4 w-4 mr-1" />
               {t("workout_builder.exercise.shuffle")}
             </Button>
-            <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white" onClick={() => onPick(exercise.id)} size="small">
+            <Button className="flex-1 bg-amber-600 hover:bg-amber-700 text-white" onClick={() => onPick(exercise.id)} size="small">
               ⭐ {t("workout_builder.exercise.pick")}
             </Button>
           </div>
         </CardContent>
       </Card>
       {/* Video Modal */}
-      {exercise.fullVideoUrl && <ExerciseVideoModal exercise={exercise} onOpenChange={setShowVideo} open={showVideo} />}
+      <ExerciseVideoModal exercise={exercise} onOpenChange={setShowVideo} open={showVideo} />
     </TooltipProvider>
   );
 }

@@ -120,8 +120,8 @@ const variantStyles: Record<BrandedToastVariant, { icon: React.ReactNode; color:
     color: "bg-danger/10 border-danger",
   },
   info: {
-    icon: <Info className="h-4 w-4 text-blue-600" />,
-    color: "bg-blue-50 border-blue-600",
+    icon: <Info className="h-4 w-4 text-amber-600" />,
+    color: "bg-amber-50 border-amber-600",
   },
   warning: {
     icon: <AlertTriangle className="h-4 w-4 text-yellow-600" />,

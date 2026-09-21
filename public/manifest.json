@@ -34,10 +34,10 @@
     }
   ],
   "lang": "en",
-  "name": "Workout Cool",
+  "name": "SahaFit",
   "orientation": "portrait",
   "scope": "/",
-  "short_name": "Workout Cool",
+  "short_name": "SahaFit",
   "start_url": "/",
-  "theme_color": "#FF5722"
+  "theme_color": "#f59e0b"
 }

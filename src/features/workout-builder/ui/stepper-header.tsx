@@ -41,7 +41,7 @@ function StepperStep({
             "flex h-12 w-12 items-center justify-center rounded-full border-2 transition-all duration-200 flex-shrink-0",
             {
               "border-green-500 bg-green-500 text-white": isCompleted,
-              "border-blue-500 bg-blue-500 text-white": isActive,
+              "border-amber-500 bg-amber-500 text-white": isActive,
               "border-gray-300 bg-gray-100 text-gray-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-500":
                 !isActive && !isCompleted,
             },
@@ -57,7 +57,7 @@ function StepperStep({
           <h3
             className={cn("font-semibold text-sm transition-colors", {
               "text-green-600 dark:text-green-400": isCompleted,
-              "text-blue-600 dark:text-blue-400": isActive,
+              "text-amber-600 dark:text-amber-400": isActive,
               "text-gray-500 dark:text-gray-400": !isActive && !isCompleted,
             })}
           >
@@ -82,7 +82,7 @@ function StepperStep({
             "flex h-12 w-12 items-center justify-center rounded-full border-2 transition-all duration-200",
             {
               "border-green-500 bg-green-500 text-white": isCompleted,
-              "border-blue-500 bg-blue-500 text-white": isActive,
+              "border-amber-500 bg-amber-500 text-white": isActive,
               "border-gray-300 bg-gray-100 text-gray-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-500":
                 !isActive && !isCompleted,
             },
@@ -98,7 +98,7 @@ function StepperStep({
           <h3
             className={cn("font-semibold text-sm transition-colors", {
               "text-green-600 dark:text-green-400": isCompleted,
-              "text-blue-600 dark:text-blue-400": isActive,
+              "text-amber-600 dark:text-amber-400": isActive,
               "text-gray-500 dark:text-gray-400": !isActive && !isCompleted,
             })}
           >

@@ -13,7 +13,7 @@ import { env } from "@/env";
 
 export const auth = betterAuth({
   // trustedOrigins: [SiteConfig.prodUrl, "localhost:3000", "https://better-auth.com", "http://localhost:3000"],
-  trustedOrigins: ["*", "workoutcool://", "expo://"],
+  trustedOrigins: ["*", "sahafit://", "expo://"],
   plugins: [
     admin(),
     customSession(async ({ user, session }) => {
@@ -43,7 +43,8 @@ export const auth = betterAuth({
       });
 
       return {
-        user: userFromDB,
+        // SahaFit is 100% free: every account is premium by default
+        user: userFromDB ? { ...userFromDB, isPremium: true } : userFromDB,
         session,
       };
     }),

@@ -34,7 +34,10 @@ export const Providers = ({ children, locale }: PropsWithChildren<{ locale: stri
               <Toaster />
               <ToastSonner />
               <DialogRenderer />
-              <ReactQueryDevtools initialIsOpen={false} />
+              {/* Developer tool: hidden on phones, where its button covers the bottom navigation */}
+              <div className="hidden md:block">
+                <ReactQueryDevtools initialIsOpen={false} />
+              </div>
               {children}
             </ThemeProvider>
           </I18nProviderClient>

@@ -13,11 +13,11 @@ export const LocalAlert = ({ className }: LocalAlertProps) => {
   const t = useI18n();
 
   return (
-    <Alert className={cn("bg-blue-100 border-0 text-black", className)} variant="info">
+    <Alert className={cn("bg-amber-100 border-0 text-black", className)} variant="info">
       <AlertDescription className="flex flex-wrap items-center gap-1 italic text-base">
         {t("profile.alert.title")}
         <br className="sm:hidden" />
-        <Link className="ml-1 mr-1 font-medium text-blue-700 underline" href={paths.signUp}>
+        <Link className="ml-1 mr-1 font-medium text-amber-700 underline" href={paths.signUp}>
           {t("profile.alert.create_account")}
         </Link>
         {t("commons.or").toLocaleLowerCase()}

@@ -1,39 +1,23 @@
-import { Github, Mail, Twitter } from "lucide-react";
+import { Mail } from "lucide-react";
 import { getI18n } from "locales/server";
 import { TFunction } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
+import { SiteConfig } from "@/shared/config/site-config";
 import { WorkoutSessionTimer } from "@/features/workout-session/ui/workout-session-timer";
 import UserLeaderboardPosition from "@/features/leaderboard/ui/user-leaderboard-position";
 import { Link } from "@/components/ui/link";
-import { DiscordSvg } from "@/components/svg/DiscordSvg";
 
 const SOCIAL_LINKS = [
   {
-    href: "https://github.com/Snouzy/workout-cool",
-    icon: Github,
-    label: "GitHub",
-  },
-  {
-    href: "https://x.com/snouzy_biceps",
-    icon: Twitter,
-    label: "Twitter/X",
-  },
-  {
-    href: "mailto:coolworkout6@gmail.com",
+    href: `mailto:${SiteConfig.email.contact}`,
     icon: Mail,
     label: "Email",
-  },
-  {
-    href: "https://discord.gg/NtrsUBuHUB",
-    icon: DiscordSvg,
-    label: "Discord",
   },
 ];
 
 const NAVIGATION = (t: TFunction) => [
-  { name: t("commons.donate"), href: "https://ko-fi.com/workoutcool" },
   { name: t("commons.about"), href: "/about" },
   { name: t("commons.privacy"), href: paths.privacy, hideOnMobile: true },
 ];
@@ -66,7 +50,7 @@ export const Footer = async () => {
           {NAVIGATION(t).map(({ name, href, hideOnMobile }) => (
             <Link
               className={cn(
-                "hover:underline hover:text-blue-500 dark:hover:text-blue-400 text-xs sm:text-sm",
+                "hover:underline hover:text-amber-500 dark:hover:text-amber-400 text-xs sm:text-sm",
                 hideOnMobile && "hidden sm:block",
               )}
               href={href}

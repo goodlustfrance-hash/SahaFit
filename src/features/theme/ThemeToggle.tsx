@@ -16,7 +16,7 @@ export function ThemeToggle() {
     return (
       <div className="tooltip tooltip-bottom" data-tip="Toggle theme">
         <Button className="hover:bg-slate-200 rounded-full p-1 pr-1 sm:p-2 sm:pr-2" variant="ghost">
-          <MoonIcon className="text-blue-500 dark:text-blue-400 h-6 w-6" />
+          <MoonIcon className="text-amber-500 dark:text-amber-400 h-6 w-6" />
         </Button>
       </div>
     );
@@ -30,9 +30,9 @@ export function ThemeToggle() {
         variant="ghost"
       >
         {resolvedTheme === "light" ? (
-          <MoonIcon className="text-blue-500 dark:text-blue-400 h-6 w-6" />
+          <MoonIcon className="text-amber-500 dark:text-amber-400 h-6 w-6" />
         ) : (
-          <SunIcon className="text-blue-500 dark:text-blue-400 h-6 w-6" />
+          <SunIcon className="text-amber-500 dark:text-amber-400 h-6 w-6" />
         )}
       </Button>
     </div>

@@ -23,7 +23,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
       "@type": "ListItem",
       position: index + 1,
       name: item.label,
-      item: item.href ? `https://www.workout.cool${item.href}` : undefined,
+      item: item.href ? `https://www.sahafit.com${item.href}` : undefined,
     })),
   };
 

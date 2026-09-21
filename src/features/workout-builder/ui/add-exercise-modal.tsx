@@ -111,14 +111,14 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
     <div aria-labelledby="modal-title" aria-modal="true" className="modal modal-open" role="dialog">
       <div className="modal-box max-w-4xl max-h-[95vh] overflow-hidden flex flex-col p-0 w-full bg-white dark:bg-gray-900">
         {/* Header moderne avec mascotte */}
-        <div className="bg-gradient-to-r from-blue-500 to-purple-600 dark:from-blue-600 dark:to-purple-700 p-6 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-amber-500 to-purple-600 dark:from-amber-600 dark:to-purple-700 p-6 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="relative">
               <Image
-                alt="Workout Cool mascotte"
+                alt="SahaFit mascotte"
                 className="rounded-full"
                 height={40}
-                src="/images/emojis/WorkoutCoolHappy.png"
+                src="/images/emojis/SahaFitHappy.png"
                 width={40}
               />
             </div>
@@ -139,7 +139,7 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
         <div className="flex-1 overflow-y-auto p-2 sm:p-4 bg-gray-50 dark:bg-gray-800">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 space-y-4">
-              <Loader2 className="h-12 w-12 animate-spin text-blue-500" />
+              <Loader2 className="h-12 w-12 animate-spin text-amber-500" />
               <p className="text-xl text-gray-600 dark:text-gray-300 font-medium">{t("commons.loading")}...</p>
             </div>
           ) : (
@@ -258,15 +258,15 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
                   <button
                     aria-controls={`muscle-${group.muscle}`}
                     aria-expanded={expandedMuscle === group.muscle}
-                    className="w-full p-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/30 dark:to-purple-900/30 hover:from-blue-100 hover:to-purple-100 dark:hover:from-blue-800/40 dark:hover:to-purple-800/40 transition-all duration-200 ease-in-out flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full p-4 bg-gradient-to-r from-amber-50 to-purple-50 dark:from-amber-900/30 dark:to-purple-900/30 hover:from-amber-100 hover:to-purple-100 dark:hover:from-amber-800/40 dark:hover:to-purple-800/40 transition-all duration-200 ease-in-out flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-amber-500"
                     onClick={() => setExpandedMuscle(expandedMuscle === group.muscle ? null : group.muscle)}
                   >
                     <div className="flex items-center space-x-3">
-                      <div className="w-3 h-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full"></div>
+                      <div className="w-3 h-3 bg-gradient-to-r from-amber-500 to-purple-500 rounded-full"></div>
                       <span className="text-lg font-bold text-gray-900 dark:text-white">{getMuscleLabel(group.muscle)}</span>
                     </div>
                     <div className="flex items-center space-x-3">
-                      <span className="text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-800/50 px-2 py-1 rounded-full">
+                      <span className="text-sm font-medium text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-800/50 px-2 py-1 rounded-full">
                         {group.exercises.length}
                       </span>
                       {expandedMuscle === group.muscle ? (

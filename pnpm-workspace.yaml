@@ -1,0 +1,16 @@
+# Packages allowed to run their install scripts (Prisma engines, esbuild and sharp binaries).
+# "allowBuilds" is read by pnpm 11+, "onlyBuiltDependencies" by pnpm 10 (the version Vercel may use).
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
+  sharp: true
+  unrs-resolver: true
+onlyBuiltDependencies:
+  - '@prisma/client'
+  - '@prisma/engines'
+  - esbuild
+  - prisma
+  - sharp
+  - unrs-resolver

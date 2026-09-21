@@ -66,7 +66,7 @@ export function WeightProgressionChart({ data, height = 300, unit = "kg", classN
           }}
         >
           <p className="font-medium">{label}</p>
-          <p className="text-blue-600">
+          <p className="text-amber-600">
             {t("statistics.weight")}: {payload[0].value} {unit}
           </p>
         </div>
@@ -109,10 +109,10 @@ export function WeightProgressionChart({ data, height = 300, unit = "kg", classN
             />
             <Tooltip content={<CustomTooltip />} />
             <Line
-              activeDot={{ r: 6, fill: "#3B82F6" }}
+              activeDot={{ r: 6, fill: "#f59e0b" }}
               dataKey="weight"
-              dot={{ fill: "#3B82F6", strokeWidth: 2, r: 4 }}
-              stroke="#3B82F6"
+              dot={{ fill: "#f59e0b", strokeWidth: 2, r: 4 }}
+              stroke="#f59e0b"
               strokeWidth={2}
               type="monotone"
             />

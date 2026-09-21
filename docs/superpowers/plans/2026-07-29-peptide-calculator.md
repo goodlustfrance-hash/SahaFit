@@ -1581,7 +1581,7 @@ export default async function PeptideCalculatorPage({ params }: { params: Promis
               operatingSystem: "Any",
               isAccessibleForFree: true,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-              author: { "@type": "Organization", name: "WorkoutCool", url: getServerUrl() },
+              author: { "@type": "Organization", name: "SahaFit", url: getServerUrl() },
               description: seo.description,
               inLanguage: locale,
               dateModified: new Date().toISOString().split("T")[0],
@@ -1802,7 +1802,7 @@ Après l'entrée `heart-rate-calculator` :
 {
   id: "peptide-calculator",
   icon: <SyringeIcon className="w-8 h-8" />,
-  emoji: "WorkoutCoolMedical.png",
+  emoji: "SahaFitMedical.png",
   gradientFrom: "from-[#06B6D4]",
   gradientTo: "to-[#0891B2]",
   href: "/tools/peptide-calculator",

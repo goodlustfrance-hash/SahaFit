@@ -5,8 +5,6 @@ import Link from "next/link";
 import { TrendingUpIcon, AwardIcon, TargetIcon, BrainIcon, GlobeIcon, ChartBarIcon } from "lucide-react";
 import { useI18n } from "locales/client";
 
-import { env } from "@/env";
-import { HorizontalBottomBanner, HorizontalTopBanner } from "@/components/ads";
 
 interface CalculatorFormula {
   id: string;
@@ -32,8 +30,8 @@ const calculatorFormulas: CalculatorFormula[] = [
     accuracy: "high",
     bestFor: "general",
     gradient: {
-      from: "from-[#4F8EF7]",
-      to: "to-[#238BE6]",
+      from: "from-[#f59e0b]",
+      to: "to-[#f59e0b]",
     },
   },
   {
@@ -45,7 +43,7 @@ const calculatorFormulas: CalculatorFormula[] = [
     accuracy: "good",
     bestFor: "traditional",
     gradient: {
-      from: "from-[#25CB78]",
+      from: "from-[#fbbf24]",
       to: "to-[#22C55E]",
     },
   },
@@ -58,7 +56,7 @@ const calculatorFormulas: CalculatorFormula[] = [
     accuracy: "high",
     bestFor: "athletes",
     gradient: {
-      from: "from-[#FF5722]",
+      from: "from-[#f59e0b]",
       to: "to-[#EF4444]",
     },
   },
@@ -98,7 +96,7 @@ const calculatorFormulas: CalculatorFormula[] = [
     bestFor: "comparison",
     gradient: {
       from: "from-[#06B6D4]",
-      to: "to-[#3B82F6]",
+      to: "to-[#f59e0b]",
     },
   },
 ];
@@ -119,7 +117,7 @@ export function CalorieCalculatorHub() {
       case "high":
         return "text-green-600 dark:text-green-400";
       case "good":
-        return "text-blue-600 dark:text-blue-400";
+        return "text-amber-600 dark:text-amber-400";
       default:
         return "text-orange-600 dark:text-orange-400";
     }
@@ -128,12 +126,6 @@ export function CalorieCalculatorHub() {
   return (
     <div className="space-y-8">
       {/* Introduction */}
-      {(env.NEXT_PUBLIC_TOP_CALCULATOR_HUB_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_TOP_CALCULATOR_HUB_PLACEMENT_ID) && (
-        <HorizontalTopBanner
-          adSlot={env.NEXT_PUBLIC_TOP_CALCULATOR_HUB_BANNER_AD_SLOT}
-          ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_TOP_CALCULATOR_HUB_PLACEMENT_ID}
-        />
-      )}
       <div className="text-center max-w-3xl mx-auto">
         <h1 className="text-3xl sm:text-4xl font-bold mb-4 text-base-content dark:text-base-content/90">
           {t("tools.calorie-calculator-hub.title")}
@@ -206,12 +198,6 @@ export function CalorieCalculatorHub() {
         ))}
       </div>
 
-      {(env.NEXT_PUBLIC_BOTTOM_CALCULATOR_HUB_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_CALCULATOR_HUB_PLACEMENT_ID) && (
-        <HorizontalBottomBanner
-          adSlot={env.NEXT_PUBLIC_BOTTOM_CALCULATOR_HUB_BANNER_AD_SLOT}
-          ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_CALCULATOR_HUB_PLACEMENT_ID}
-        />
-      )}
 
       {/* Info Section */}
       <div className="mt-12 bg-gradient-to-br from-primary/5 to-primary/10 dark:from-primary/10 dark:to-primary/5 rounded-2xl p-6 sm:p-8 border border-primary/20">

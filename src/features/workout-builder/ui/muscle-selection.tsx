@@ -34,7 +34,7 @@ const MuscleIllustration = ({
     const isSelected = selectedMuscles.includes(muscle);
     return cn(
       "cursor-pointer transition-all duration-100 ease-out",
-      isSelected ? "fill-blue-500 " : "fill-slate-400 group-hover:fill-blue-400",
+      isSelected ? "fill-amber-500 " : "fill-slate-400 group-hover:fill-amber-400",
     );
   };
 
