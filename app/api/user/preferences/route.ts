@@ -13,6 +13,14 @@ const preferencesSchema = z.object({
   weeklyFrequency: z.number().min(1).max(7),
   notificationDays: z.array(z.number()).optional(),
   notificationTime: z.string().optional(),
+  // Training profile shared with the web app (see src/features/fitness-profile)
+  sex: z.enum(["male", "female", "other"]).nullable().optional(),
+  birthYear: z.number().int().nullable().optional(),
+  heightCm: z.number().nullable().optional(),
+  weightKg: z.number().nullable().optional(),
+  goal: z.string().nullable().optional(),
+  disciplines: z.array(z.string()).optional(),
+  healthDataConsent: z.boolean().optional(),
 });
 
 export async function GET(req: NextRequest) {

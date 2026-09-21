@@ -1,0 +1,104 @@
+# SahaFit — Plan de développement
+
+Dernière mise à jour : 21 septembre 2026
+
+## 1. Point de départ
+
+SahaFit est en ligne sur https://sahafit.vercel.app. Le socle existe déjà :
+
+| Brique | État |
+|---|---|
+| Site Next.js 16, base PostgreSQL (Neon), Prisma, authentification BetterAuth (e-mail, Google) | En production |
+| Créateur de séance en 3 étapes, suivi des séries, historique, statistiques par exercice | En production |
+| 876 exercices en français, photos de démonstration animées, vidéos YouTube validées | En production |
+| Programmes (semaines, séances, exercices, séries suggérées), inscription et progression | En production, aucun programme créé |
+| Administration (programmes, utilisateurs) | En production |
+| API JSON pour une application mobile (`/api/...`) | En production |
+| Application installable sur Android et iOS depuis le navigateur (PWA) | En production |
+| Préférences d'entraînement (`/api/user/preferences`) | API prête, pas d'écran web avant le jalon 1 |
+
+## 2. Décisions à prendre par le propriétaire
+
+Ces deux décisions changent le plan. Tant qu'elles ne sont pas prises, le développement suit l'hypothèse indiquée.
+
+### 2.1 Application native ou application web installable
+
+- **Hypothèse retenue : tout construire d'abord dans l'application web existante**, pensée pour le mobile et installable sur Android et iOS (PWA). Elle fonctionne dès aujourd'hui, sans compte développeur ni validation des boutiques.
+- Une application native (React Native avec Expo) a besoin du même serveur, des mêmes données et des mêmes écrans. La construire en premier doublerait le travail sans rien apporter de plus aux premiers utilisateurs.
+- L'application native arrive au jalon 6, quand les fonctions sont stabilisées. Elle apporte ce que le web ne sait pas faire : Apple Santé, Google Fit / Health Connect, notifications fiables sur iOS, présence dans les boutiques.
+- Coûts à prévoir pour les boutiques : compte Apple Developer (99 USD par an), compte Google Play (25 USD une fois).
+
+### 2.2 Gratuit ou freemium
+
+- En septembre 2026, le propriétaire a demandé une application 100 % gratuite. Stripe, les abonnements, la publicité et tous les paywalls ont été retirés.
+- Le cahier des charges demande maintenant un modèle freemium et la vente de programmes par les coachs. Les deux sont incompatibles.
+- **Hypothèse retenue : l'application reste gratuite pour les particuliers.** Le jalon 7 (monétisation) n'est lancé que sur décision explicite. La vente par les coachs est la piste la plus cohérente : elle ne retire rien aux utilisateurs gratuits.
+
+## 3. Jalons
+
+Chaque jalon est livrable et testable seul. Les durées supposent un développement assisté, avec des retours réguliers du propriétaire.
+
+### Jalon 1 — Profil sportif du particulier (1 semaine)
+
+- Écran « Mon profil sportif » : sexe, année de naissance, taille, poids, niveau, objectif, disciplines, fréquence et durée des séances.
+- Résumé du profil sur la page Profil, modification à tout moment.
+- Même format de données pour le web et la future application mobile.
+- Données sensibles (poids, santé) : consentement explicite, suppression possible.
+
+### Jalon 2 — Générateur de programme guidé (2 semaines)
+
+- À partir du profil : proposition d'un programme de plusieurs semaines (fréquence, durée, niveau, objectif, matériel).
+- Disciplines : fitness général, boxe, MMA, boxe thaï, grappling. Chaque discipline a ses séances types (préparation physique, cardio, renforcement spécifique).
+- Le programme généré utilise le modèle Programme existant, donc le suivi et la progression fonctionnent sans travail supplémentaire.
+- Contenu à produire : séances types par discipline, validées par un coach.
+
+### Jalon 3 — Espace coach (3 semaines)
+
+- Rôle « coach » distinct du rôle administrateur.
+- Profil coach : photo, logo, certifications, présentation.
+- Clients : invitation par lien ou e-mail, liste, fiche client (objectif, antécédents médicaux déclarés, notes), import et export CSV.
+- Création et modification de programmes pour un client ou un groupe, à partir de la bibliothèque d'exercices, avec exercices personnalisés et vidéos du coach.
+- Conseils nutritionnels rattachés à un programme ou à un client.
+
+### Jalon 4 — Suivi et rapports (2 semaines)
+
+- Tableau de bord du particulier : graphiques de progression, records, régularité, poids corporel.
+- Rapport de progression par client pour le coach, exportable en PDF.
+- Rappels d'entraînement : notifications web (Android et ordinateur), e-mail en solution de repli. Les notifications iOS fiables arrivent avec l'application native.
+
+### Jalon 5 — Communauté (2 semaines)
+
+- Fil de questions et de partages, par discipline.
+- Modération : signalement, masquage, bannissement (le bannissement existe déjà).
+- Classement existant mis en avant.
+
+### Jalon 6 — Application native Android et iOS (4 semaines)
+
+- Expo / React Native, branchée sur l'API existante.
+- Connexion Apple Santé et Health Connect (pas, calories, poids, séances).
+- Notifications push, mode hors connexion pour la séance en cours.
+- Tests alpha (équipe), bêta fermée (TestFlight, test interne Google Play), puis publication.
+
+### Jalon 7 — Monétisation (sur décision, 2 semaines)
+
+- Vente de programmes et de séminaires par les coachs, avec commission de la plateforme.
+- Paiement par Stripe Connect. Obligations : statut juridique, CGV, facturation, TVA.
+- Abonnement premium uniquement si le propriétaire confirme l'abandon du « 100 % gratuit ».
+
+## 4. Conformité et sécurité (en continu)
+
+- RGPD : registre des données, consentement pour les données de santé, export et suppression du compte, durée de conservation, mentions légales au nom du véritable éditeur.
+- Les mentions légales et la politique de confidentialité actuelles portent encore l'identité de l'ancien éditeur : à corriger avant toute diffusion publique.
+- Sauvegardes de la base Neon, secrets uniquement dans Vercel, dépôt GitHub privé.
+
+## 5. Déploiement et tests
+
+- Déploiement automatique : chaque envoi sur la branche `main` du dépôt GitHub met le site à jour sur Vercel.
+- Avant chaque envoi : vérification TypeScript, tests, build de production.
+- Migrations de base : créées avec Prisma, appliquées avant le déploiement qui en dépend.
+- Alpha : le propriétaire et quelques proches. Bêta : 20 à 50 utilisateurs, dont au moins deux coachs. Retours par formulaire intégré (le modèle Feedbacks existe déjà).
+
+## 6. Design
+
+- Identité en place : ambre `#f59e0b`, doré `#fbbf24`, logo monogramme SF, thème sombre par défaut.
+- Avant le jalon 3, prévoir des maquettes pour l'espace coach (tableau de bord, fiche client, éditeur de programme). C'est l'écran le plus complexe et celui où un designer apporte le plus.
