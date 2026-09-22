@@ -142,9 +142,50 @@ export const SESSION_TITLES: Record<SessionKind, Localized> = {
     "Кардио грэпплера",
     "缠斗有氧",
   ),
+  boxing_technique: l(
+    "Technique de boxe : attaque",
+    "Boxing technique: offence",
+    "Técnica de boxeo: ataque",
+    "Técnica de boxe: ataque",
+    "Техника бокса: атака",
+    "拳击技术：进攻",
+  ),
+  boxing_defense: l(
+    "Technique de boxe : défense",
+    "Boxing technique: defence",
+    "Técnica de boxeo: defensa",
+    "Técnica de boxe: defesa",
+    "Техника бокса: защита",
+    "拳击技术：防守",
+  ),
+  thai_technique: l(
+    "Technique de boxe thaï",
+    "Muay Thai technique",
+    "Técnica de Muay Thai",
+    "Técnica de Muay Thai",
+    "Техника тайского бокса",
+    "泰拳技术",
+  ),
+  thai_kicks: l("Coups de pied et clinch", "Kicks and clinch", "Patadas y clinch", "Chutes e clinch", "Удары ногами и клинч", "腿法与缠抱"),
+  mma_technique: l(
+    "Technique MMA : frappe et lutte",
+    "MMA technique: striking and wrestling",
+    "Técnica MMA: golpeo y lucha",
+    "Técnica MMA: trocação e luta",
+    "Техника ММА: удары и борьба",
+    "综合格斗技术：打击与摔跤",
+  ),
+  grappling_technique: l(
+    "Technique de grappling",
+    "Grappling technique",
+    "Técnica de grappling",
+    "Técnica de grappling",
+    "Техника грэпплинга",
+    "缠斗技术",
+  ),
 };
 
-export type SessionFamily = "strength" | "conditioning" | "rounds" | "core" | "ground" | "power";
+export type SessionFamily = "strength" | "conditioning" | "rounds" | "core" | "ground" | "power" | "technique";
 
 export const SESSION_FAMILY: Record<SessionKind, SessionFamily> = {
   full_body_a: "strength",
@@ -171,6 +212,12 @@ export const SESSION_FAMILY: Record<SessionKind, SessionFamily> = {
   grappling_hips: "strength",
   grappling_push_neck: "strength",
   grappling_conditioning: "conditioning",
+  boxing_technique: "technique",
+  boxing_defense: "technique",
+  thai_technique: "technique",
+  thai_kicks: "technique",
+  mma_technique: "technique",
+  grappling_technique: "technique",
 };
 
 export const FAMILY_DESCRIPTIONS: Record<SessionFamily, Localized> = {
@@ -222,9 +269,17 @@ export const FAMILY_DESCRIPTIONS: Record<SessionFamily, Localized> = {
     "Мощность. Каждое повторение взрывное: мало повторений, полный отдых 90–120 секунд.",
     "爆发力。每次动作都要爆发：次数少，完全休息 90–120 秒。",
   ),
+  technique: l(
+    "Séance technique. Chaque mouvement se travaille lentement, des deux côtés, devant un miroir si possible. La vitesse vient quand le geste est propre. Terminez par les rounds pour appliquer ce que vous venez de répéter.",
+    "Technique session. Work every movement slowly, on both sides, in front of a mirror if you can. Speed comes once the movement is clean. Finish with the rounds to apply what you just drilled.",
+    "Sesión técnica. Trabaja cada movimiento despacio, por ambos lados, frente a un espejo si puedes. La velocidad llega cuando el gesto es limpio. Termina con los asaltos para aplicar lo practicado.",
+    "Sessão técnica. Trabalhe cada movimento devagar, dos dois lados, em frente a um espelho se possível. A velocidade vem quando o gesto está limpo. Termine com os rounds para aplicar o que treinou.",
+    "Техническая тренировка. Каждое движение отрабатывайте медленно, в обе стороны, по возможности перед зеркалом. Скорость придёт, когда движение станет чистым. Закончите раундами, чтобы применить отработанное.",
+    "技术课。每个动作慢速练习，左右两侧都要练，最好对着镜子。动作干净后再提速。最后用回合练习来运用刚学的内容。",
+  ),
 };
 
-export const EXERCISE_NOTES: Record<"main" | "accessory" | "power" | "core" | "hold" | "interval" | "round", Localized> = {
+export const EXERCISE_NOTES: Record<"main" | "accessory" | "power" | "core" | "hold" | "interval" | "round" | "technique", Localized> = {
   main: l(
     "Exercice principal : technique propre, 90 à 120 s de repos.",
     "Main lift: clean technique, 90 to 120 s rest.",
@@ -280,5 +335,13 @@ export const EXERCISE_NOTES: Record<"main" | "accessory" | "power" | "core" | "h
     "Round: 1 minuto de descanso entre rounds.",
     "Раунд: отдых 1 минута между раундами.",
     "回合：回合间休息 1 分钟。",
+  ),
+  technique: l(
+    "Technique : répétitions par côté, lentement puis à vitesse réelle.",
+    "Technique: reps per side, slowly then at full speed.",
+    "Técnica: repeticiones por lado, despacio y luego a velocidad real.",
+    "Técnica: repetições por lado, devagar e depois em velocidade real.",
+    "Техника: повторения на каждую сторону, сначала медленно, потом в полную скорость.",
+    "技术：每侧重复，先慢后快。",
   ),
 };

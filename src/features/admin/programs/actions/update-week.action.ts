@@ -1,11 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { UserRole } from "@prisma/client";
+
+import { assertCanEditProgramByWeekId } from "../lib/program-permissions";
 
 import { prisma } from "@/shared/lib/prisma";
-import { auth } from "@/features/auth/lib/better-auth";
 
 interface UpdateWeekData {
   title: string;
@@ -23,13 +22,7 @@ interface UpdateWeekData {
 }
 
 export async function updateWeek(weekId: string, data: UpdateWeekData) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session || session.user?.role !== UserRole.admin) {
-    throw new Error("Unauthorized");
-  }
+  await assertCanEditProgramByWeekId(weekId);
 
   try {
     const updatedWeek = await prisma.programWeek.update({

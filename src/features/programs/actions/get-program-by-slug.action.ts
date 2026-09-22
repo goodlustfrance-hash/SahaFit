@@ -6,6 +6,7 @@ import { prisma } from "@/shared/lib/prisma";
 
 export interface ProgramDetail {
   id: string;
+  ownerId: string | null;
   slug: string;
   slugEn: string;
   slugEs: string;
@@ -117,6 +118,7 @@ export async function getProgramBySlug(slug: string): Promise<ProgramDetail | nu
 
     return {
       id: program.id,
+      ownerId: program.ownerId,
       slug: program.slug,
       slugEn: program.slugEn,
       slugEs: program.slugEs,

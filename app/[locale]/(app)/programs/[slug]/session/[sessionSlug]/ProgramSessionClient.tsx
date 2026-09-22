@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Play } from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, ChevronDown, Play } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import { ExerciseAttributeNameEnum, ProgramWeek } from "@prisma/client";
 
@@ -226,7 +227,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
                 <div className="mt-5 sm:mt-0 flex flex-col gap-2">
                   <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{programSessionTitle}</h1>
                   <SessionRichSnippets
-                    duration={Math.round(session.exercises.length * 3)}
+                    duration={session.estimatedMinutes || Math.round(session.exercises.length * 3)}
                     exerciseCount={session.exercises.length}
                     totalSets={totalSets}
                   />
@@ -240,25 +241,46 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
                 <div className="grid gap-3">
                   {session.exercises.map((exercise, index) => {
                     const exerciseName = locale === "fr" ? exercise.exercise.name : exercise.exercise.nameEn;
+                    const note = locale === "fr" ? exercise.instructions : exercise.instructionsEn;
+                    const howTo = locale === "fr" ? exercise.exercise.description : exercise.exercise.descriptionEn;
                     return (
-                      <div className="flex items-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg" key={exercise.id}>
-                        <div className="w-8 h-8 bg-amber-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-4">
-                          {index + 1}
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-medium text-gray-900 dark:text-white">{exerciseName}</h3>
-                        </div>
-                        <div className="text-right">
-                          <span className="block text-base font-bold text-amber-600 dark:text-amber-400">
-                            {formatSuggestedSets(exercise.suggestedSets) ?? exercise.suggestedSets.length}
-                          </span>
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
-                            {exercise.suggestedSets.some((set) => set.types.includes("TIME"))
-                              ? t("programs.set", { count: exercise.suggestedSets.length })
-                              : t("program_generator.sets_reps")}
-                          </span>
-                        </div>
-                      </div>
+                      <details className="group rounded-lg bg-gray-50 dark:bg-gray-700" key={exercise.id}>
+                        <summary className="flex cursor-pointer list-none items-center gap-3 p-3 sm:p-4 [&::-webkit-details-marker]:hidden">
+                          <div className="relative h-14 w-14 flex-none overflow-hidden rounded-lg bg-amber-500/20">
+                            {exercise.exercise.fullVideoImageUrl ? (
+                              <Image alt="" className="object-cover" fill sizes="56px" src={exercise.exercise.fullVideoImageUrl} />
+                            ) : (
+                              <span className="flex h-full w-full items-center justify-center text-lg font-bold text-amber-600 dark:text-amber-300">
+                                {index + 1}
+                              </span>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-medium text-gray-900 dark:text-white">
+                              <span className="mr-1 text-amber-600 dark:text-amber-400">{index + 1}.</span>
+                              {exerciseName}
+                            </h3>
+                            {note && <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">{note}</p>}
+                          </div>
+                          <div className="flex-none text-right">
+                            <span className="block text-base font-bold text-amber-600 dark:text-amber-400">
+                              {formatSuggestedSets(exercise.suggestedSets) ?? exercise.suggestedSets.length}
+                            </span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                              {exercise.suggestedSets.some((set) => set.types.includes("TIME"))
+                                ? t("programs.set", { count: exercise.suggestedSets.length })
+                                : t("program_generator.sets_reps")}
+                            </span>
+                          </div>
+                          <ChevronDown className="h-5 w-5 flex-none text-gray-400 transition-transform group-open:rotate-180" />
+                        </summary>
+                        {howTo && (
+                          <div
+                            className="prose prose-sm max-w-none border-t border-gray-200 px-4 pb-4 pt-3 text-gray-700 dark:prose-invert dark:border-gray-600 dark:text-gray-300 [&_p]:my-1"
+                            dangerouslySetInnerHTML={{ __html: howTo }}
+                          />
+                        )}
+                      </details>
                     );
                   })}
                 </div>

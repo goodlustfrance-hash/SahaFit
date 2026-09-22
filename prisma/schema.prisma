@@ -45,6 +45,9 @@ model User {
   // Onboarding preferences
   onboardingPreferences Json?
 
+  // Coach branding: small PNG stored as a data URL, shown on the programs the coach sends
+  coachLogo String? @db.Text
+
   // Training programs
   programEnrollments UserProgramEnrollment[]
   ownedPrograms      Program[]

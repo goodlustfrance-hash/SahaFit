@@ -1,11 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { UserRole } from "@prisma/client";
+
+import { assertCanEditProgram } from "../lib/program-permissions";
 
 import { prisma } from "@/shared/lib/prisma";
-import { auth } from "@/features/auth/lib/better-auth";
 
 interface AddWeekData {
   programId: string;
@@ -25,14 +24,7 @@ interface AddWeekData {
 }
 
 export async function addWeekToProgram(data: AddWeekData) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  // TODO: middleware or layout
-  if (!session || session.user?.role !== UserRole.admin) {
-    throw new Error("Unauthorized");
-  }
+  await assertCanEditProgram(data.programId);
 
   // Check if week number already exists
   const existingWeek = await prisma.programWeek.findUnique({

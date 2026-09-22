@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Plus, Calendar, Clock, Users, ArrowLeft, Edit } from "lucide-react";
+import { useI18n } from "locales/client";
 
 import { ProgramWithFullDetails } from "../types/program.types";
 import { WeekCard } from "./week-card";
@@ -13,9 +14,12 @@ import { AddWeekModal } from "./add-week-modal";
 
 interface ProgramBuilderProps {
   program: ProgramWithFullDetails;
+  mode?: "admin" | "owner";
 }
 
-export function ProgramBuilder({ program }: ProgramBuilderProps) {
+export function ProgramBuilder({ program, mode = "admin" }: ProgramBuilderProps) {
+  const t = useI18n();
+  const isOwnerMode = mode === "owner";
   const [isAddWeekModalOpen, setIsAddWeekModalOpen] = useState(false);
   const [isEditProgramModalOpen, setIsEditProgramModalOpen] = useState(false);
 
@@ -23,11 +27,25 @@ export function ProgramBuilder({ program }: ProgramBuilderProps) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Link className="btn btn-ghost btn-sm" href="/admin/programs">
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Retour aux programmes
-        </Link>
+        {isOwnerMode ? (
+          <Link className="btn btn-ghost btn-sm" href={`/programs/${program.slug}`}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            {t("program_editor.back_to_program")}
+          </Link>
+        ) : (
+          <Link className="btn btn-ghost btn-sm" href="/admin/programs">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Retour aux programmes
+          </Link>
+        )}
       </div>
+
+      {isOwnerMode && (
+        <div>
+          <h1 className="text-2xl font-bold">{t("program_editor.page_title")}</h1>
+          <p className="text-base-content/60 mt-1">{t("program_editor.hint")}</p>
+        </div>
+      )}
 
       {/* Program Overview */}
       <div className="card bg-base-100 shadow-xl">
@@ -39,14 +57,20 @@ export function ProgramBuilder({ program }: ProgramBuilderProps) {
               </div>
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <h1 className="text-2xl font-bold">{program.title}</h1>
+                  {isOwnerMode ? (
+                    <h2 className="text-2xl font-bold">{program.title}</h2>
+                  ) : (
+                    <h1 className="text-2xl font-bold">{program.title}</h1>
+                  )}
                 </div>
                 <p className="text-base-content/60 mb-3">{program.description}</p>
                 <div className="flex gap-2">
-                  <VisibilityBadge currentVisibility={program.visibility} programId={program.id} />
-                  <div className={`badge ${program.isPremium ? "badge-primary" : "badge-secondary"}`}>
-                    {program.isPremium ? "Premium" : "Gratuit"}
-                  </div>
+                  {!isOwnerMode && <VisibilityBadge currentVisibility={program.visibility} programId={program.id} />}
+                  {!isOwnerMode && (
+                    <div className={`badge ${program.isPremium ? "badge-primary" : "badge-secondary"}`}>
+                      {program.isPremium ? "Premium" : "Gratuit"}
+                    </div>
+                  )}
                   <div className="badge badge-outline">{program.level}</div>
                   <div className="badge badge-outline">{program.category}</div>
                 </div>
@@ -56,10 +80,12 @@ export function ProgramBuilder({ program }: ProgramBuilderProps) {
               <button className="btn btn-sm btn-ghost" onClick={() => setIsEditProgramModalOpen(true)} title="Éditer le programme">
                 <Edit className="h-4 w-4" />
               </button>
-              <div className="text-right">
-                <div className="text-sm text-base-content/60">Participants</div>
-                <div className="text-2xl font-bold">{program.participantCount}</div>
-              </div>
+              {!isOwnerMode && (
+                <div className="text-right">
+                  <div className="text-sm text-base-content/60">Participants</div>
+                  <div className="text-2xl font-bold">{program.participantCount}</div>
+                </div>
+              )}
             </div>
           </div>
           <div className="divider"></div>

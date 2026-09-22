@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useQueryState, parseAsString, parseAsInteger } from "nuqs";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import Image from "next/image";
 import {
   BarChart3,
@@ -16,6 +17,7 @@ import {
   Zap,
   CheckCircle2,
   ArrowRight,
+  Pencil,
 } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
@@ -35,6 +37,8 @@ import {
   getWeekDescription,
   getWeekTitle,
 } from "@/features/programs/lib/translations-mapper";
+import { SendProgramForm } from "@/features/coach/ui/send-program-form";
+import { useSession } from "@/features/auth/lib/auth-client";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 
 
@@ -55,6 +59,8 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
   const searchParams = useSearchParams();
   const router = useRouter();
   const currentLocale = useCurrentLocale();
+  const { data: sessionData } = useSession();
+  const isOwner = !!sessionData?.user?.id && sessionData.user.id === program.ownerId;
   const programTitle = getProgramTitle(program, currentLocale);
   const programDescription = getProgramDescription(program, currentLocale);
   const currentWeekFull = program.weeks.find((w) => w.weekNumber === selectedWeek);
@@ -260,6 +266,16 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                       </div>
                     </div>
                     <div className="flex gap-2">
+                      {isOwner && (
+                        <div className="tooltip tooltip-bottom" data-tip={t("program_editor.edit")}>
+                          <Link
+                            className="flex items-center justify-center rounded-xl border-2 border-[#f59e0b] p-3 text-[#f59e0b] transition-all duration-200 ease-in-out hover:scale-105 hover:bg-[#f59e0b]/10"
+                            href={`/programs/${program.slug}/edit`}
+                          >
+                            <Pencil size={18} />
+                          </Link>
+                        </div>
+                      )}
                       <div className="tooltip tooltip-bottom" data-tip={t("commons.share")}>
                         <ShareButton programDescription={programDescription} programTitle={programTitle} />
                       </div>
@@ -325,6 +341,9 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                 <div className="space-y-4">
                   <p className="text-gray-700 dark:text-gray-300 text-center">{programDescription}</p>
                 </div>
+
+                {/* Owner tools: a coach sends the program to a client */}
+                {isOwner && <SendProgramForm programId={program.id} programSlug={program.slug} />}
 
                 {/* Gamified Coaches Section */}
                 {program.coaches.length > 0 && (

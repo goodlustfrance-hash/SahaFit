@@ -1,12 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { UserRole, ProgramLevel, ExerciseAttributeValueEnum } from "@prisma/client";
+import { ProgramLevel, ExerciseAttributeValueEnum } from "@prisma/client";
+
+import { assertCanEditProgram } from "../lib/program-permissions";
 
 import { generateSlug } from "@/shared/lib/slug";
 import { prisma } from "@/shared/lib/prisma";
-import { auth } from "@/features/auth/lib/better-auth";
 
 interface UpdateProgramData {
   title: string;
@@ -40,13 +40,7 @@ interface UpdateProgramData {
 }
 
 export async function updateProgram(programId: string, data: UpdateProgramData) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session || session.user?.role !== UserRole.admin) {
-    throw new Error("Unauthorized");
-  }
+  await assertCanEditProgram(programId);
 
   try {
     // Generate new slugs from updated titles

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ChevronRight, Sparkles } from "lucide-react";
+import { ChevronRight, Pencil, Sparkles } from "lucide-react";
 import { Locale } from "locales/types";
 import { getI18n } from "locales/server";
 
@@ -7,6 +7,7 @@ import { getOwnedPrograms, getPublicPrograms, type PublicProgram } from "../acti
 import { ProgramCard } from "./program-card";
 
 import { DeleteProgramButton } from "@/features/program-generator/ui/delete-program-button";
+import { getReceivedPrograms } from "@/features/coach/model/get-received-programs";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 import { Link } from "@/components/ui/link";
 
@@ -19,7 +20,11 @@ const DISCIPLINE_ORDER = ["fitness", "boxing", "muay_thai", "mma", "grappling"] 
 export async function ProgramsPage({ locale }: ProgramsPageProps) {
   const t = await getI18n();
   const user = await serverAuth();
-  const [programs, ownedPrograms] = await Promise.all([getPublicPrograms(), user ? getOwnedPrograms(user.id) : Promise.resolve([])]);
+  const [programs, ownedPrograms, receivedPrograms] = await Promise.all([
+    getPublicPrograms(),
+    user ? getOwnedPrograms(user.id) : Promise.resolve([]),
+    user ? getReceivedPrograms(user.id) : Promise.resolve([]),
+  ]);
 
   const disciplineLabels: Record<string, string> = {
     fitness: t("fitness_profile.discipline_fitness"),
@@ -73,6 +78,22 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
           <ChevronRight className="h-6 w-6 flex-none text-amber-600 transition-transform group-hover:translate-x-1 dark:text-amber-400" />
         </Link>
 
+        {receivedPrograms.length > 0 && (
+          <div>
+            <h2 className="mb-3 text-xl font-bold text-slate-900 dark:text-white">{t("coach_tools.received_programs")}</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6" role="list">
+              {receivedPrograms.map((program) => (
+                <article key={program.id} role="listitem">
+                  <ProgramCard locale={locale} program={program} size="medium" />
+                  {program.coachName && (
+                    <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">{t("coach_tools.by_coach", { name: program.coachName })}</p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
         {ownedPrograms.length > 0 && (
           <div>
             <h2 className="mb-3 text-xl font-bold text-slate-900 dark:text-white">{t("program_generator.my_programs")}</h2>
@@ -80,7 +101,16 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
               {ownedPrograms.map((program) => (
                 <article key={program.id} role="listitem">
                   <ProgramCard locale={locale} program={program} size="medium" />
-                  <DeleteProgramButton programId={program.id} />
+                  <div className="flex items-center gap-3">
+                    <Link
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-amber-700 !no-underline hover:text-amber-500 dark:text-amber-300"
+                      href={`/programs/${program.slug}/edit`}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      {t("program_editor.edit")}
+                    </Link>
+                    <DeleteProgramButton programId={program.id} />
+                  </div>
                 </article>
               ))}
             </div>

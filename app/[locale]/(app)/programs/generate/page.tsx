@@ -3,6 +3,7 @@ import { getI18n } from "locales/server";
 
 import { prisma } from "@/shared/lib/prisma";
 import { ProgramGeneratorForm } from "@/features/program-generator/ui/program-generator-form";
+import { BlankProgramForm } from "@/features/program-generator/ui/blank-program-form";
 import { GENERATOR_DURATIONS, type GeneratorInput } from "@/features/program-generator/model/build-program-plan";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
@@ -50,6 +51,14 @@ export default async function GenerateProgramPage() {
               {t("commons.register")}
             </Link>
           </div>
+        </div>
+      )}
+
+      {user && (
+        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-slate-700 dark:bg-slate-800/60">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t("program_editor.blank_title")}</h2>
+          <p className="mb-4 mt-1 text-sm text-slate-600 dark:text-slate-400">{t("program_editor.blank_description")}</p>
+          <BlankProgramForm />
         </div>
       )}
     </main>

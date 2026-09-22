@@ -5,7 +5,8 @@
  * Usage:
  *   1. Create an API key: https://console.cloud.google.com/apis/library/youtube.googleapis.com
  *   2. YOUTUBE_API_KEY=xxxx pnpm run videos:find
- *   3. Review data/free-exercise-db/videos.json, then run: pnpm run import:exercise-db
+ *   3. Review data/free-exercise-db/videos.json, then run: pnpm run import:exercise-db (open dataset)
+ *      and pnpm run seed:programs (SahaFit drills)
  *
  * A video is only accepted when its title really names the exercise (see isRelevant below) and when it is not
  * already used by another exercise. Exercises without a good match are written to videos-skipped.json so that
@@ -17,6 +18,8 @@
  */
 import path from "path";
 import fs from "fs";
+
+import { ALL_DRILLS } from "./technique-drills";
 
 // Load environment files like Next.js does (.env.local first, then .env). Variables already set are kept.
 for (const file of [".env.local", ".env"]) {
@@ -38,7 +41,28 @@ interface SearchItem {
   snippet: { title: string; channelTitle: string };
 }
 
-const STOP_WORDS = new Set(["a", "au", "aux", "de", "du", "des", "la", "le", "les", "en", "avec", "sur", "un", "une", "et", "pour", "par", "the", "d", "l"]);
+const STOP_WORDS = new Set([
+  "a",
+  "au",
+  "aux",
+  "de",
+  "du",
+  "des",
+  "la",
+  "le",
+  "les",
+  "en",
+  "avec",
+  "sur",
+  "un",
+  "une",
+  "et",
+  "pour",
+  "par",
+  "the",
+  "d",
+  "l",
+]);
 // Full workouts, vlogs and "mistakes" videos are not demonstrations of one exercise
 const NOT_A_DEMO = /(\d+ ?min\b|minutes|s[ée]ance|programme|routine|challenge|erreurs|full body|workout|vlog|comment j'ai)/i;
 
@@ -51,8 +75,9 @@ const normalize = (text: string) =>
     .trim();
 
 /** Significant words of an exercise name, reduced to a 5-letter stem so that plurals still match. */
+// The part in brackets is an explanation, not the movement: "Jab (direct du bras avant)" -> "Jab"
 const keywords = (name: string) =>
-  normalize(name)
+  normalize(name.replace(/\s*\([^)]*\)/g, "").split(":")[0])
     .split(" ")
     .filter((word) => word.length > 2 && !STOP_WORDS.has(word))
     .map((word) => word.slice(0, 5));
@@ -78,7 +103,11 @@ async function main() {
     process.exit(1);
   }
 
-  const translations: Translation[] = JSON.parse(fs.readFileSync(path.join(DIR, "translations-fr.json"), "utf8"));
+  const translations: Translation[] = [
+    // SahaFit drills first: they are the ones users see in every combat program
+    ...ALL_DRILLS.map((d) => ({ id: d.slug, name_fr: d.name })),
+    ...(JSON.parse(fs.readFileSync(path.join(DIR, "translations-fr.json"), "utf8")) as Translation[]),
+  ];
   const videos = readJson<Record<string, string>>(VIDEOS_PATH, {});
   const skipped = readJson<Record<string, string>>(SKIPPED_PATH, {});
   const usedVideoIds = new Set(Object.values(videos));
@@ -97,7 +126,7 @@ async function main() {
       safeSearch: "strict",
       relevanceLanguage: "fr",
       regionCode: "FR",
-      q: `${t.name_fr} exercice musculation exécution`,
+      q: t.id.startsWith("sf-") ? `${keywords(t.name_fr).join(" ")} technique tutoriel` : `${t.name_fr} exercice musculation exécution`,
       key,
     });
     const response = await fetch(`https://www.googleapis.com/youtube/v3/search?${params}`);

@@ -2,9 +2,10 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { UserRole, WorkoutSetType, WorkoutSetUnit } from "@prisma/client";
+import { WorkoutSetType, WorkoutSetUnit } from "@prisma/client";
 
 import { ExerciseWithAttributes } from "../types/program.types";
+import { assertCanEditProgramBySessionId } from "../lib/program-permissions";
 
 import { prisma } from "@/shared/lib/prisma";
 import { auth } from "@/features/auth/lib/better-auth";
@@ -28,14 +29,7 @@ interface AddExerciseData {
 }
 
 export async function addExerciseToSession(data: AddExerciseData) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  // TODO: middleware or layout
-  if (!session || session.user?.role !== UserRole.admin) {
-    throw new Error("Unauthorized");
-  }
+  await assertCanEditProgramBySessionId(data.sessionId);
 
   // Check if exercise already exists in this session at this order
   const existingExercise = await prisma.programSessionExercise.findUnique({
@@ -86,12 +80,13 @@ export async function addExerciseToSession(data: AddExerciseData) {
 }
 
 export async function getExercises(search?: string): Promise<ExerciseWithAttributes[]> {
+  // This searches the shared exercise catalogue, not a single program, so any signed-in user may use it
+  // (owners need it to add exercises to their own program through the same picker as admins).
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
-  // TODO: middleware or layout
-  if (!session || session.user?.role !== UserRole.admin) {
+  if (!session) {
     throw new Error("Unauthorized");
   }
 

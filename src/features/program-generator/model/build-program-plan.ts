@@ -106,6 +106,9 @@ function baseDose(scheme: Scheme, input: GeneratorInput): Dose {
     case "round":
       // A striking session holds up to five round drills: two or three rounds of each already fill the session
       return { sets: advanced ? 3 : 2, seconds: beginner ? 120 : goal === "competition" || advanced ? 180 : 150 };
+    case "technique":
+      // Repetitions per side; the note tells the user to do both sides
+      return { sets: 3, reps: beginner ? 8 : advanced ? 12 : 10 };
   }
 }
 

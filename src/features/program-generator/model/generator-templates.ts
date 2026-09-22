@@ -14,7 +14,8 @@ export type EquipmentTier = (typeof EQUIPMENT_TIERS)[number];
  * main: heavy compound lift - accessory: lighter strength work - power: explosive, low reps
  * core: abdominal reps - hold: static hold in seconds - interval: short timed effort - round: combat round in minutes
  */
-export type Scheme = "main" | "accessory" | "power" | "core" | "hold" | "interval" | "round";
+/** technique: repetitions of a movement, both sides, quality before speed */
+export type Scheme = "main" | "accessory" | "power" | "core" | "hold" | "interval" | "round" | "technique";
 
 export interface ExerciseOption {
   /** free-exercise-db id, or `sf-...` slug of a SahaFit combat drill */
@@ -118,6 +119,42 @@ export const PATTERNS = {
   technicalStandUp: { scheme: "interval", options: [body("sf-technical-stand-up")] },
   bridge: { scheme: "interval", options: [body("sf-bridge-upa")] },
   deadHang: { scheme: "hold", options: [home("sf-dead-hang", false)] },
+
+  // Technique: boxing
+  stanceFootwork: { scheme: "round", options: [body("sf-boxing-stance-footwork")] },
+  jab: { scheme: "technique", options: [body("sf-jab")] },
+  cross: { scheme: "technique", options: [body("sf-cross")] },
+  leadHook: { scheme: "technique", options: [body("sf-lead-hook")] },
+  rearUppercut: { scheme: "technique", options: [body("sf-rear-uppercut")] },
+  oneTwo: { scheme: "technique", options: [body("sf-one-two")] },
+  oneTwoThree: { scheme: "technique", options: [body("sf-one-two-three")] },
+  bodyHeadCombo: { scheme: "technique", options: [body("sf-body-head-combo")] },
+  slip: { scheme: "technique", options: [body("sf-slip")] },
+  rollUnder: { scheme: "technique", options: [body("sf-roll-under")] },
+  parryCounter: { scheme: "technique", options: [body("sf-parry-counter")] },
+  pivotStep: { scheme: "technique", options: [body("sf-pivot-step")] },
+
+  // Technique: Muay Thai
+  teep: { scheme: "technique", options: [body("sf-teep")] },
+  roundhouseKick: { scheme: "technique", options: [body("sf-roundhouse-kick")] },
+  lowKick: { scheme: "technique", options: [body("sf-low-kick")] },
+  kneeStrike: { scheme: "technique", options: [body("sf-knee-strike")] },
+  elbowStrike: { scheme: "technique", options: [body("sf-elbow-strike")] },
+  kickCheck: { scheme: "technique", options: [body("sf-kick-check")] },
+  clinchControl: { scheme: "technique", options: [body("sf-clinch-control")] },
+
+  // Technique: wrestling, MMA, grappling
+  levelChange: { scheme: "technique", options: [body("sf-level-change")] },
+  doubleLeg: { scheme: "technique", options: [body("sf-double-leg")] },
+  singleLeg: { scheme: "technique", options: [body("sf-single-leg")] },
+  sitOut: { scheme: "technique", options: [body("sf-sit-out")] },
+  guardRetention: { scheme: "round", options: [body("sf-guard-retention")] },
+  granbyRoll: { scheme: "technique", options: [body("sf-granby-roll")] },
+  kneeSlidePass: { scheme: "technique", options: [body("sf-knee-slide-pass")] },
+  hipBumpSweep: { scheme: "technique", options: [body("sf-guard-pull-and-sweep")] },
+  wallHipDrive: { scheme: "technique", options: [body("sf-wall-sit-hip-drive")] },
+  strikeToTakedown: { scheme: "technique", options: [body("sf-strike-to-takedown")] },
+  getUpAndStrike: { scheme: "technique", options: [body("sf-get-up-and-strike")] },
 } satisfies Record<string, Pattern>;
 
 export type PatternKey = keyof typeof PATTERNS;
@@ -147,6 +184,12 @@ export const SESSION_KINDS = [
   "grappling_hips",
   "grappling_push_neck",
   "grappling_conditioning",
+  "boxing_technique",
+  "boxing_defense",
+  "thai_technique",
+  "thai_kicks",
+  "mma_technique",
+  "grappling_technique",
 ] as const;
 export type SessionKind = (typeof SESSION_KINDS)[number];
 
@@ -430,15 +473,90 @@ export const SESSION_TEMPLATES: Record<SessionKind, Slot[]> = {
     ["mountainClimbers", 8],
     ["plank", 9],
   ],
+
+  // Technique sessions: the drills come first, the round work applies them, a little core work closes the session
+  boxing_technique: [
+    ["stanceFootwork", 1],
+    ["jab", 2],
+    ["cross", 3],
+    ["oneTwo", 4],
+    ["leadHook", 5],
+    ["oneTwoThree", 6],
+    ["shadowBoxing", 7],
+    ["bagPunches", 8],
+    ["plank", 9],
+  ],
+  boxing_defense: [
+    ["stanceFootwork", 2],
+    ["slip", 1],
+    ["rollUnder", 3],
+    ["parryCounter", 4],
+    ["pivotStep", 5],
+    ["bodyHeadCombo", 6],
+    ["rearUppercut", 7],
+    ["shadowBoxing", 8],
+    ["neckFrontBack", 9],
+  ],
+  thai_technique: [
+    ["stanceFootwork", 3],
+    ["teep", 1],
+    ["roundhouseKick", 2],
+    ["kneeStrike", 4],
+    ["oneTwo", 5],
+    ["elbowStrike", 6],
+    ["shadowKickboxing", 7],
+    ["bagKicks", 8],
+    ["plank", 9],
+  ],
+  thai_kicks: [
+    ["lowKick", 1],
+    ["kickCheck", 2],
+    ["roundhouseKick", 3],
+    ["teep", 4],
+    ["clinchControl", 5],
+    ["kneeStrike", 6],
+    ["bagKicks", 7],
+    ["bagKnees", 8],
+    ["sidePlank", 9],
+  ],
+  mma_technique: [
+    ["levelChange", 1],
+    ["doubleLeg", 2],
+    ["strikeToTakedown", 3],
+    ["singleLeg", 4],
+    ["sprawl", 5],
+    ["getUpAndStrike", 6],
+    ["shadowMma", 7],
+    ["groundAndPound", 8],
+    ["plank", 9],
+  ],
+  grappling_technique: [
+    ["guardRetention", 1],
+    ["hipEscape", 2],
+    ["hipBumpSweep", 3],
+    ["kneeSlidePass", 4],
+    ["sitOut", 5],
+    ["wallHipDrive", 6],
+    ["granbyRoll", 7],
+    ["technicalStandUp", 8],
+    ["bridge", 9],
+  ],
 };
 
 /** Sessions of a training week, by priority: a plan with N sessions per week uses the first N entries. */
 export const WEEKLY_PLANS = {
   fitness: ["full_body_a", "full_body_b", "conditioning", "upper", "lower", "full_body_c"],
-  boxing: ["boxing_rounds", "boxing_power", "boxing_legs", "boxing_cardio", "full_body_a", "core"],
-  muay_thai: ["thai_rounds", "thai_legs", "thai_clinch", "thai_cardio", "full_body_b", "core"],
-  mma: ["mma_strength", "mma_conditioning", "mma_pull_grip", "mma_power", "ground_movement", "core"],
-  grappling: ["grappling_pull_grip", "grappling_hips", "ground_movement", "grappling_push_neck", "grappling_conditioning", "core"],
+  boxing: ["boxing_technique", "boxing_rounds", "boxing_defense", "boxing_power", "boxing_legs", "boxing_cardio"],
+  muay_thai: ["thai_technique", "thai_rounds", "thai_kicks", "thai_legs", "thai_clinch", "thai_cardio"],
+  mma: ["mma_technique", "mma_strength", "grappling_technique", "mma_conditioning", "mma_power", "mma_pull_grip"],
+  grappling: [
+    "grappling_technique",
+    "grappling_pull_grip",
+    "ground_movement",
+    "grappling_hips",
+    "grappling_conditioning",
+    "grappling_push_neck",
+  ],
 } satisfies Record<string, SessionKind[]>;
 
 /** Every exercise reference used by the generator */

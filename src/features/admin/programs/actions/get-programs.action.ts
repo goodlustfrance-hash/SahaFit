@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { UserRole, ProgramVisibility } from "@prisma/client";
 
 import { ProgramWithStats, ProgramWithFullDetails } from "../types/program.types";
+import { assertCanEditProgram } from "../lib/program-permissions";
 
 import { prisma } from "@/shared/lib/prisma";
 import { auth } from "@/features/auth/lib/better-auth";
@@ -64,14 +65,7 @@ export async function getPrograms(visibility?: ProgramVisibility): Promise<Progr
 }
 
 export async function getProgramById(id: string): Promise<ProgramWithFullDetails | null> {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  // TODO: middleware or layout
-  if (!session || session.user?.role !== UserRole.admin) {
-    throw new Error("Unauthorized");
-  }
+  await assertCanEditProgram(id);
 
   const program = await prisma.program.findUnique({
     where: { id },

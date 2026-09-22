@@ -1,11 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { ExerciseAttributeValueEnum, UserRole } from "@prisma/client";
+import { ExerciseAttributeValueEnum } from "@prisma/client";
+
+import { assertCanEditProgramBySessionId } from "../lib/program-permissions";
 
 import { prisma } from "@/shared/lib/prisma";
-import { auth } from "@/features/auth/lib/better-auth";
 
 interface UpdateSessionData {
   sessionId: string;
@@ -33,14 +33,7 @@ interface UpdateSessionData {
 }
 
 export async function updateSession(data: UpdateSessionData) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  // TODO: middleware or layout
-  if (!session || session.user?.role !== UserRole.admin) {
-    throw new Error("UNAUTHORIZED");
-  }
+  await assertCanEditProgramBySessionId(data.sessionId);
 
   // Get current session to access weekId for slug uniqueness check
   const currentSession = await prisma.programSession.findUnique({
