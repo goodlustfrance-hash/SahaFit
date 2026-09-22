@@ -312,7 +312,7 @@ If you encounter issues:
 1. **Check the logs**: Use `docker compose logs` or `docker logs`
 2. **Verify configuration**: Ensure all environment variables are set correctly
 3. **Database connectivity**: Test database connection manually
-4. **Contact us** at hello@sahafit.com
+4. **Contact us** at contact@saha-fit.com
 
 ---
 
@@ -326,7 +326,7 @@ If you encounter issues:
 - [Caddy Documentation](https://caddyserver.com/docs/install)
 
 ### Support
-- **Email**: hello@sahafit.com
+- **Email**: contact@saha-fit.com
 
 ---
 

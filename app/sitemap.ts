@@ -3,7 +3,7 @@ import { MetadataRoute } from "next/types";
 import { getSitemapData } from "@/features/programs/actions/get-sitemap-data.action";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://www.sahafit.com";
+  const baseUrl = "https://saha-fit.com";
   const currentDate = new Date().toISOString();
 
   // Static routes with locale support

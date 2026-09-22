@@ -13,9 +13,9 @@ export const SiteConfig = {
     "workout planner",
     "exercise database",
   ],
-  prodUrl: "https://sahafit.com",
+  prodUrl: "https://saha-fit.com",
   logo: "/sahafit-logo.png",
-  domain: "sahafit.com",
+  domain: "saha-fit.com",
   appIcon: "/sahafit-icon.png",
   company: {
     name: "SahaFit",
@@ -26,11 +26,11 @@ export const SiteConfig = {
     secondary: "#fbbf24",
   },
   email: {
-    from: "SahaFit <hello@sahafit.com>",
-    contact: "hello@sahafit.com",
+    from: "SahaFit <contact@saha-fit.com>",
+    contact: "contact@saha-fit.com",
   },
   maker: {
-    website: "https://sahafit.com",
+    website: "https://saha-fit.com",
     name: "SahaFit",
   },
   auth: {

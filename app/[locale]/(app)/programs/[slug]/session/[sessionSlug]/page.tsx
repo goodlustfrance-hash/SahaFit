@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: SessionDetailPageProps): Prom
     openGraph: {
       title: sessionMetadata.title,
       description: sessionMetadata.description,
-      url: `https://www.sahafit.com/${locale}/programs/${slug}/session/${sessionSlug}`,
+      url: `https://saha-fit.com/${locale}/programs/${slug}/session/${sessionSlug}`,
       siteName: "SahaFit",
       images: [
         {
@@ -58,15 +58,15 @@ export async function generateMetadata({ params }: SessionDetailPageProps): Prom
       images: [imageUrl],
     },
     alternates: {
-      canonical: `https://www.sahafit.com/${locale}/programs/${slug}/session/${sessionSlug}`,
+      canonical: `https://saha-fit.com/${locale}/programs/${slug}/session/${sessionSlug}`,
       languages: {
-        "fr-FR": `https://www.sahafit.com/fr/programs/${slug}/session/${sessionSlug}`,
-        "en-US": `https://www.sahafit.com/en/programs/${slug}/session/${sessionSlug}`,
-        "es-ES": `https://www.sahafit.com/es/programs/${slug}/session/${sessionSlug}`,
-        "pt-PT": `https://www.sahafit.com/pt/programs/${slug}/session/${sessionSlug}`,
-        "ru-RU": `https://www.sahafit.com/ru/programs/${slug}/session/${sessionSlug}`,
-        "zh-CN": `https://www.sahafit.com/zh-CN/programs/${slug}/session/${sessionSlug}`,
-        "x-default": `https://www.sahafit.com/programs/${slug}/session/${sessionSlug}`,
+        "fr-FR": `https://saha-fit.com/fr/programs/${slug}/session/${sessionSlug}`,
+        "en-US": `https://saha-fit.com/en/programs/${slug}/session/${sessionSlug}`,
+        "es-ES": `https://saha-fit.com/es/programs/${slug}/session/${sessionSlug}`,
+        "pt-PT": `https://saha-fit.com/pt/programs/${slug}/session/${sessionSlug}`,
+        "ru-RU": `https://saha-fit.com/ru/programs/${slug}/session/${sessionSlug}`,
+        "zh-CN": `https://saha-fit.com/zh-CN/programs/${slug}/session/${sessionSlug}`,
+        "x-default": `https://saha-fit.com/programs/${slug}/session/${sessionSlug}`,
       },
     },
     robots: {
@@ -128,7 +128,7 @@ export default async function SessionDetailPage({ params }: SessionDetailPagePro
     locale,
     title: `${sessionTitle} - ${programTitle}`,
     description: response.session.description || `${sessionTitle} workout session`,
-    url: `https://www.sahafit.com/${locale}/programs/${slug}/session/${sessionSlug}`,
+    url: `https://saha-fit.com/${locale}/programs/${slug}/session/${sessionSlug}`,
     image: response.session.exercises[0]?.exercise.fullVideoImageUrl || undefined,
     sessionData: {
       duration: Math.round(response.session.exercises.length * 3), // Estimate 3 min per exercise

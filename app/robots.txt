@@ -31,4 +31,4 @@ Disallow: /onboarding/
 Disallow: /profile/
 
 # Sitemap
-Sitemap: https://www.sahafit.com/sitemap.xml
+Sitemap: https://saha-fit.com/sitemap.xml

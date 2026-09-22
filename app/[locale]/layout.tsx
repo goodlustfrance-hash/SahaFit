@@ -159,15 +159,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       ],
     },
     alternates: {
-      canonical: "https://www.sahafit.com",
+      canonical: "https://saha-fit.com",
       languages: {
-        "fr-FR": "https://www.sahafit.com/fr",
-        "en-US": "https://www.sahafit.com/en",
-        "es-ES": "https://www.sahafit.com/es",
-        "pt-PT": "https://www.sahafit.com/pt",
-        "ru-RU": "https://www.sahafit.com/ru",
-        "zh-CN": "https://www.sahafit.com/zh-CN",
-        "x-default": "https://www.sahafit.com",
+        "fr-FR": "https://saha-fit.com/fr",
+        "en-US": "https://saha-fit.com/en",
+        "es-ES": "https://saha-fit.com/es",
+        "pt-PT": "https://saha-fit.com/pt",
+        "ru-RU": "https://saha-fit.com/ru",
+        "zh-CN": "https://saha-fit.com/zh-CN",
+        "x-default": "https://saha-fit.com",
       },
     },
     authors: [{ name: SiteConfig.company.name, url: getServerUrl() }],
@@ -257,13 +257,13 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
           <link as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="preload" />
 
           {/* Alternate hreflang for i18n */}
-          <link href="https://www.sahafit.com/fr" hrefLang="fr" rel="alternate" />
-          <link href="https://www.sahafit.com/en" hrefLang="en" rel="alternate" />
-          <link href="https://www.sahafit.com/es" hrefLang="es" rel="alternate" />
-          <link href="https://www.sahafit.com/pt" hrefLang="pt" rel="alternate" />
-          <link href="https://www.sahafit.com/ru" hrefLang="ru" rel="alternate" />
-          <link href="https://www.sahafit.com/zh-CN" hrefLang="zh-CN" rel="alternate" />
-          <link href="https://www.sahafit.com" hrefLang="x-default" rel="alternate" />
+          <link href="https://saha-fit.com/fr" hrefLang="fr" rel="alternate" />
+          <link href="https://saha-fit.com/en" hrefLang="en" rel="alternate" />
+          <link href="https://saha-fit.com/es" hrefLang="es" rel="alternate" />
+          <link href="https://saha-fit.com/pt" hrefLang="pt" rel="alternate" />
+          <link href="https://saha-fit.com/ru" hrefLang="ru" rel="alternate" />
+          <link href="https://saha-fit.com/zh-CN" hrefLang="zh-CN" rel="alternate" />
+          <link href="https://saha-fit.com" hrefLang="x-default" rel="alternate" />
 
           {/* Theme color for PWA */}
           <meta content="#f59e0b" name="theme-color" />
