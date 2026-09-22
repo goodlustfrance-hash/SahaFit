@@ -1824,4 +1824,8 @@ export default {
     quit: "Sair",
     quit_confirm: "Abandonar a sessão em andamento?",
   },
+  video_player: {
+    fullscreen: "Tela cheia",
+    exit_fullscreen: "Sair da tela cheia",
+  },
 } as const;

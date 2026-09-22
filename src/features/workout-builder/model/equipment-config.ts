@@ -1,4 +1,5 @@
 
+import Trx from "@public/images/equipment/trx.png";
 import PullupBar from "@public/images/equipment/pull-up-bar.png";
 import Plate from "@public/images/equipment/plate.png";
 import Kettlebell from "@public/images/equipment/kettlebell.png";
@@ -66,6 +67,13 @@ export const EQUIPMENT_CONFIG: EquipmentItem[] = [
     label: "Bench",
     icon: Bench,
     description: "Bench exercises and support",
+    className: "h-12 w-12",
+  },
+  {
+    value: ExerciseAttributeValueEnum.TRX,
+    label: "TRX / sangles",
+    icon: Trx,
+    description: "Suspension straps: rows, presses, core and legs",
     className: "h-12 w-12",
   },
 ];

@@ -5,6 +5,7 @@
  */
 import { ExerciseAttributeValueEnum as V } from "@prisma/client";
 
+import { TRX_DRILLS } from "./trx-drills";
 import { MORE_TECHNIQUE_DRILLS } from "./technique-drills-more";
 
 export interface Drill {
@@ -16,6 +17,8 @@ export interface Drill {
   muscles: V[];
   equipment: V;
   image?: string;
+  /** Exercise type attribute; conditioning drills default to CARDIO */
+  type?: V;
 }
 
 const solo = (
@@ -900,4 +903,4 @@ export const TECHNIQUE_DRILLS: Drill[] = [
   ),
 ];
 
-export const ALL_DRILLS: Drill[] = [...CONDITIONING_DRILLS, ...TECHNIQUE_DRILLS, ...MORE_TECHNIQUE_DRILLS];
+export const ALL_DRILLS: Drill[] = [...CONDITIONING_DRILLS, ...TECHNIQUE_DRILLS, ...MORE_TECHNIQUE_DRILLS, ...TRX_DRILLS];

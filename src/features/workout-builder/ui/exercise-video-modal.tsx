@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { BarChart3, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { BarChart3, Maximize2, Play } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import { ExerciseAttributeNameEnum, ExerciseAttributeValueEnum } from "@prisma/client";
 
@@ -29,6 +29,16 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
   const locale = useCurrentLocale();
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [selectedTimeframe, setSelectedTimeframe] = useState<StatisticsTimeframe>("8weeks");
+  const playerRef = useRef<HTMLDivElement>(null);
+
+  // One tap fills the screen with the player (video, YouTube frame or animated photos); Escape or the back gesture leaves it
+  const enterFullscreen = () => {
+    const element = playerRef.current;
+    if (!element) return;
+    const video = element.querySelector("video") as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (element.requestFullscreen) element.requestFullscreen().catch(() => undefined);
+    else if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen(); // iPhone Safari only supports it on <video>
+  };
 
   useEffect(() => {
     if (open) setActiveTab(defaultTab);
@@ -103,7 +113,18 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
             )}
 
             {/* Vidéo */}
-            <div className="w-full aspect-video bg-black flex items-center justify-center">
+            <div className="relative w-full aspect-video bg-black flex items-center justify-center" ref={playerRef}>
+              {(videoUrl || demoImage) && (
+                <button
+                  aria-label={t("video_player.fullscreen")}
+                  className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur hover:bg-amber-500 hover:text-amber-950"
+                  onClick={enterFullscreen}
+                  type="button"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                  {t("video_player.fullscreen")}
+                </button>
+              )}
               {videoUrl ? (
                 youTubeEmbedUrl ? (
                   <iframe

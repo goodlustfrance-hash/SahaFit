@@ -1762,4 +1762,8 @@ export default {
     quit: "退出",
     quit_confirm: "放弃当前训练？",
   },
+  video_player: {
+    fullscreen: "全屏",
+    exit_fullscreen: "退出全屏",
+  },
 } as const;

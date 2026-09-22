@@ -1870,4 +1870,8 @@ export default {
     quit: "Quitter",
     quit_confirm: "Abandonner la séance en cours ?",
   },
+  video_player: {
+    fullscreen: "Plein écran",
+    exit_fullscreen: "Quitter le plein écran",
+  },
 } as const;

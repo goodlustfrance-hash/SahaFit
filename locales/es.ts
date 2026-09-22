@@ -1824,4 +1824,8 @@ export default {
     quit: "Salir",
     quit_confirm: "¿Abandonar la sesión en curso?",
   },
+  video_player: {
+    fullscreen: "Pantalla completa",
+    exit_fullscreen: "Salir de pantalla completa",
+  },
 } as const;

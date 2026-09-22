@@ -1824,4 +1824,8 @@ export default {
     quit: "Выйти",
     quit_confirm: "Прервать текущую тренировку?",
   },
+  video_player: {
+    fullscreen: "На весь экран",
+    exit_fullscreen: "Выйти из полноэкранного режима",
+  },
 } as const;

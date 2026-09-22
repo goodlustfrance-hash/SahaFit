@@ -188,7 +188,7 @@ async function seedDrills() {
       : await prisma.exercise.create({ data: { ...data, slugEn: drill.slug, slug: drill.slug } });
 
     const rows = [
-      { exerciseId: exercise.id, attributeNameId: typeName, attributeValueId: await valueId(typeName, V.CARDIO) },
+      { exerciseId: exercise.id, attributeNameId: typeName, attributeValueId: await valueId(typeName, drill.type ?? V.CARDIO) },
       { exerciseId: exercise.id, attributeNameId: equipmentName, attributeValueId: await valueId(equipmentName, drill.equipment) },
     ];
     for (const muscle of drill.muscles) {

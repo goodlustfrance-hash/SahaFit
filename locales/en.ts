@@ -1845,4 +1845,8 @@ export default {
     quit: "Quit",
     quit_confirm: "Abandon the current session?",
   },
+  video_player: {
+    fullscreen: "Full screen",
+    exit_fullscreen: "Exit full screen",
+  },
 } as const;
