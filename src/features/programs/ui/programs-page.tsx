@@ -120,7 +120,7 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
         {[...groups.entries()]
           .filter(([, list]) => list.length > 0)
           .map(([key, list]) => (
-            <div key={key}>
+            <div className="scroll-mt-24" id={key} key={key}>
               <h2 className="mb-3 text-xl font-bold text-slate-900 dark:text-white">{disciplineLabels[key] ?? t("programs.available_programs")}</h2>
               <div aria-label={disciplineLabels[key] ?? t("programs.available_programs")} className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6" role="list">
                 {list.map((program) => (

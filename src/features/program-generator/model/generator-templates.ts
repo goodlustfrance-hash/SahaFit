@@ -677,3 +677,18 @@ export function allExerciseRefs(): string[] {
   }
   return [...refs];
 }
+
+/** SahaFit drills (`sf-...`) used by the sessions of one discipline, technique sessions first, in template order */
+export function drillRefsForDiscipline(discipline: keyof typeof WEEKLY_PLANS): string[] {
+  const refs: string[] = [];
+  const kinds = WEEKLY_PLANS[discipline] as SessionKind[];
+  const withVariants = kinds.flatMap((kind) => [kind, SESSION_VARIANTS[kind]].filter((k): k is SessionKind => Boolean(k)));
+  for (const kind of withVariants) {
+    for (const [patternKey] of SESSION_TEMPLATES[kind]) {
+      for (const option of (PATTERNS[patternKey] as Pattern).options) {
+        if (option.ref.startsWith("sf-") && !refs.includes(option.ref)) refs.push(option.ref);
+      }
+    }
+  }
+  return refs;
+}

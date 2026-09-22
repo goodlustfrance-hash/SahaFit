@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "www.facebook.com" },
       { protocol: "https", hostname: "api.dicebear.com" },
       { protocol: "https", hostname: "**.vercel.app" },
+      // Media added by the administrator (GIF, photos) can live on any HTTPS host, e.g. media.saha-fit.com
+      { protocol: "https", hostname: "**" },
     ],
   },
 };

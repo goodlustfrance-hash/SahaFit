@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Users, LayoutDashboard, BarChart3, Settings } from "lucide-react";
+import { Users, LayoutDashboard, BarChart3, Settings, Clapperboard } from "lucide-react";
 
 import version from "../../../../../../package.json";
 
@@ -21,6 +21,12 @@ const navigation = [
     href: "/admin/users",
     icon: Users,
     description: "Manage users.",
+  },
+  {
+    name: "Exercices : vidéos et GIF",
+    href: "/admin/exercises",
+    icon: Clapperboard,
+    description: "Ajouter une vidéo, un GIF ou une photo à un exercice.",
   },
   {
     name: "Programs",

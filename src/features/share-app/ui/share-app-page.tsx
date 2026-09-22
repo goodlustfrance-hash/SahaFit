@@ -94,7 +94,7 @@ export function ShareAppPage() {
   return (
     <main className="mx-auto w-full max-w-2xl px-3 py-6 sm:px-6">
       <div className="mb-6 flex flex-col items-center text-center">
-        <Image alt="SahaFit" className="mb-3 w-[60vw] max-w-xs" height={256} priority src="/sahafit-logo.png" width={256} />
+        <Image alt="SahaFit" className="mb-3 w-[55vw] max-w-[260px]" height={470} priority src="/sahafit-logo-splash.png" width={548} />
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t("share_app.title")}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("share_app.subtitle")}</p>
       </div>

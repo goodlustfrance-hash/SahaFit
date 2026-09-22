@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Dumbbell, Grid, Hammer, Activity, Trophy, Share2 } from "lucide-react";
+import { Dumbbell, Grid, Hammer, Activity, Trophy, Share2, Swords } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
@@ -37,6 +37,16 @@ export function BottomNavigation() {
       isActive: pathname.includes(paths.programs),
     },
     {
+      id: "combat",
+      label: t("combat.tab"),
+      shortLabel: t("combat.tab"),
+      mobileLabel: t("combat.tab"),
+      href: `/${locale}/combat`,
+      icon: Swords,
+      description: t("combat.tab_tooltip"),
+      isActive: pathname.includes("/combat") || pathname.includes("/tools/bag-rounds"),
+    },
+    {
       id: "statistics",
       label: t("bottom_navigation.statistics"),
       shortLabel: t("bottom_navigation.statistics"),
@@ -66,6 +76,8 @@ export function BottomNavigation() {
       icon: Trophy,
       description: t("bottom_navigation.leaderboard_tooltip"),
       isActive: pathname.includes(paths.leaderboard),
+      // Seven tabs do not fit on a phone: the leaderboard stays reachable from the statistics page
+      hideOnMobile: true,
     },
     {
       id: "share",
@@ -98,6 +110,7 @@ export function BottomNavigation() {
               <Link
                 className={cn(
                   "group relative flex flex-col items-center gap-0.5 sm:gap-1 flex-1 min-w-0 px-1 sm:px-4 py-1 rounded-2xl transition-all duration-300 ease-out",
+                  "hideOnMobile" in tab && tab.hideOnMobile && "max-sm:hidden",
                   "hover:scale-105 active:scale-95",
                   isActive
                       ? "bg-gradient-to-br from-[#f59e0b]/8 to-[#fbbf24]/8 border border-[#f59e0b]/20"
