@@ -1744,4 +1744,28 @@ export default {
     clients_hint: "Pessoas que seguem pelo menos um dos seus programas.",
     no_clients: "Ainda não há clientes. Envie um programa para começar.",
   },
+  splash: {
+    tagline: "Boxe, MMA, grappling, fitness: o seu treinador no bolso.",
+  },
+  share_app: {
+    title: "Compartilhar o SahaFit",
+    subtitle: "Convide os seus amigos, alunos ou o seu clube. O aplicativo é gratuito.",
+    share_button: "Compartilhar o aplicativo",
+    share_text: "Treine comigo no SahaFit: boxe, MMA, grappling e fitness, grátis.",
+    whatsapp: "Enviar no WhatsApp",
+    copy_link: "Copiar o link",
+    copied: "Link copiado!",
+    install_title: "Instalar no seu telefone",
+    install_subtitle: "O SahaFit se instala como um aplicativo, sem loja de aplicativos: ícone na tela inicial, tela cheia, início rápido.",
+    install_button: "Baixar o aplicativo",
+    installing: "Instalando…",
+    installed: "O SahaFit já está instalado neste dispositivo.",
+    ios_steps: "No iPhone ou iPad: abra este site no Safari, toque no botão Compartilhar (o quadrado com uma seta) e depois em «Adicionar à Tela de Início».",
+    android_steps: "No Android: se o botão não responder, abra o menu ⋮ do Chrome e escolha «Adicionar à tela inicial» ou «Instalar app».",
+    desktop_steps: "No computador: clique no ícone de instalação à direita da barra de endereços do Chrome ou Edge.",
+  },
+  bottom_navigation_share: {
+    label: "Compartilhar",
+    tooltip: "Compartilhar e instalar o aplicativo",
+  },
 } as const;

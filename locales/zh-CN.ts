@@ -1682,4 +1682,28 @@ export default {
     clients_hint: "至少跟随您一个计划的人。",
     no_clients: "还没有学员。发送一个计划开始吧。",
   },
+  splash: {
+    tagline: "拳击、综合格斗、缠斗、健身：口袋里的教练。",
+  },
+  share_app: {
+    title: "分享 SahaFit",
+    subtitle: "邀请朋友、学员或您的俱乐部。应用完全免费。",
+    share_button: "分享应用",
+    share_text: "和我一起在 SahaFit 训练：拳击、综合格斗、缠斗和健身，免费。",
+    whatsapp: "通过 WhatsApp 发送",
+    copy_link: "复制链接",
+    copied: "链接已复制！",
+    install_title: "安装到手机",
+    install_subtitle: "SahaFit 可像应用一样安装，无需应用商店：主屏幕图标、全屏、快速启动。",
+    install_button: "下载应用",
+    installing: "安装中…",
+    installed: "此设备已安装 SahaFit。",
+    ios_steps: "iPhone 或 iPad：在 Safari 中打开本站，点击“分享”按钮（带箭头的方框），然后选择“添加到主屏幕”。",
+    android_steps: "Android：如果按钮无反应，打开 Chrome 的 ⋮ 菜单，选择“添加到主屏幕”或“安装应用”。",
+    desktop_steps: "电脑：点击 Chrome 或 Edge 地址栏右侧的安装图标。",
+  },
+  bottom_navigation_share: {
+    label: "分享",
+    tooltip: "分享并安装应用",
+  },
 } as const;

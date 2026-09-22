@@ -1765,4 +1765,28 @@ export default {
     clients_hint: "People following at least one of your programs.",
     no_clients: "No clients yet. Send a program to get started.",
   },
+  splash: {
+    tagline: "Boxing, MMA, grappling, fitness: your coach in your pocket.",
+  },
+  share_app: {
+    title: "Share SahaFit",
+    subtitle: "Invite your friends, your students or your club. The app is free.",
+    share_button: "Share the app",
+    share_text: "Train with me on SahaFit: boxing, MMA, grappling and fitness, free.",
+    whatsapp: "Send on WhatsApp",
+    copy_link: "Copy the link",
+    copied: "Link copied!",
+    install_title: "Install on your phone",
+    install_subtitle: "SahaFit installs like an app, without any app store: home-screen icon, full screen, fast start.",
+    install_button: "Download the app",
+    installing: "Installing…",
+    installed: "SahaFit is already installed on this device.",
+    ios_steps: "On iPhone or iPad: open this site in Safari, tap the Share button (the square with an arrow), then \"Add to Home Screen\".",
+    android_steps: "On Android: if the button does nothing, open Chrome's ⋮ menu then \"Add to Home screen\" or \"Install app\".",
+    desktop_steps: "On a computer: click the install icon at the right of the address bar in Chrome or Edge.",
+  },
+  bottom_navigation_share: {
+    label: "Share",
+    tooltip: "Share and install the app",
+  },
 } as const;

@@ -18,6 +18,7 @@ import { env } from "@/env";
 import { Version } from "@/components/version";
 import { TailwindIndicator } from "@/components/utils/TailwindIndicator";
 import { NextTopLoader } from "@/components/ui/next-top-loader";
+import { SplashScreen } from "@/components/pwa/SplashScreen";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 
 import "@/shared/styles/globals.css";
@@ -308,6 +309,7 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
           suppressHydrationWarning
         >
           <Providers locale={locale}>
+            <SplashScreen />
             <ServiceWorkerRegistration />
             <FavoriteExercisesSynchronizer />
             <WorkoutSessionsSynchronizer />

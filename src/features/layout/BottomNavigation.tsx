@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Dumbbell, Grid, Hammer, Activity, Trophy } from "lucide-react";
+import { Dumbbell, Grid, Hammer, Activity, Trophy, Share2 } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
@@ -66,6 +66,16 @@ export function BottomNavigation() {
       icon: Trophy,
       description: t("bottom_navigation.leaderboard_tooltip"),
       isActive: pathname.includes(paths.leaderboard),
+    },
+    {
+      id: "share",
+      label: t("bottom_navigation_share.label"),
+      shortLabel: t("bottom_navigation_share.label"),
+      mobileLabel: t("bottom_navigation_share.label"),
+      href: `/${locale}/share`,
+      icon: Share2,
+      description: t("bottom_navigation_share.tooltip"),
+      isActive: pathname.includes("/share"),
     },
   ];
 
