@@ -1864,4 +1864,10 @@ export default {
     with_video: "Vidéo",
     with_gif: "GIF",
   },
+  workout_timer: {
+    in_progress: "Séance en cours",
+    resume: "Reprendre",
+    quit: "Quitter",
+    quit_confirm: "Abandonner la séance en cours ?",
+  },
 } as const;

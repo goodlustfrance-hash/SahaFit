@@ -1756,4 +1756,10 @@ export default {
     with_video: "视频",
     with_gif: "GIF",
   },
+  workout_timer: {
+    in_progress: "训练进行中",
+    resume: "继续",
+    quit: "退出",
+    quit_confirm: "放弃当前训练？",
+  },
 } as const;

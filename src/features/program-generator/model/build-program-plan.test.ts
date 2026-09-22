@@ -39,9 +39,10 @@ describe("buildProgramPlan", () => {
     for (const week of plan) {
       expect(week.sessions).toHaveLength(3);
       for (const session of week.sessions) {
-        expect(session.exercises).toHaveLength(exerciseCountFor(45));
+        // main block plus 3 warm-up and 3 cool-down exercises
+        expect(session.exercises).toHaveLength(exerciseCountFor(45) + 6);
         expect(new Set(session.exercises.map((e) => e.ref)).size).toBe(session.exercises.length);
-        for (const exercise of session.exercises) expect(exercise.sets.length).toBeGreaterThanOrEqual(2);
+        for (const exercise of session.exercises) expect(exercise.sets.length).toBeGreaterThanOrEqual(1);
       }
     }
   });
@@ -64,12 +65,14 @@ describe("buildProgramPlan", () => {
 
   it("gives heavier, shorter sets for strength than for endurance", () => {
     const firstSet = (goal: GeneratorInput["goal"]) =>
-      buildProgramPlan({ ...base, discipline: "fitness", equipment: "gym", goal })[0].sessions[0].exercises[0].sets[0].valuesInt[0];
+      buildProgramPlan({ ...base, discipline: "fitness", equipment: "gym", goal })[0].sessions[0].exercises.find((e) => e.scheme === "main")
+        ?.sets[0].valuesInt[0] ?? 0;
     expect(firstSet("get_stronger")).toBeLessThan(firstSet("improve_endurance"));
   });
 
   it("writes rounds as minutes and seconds", () => {
-    const rounds = buildProgramPlan(base)[0].sessions[0].exercises.find((e) => e.scheme === "round");
+    // skip the warm-up rounds (1 set) and take the first real round drill
+    const rounds = buildProgramPlan(base)[0].sessions[0].exercises.find((e) => e.scheme === "round" && e.sets.length > 1);
     expect(rounds?.sets[0]).toMatchObject({ types: ["TIME"], valuesInt: [2], valuesSec: [30] });
   });
 

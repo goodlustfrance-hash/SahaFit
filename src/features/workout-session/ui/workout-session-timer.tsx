@@ -1,15 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { Play, Pause, RotateCcw } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Play, Pause, RotateCcw, X } from "lucide-react";
+import { useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
 import { useWorkoutSession } from "@/features/workout-builder";
 import { Timer } from "@/components/ui/timer";
 import { Button } from "@/components/ui/button";
 
+/** Pages where the workout itself is displayed: the full timer is only useful there */
+const isWorkoutPage = (pathname: string) => /^\/[a-z]{2}(-[A-Z]{2})?\/?$/.test(pathname) || pathname === "/" || pathname.includes("/session/");
+
 export function WorkoutSessionTimer() {
-  const { isWorkoutActive, isTimerRunning, toggleTimer, resetTimer } = useWorkoutSession();
+  const t = useI18n();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { isWorkoutActive, isTimerRunning, toggleTimer, resetTimer, quitWorkout } = useWorkoutSession();
 
   const [resetCount, setResetCount] = useState(0);
 
@@ -18,22 +26,44 @@ export function WorkoutSessionTimer() {
     setResetCount((c) => c + 1);
   };
 
+  const handleQuit = () => {
+    if (window.confirm(t("workout_timer.quit_confirm"))) quitWorkout();
+  };
+
   if (!isWorkoutActive) {
     return null;
+  }
+
+  // Elsewhere in the app: a discreet bar to come back to the session or leave it, never covering the content
+  if (!isWorkoutPage(pathname)) {
+    return (
+      <div className="fixed bottom-16 left-1/2 z-40 w-full max-w-3xl -translate-x-1/2 border-t border-amber-500/40 bg-amber-500 px-3 py-2 text-amber-950">
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-sm font-bold tabular-nums">
+            <Timer initialSeconds={0} isRunning={isTimerRunning} key={resetCount} />
+          </span>
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t("workout_timer.in_progress")}</span>
+          <button className="rounded-full bg-amber-950 px-3 py-1 text-xs font-bold text-amber-300" onClick={() => router.push("/")} type="button">
+            {t("workout_timer.resume")}
+          </button>
+          <button aria-label={t("workout_timer.quit")} className="rounded-full p-1 hover:bg-amber-600" onClick={handleQuit} type="button">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="fixed bottom-36 sm:bottom-20 left-1/2 transform -translate-x-1/2 mb-3 z-50">
       <div className="bg-white dark:bg-slate-900 rounded-full px-6 py-4 border border-slate-200 dark:border-slate-700 shadow-lg backdrop-blur-sm">
         <div className="flex items-center justify-between gap-4">
-          {/* Timer display */}
           <div className="flex items-center gap-3">
             <div className="text-xl font-mono font-bold text-slate-900 dark:text-white tracking-wider">
               <Timer initialSeconds={0} isRunning={isTimerRunning} key={resetCount} />
             </div>
           </div>
 
-          {/* Control buttons */}
           <div className="flex items-center gap-3">
             <Button
               className={cn(

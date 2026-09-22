@@ -60,7 +60,7 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
       console.error(error);
     }
 
-    return { status: "enrolled" as const, name: client.firstName || client.email };
+    return { status: "enrolled" as const, name: client.firstName || client.email, url: programUrl };
   }
 
   try {

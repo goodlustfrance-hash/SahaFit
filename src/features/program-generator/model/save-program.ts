@@ -18,6 +18,7 @@ import {
   type Localized,
 } from "./generator-texts";
 import { allExerciseRefs, type EquipmentTier } from "./generator-templates";
+import { DISCIPLINE_WEEK_TIPS } from "./discipline-week-tips";
 import { buildProgramPlan, type GeneratorInput } from "./build-program-plan";
 
 const slug = (text: string) => slugify(text, { lower: true, strict: true, locale: "fr" });
@@ -128,7 +129,15 @@ export async function saveGeneratedProgram(
       programId,
       weekNumber: week.weekNumber,
       ...columns("title", (lang) => (lang === "zh" ? `${WEEK_WORD.zh} ${week.weekNumber} 周` : `${WEEK_WORD[lang]} ${week.weekNumber}`)),
-      ...columns("description", WEEK_PHASES[week.phase]),
+      // General phase text plus the coaching advice of the discipline for that week
+      ...columns("description", (lang) => {
+        const tip = DISCIPLINE_WEEK_TIPS[input.discipline]?.[week.phase];
+        return tip
+          ? `${WEEK_PHASES[week.phase][lang]}
+
+${tip[lang]}`
+          : WEEK_PHASES[week.phase][lang];
+      }),
     });
 
     for (const session of week.sessions) {

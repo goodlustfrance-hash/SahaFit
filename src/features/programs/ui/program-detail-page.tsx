@@ -407,7 +407,7 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
 
                 {/* Current Week Title */}
                 <h2 className="text-xl font-bold">{currentWeekTitle}</h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400">{currentWeekDescription}</p>
+                <p className="whitespace-pre-line text-sm text-gray-600 dark:text-gray-400">{currentWeekDescription}</p>
 
                 {/* Gamified Sessions List */}
                 <div className="space-y-3">

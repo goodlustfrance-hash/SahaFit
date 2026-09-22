@@ -120,6 +120,18 @@ export const PATTERNS = {
   bridge: { scheme: "interval", options: [body("sf-bridge-upa")] },
   deadHang: { scheme: "hold", options: [home("sf-dead-hang", false)] },
 
+  // Mobility and stretching (warm-up / cool-down)
+  shoulderCircles: { scheme: "interval", options: [body("Shoulder_Circles")] },
+  standingHipCircles: { scheme: "interval", options: [body("Standing_Hip_Circles")] },
+  hipCirclesProne: { scheme: "interval", options: [body("Hip_Circles_prone")] },
+  hamstringStretch: { scheme: "hold", options: [body("Hamstring_Stretch")] },
+  kneelingHipFlexor: { scheme: "hold", options: [body("Kneeling_Hip_Flexor")] },
+  shoulderStretch: { scheme: "hold", options: [body("Shoulder_Stretch")] },
+  sideNeckStretch: { scheme: "hold", options: [body("Side_Neck_Stretch")] },
+  standingLateralStretch: { scheme: "hold", options: [body("Standing_Lateral_Stretch")] },
+  adductorGroin: { scheme: "hold", options: [body("Adductor_Groin")] },
+  childsPose: { scheme: "hold", options: [body("Childs_Pose")] },
+
   // Technique: boxing
   stanceFootwork: { scheme: "round", options: [body("sf-boxing-stance-footwork")] },
   jab: { scheme: "technique", options: [body("sf-jab")] },
@@ -668,6 +680,65 @@ export const WEEKLY_PLANS = {
     "grappling_push_neck",
   ],
 } satisfies Record<string, SessionKind[]>;
+
+/**
+ * Warm-up and cool-down added around every session of a discipline (family "warmup"/"cooldown").
+ * Warm-ups are rounds or intervals, cool-downs are static holds per side.
+ */
+export const WARM_UP: Record<string, Slot[]> = {
+  fitness: [
+    ["jumpRope", 1],
+    ["shoulderCircles", 2],
+    ["standingHipCircles", 3],
+  ],
+  boxing: [
+    ["jumpRope", 1],
+    ["shoulderCircles", 2],
+    ["stanceFootwork", 3],
+  ],
+  muay_thai: [
+    ["jumpRope", 1],
+    ["standingHipCircles", 2],
+    ["shadowKickboxing", 3],
+  ],
+  mma: [
+    ["jumpRope", 1],
+    ["standingHipCircles", 2],
+    ["shadowMma", 3],
+  ],
+  grappling: [
+    ["highKnees", 1],
+    ["hipCirclesProne", 2],
+    ["hipEscape", 3],
+  ],
+};
+export const COOL_DOWN: Record<string, Slot[]> = {
+  fitness: [
+    ["hamstringStretch", 1],
+    ["kneelingHipFlexor", 2],
+    ["shoulderStretch", 3],
+  ],
+  boxing: [
+    ["shoulderStretch", 1],
+    ["sideNeckStretch", 2],
+    ["standingLateralStretch", 3],
+  ],
+  muay_thai: [
+    ["kneelingHipFlexor", 1],
+    ["hamstringStretch", 2],
+    ["adductorGroin", 3],
+  ],
+  mma: [
+    ["kneelingHipFlexor", 1],
+    ["shoulderStretch", 2],
+    ["sideNeckStretch", 3],
+  ],
+  grappling: [
+    ["childsPose", 1],
+    ["adductorGroin", 2],
+    ["sideNeckStretch", 3],
+  ],
+};
 
 /** Every exercise reference used by the generator */
 export function allExerciseRefs(): string[] {

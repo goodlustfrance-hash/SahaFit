@@ -25,15 +25,19 @@ const transporter = nodemailer.createTransport({
 });
 
 export const sendEmail = async ({ from, to, subject, text, react }: EmailPayload) => {
+  // Without an SMTP server the caller must know: it then shows the link to copy instead of pretending the mail left
+  if (!env.SMTP_HOST) throw new Error("SMTP_NOT_CONFIGURED");
   try {
-    return transporter.sendMail({
-      from: from ?? env.SMTP_FROM,
+    return await transporter.sendMail({
+      // The SMTP account decides which sender it accepts: SMTP_FROM wins over the generic address
+      from: env.SMTP_FROM ?? from,
       to,
       subject,
       text,
       html: react ? await render(react) : undefined,
     });
   } catch (error) {
-    console.error(error);
+    console.error("sendEmail failed:", error);
+    throw error;
   }
 };

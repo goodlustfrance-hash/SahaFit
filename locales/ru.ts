@@ -1818,4 +1818,10 @@ export default {
     with_video: "Видео",
     with_gif: "GIF",
   },
+  workout_timer: {
+    in_progress: "Тренировка идёт",
+    resume: "Продолжить",
+    quit: "Выйти",
+    quit_confirm: "Прервать текущую тренировку?",
+  },
 } as const;

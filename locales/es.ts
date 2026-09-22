@@ -1818,4 +1818,10 @@ export default {
     with_video: "Vídeo",
     with_gif: "GIF",
   },
+  workout_timer: {
+    in_progress: "Sesión en curso",
+    resume: "Reanudar",
+    quit: "Salir",
+    quit_confirm: "¿Abandonar la sesión en curso?",
+  },
 } as const;

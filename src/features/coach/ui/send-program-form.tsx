@@ -16,7 +16,7 @@ interface SendProgramFormProps {
 
 type Result =
   | { status: "idle" | "sending" | "error" }
-  | { status: "enrolled"; name: string }
+  | { status: "enrolled"; name: string; url: string }
   | { status: "invited"; email: string }
   | { status: "no_account"; url: string };
 
@@ -42,7 +42,7 @@ export function SendProgramForm({ programId, programSlug }: SendProgramFormProps
       return;
     }
     if (data.status === "enrolled") {
-      setResult({ status: "enrolled", name: data.name });
+      setResult({ status: "enrolled", name: data.name, url: data.url });
     } else if (data.status === "invited") {
       setResult({ status: "invited", email: trimmedEmail });
     } else {
@@ -81,9 +81,9 @@ export function SendProgramForm({ programId, programSlug }: SendProgramFormProps
       {result.status === "invited" && (
         <p className="mt-2 text-sm text-green-600">{t("coach_tools.sent_invited", { email: result.email })}</p>
       )}
-      {result.status === "no_account" && (
+      {(result.status === "no_account" || result.status === "enrolled") && (
         <div className="mt-2">
-          <p className="text-sm text-slate-600 dark:text-slate-400">{t("coach_tools.no_account")}</p>
+          {result.status === "no_account" && <p className="text-sm text-slate-600 dark:text-slate-400">{t("coach_tools.no_account")}</p>}
           <div className="mt-1 flex gap-2">
             <Input className="flex-1" readOnly value={result.url} />
             <Button aria-label="Copy link" onClick={() => copyLink(result.url)} size="icon" type="button" variant="outline">

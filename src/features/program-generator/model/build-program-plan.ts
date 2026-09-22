@@ -5,11 +5,14 @@ import {
   PATTERNS,
   SESSION_TEMPLATES,
   SESSION_VARIANTS,
+  WARM_UP,
+  COOL_DOWN,
   WEEKLY_PLANS,
   type EquipmentTier,
   type Pattern,
   type Scheme,
   type SessionKind,
+  type Slot,
 } from "./generator-templates";
 
 export const GENERATOR_DISCIPLINES = ["fitness", "boxing", "mma", "muay_thai", "grappling"] as const;
@@ -184,6 +187,17 @@ export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: strin
       const slots = SESSION_TEMPLATES[kind];
       const used = new Set<string>();
 
+      // Warm-up before, cool-down after: short, fixed, and never counted in the exercise budget
+      const resolveBlock = (block: Slot[], seconds: number, sets: number) =>
+        block.flatMap(([patternKey]) => {
+          const option = (PATTERNS[patternKey] as Pattern).options.find((o) => !used.has(o.ref) && isAvailable(o.ref));
+          if (!option) return [];
+          used.add(option.ref);
+          return [{ ref: option.ref, scheme: (PATTERNS[patternKey] as Pattern).scheme, sets: toSets({ sets, seconds }, false) }];
+        });
+      const warmUp = resolveBlock(WARM_UP[input.discipline] ?? [], input.sessionMinutes >= 45 ? 120 : 60, 1);
+      const coolDown = resolveBlock(COOL_DOWN[input.discipline] ?? [], 30, 2);
+
       // Resolve every slot first, then keep the most important ones, in the order of the template
       const resolved = slots
         .map(([patternKey, priority], order) => {
@@ -204,11 +218,15 @@ export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: strin
         kind,
         sessionNumber: index + 1,
         estimatedMinutes: input.sessionMinutes,
-        exercises: kept.map(({ option, scheme }) => ({
-          ref: option.ref,
-          scheme,
-          sets: toSets(progress(baseDose(scheme, input), scheme, weekNumber), Boolean(option.loaded)),
-        })),
+        exercises: [
+          ...warmUp,
+          ...kept.map(({ option, scheme }) => ({
+            ref: option.ref,
+            scheme,
+            sets: toSets(progress(baseDose(scheme, input), scheme, weekNumber), Boolean(option.loaded)),
+          })),
+          ...coolDown,
+        ],
       };
     });
 

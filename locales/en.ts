@@ -1839,4 +1839,10 @@ export default {
     with_video: "Video",
     with_gif: "GIF",
   },
+  workout_timer: {
+    in_progress: "Session in progress",
+    resume: "Resume",
+    quit: "Quit",
+    quit_confirm: "Abandon the current session?",
+  },
 } as const;
