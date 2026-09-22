@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Body, Container, Head, Hr, Html, Img, Preview, Section, Text, Tailwind } from "@react-email/components";
+import { Body, Container, Head, Html, Img, Link, Preview, Section, Tailwind, Text } from "@react-email/components";
 
 import { SiteConfig } from "@/shared/config/site-config";
 
@@ -8,72 +8,70 @@ interface BaseEmailLayoutProps {
   children: React.ReactNode;
 }
 
-// Consistent styling variables
-const primaryColor = "#2563EB"; // Blue-600
+/** Public address used inside e-mails: the images must be reachable from the recipient's mailbox */
+const publicUrl = (process.env.NEXT_PUBLIC_APP_URL || SiteConfig.prodUrl).replace(/\/$/, "");
+
+const brand = SiteConfig.brand.primary; // amber
+const gold = SiteConfig.brand.secondary;
+const dark = "#0f0f10";
+const textColor = "#1f2937";
+const lightTextColor = "#6b7280";
+const borderColor = "#e5e7eb";
 // eslint-disable-next-line quotes
 const fontFamily = 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif';
-const containerPadding = "32px"; // p-8
-const mainBgColor = "#f9fafb"; // bg-gray-50
-const containerBgColor = "#ffffff"; // bg-white
-const textColor = "#374151"; // text-gray-700
-const lightTextColor = "#6b7280"; // text-gray-500
-const borderColor = "#e5e7eb"; // border-gray-200
 
 export const BaseEmailLayout = ({ previewText, children }: BaseEmailLayoutProps) => (
-  <Html>
-    <Head>
-      {/* Font import */}
-      <link href="https://fonts.googleapis.com" rel="preconnect" />
-      <link crossOrigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
-    </Head>
+  <Html lang="fr">
+    <Head />
     <Preview>{previewText}</Preview>
     <Tailwind
       config={{
         theme: {
           extend: {
-            colors: {
-              primary: primaryColor,
-              text: textColor,
-              lightText: lightTextColor,
-            },
-            fontFamily: {
-              sans: [fontFamily],
-            },
-            borderColor: {
-              DEFAULT: borderColor,
-            },
+            colors: { primary: brand, text: textColor, lightText: lightTextColor },
+            fontFamily: { sans: [fontFamily] },
+            borderColor: { DEFAULT: borderColor },
           },
         },
       }}
     >
-      <Body className="mx-auto my-auto bg-gray-50 font-sans" style={{ backgroundColor: mainBgColor }}>
-        <Container
-          className="mx-auto my-10 max-w-md rounded-lg border border-solid bg-white shadow-sm"
-          style={{
-            padding: containerPadding,
-            backgroundColor: containerBgColor,
-            borderColor: borderColor,
-          }}
-        >
-          {/* Logo Section */}
-          <Section className="mb-6 text-center">
-            <Img alt={`${SiteConfig.title} Logo`} className="mx-auto" height="36" src={SiteConfig.logo} width="auto" />
+      <Body className="mx-auto my-auto font-sans" style={{ backgroundColor: "#111113", margin: 0, padding: "24px 0" }}>
+        <Container className="mx-auto max-w-lg overflow-hidden rounded-2xl" style={{ backgroundColor: "#ffffff", maxWidth: 560 }}>
+          {/* Brand header: dark, with the full logo and the tagline */}
+          <Section style={{ backgroundColor: dark, padding: "36px 24px 28px", textAlign: "center" }}>
+            <Img
+              alt="SahaFit"
+              height="240"
+              src={`${publicUrl}/sahafit-logo-splash.png`}
+              style={{ margin: "0 auto", width: 280, height: "auto" }}
+              width="280"
+            />
+            <Text style={{ color: gold, fontSize: 16, fontWeight: 600, margin: "18px 0 0", letterSpacing: 0.2 }}>
+              Boxe, MMA, grappling, fitness : votre coach dans la poche.
+            </Text>
           </Section>
+          <Section style={{ height: 4, backgroundColor: brand }} />
 
           {/* Email specific content */}
-          {children}
+          <Section style={{ padding: "28px 32px 8px", color: textColor }}>{children}</Section>
 
-          {/* Footer Section */}
-          <Hr className="my-6 border-t" style={{ borderColor: borderColor }} />
-          <Section>
-            <Text className="text-lightText text-sm" style={{ color: lightTextColor }}>
-              Best regards,
+          {/* Footer */}
+          <Section style={{ padding: "16px 32px 28px", borderTop: `1px solid ${borderColor}` }}>
+            <Text style={{ color: lightTextColor, fontSize: 13, lineHeight: "20px", margin: 0 }}>
+              À bientôt sur le tapis,
               <br />
-              The {SiteConfig.title} Team
+              L&apos;équipe SahaFit
             </Text>
-            {/* Optional: Add company address or other info here if needed */}
-            {/* <Text className="text-xs text-gray-400">{SiteConfig.company.address}</Text> */}
+            <Text style={{ color: lightTextColor, fontSize: 11, lineHeight: "18px", margin: "14px 0 0" }}>
+              © {new Date().getFullYear()} {SiteConfig.company.name} ·{" "}
+              <Link href={publicUrl} style={{ color: brand }}>
+                {SiteConfig.domain}
+              </Link>{" "}
+              ·{" "}
+              <Link href={`mailto:${SiteConfig.email.contact}`} style={{ color: brand }}>
+                {SiteConfig.email.contact}
+              </Link>
+            </Text>
           </Section>
         </Container>
       </Body>

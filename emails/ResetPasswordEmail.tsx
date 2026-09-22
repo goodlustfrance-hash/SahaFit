@@ -1,56 +1,39 @@
-import { Button, Heading, Hr, Link, Section, Text } from "@react-email/components";
+import { Button, Heading, Link, Section, Text } from "@react-email/components";
 
-import { BaseEmailLayout } from "./utils/BaseEmailLayout"; // Import the layout
+import { BaseEmailLayout } from "./utils/BaseEmailLayout";
 
 import { SiteConfig } from "@/shared/config/site-config";
-
 
 interface ResetPasswordEmailProps {
   url: string;
 }
 
-const primaryColor = "#2563EB"; // Blue-600
-
 export const ResetPasswordEmail = ({ url }: ResetPasswordEmailProps) => (
-  <BaseEmailLayout previewText={`Reset your password for ${SiteConfig.title}`}>
-    <Heading className="mb-6 text-center text-2xl font-semibold text-gray-900">🔒 Reset Your Password</Heading>
-
+  <BaseEmailLayout previewText="Réinitialisez votre mot de passe SahaFit">
+    <Heading className="mb-4 text-2xl font-semibold text-gray-900">Nouveau mot de passe</Heading>
     <Section>
-      <Text className="text-text text-base leading-relaxed">Hello,</Text>
       <Text className="text-text text-base leading-relaxed">
-        We received a request to reset the password for your {SiteConfig.title} account. If this was you, click the button below to set a
-        new password:
+        Vous avez demandé à réinitialiser le mot de passe de votre compte {SiteConfig.title}. Cliquez sur le bouton pour en choisir un
+        nouveau. Ce lien reste valable une heure.
       </Text>
     </Section>
-
     <Section className="my-8 text-center">
       <Button
-        className="inline-block rounded-md bg-primary px-6 py-3 text-center text-sm font-medium text-white no-underline transition hover:opacity-90"
+        className="inline-block rounded-md px-6 py-3 text-center text-sm font-bold no-underline"
         href={url}
-        style={{ backgroundColor: primaryColor }} // Inline style for better email client compatibility
+        style={{ backgroundColor: SiteConfig.brand.primary, color: "#451a03" }}
       >
-        Set New Password
+        Choisir un nouveau mot de passe
       </Button>
     </Section>
-
     <Section>
       <Text className="text-text text-base leading-relaxed">
-        If you didn&apos;t request a password reset, please ignore this email. Your password will remain unchanged.
+        Si vous n&apos;êtes pas à l&apos;origine de cette demande, ignorez cet e-mail : votre mot de passe reste inchangé.
       </Text>
-    </Section>
-
-    <Hr className="my-6 border-t" />
-
-    <Section>
-      <Text className="text-lightText text-sm leading-normal">
-        If the button above doesn&apos;t work, you can copy and paste this link into your browser:
-      </Text>
-      <Link className="block break-all text-sm text-primary hover:underline" href={url}>
+      <Text className="text-lightText text-sm leading-normal">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :</Text>
+      <Link className="block break-all text-sm" href={url} style={{ color: SiteConfig.brand.primary }}>
         {url}
       </Link>
     </Section>
-    {/* Footer is now handled by BaseEmailLayout */}
   </BaseEmailLayout>
 );
-
-export default ResetPasswordEmail; // Keep export consistent

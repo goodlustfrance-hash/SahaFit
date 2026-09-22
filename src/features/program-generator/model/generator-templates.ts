@@ -7,7 +7,8 @@
  */
 
 /** bodyweight = no equipment, home = dumbbells / kettlebell / pull-up bar / rope / heavy bag, gym = full gym */
-export const EQUIPMENT_TIERS = ["bodyweight", "home", "gym"] as const;
+/** trx = suspension straps + bodyweight only */
+export const EQUIPMENT_TIERS = ["bodyweight", "home", "gym", "trx"] as const;
 export type EquipmentTier = (typeof EQUIPMENT_TIERS)[number];
 
 /**
@@ -34,20 +35,24 @@ export interface Pattern {
 const gym = (ref: string): ExerciseOption => ({ ref, tier: "gym", loaded: true });
 const home = (ref: string, loaded = true): ExerciseOption => ({ ref, tier: "home", loaded });
 const body = (ref: string): ExerciseOption => ({ ref, tier: "bodyweight" });
+const trx = (ref: string): ExerciseOption => ({ ref, tier: "trx" });
 
 export const PATTERNS = {
   // Lower body
-  squat: { scheme: "main", options: [gym("Barbell_Squat"), home("Goblet_Squat"), body("Bodyweight_Squat")] },
+  squat: { scheme: "main", options: [trx("sf-trx-pistol-squat"), gym("Barbell_Squat"), home("Goblet_Squat"), body("Bodyweight_Squat")] },
   hinge: { scheme: "main", options: [gym("Romanian_Deadlift"), home("One-Arm_Kettlebell_Swings"), body("Butt_Lift_Bridge")] },
   deadlift: { scheme: "main", options: [gym("Barbell_Deadlift"), home("One-Arm_Kettlebell_Swings"), body("Superman")] },
-  lunge: { scheme: "accessory", options: [home("Dumbbell_Lunges"), body("Bodyweight_Walking_Lunge")] },
-  splitSquat: { scheme: "accessory", options: [home("Split_Squat_with_Dumbbells"), body("Step-up_with_Knee_Raise")] },
+  lunge: { scheme: "accessory", options: [trx("sf-trx-lunge"), home("Dumbbell_Lunges"), body("Bodyweight_Walking_Lunge")] },
+  splitSquat: { scheme: "accessory", options: [trx("sf-trx-squat"), home("Split_Squat_with_Dumbbells"), body("Step-up_with_Knee_Raise")] },
   hipThrust: { scheme: "accessory", options: [gym("Barbell_Hip_Thrust"), body("Butt_Lift_Bridge")] },
-  legCurl: { scheme: "accessory", options: [gym("Lying_Leg_Curls"), body("Flutter_Kicks")] },
+  legCurl: { scheme: "accessory", options: [trx("sf-trx-hamstring-curl"), gym("Lying_Leg_Curls"), body("Flutter_Kicks")] },
   calves: { scheme: "accessory", options: [gym("Standing_Calf_Raises"), home("Rope_Jumping", false)] },
 
   // Upper body
-  pushHorizontal: { scheme: "main", options: [gym("Barbell_Bench_Press_-_Medium_Grip"), home("Dumbbell_Bench_Press"), body("Pushups")] },
+  pushHorizontal: {
+    scheme: "main",
+    options: [trx("sf-trx-chest-press"), gym("Barbell_Bench_Press_-_Medium_Grip"), home("Dumbbell_Bench_Press"), body("Pushups")],
+  },
   pushIncline: { scheme: "accessory", options: [home("Incline_Dumbbell_Press"), body("Push-Ups_With_Feet_Elevated")] },
   pushVertical: {
     scheme: "main",
@@ -56,13 +61,24 @@ export const PATTERNS = {
   pullVertical: { scheme: "main", options: [gym("Wide-Grip_Lat_Pulldown"), home("Pullups", false), body("Superman")] },
   pullHorizontal: {
     scheme: "main",
-    options: [gym("Bent_Over_Barbell_Row"), home("One-Arm_Dumbbell_Row"), body("Hyperextensions_With_No_Hyperextension_Bench")],
+    options: [
+      trx("sf-trx-row"),
+      gym("Bent_Over_Barbell_Row"),
+      home("One-Arm_Dumbbell_Row"),
+      body("Hyperextensions_With_No_Hyperextension_Bench"),
+    ],
   },
-  pullCable: { scheme: "accessory", options: [gym("Seated_Cable_Rows"), home("Bent_Over_Two-Dumbbell_Row"), body("Superman")] },
+  pullCable: {
+    scheme: "accessory",
+    options: [trx("sf-trx-y-fly"), gym("Seated_Cable_Rows"), home("Bent_Over_Two-Dumbbell_Row"), body("Superman")],
+  },
   chinUp: { scheme: "main", options: [home("Chin-Up", false)] },
-  triceps: { scheme: "accessory", options: [gym("Triceps_Pushdown"), body("Push-Ups_-_Close_Triceps_Position")] },
+  triceps: {
+    scheme: "accessory",
+    options: [trx("sf-trx-triceps-extension"), gym("Triceps_Pushdown"), body("Push-Ups_-_Close_Triceps_Position")],
+  },
   dips: { scheme: "accessory", options: [gym("Dips_-_Triceps_Version"), body("Bench_Dips")] },
-  biceps: { scheme: "accessory", options: [home("Dumbbell_Bicep_Curl")] },
+  biceps: { scheme: "accessory", options: [trx("sf-trx-biceps-curl"), home("Dumbbell_Bicep_Curl")] },
   lateralRaise: { scheme: "accessory", options: [home("Side_Lateral_Raise")] },
   rearDelts: { scheme: "accessory", options: [gym("Face_Pull")] },
   carry: { scheme: "interval", options: [home("Farmers_Walk")] },
@@ -87,16 +103,16 @@ export const PATTERNS = {
   sidePlank: { scheme: "hold", options: [body("Side_Bridge")] },
   rotation: { scheme: "core", options: [gym("Standing_Cable_Wood_Chop"), home("Medicine_Ball_Full_Twist"), body("Russian_Twist")] },
   russianTwist: { scheme: "core", options: [body("Russian_Twist")] },
-  legRaise: { scheme: "core", options: [home("Hanging_Leg_Raise", false), body("Reverse_Crunch")] },
+  legRaise: { scheme: "core", options: [trx("sf-trx-pike"), home("Hanging_Leg_Raise", false), body("Reverse_Crunch")] },
   crunch: { scheme: "core", options: [body("Crunches")] },
   airBike: { scheme: "core", options: [body("Air_Bike")] },
   deadBug: { scheme: "core", options: [body("Dead_Bug")] },
   jackknife: { scheme: "core", options: [body("Jackknife_Sit-Up")] },
-  antiRotation: { scheme: "core", options: [gym("Pallof_Press"), body("Dead_Bug")] },
+  antiRotation: { scheme: "core", options: [trx("sf-trx-fallout"), gym("Pallof_Press"), body("Dead_Bug")] },
   backExtension: { scheme: "core", options: [body("Superman")] },
 
   // Conditioning
-  mountainClimbers: { scheme: "interval", options: [body("Mountain_Climbers")] },
+  mountainClimbers: { scheme: "interval", options: [trx("sf-trx-mountain-climber"), body("Mountain_Climbers")] },
   burpees: { scheme: "interval", options: [body("sf-burpee")] },
   highKnees: { scheme: "interval", options: [body("sf-high-knees")] },
   starJumps: { scheme: "interval", options: [body("Star_Jump")] },

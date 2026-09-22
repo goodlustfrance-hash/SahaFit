@@ -1279,6 +1279,10 @@ export default {
         label: "Скамья",
         description: "Упражнения на скамье и поддержка",
       },
+      trx: {
+        label: "TRX / петли",
+        description: "Подвесные петли: тяги, жимы, ноги и кор",
+      },
     },
     navigation: {
       home: "Главная",
@@ -1827,5 +1831,9 @@ export default {
   video_player: {
     fullscreen: "На весь экран",
     exit_fullscreen: "Выйти из полноэкранного режима",
+  },
+  program_generator_trx: {
+    label: "TRX / петли",
+    hint: "Подвесные петли, закреплённые сверху, плюс вес тела",
   },
 } as const;

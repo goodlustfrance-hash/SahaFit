@@ -4,7 +4,6 @@ import { BaseEmailLayout } from "./utils/BaseEmailLayout";
 
 import { SiteConfig } from "@/shared/config/site-config";
 
-
 export default function DeleteAccountEmail({ email }: { email: string }) {
   return (
     <BaseEmailLayout previewText={"Your account has been deleted"}>

@@ -1323,6 +1323,10 @@ export default {
         label: "Banc",
         description: "Exercices sur banc et support",
       },
+      trx: {
+        label: "TRX / sangles",
+        description: "Sangles de suspension : tirages, poussées, jambes et gainage",
+      },
     },
     navigation: {
       previous: "Précédent",
@@ -1873,5 +1877,9 @@ export default {
   video_player: {
     fullscreen: "Plein écran",
     exit_fullscreen: "Quitter le plein écran",
+  },
+  program_generator_trx: {
+    label: "TRX / sangles",
+    hint: "Sangles de suspension fixées en hauteur, plus le poids du corps",
   },
 } as const;

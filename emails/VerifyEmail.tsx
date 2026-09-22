@@ -14,8 +14,8 @@ export const VerifyEmail = ({ url }: VerifyEmailProps) => (
 
     <Section>
       <Text className="text-text text-base leading-relaxed">
-        Merci pour votre inscription. Il ne reste qu&apos;une étape : confirmez votre adresse e-mail en cliquant sur le bouton
-        ci-dessous. Vous serez ensuite connecté automatiquement.
+        Merci pour votre inscription. Il ne reste qu&apos;une étape : confirmez votre adresse e-mail en cliquant sur le bouton ci-dessous.
+        Vous serez ensuite connecté automatiquement.
       </Text>
     </Section>
 

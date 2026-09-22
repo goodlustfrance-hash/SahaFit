@@ -354,6 +354,10 @@ export default {
         label: "长凳",
         description: "长凳练习和支撑",
       },
+      trx: {
+        label: "TRX / 悬挂带",
+        description: "悬挂训练带：拉、推、腿部与核心",
+      },
     },
     navigation: {
       previous: "上一步",
@@ -1765,5 +1769,9 @@ export default {
   video_player: {
     fullscreen: "全屏",
     exit_fullscreen: "退出全屏",
+  },
+  program_generator_trx: {
+    label: "TRX / 悬挂带",
+    hint: "固定在高处的悬挂带，加上自重",
   },
 } as const;

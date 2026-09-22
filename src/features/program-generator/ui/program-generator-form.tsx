@@ -71,6 +71,7 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
     bodyweight: { label: t("program_generator.equipment_bodyweight"), hint: t("program_generator.equipment_bodyweight_hint") },
     home: { label: t("program_generator.equipment_home"), hint: t("program_generator.equipment_home_hint") },
     gym: { label: t("program_generator.equipment_gym"), hint: t("program_generator.equipment_gym_hint") },
+    trx: { label: t("program_generator_trx.label"), hint: t("program_generator_trx.hint") },
   };
 
   const chip = (selected: boolean) =>
@@ -128,7 +129,7 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
 
       <fieldset className={sectionClass}>
         <legend className={legendClass}>{t("program_generator.equipment")}</legend>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           {EQUIPMENT_TIERS.map((value) => (
             <button
               aria-pressed={input.equipment === value}

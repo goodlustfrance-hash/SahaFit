@@ -43,6 +43,7 @@ const LEVELS: Record<GeneratorInput["level"], ProgramLevel> = {
 
 const EQUIPMENT: Record<EquipmentTier, ExerciseAttributeValueEnum[]> = {
   bodyweight: [ExerciseAttributeValueEnum.BODY_ONLY],
+  trx: [ExerciseAttributeValueEnum.TRX, ExerciseAttributeValueEnum.BODY_ONLY],
   home: [
     ExerciseAttributeValueEnum.BODY_ONLY,
     ExerciseAttributeValueEnum.DUMBBELL,

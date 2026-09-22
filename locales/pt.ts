@@ -1279,6 +1279,10 @@ export default {
         label: "Banco",
         description: "Exercícios de banco e apoio",
       },
+      trx: {
+        label: "TRX / fitas",
+        description: "Fitas de suspensão: puxadas, empurradas, pernas e core",
+      },
     },
     navigation: {
       previous: "Anterior",
@@ -1827,5 +1831,9 @@ export default {
   video_player: {
     fullscreen: "Tela cheia",
     exit_fullscreen: "Sair da tela cheia",
+  },
+  program_generator_trx: {
+    label: "TRX / fitas",
+    hint: "Fitas de suspensão fixadas no alto, mais o peso do corpo",
   },
 } as const;

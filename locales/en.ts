@@ -1297,6 +1297,10 @@ export default {
         label: "Bench",
         description: "Bench exercises and support",
       },
+      trx: {
+        label: "TRX / straps",
+        description: "Suspension straps: pulls, presses, legs and core",
+      },
     },
     navigation: {
       previous: "Previous",
@@ -1848,5 +1852,9 @@ export default {
   video_player: {
     fullscreen: "Full screen",
     exit_fullscreen: "Exit full screen",
+  },
+  program_generator_trx: {
+    label: "TRX / straps",
+    hint: "Suspension straps anchored overhead, plus bodyweight",
   },
 } as const;

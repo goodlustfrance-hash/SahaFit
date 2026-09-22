@@ -62,7 +62,13 @@ export interface PlanWeek {
   sessions: PlanSession[];
 }
 
-const TIER_RANK: Record<EquipmentTier, number> = { bodyweight: 0, home: 1, gym: 2 };
+/** Which option tiers each equipment choice may use; straps never bring dumbbells or machines with them */
+const ALLOWED_TIERS: Record<EquipmentTier, EquipmentTier[]> = {
+  bodyweight: ["bodyweight"],
+  home: ["bodyweight", "home"],
+  gym: ["bodyweight", "home", "gym"],
+  trx: ["bodyweight", "trx"],
+};
 
 interface Dose {
   sets: number;
@@ -177,7 +183,7 @@ export function exerciseCountFor(minutes: number): number {
 export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: string) => boolean = () => true): PlanWeek[] {
   const kinds = WEEKLY_PLANS[input.discipline].slice(0, input.sessionsPerWeek) as SessionKind[];
   const wanted = exerciseCountFor(input.sessionMinutes);
-  const tierRank = TIER_RANK[input.equipment];
+  const allowed = ALLOWED_TIERS[input.equipment];
 
   const weeks: PlanWeek[] = [];
   for (let weekNumber = 1; weekNumber <= input.weeks; weekNumber++) {
@@ -190,7 +196,9 @@ export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: strin
       // Warm-up before, cool-down after: short, fixed, and never counted in the exercise budget
       const resolveBlock = (block: Slot[], seconds: number, sets: number) =>
         block.flatMap(([patternKey]) => {
-          const option = (PATTERNS[patternKey] as Pattern).options.find((o) => !used.has(o.ref) && isAvailable(o.ref));
+          const option = (PATTERNS[patternKey] as Pattern).options.find(
+            (o) => allowed.includes(o.tier) && !used.has(o.ref) && isAvailable(o.ref),
+          );
           if (!option) return [];
           used.add(option.ref);
           return [{ ref: option.ref, scheme: (PATTERNS[patternKey] as Pattern).scheme, sets: toSets({ sets, seconds }, false) }];
@@ -202,7 +210,7 @@ export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: strin
       const resolved = slots
         .map(([patternKey, priority], order) => {
           const pattern: Pattern = PATTERNS[patternKey];
-          const option = pattern.options.find((o) => TIER_RANK[o.tier] <= tierRank && !used.has(o.ref) && isAvailable(o.ref));
+          const option = pattern.options.find((o) => allowed.includes(o.tier) && !used.has(o.ref) && isAvailable(o.ref));
           if (!option) return null;
           used.add(option.ref);
           return { option, scheme: pattern.scheme, priority, order };

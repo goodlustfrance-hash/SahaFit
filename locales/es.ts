@@ -354,6 +354,10 @@ export default {
         label: "Banco",
         description: "Ejercicios en banco y soporte",
       },
+      trx: {
+        label: "TRX / cintas",
+        description: "Cintas de suspensión: tirones, empujes, piernas y core",
+      },
     },
     navigation: {
       previous: "Anterior",
@@ -1827,5 +1831,9 @@ export default {
   video_player: {
     fullscreen: "Pantalla completa",
     exit_fullscreen: "Salir de pantalla completa",
+  },
+  program_generator_trx: {
+    label: "TRX / cintas",
+    hint: "Cintas de suspensión ancladas en alto, más el peso corporal",
   },
 } as const;
