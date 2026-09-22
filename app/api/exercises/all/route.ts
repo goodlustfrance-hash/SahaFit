@@ -102,6 +102,7 @@ export async function GET(request: NextRequest) {
         id: true,
         name: true,
         nameEn: true,
+        slugEn: true,
         fullVideoUrl: true,
         fullVideoImageUrl: true,
         attributes: {

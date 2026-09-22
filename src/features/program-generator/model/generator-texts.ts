@@ -183,6 +183,54 @@ export const SESSION_TITLES: Record<SessionKind, Localized> = {
     "Техника грэпплинга",
     "缠斗技术",
   ),
+  boxing_technique_b: l(
+    "Technique de boxe : attaque II",
+    "Boxing technique: offence II",
+    "Técnica de boxeo: ataque II",
+    "Técnica de boxe: ataque II",
+    "Техника бокса: атака II",
+    "拳击技术：进攻 II",
+  ),
+  boxing_defense_b: l(
+    "Technique de boxe : défense II",
+    "Boxing technique: defence II",
+    "Técnica de boxeo: defensa II",
+    "Técnica de boxe: defesa II",
+    "Техника бокса: защита II",
+    "拳击技术：防守 II",
+  ),
+  thai_technique_b: l(
+    "Technique de boxe thaï II",
+    "Muay Thai technique II",
+    "Técnica de Muay Thai II",
+    "Técnica de Muay Thai II",
+    "Техника тайского бокса II",
+    "泰拳技术 II",
+  ),
+  thai_kicks_b: l(
+    "Coups de pied et clinch II",
+    "Kicks and clinch II",
+    "Patadas y clinch II",
+    "Chutes e clinch II",
+    "Удары ногами и клинч II",
+    "腿法与缠抱 II",
+  ),
+  mma_technique_b: l(
+    "Technique MMA : lutte et cage",
+    "MMA technique: wrestling and cage",
+    "Técnica MMA: lucha y jaula",
+    "Técnica MMA: luta e grade",
+    "Техника ММА: борьба и клетка",
+    "综合格斗技术：摔跤与围笼",
+  ),
+  grappling_technique_b: l(
+    "Technique de grappling : soumissions et sorties",
+    "Grappling technique: submissions and escapes",
+    "Técnica de grappling: sumisiones y escapes",
+    "Técnica de grappling: finalizações e escapes",
+    "Техника грэпплинга: болевые и выходы",
+    "缠斗技术：降服与逃脱",
+  ),
 };
 
 export type SessionFamily = "strength" | "conditioning" | "rounds" | "core" | "ground" | "power" | "technique";
@@ -218,6 +266,12 @@ export const SESSION_FAMILY: Record<SessionKind, SessionFamily> = {
   thai_kicks: "technique",
   mma_technique: "technique",
   grappling_technique: "technique",
+  boxing_technique_b: "technique",
+  boxing_defense_b: "technique",
+  thai_technique_b: "technique",
+  thai_kicks_b: "technique",
+  mma_technique_b: "technique",
+  grappling_technique_b: "technique",
 };
 
 export const FAMILY_DESCRIPTIONS: Record<SessionFamily, Localized> = {

@@ -134,10 +134,10 @@ export default async function ToolsPage() {
                     </div>
 
                     <h3 className={`text-xl sm:text-2xl font-bold mb-2 ${tool.coming_soon ? "text-base-content/50" : "text-base-content"}`}>
-                      {t(`tools.${tool.id}.title` as keyof typeof t)}
+                      {tool.id === "bag-rounds" ? t("bag_rounds.card_title") : t(`tools.${tool.id}.title` as keyof typeof t)}
                     </h3>
                     <p className={`text-sm sm:text-base ${tool.coming_soon ? "text-base-content/40" : "text-base-content/70"}`}>
-                      {t(`tools.${tool.id}.description` as keyof typeof t)}
+                      {tool.id === "bag-rounds" ? t("bag_rounds.card_description") : t(`tools.${tool.id}.description` as keyof typeof t)}
                     </p>
 
                     {tool.coming_soon && (
@@ -197,10 +197,10 @@ export default async function ToolsPage() {
                   </div>
 
                   <h3 className={`text-xl sm:text-2xl font-bold mb-2 ${tool.coming_soon ? "text-base-content/50" : "text-base-content"}`}>
-                    {t(`tools.${tool.id}.title` as keyof typeof t)}
+                    {tool.id === "bag-rounds" ? t("bag_rounds.card_title") : t(`tools.${tool.id}.title` as keyof typeof t)}
                   </h3>
                   <p className={`text-sm sm:text-base ${tool.coming_soon ? "text-base-content/40" : "text-base-content/70"}`}>
-                    {t(`tools.${tool.id}.description` as keyof typeof t)}
+                    {tool.id === "bag-rounds" ? t("bag_rounds.card_description") : t(`tools.${tool.id}.description` as keyof typeof t)}
                   </p>
 
                   {tool.coming_soon && (

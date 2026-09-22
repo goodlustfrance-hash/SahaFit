@@ -4,6 +4,7 @@ import {
   EQUIPMENT_TIERS,
   PATTERNS,
   SESSION_TEMPLATES,
+  SESSION_VARIANTS,
   WEEKLY_PLANS,
   type EquipmentTier,
   type Pattern,
@@ -177,7 +178,9 @@ export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: strin
 
   const weeks: PlanWeek[] = [];
   for (let weekNumber = 1; weekNumber <= input.weeks; weekNumber++) {
-    const sessions = kinds.map((kind, index): PlanSession => {
+    const sessions = kinds.map((baseKind, index): PlanSession => {
+      // Even weeks use the second technique session so that the drills keep changing
+      const kind = weekNumber % 2 === 0 ? (SESSION_VARIANTS[baseKind] ?? baseKind) : baseKind;
       const slots = SESSION_TEMPLATES[kind];
       const used = new Set<string>();
 

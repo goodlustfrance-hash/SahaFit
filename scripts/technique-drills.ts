@@ -5,6 +5,8 @@
  */
 import { ExerciseAttributeValueEnum as V } from "@prisma/client";
 
+import { MORE_TECHNIQUE_DRILLS } from "./technique-drills-more";
+
 export interface Drill {
   slug: string;
   name: string;
@@ -898,4 +900,4 @@ export const TECHNIQUE_DRILLS: Drill[] = [
   ),
 ];
 
-export const ALL_DRILLS: Drill[] = [...CONDITIONING_DRILLS, ...TECHNIQUE_DRILLS];
+export const ALL_DRILLS: Drill[] = [...CONDITIONING_DRILLS, ...TECHNIQUE_DRILLS, ...MORE_TECHNIQUE_DRILLS];

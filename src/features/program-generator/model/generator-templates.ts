@@ -155,6 +155,32 @@ export const PATTERNS = {
   wallHipDrive: { scheme: "technique", options: [body("sf-wall-sit-hip-drive")] },
   strikeToTakedown: { scheme: "technique", options: [body("sf-strike-to-takedown")] },
   getUpAndStrike: { scheme: "technique", options: [body("sf-get-up-and-strike")] },
+
+  // Technique, second batch
+  rearHook: { scheme: "technique", options: [body("sf-rear-hook")] },
+  leadUppercut: { scheme: "technique", options: [body("sf-lead-uppercut")] },
+  doubleJabCross: { scheme: "technique", options: [body("sf-double-jab-cross")] },
+  jabBodyCrossHead: { scheme: "technique", options: [body("sf-jab-body-cross-head")] },
+  pullCounter: { scheme: "technique", options: [body("sf-pull-counter")] },
+  checkHook: { scheme: "technique", options: [body("sf-check-hook")] },
+  lateralFootwork: { scheme: "round", options: [body("sf-lateral-footwork")] },
+  shoulderRoll: { scheme: "technique", options: [body("sf-shoulder-roll")] },
+  switchKick: { scheme: "technique", options: [body("sf-switch-kick")] },
+  highKick: { scheme: "technique", options: [body("sf-high-kick")] },
+  rearTeep: { scheme: "technique", options: [body("sf-rear-teep")] },
+  diagonalElbow: { scheme: "technique", options: [body("sf-diagonal-elbow")] },
+  catchAndSweep: { scheme: "technique", options: [body("sf-catch-and-sweep")] },
+  clinchKneesAlternate: { scheme: "interval", options: [body("sf-clinch-knees-alternate")] },
+  pummeling: { scheme: "round", options: [body("sf-pummeling-solo")] },
+  bodyLockLift: { scheme: "technique", options: [body("sf-body-lock-lift")] },
+  sprawlToStrikes: { scheme: "technique", options: [body("sf-sprawl-to-strikes")] },
+  wallSprawlDrive: { scheme: "interval", options: [body("sf-wall-sprawl-drive")] },
+  armbarSolo: { scheme: "technique", options: [body("sf-armbar-from-guard-solo")] },
+  triangleSolo: { scheme: "technique", options: [body("sf-triangle-solo")] },
+  sideControlEscape: { scheme: "technique", options: [body("sf-side-control-escape-solo")] },
+  toreandoPass: { scheme: "technique", options: [body("sf-toreando-pass-solo")] },
+  backTakeHipHeist: { scheme: "technique", options: [body("sf-back-take-hip-heist")] },
+  turtleToStand: { scheme: "technique", options: [body("sf-turtle-to-stand")] },
 } satisfies Record<string, Pattern>;
 
 export type PatternKey = keyof typeof PATTERNS;
@@ -190,6 +216,12 @@ export const SESSION_KINDS = [
   "thai_kicks",
   "mma_technique",
   "grappling_technique",
+  "boxing_technique_b",
+  "boxing_defense_b",
+  "thai_technique_b",
+  "thai_kicks_b",
+  "mma_technique_b",
+  "grappling_technique_b",
 ] as const;
 export type SessionKind = (typeof SESSION_KINDS)[number];
 
@@ -541,6 +573,84 @@ export const SESSION_TEMPLATES: Record<SessionKind, Slot[]> = {
     ["technicalStandUp", 8],
     ["bridge", 9],
   ],
+
+  // Second-week variants of the technique sessions (see SESSION_VARIANTS)
+  boxing_technique_b: [
+    ["lateralFootwork", 1],
+    ["doubleJabCross", 2],
+    ["rearHook", 3],
+    ["leadUppercut", 4],
+    ["jabBodyCrossHead", 5],
+    ["oneTwoThree", 6],
+    ["shadowBoxing", 7],
+    ["bagPunches", 8],
+    ["airBike", 9],
+  ],
+  boxing_defense_b: [
+    ["lateralFootwork", 2],
+    ["pullCounter", 1],
+    ["shoulderRoll", 3],
+    ["checkHook", 4],
+    ["slip", 5],
+    ["parryCounter", 6],
+    ["rearHook", 7],
+    ["shadowBoxing", 8],
+    ["neckSides", 9],
+  ],
+  thai_technique_b: [
+    ["stanceFootwork", 3],
+    ["rearTeep", 1],
+    ["switchKick", 2],
+    ["diagonalElbow", 4],
+    ["oneTwoThree", 5],
+    ["highKick", 6],
+    ["shadowKickboxing", 7],
+    ["bagKicks", 8],
+    ["sidePlank", 9],
+  ],
+  thai_kicks_b: [
+    ["catchAndSweep", 1],
+    ["switchKick", 2],
+    ["lowKick", 3],
+    ["rearTeep", 4],
+    ["clinchKneesAlternate", 5],
+    ["highKick", 6],
+    ["bagKicks", 7],
+    ["bagKnees", 8],
+    ["plank", 9],
+  ],
+  mma_technique_b: [
+    ["pummeling", 1],
+    ["bodyLockLift", 2],
+    ["sprawlToStrikes", 3],
+    ["wallSprawlDrive", 4],
+    ["doubleLeg", 5],
+    ["turtleToStand", 6],
+    ["shadowMma", 7],
+    ["groundAndPound", 8],
+    ["neckFrontBack", 9],
+  ],
+  grappling_technique_b: [
+    ["sideControlEscape", 1],
+    ["armbarSolo", 2],
+    ["triangleSolo", 3],
+    ["toreandoPass", 4],
+    ["backTakeHipHeist", 5],
+    ["turtleToStand", 6],
+    ["hipEscape", 7],
+    ["bridge", 8],
+    ["deadHang", 9],
+  ],
+};
+
+/** On even weeks, these sessions are replaced by their variant so that the technique work keeps changing */
+export const SESSION_VARIANTS: Partial<Record<SessionKind, SessionKind>> = {
+  boxing_technique: "boxing_technique_b",
+  boxing_defense: "boxing_defense_b",
+  thai_technique: "thai_technique_b",
+  thai_kicks: "thai_kicks_b",
+  mma_technique: "mma_technique_b",
+  grappling_technique: "grappling_technique_b",
 };
 
 /** Sessions of a training week, by priority: a plan with N sessions per week uses the first N entries. */
