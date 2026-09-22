@@ -29,6 +29,8 @@ for (const file of [".env.local", ".env"]) {
 const DIR = path.join(process.cwd(), "data", "free-exercise-db");
 const VIDEOS_PATH = path.join(DIR, "videos.json");
 const SKIPPED_PATH = path.join(DIR, "videos-skipped.json");
+// Video ids refused during manual review, keyed by id: never proposed again
+const REJECTED_PATH = path.join(DIR, "videos-rejected.json");
 const MAX_PER_RUN = Number(process.env.MAX_SEARCHES ?? 95);
 
 interface Translation {
@@ -93,6 +95,7 @@ function isRelevant(exerciseName: string, videoTitle: string): boolean {
   return wanted.length <= 2 ? found.length === wanted.length : found.length >= Math.ceil(wanted.length * 0.6);
 }
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const readJson = <T>(file: string, fallback: T): T => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : fallback);
 const writeJson = (file: string, value: unknown) => fs.writeFileSync(file, JSON.stringify(value, null, 2) + "\n");
 
@@ -110,7 +113,7 @@ async function main() {
   ];
   const videos = readJson<Record<string, string>>(VIDEOS_PATH, {});
   const skipped = readJson<Record<string, string>>(SKIPPED_PATH, {});
-  const usedVideoIds = new Set(Object.values(videos));
+  const usedVideoIds = new Set([...Object.values(videos), ...Object.keys(readJson<Record<string, string>>(REJECTED_PATH, {}))]);
   const todo = translations.filter((t) => !videos[t.id] && !skipped[t.id]);
   console.log(`${Object.keys(videos).length} with a video, ${Object.keys(skipped).length} skipped, ${todo.length} remaining.`);
 
@@ -129,9 +132,24 @@ async function main() {
       q: t.id.startsWith("sf-") ? `${keywords(t.name_fr).join(" ")} technique tutoriel` : `${t.name_fr} exercice musculation exécution`,
       key,
     });
-    const response = await fetch(`https://www.googleapis.com/youtube/v3/search?${params}`);
+    // Google throttles bursts (429): space the calls out and retry a few times with a growing pause
+    let response = await fetch(`https://www.googleapis.com/youtube/v3/search?${params}`);
+    // Google also answers 429 when the daily quota is gone: no point in retrying then
+    if (response.status === 429 && (await response.clone().text()).includes("per day")) {
+      console.log("Daily quota reached. Run the script again tomorrow (it resets around 09:00 Paris time).");
+      break;
+    }
+    for (let attempt = 1; response.status === 429 && attempt <= 4; attempt++) {
+      await sleep(attempt * 5000);
+      response = await fetch(`https://www.googleapis.com/youtube/v3/search?${params}`);
+    }
     searches++;
+    await sleep(1500);
 
+    if (response.status === 429) {
+      console.log("Still rate limited by Google. Run the script again in a few minutes.");
+      break;
+    }
     if (response.status === 403) {
       console.log("Daily quota reached. Run the script again tomorrow.");
       break;
