@@ -57,11 +57,18 @@ Livré :
 - « Mes programmes » : programmes personnels, accessibles par lien, supprimables. Un programme créé par un coach affiche son nom.
 - Tableau de bord des statistiques : séances, temps, volume, régularité, exercices les plus travaillés.
 
+Ajouté le 22 septembre 2026 :
+
+- 29 exercices techniques (garde, jab, direct, crochet, uppercut, esquives, teep, low kick, genou, coude, clinch, changement de niveau, double leg, single leg, rétention de garde, balayage, passage de garde…) rédigés dans `scripts/technique-drills.ts`. Chaque programme de combat commence par des séances techniques.
+- Éditeur de programme pour le propriétaire (`/programs/<slug>/edit`) : semaines, séances, exercices, séries. Création d'un programme vierge.
+- Espace coach sur la page Profil : logo, liste des clients. Envoi d'un programme à un client par e-mail ; le client le retrouve dans « Programmes de mon coach ».
+- Page de séance : photo, consigne et instructions dépliables pour chaque exercice.
+
 Reste à faire :
 
-- Faire valider le contenu des séances par un coach de chaque discipline (fichier `src/features/program-generator/model/generator-templates.ts`).
-- Photos ou vidéos pour les exercices de combat.
-- Modifier un programme généré : remplacer un exercice, changer les séries.
+- Faire valider le contenu des séances par un coach de chaque discipline (`generator-templates.ts` et `technique-drills.ts`).
+- Photos, GIF ou vidéos pour les 45 exercices SahaFit : soit une clé YouTube (`pnpm run videos:find` les cherche en premier), soit un tournage maison, soit une licence de banque d'images. Aucune source gratuite et libre de droits n'existe pour les techniques de combat.
+- Espace coach complet (jalon 3) : fiche client, notes, import/export, exercices personnalisés avec vidéos du coach.
 
 Cahier des charges initial :
 
