@@ -21,6 +21,11 @@ export const useSignIn = () => {
     });
 
     if (response?.error) {
+      if (response.error.code === "EMAIL_NOT_VERIFIED") {
+        // better-auth sends a fresh verification e-mail on this attempt
+        brandedToast({ title: t("verify_email"), variant: "error" });
+        return;
+      }
       brandedToast({ title: t("error.invalid_credentials"), variant: "error" });
       return;
     }

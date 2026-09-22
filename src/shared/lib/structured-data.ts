@@ -179,19 +179,15 @@ export function generateStructuredData({
           width: 512,
           height: 512,
         },
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: "Paris",
-          addressCountry: "FR",
-          streetAddress: SiteConfig.company.address,
-        },
+        // Postal address: added once Software4u LLC provides its registered address (SiteConfig.company.address)
+        ...(SiteConfig.company.address ? { address: { "@type": "PostalAddress", streetAddress: SiteConfig.company.address } } : {}),
         contactPoint: {
           "@type": "ContactPoint",
-          telephone: "+33-1-00-00-00-00",
+          email: SiteConfig.email.contact,
           contactType: "customer service",
           availableLanguage: ["French", "English", "Spanish", "Portuguese", "Russian", "Chinese"],
         },
-        foundingDate: "2024",
+        foundingDate: "2026",
         description: localizedData.description,
       };
 

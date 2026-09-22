@@ -38,7 +38,7 @@ export function SplashScreen() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.18),transparent_60%)]" />
       <Image
         alt="SahaFit"
-        className="relative w-56 max-w-[70vw] animate-[splash-pop_900ms_ease-out] sm:w-72"
+        className="relative w-[66vw] max-w-md animate-[splash-pop_900ms_ease-out]"
         height={512}
         priority
         src="/sahafit-logo.png"

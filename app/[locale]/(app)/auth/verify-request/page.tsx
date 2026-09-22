@@ -1,33 +1,23 @@
 import Image from "next/image";
+import { Mail } from "lucide-react";
+import { getI18n } from "locales/server";
 
-import { SiteConfig } from "@/shared/config/site-config";
-import { Typography } from "@/components/ui/typography";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Link } from "@/components/ui/link";
 
-interface VerifyRequestPageParams {
-  params: Promise<Record<string, string>>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}
+export default async function AuthVerifyRequestPage() {
+  const t = await getI18n();
 
-export default async function AuthVerifyRequestPage({ params: _p, searchParams: _s }: VerifyRequestPageParams) {
   return (
-    <div className="h-full">
-      <header className="flex items-center gap-2 px-4 pt-4">
-        <Image alt="app icon" height={32} src={SiteConfig.appIcon} width={32} />
-        <Typography variant="h2">{SiteConfig.title}</Typography>
-      </header>
-      <div className="flex h-full items-center justify-center">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Almost There!</CardTitle>
-            <CardDescription>
-              {
-                "To complete the verification, head over to your email inbox. You'll find a magic link from us. Click on it, and you're all set!"
-              }
-            </CardDescription>
-          </CardHeader>
-        </Card>
+    <main className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
+      <Image alt="SahaFit" className="mb-6 w-[50vw] max-w-[220px]" height={256} priority src="/sahafit-logo.png" width={256} />
+      <div className="mb-4 rounded-full bg-amber-500/15 p-4">
+        <Mail className="h-8 w-8 text-amber-500" />
       </div>
-    </div>
+      <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t("verify_email")}</h1>
+      <p className="mt-2 max-w-sm text-slate-600 dark:text-slate-300">{t("verify_email_subtitle")}</p>
+      <Link className="mt-8 font-semibold text-amber-600 underline dark:text-amber-400" href="/auth/signin">
+        {t("commons.login")}
+      </Link>
+    </main>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { ArrowLeft, ChevronDown, Play } from "lucide-react";
+import { ArrowLeft, ChevronRight, Play } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import { ExerciseAttributeNameEnum, ProgramWeek } from "@prisma/client";
 
@@ -11,6 +11,7 @@ import { canStartSession } from "@/shared/lib/access-control";
 import { WorkoutSessionSets } from "@/features/workout-session/ui/workout-session-sets";
 import { WorkoutSessionHeader } from "@/features/workout-session/ui/workout-session-header";
 import { useWorkoutSession } from "@/features/workout-session/model/use-workout-session";
+import { ExerciseVideoModal } from "@/features/workout-builder/ui/exercise-video-modal";
 import { SessionAccessGuard } from "@/features/programs/ui/session-access-guard";
 import { getSessionDescription, getSessionTitle, getSessionSlug, getProgramTitle } from "@/features/programs/lib/translations-mapper";
 import { formatSuggestedSets } from "@/features/programs/lib/format-suggested-sets";
@@ -19,6 +20,7 @@ import { enrollInProgram } from "@/features/programs/actions/enroll-program.acti
 import { completeProgramSession } from "@/features/programs/actions/complete-program-session.action";
 import { ProgramSessionWithExercises } from "@/entities/program-session/types/program-session.types";
 import { ProgramI18nReference } from "@/entities/program/types/program.types";
+import { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.types";
 import { Button } from "@/components/ui/button";
 import { SessionRichSnippets } from "@/components/seo/session-rich-snippets";
 
@@ -28,6 +30,29 @@ interface ProgramSessionClientProps {
   session: ProgramSessionWithExercises;
   isAuthenticated: boolean;
 }
+
+/** Shape expected by the workout session store and by the exercise sheet (video, photos, muscles) */
+const toLibraryExercise = (ex: ProgramSessionWithExercises["exercises"][number]): ExerciseWithAttributes => ({
+  id: ex.exercise.id,
+  name: ex.exercise.name,
+  nameEn: ex.exercise.nameEn || null,
+  description: ex.exercise.description || "",
+  descriptionEn: ex.exercise.descriptionEn || "",
+  fullVideoUrl: ex.exercise.fullVideoUrl || null,
+  fullVideoImageUrl: ex.exercise.fullVideoImageUrl || null,
+  introduction: null,
+  introductionEn: null,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  attributes: ex.exercise.attributes.map((attr) => ({
+    id: attr.id,
+    exerciseId: ex.exercise.id,
+    attributeNameId: attr.attributeNameId,
+    attributeValueId: attr.attributeValueId,
+    attributeName: attr.attributeName,
+    attributeValue: attr.attributeValue,
+  })),
+});
 
 export function ProgramSessionClient({ program, week, session, isAuthenticated }: ProgramSessionClientProps) {
   const t = useI18n();
@@ -39,6 +64,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
   const [sessionProgressId, setSessionProgressId] = useState<string | null>(null);
   const [showCongrats, setShowCongrats] = useState(false);
   const [hasStartedWorkout, setHasStartedWorkout] = useState(false);
+  const [openExercise, setOpenExercise] = useState<ExerciseWithAttributes | null>(null);
 
   const programTitle = getProgramTitle(program, locale);
   const programSessionTitle = getSessionTitle(session, locale);
@@ -65,32 +91,8 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
       setSessionProgressId(sessionProgress.id);
 
       // Convert program exercises to workout format
-      const exercises = session.exercises.map((ex) => ({
-        id: ex.exercise.id,
-        name: ex.exercise.name,
-        nameEn: ex.exercise.nameEn || null,
-        description: ex.exercise.description || "",
-        descriptionEn: ex.exercise.descriptionEn || "",
-        fullVideoUrl: ex.exercise.fullVideoUrl || null,
-        fullVideoImageUrl: ex.exercise.fullVideoImageUrl || null,
-        introduction: null,
-        introductionEn: null,
-        slug: null,
-        slugEn: null,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        order: ex.order,
-        attributes: ex.exercise.attributes.map((attr) => ({
-          id: attr.id,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          exerciseId: ex.exercise.id,
-          attributeNameId: attr.attributeNameId,
-          attributeValueId: attr.attributeValueId,
-          attributeName: attr.attributeName,
-          attributeValue: attr.attributeValue,
-        })),
-      }));
+      const exercises = session.exercises.map((ex) => toLibraryExercise(ex));
+      const orders = session.exercises.map((ex) => ex.order);
 
       // Extract equipment and muscles from session exercises
       const equipment = session.exercises.flatMap((ex) =>
@@ -122,6 +124,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
 
         return {
           ...exercise,
+          order: orders[idx],
           sets:
             workoutSets.length > 0
               ? workoutSets
@@ -197,7 +200,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
       sessionSlug={sessionSlug}
       sessionTitle={programSessionTitle}
     >
-      <div className="flex flex-col h-screen">
+      <div className="flex min-h-[70vh] flex-col">
         {/* Header */}
         <div className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] text-white p-4">
           <div className="flex items-center gap-4 mb-2">
@@ -242,45 +245,44 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
                   {session.exercises.map((exercise, index) => {
                     const exerciseName = locale === "fr" ? exercise.exercise.name : exercise.exercise.nameEn;
                     const note = locale === "fr" ? exercise.instructions : exercise.instructionsEn;
-                    const howTo = locale === "fr" ? exercise.exercise.description : exercise.exercise.descriptionEn;
                     return (
-                      <details className="group rounded-lg bg-gray-50 dark:bg-gray-700" key={exercise.id}>
-                        <summary className="flex cursor-pointer list-none items-center gap-3 p-3 sm:p-4 [&::-webkit-details-marker]:hidden">
-                          <div className="relative h-14 w-14 flex-none overflow-hidden rounded-lg bg-amber-500/20">
-                            {exercise.exercise.fullVideoImageUrl ? (
-                              <Image alt="" className="object-cover" fill sizes="56px" src={exercise.exercise.fullVideoImageUrl} />
-                            ) : (
-                              <span className="flex h-full w-full items-center justify-center text-lg font-bold text-amber-600 dark:text-amber-300">
-                                {index + 1}
-                              </span>
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <h3 className="font-medium text-gray-900 dark:text-white">
-                              <span className="mr-1 text-amber-600 dark:text-amber-400">{index + 1}.</span>
-                              {exerciseName}
-                            </h3>
-                            {note && <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">{note}</p>}
-                          </div>
-                          <div className="flex-none text-right">
-                            <span className="block text-base font-bold text-amber-600 dark:text-amber-400">
-                              {formatSuggestedSets(exercise.suggestedSets) ?? exercise.suggestedSets.length}
+                      <button
+                        className="flex w-full items-center gap-3 rounded-lg bg-gray-50 p-3 text-left transition-colors hover:bg-amber-500/10 dark:bg-gray-700 dark:hover:bg-gray-600 sm:p-4"
+                        key={exercise.id}
+                        onClick={() => setOpenExercise(toLibraryExercise(exercise))}
+                        type="button"
+                      >
+                        <div className="relative h-14 w-14 flex-none overflow-hidden rounded-lg bg-amber-500/20">
+                          {exercise.exercise.fullVideoImageUrl ? (
+                            <Image alt="" className="object-cover" fill sizes="56px" src={exercise.exercise.fullVideoImageUrl} />
+                          ) : (
+                            <span className="flex h-full w-full items-center justify-center text-lg font-bold text-amber-600 dark:text-amber-300">
+                              {index + 1}
                             </span>
-                            <span className="text-xs text-gray-500 dark:text-gray-400">
-                              {exercise.suggestedSets.some((set) => set.types.includes("TIME"))
-                                ? t("programs.set", { count: exercise.suggestedSets.length })
-                                : t("program_generator.sets_reps")}
-                            </span>
-                          </div>
-                          <ChevronDown className="h-5 w-5 flex-none text-gray-400 transition-transform group-open:rotate-180" />
-                        </summary>
-                        {howTo && (
-                          <div
-                            className="prose prose-sm max-w-none border-t border-gray-200 px-4 pb-4 pt-3 text-gray-700 dark:prose-invert dark:border-gray-600 dark:text-gray-300 [&_p]:my-1"
-                            dangerouslySetInnerHTML={{ __html: howTo }}
-                          />
-                        )}
-                      </details>
+                          )}
+                          <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                            <Play className="h-5 w-5 fill-white text-white drop-shadow" />
+                          </span>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-medium text-gray-900 dark:text-white">
+                            <span className="mr-1 text-amber-600 dark:text-amber-400">{index + 1}.</span>
+                            {exerciseName}
+                          </h3>
+                          {note && <p className="mt-0.5 line-clamp-2 text-xs text-gray-500 dark:text-gray-400">{note}</p>}
+                        </div>
+                        <div className="flex-none text-right">
+                          <span className="block text-base font-bold text-amber-600 dark:text-amber-400">
+                            {formatSuggestedSets(exercise.suggestedSets) ?? exercise.suggestedSets.length}
+                          </span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                            {exercise.suggestedSets.some((set) => set.types.includes("TIME"))
+                              ? t("programs.set", { count: exercise.suggestedSets.length })
+                              : t("program_generator.sets_reps")}
+                          </span>
+                        </div>
+                        <ChevronRight className="h-5 w-5 flex-none text-gray-400" />
+                      </button>
                     );
                   })}
                 </div>
@@ -306,6 +308,10 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
                   )}
                 </Button>
               </footer>
+
+              {openExercise && (
+                <ExerciseVideoModal exercise={openExercise} onOpenChange={(open) => !open && setOpenExercise(null)} open />
+              )}
             </article>
           </div>
         </main>

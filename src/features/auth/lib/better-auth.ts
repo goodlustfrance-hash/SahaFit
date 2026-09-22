@@ -80,12 +80,13 @@ export const auth = betterAuth({
   },
   emailVerification: {
     autoSignInAfterVerification: true,
-    sendOnSignUp: false, // FIXME: TEMPORARY
+    sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url }, _req) => {
       try {
         const urlObject = new URL(url);
         const params = new URLSearchParams(urlObject.search);
-        params.set("callbackURL", "/");
+        // After the click, the user is signed in and lands on the training profile
+        params.set("callbackURL", "/onboarding");
 
         // reconstruction
         urlObject.search = params.toString();
@@ -103,7 +104,7 @@ export const auth = betterAuth({
     },
   },
   emailAndPassword: {
-    requireEmailVerification: false, // FIXME: TEMPORARY
+    requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({
         to: user.email,

@@ -28,10 +28,9 @@ export const useSignUp = () => {
     },
 
     onSuccess: async () => {
+      // The account exists but cannot be used until the e-mail address is confirmed
       const redirectUrl = searchParams.get("redirect");
-      const destination = redirectUrl || "/onboarding";
-      window.location.href = destination;
-      // router.push(`/${paths.verifyEmail}?signin=true`);
+      window.location.href = `/auth/verify-request${redirectUrl ? `?redirect=${encodeURIComponent(redirectUrl)}` : ""}`;
     },
 
     onError: (error: unknown) => {

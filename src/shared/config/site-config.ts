@@ -18,8 +18,9 @@ export const SiteConfig = {
   domain: "saha-fit.com",
   appIcon: "/sahafit-icon.png",
   company: {
-    name: "SahaFit",
-    address: "34 avenue des champ Elysée 75008 Paris, France",
+    name: "Software4u LLC",
+    // TODO: replace with the registered address of Software4u LLC before public launch
+    address: "",
   },
   brand: {
     primary: "#f59e0b",
@@ -31,7 +32,7 @@ export const SiteConfig = {
   },
   maker: {
     website: "https://saha-fit.com",
-    name: "SahaFit",
+    name: "Software4u LLC",
   },
   auth: {
     password: false,
