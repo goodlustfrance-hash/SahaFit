@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
-import { getWorkoutSessionsAction } from "@/features/workout-session/actions/get-workout-sessions.action";
+import { getWorkoutSessionsForUser } from "@/features/workout-session/lib/workout-session.server";
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,11 +12,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Fetch workout sessions
-    const result = await getWorkoutSessionsAction({ userId: session.user.id });
+    // Sessions of the authenticated user only (the [userId] segment of the URL is not trusted)
+    const sessions = await getWorkoutSessionsForUser(session.user.id);
 
     // Transform to match the expected response format
-    const formattedSessions = result?.data?.sessions?.map((session) => ({
+    const formattedSessions = sessions.map((session) => ({
       id: session.id,
       userId: session.userId,
       startedAt: session.startedAt.toISOString(),
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(formattedSessions);
   } catch (error) {
-    console.error("Error fetching workout sessions:", error);
+    console.error("Error fetching workout sessions:", error instanceof Error ? error.name : "unknown");
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

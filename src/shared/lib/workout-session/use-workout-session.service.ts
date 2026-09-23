@@ -19,7 +19,8 @@ export const useWorkoutSessionService = () => {
 
   const getAll = async (): Promise<WorkoutSession[]> => {
     if (userId) {
-      const result = await getWorkoutSessionsAction({ userId });
+      // The server returns the sessions of the signed-in user (from the session cookie, not from a parameter)
+      const result = await getWorkoutSessionsAction();
       if (result?.serverError) throw new Error(result.serverError);
 
       const serverSessions = (result?.data?.sessions || []).map((session) => ({
