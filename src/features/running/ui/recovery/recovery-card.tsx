@@ -13,6 +13,7 @@ import { startWithMotionPermission } from "../motion-permission";
 import { getRunTracker } from "../../service/run-tracker";
 import { getRunRepository } from "../../service/run-storage";
 import { useRunRecoveryStore } from "../../service/run-recovery-store";
+import { liveDistanceOf } from "../../model/live-distance";
 import { formatDistance, formatDuration } from "../../model/format";
 
 import type { RunSessionHeader } from "../../model/types";
@@ -115,7 +116,7 @@ function RecoveryItem({ header }: { header: RunSessionHeader }) {
         <div className="p-3">
           <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("running.metrics.distance")}</p>
           <p className="font-mono text-2xl font-black tabular-nums text-slate-900 dark:text-white" dir="ltr">
-            {formatDistance(summary?.distanceM, locale)}
+            {formatDistance(summary ? liveDistanceOf(summary) : null, locale)}
           </p>
         </div>
         <div className="p-3">

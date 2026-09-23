@@ -76,6 +76,7 @@ export const runningZhCn = {
     title: "选项",
     auto_pause: "自动暂停",
     auto_pause_hint: "停下时（如等红灯）自动暂停，再次跑动时自动继续。",
+    auto_pause_intervals: "间歇训练中不可用：原地站立时，恢复时间仍会继续计时。",
     auto_lap: "自动计圈",
     auto_lap_hint: "每公里计一圈，显示该圈用时和配速。",
     voice: "语音播报",

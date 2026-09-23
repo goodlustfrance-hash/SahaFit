@@ -4,6 +4,7 @@ import { Flag, Footprints, PauseCircle, Smartphone, Vibrate, Volume2 } from "luc
 import { useI18n } from "locales/client";
 
 import { legendClass, sectionClass } from "../styles";
+import { autoPauseAvailable } from "../../model/auto-pause";
 
 import type { LucideIcon } from "lucide-react";
 import type { RunMode, RunSettings } from "../../model/types";
@@ -44,10 +45,18 @@ export function ToggleRow({ checked, disabled = false, hint, icon: Icon, label, 
   );
 }
 
-/** Options of the run. Automatic pause and laps need GPS: they are off (and explained) for a treadmill run. */
+/**
+ * Options of the run. Automatic pause and laps need GPS: they are off (and explained) for a treadmill run. The
+ * automatic pause is also off (and explained) in an interval session, where it would freeze a standing recovery.
+ */
 export function SettingsToggles({ mode, value, onChange }: SettingsTogglesProps) {
   const t = useI18n();
   const noGps = mode === "treadmill";
+  const autoPauseHint = noGps
+    ? t("running.settings.needs_gps")
+    : autoPauseAvailable(mode)
+      ? t("running.settings.auto_pause_hint")
+      : t("running.settings.auto_pause_intervals");
 
   return (
     <section className={sectionClass}>
@@ -55,8 +64,8 @@ export function SettingsToggles({ mode, value, onChange }: SettingsTogglesProps)
       <div className="divide-y divide-slate-100 dark:divide-slate-700/60">
         <ToggleRow
           checked={value.autoPause}
-          disabled={noGps}
-          hint={noGps ? t("running.settings.needs_gps") : t("running.settings.auto_pause_hint")}
+          disabled={!autoPauseAvailable(mode)}
+          hint={autoPauseHint}
           icon={PauseCircle}
           label={t("running.settings.auto_pause")}
           onChange={(checked) => onChange({ autoPause: checked })}

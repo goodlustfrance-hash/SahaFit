@@ -17,9 +17,9 @@ import type { RunEventPayload, RunFixTuple, RunSessionPayload, RunStepTuple } fr
  */
 
 export class RunSyncBuildError extends Error {
-  readonly code: "not_finished";
+  readonly code: "not_finished" | "not_started";
 
-  constructor(code: "not_finished", message: string) {
+  constructor(code: "not_finished" | "not_started", message: string) {
     super(message);
     this.name = "RunSyncBuildError";
     this.code = code;
@@ -53,15 +53,16 @@ const UNCLASSIFIED_FIX_STATUS: FixStatus = "paused";
 export function toFixTuple(fix: RunFixRecord, status: FixStatus, segment: number | null): RunFixTuple | null {
   if (!isEpochMs(fix.timestamp) || !isEpochMs(fix.receivedAt)) return null;
   if (!isFiniteNumber(fix.lat) || !isFiniteNumber(fix.lon) || Math.abs(fix.lat) > 90 || Math.abs(fix.lon) > 180) return null;
-  // A reported accuracy that is negative or not finite makes the fix invalid; null would wrongly mean "not reported"
-  if (fix.accuracy !== null && !(isFiniteNumber(fix.accuracy) && fix.accuracy >= 0)) return null;
+  // Like the engine, a missing accuracy (null or undefined) means "not reported"; a negative or non finite one is invalid
+  const accuracy = fix.accuracy ?? null;
+  if (accuracy !== null && !(isFiniteNumber(accuracy) && accuracy >= 0)) return null;
   return [
     fix.seq,
     fix.timestamp,
     fix.receivedAt,
     fix.lat,
     fix.lon,
-    fix.accuracy,
+    accuracy,
     finiteOrNull(fix.altitude),
     nonNegativeOrNull(fix.altitudeAccuracy),
     nonNegativeOrNull(fix.speed),
@@ -109,6 +110,10 @@ export function buildSyncPayload(header: RunSessionHeader, records: RunRecord[])
   if (summary.status !== "finished") {
     // The header says finished but the log has no finish event: never upload a run the engine sees as running
     throw new RunSyncBuildError("not_finished", "The run log has no finish event");
+  }
+  if (summary.startedAt === null) {
+    // A log without a start event has no time base: refuse it explicitly rather than send a payload the server rejects
+    throw new RunSyncBuildError("not_started", "The run log has no start event");
   }
 
   const segmentBySeq = new Map<number, number>();

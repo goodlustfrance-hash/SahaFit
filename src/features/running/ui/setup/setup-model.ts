@@ -1,6 +1,7 @@
 import { STEP_LENGTH_MAX_M, STEP_LENGTH_MIN_M } from "../../model/stride";
 import { isValidIntervalPlan, MAX_INTERVAL_REPEATS } from "../../model/intervals";
 import { DEFAULT_RUN_SETTINGS } from "../../model/config";
+import { autoPauseAvailable } from "../../model/auto-pause";
 
 import type { IntervalPlan, IntervalTarget, RunConfig, RunGoal, RunMode, RunSettings } from "../../model/types";
 
@@ -152,8 +153,9 @@ export function buildRunConfig(state: RunSetupState, extras: SetupExtras): Build
   const treadmill = state.mode === "treadmill";
   const settings: RunSettings = {
     ...state.settings,
-    // Without GPS there is no position to detect a stop, and no distance to cut laps
-    autoPause: treadmill ? false : state.settings.autoPause,
+    // Without GPS there is no position to detect a stop, and no distance to cut laps. In an interval session the
+    // automatic pause would freeze the recovery countdown of a runner standing still (see autoPauseAvailable).
+    autoPause: autoPauseAvailable(state.mode) ? state.settings.autoPause : false,
     autoLapMeters: treadmill ? null : state.settings.autoLapMeters,
   };
   const weightKg = isValidWeight(extras.weightKg) ? extras.weightKg : null;

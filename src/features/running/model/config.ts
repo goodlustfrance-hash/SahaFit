@@ -43,12 +43,14 @@ export interface EngineConfig {
   /** Accuracy used when a fix does not report one. */
   defaultAccuracyM: number;
   /**
-   * Distance is committed when the smoothed position moved at least this far from the last committed point
-   * (hysteresis against jitter while standing). The threshold is max(anchorMinM, accuracy * anchorAccuracyFactor),
-   * capped at anchorMaxM. Slow displacements are not lost: they accumulate until the threshold is crossed.
+   * Smallest displacement ever counted (m): the drift guard of the pending progress and the residual committed when a
+   * segment closes. The chord thresholds themselves (split tolerance, minimum chord, stop radius) are in
+   * engine/odometer.ts since run-engine-2.
    */
   anchorMinM: number;
+  /** @deprecated Unused since run-engine-2 (fixed 4 × accuracy chords, capped at 30 m); kept for existing configs. */
   anchorMaxM: number;
+  /** @deprecated Unused since run-engine-2; kept for existing configs. */
   anchorAccuracyFactor: number;
 
   // --- Pace ----------------------------------------------------------------------------------------------------
@@ -95,11 +97,9 @@ export const DEFAULT_ENGINE_CONFIG: EngineConfig = {
 
   kalmanAccelerationNoise: 1.5,
   defaultAccuracyM: 30,
-  // Tuned on the noise tests of track-engine-noise.test.ts. With the first values (factor 0.5, max 10 m) the
-  // chords were 3 m long and GPS noise was counted as distance: +9 % (AR(1) σ 5 m), +14 % (independent σ 3 m),
-  // +113 % on a 0.8 m/s walk, 671 m while standing 10 min. Chords of 4 × accuracy (5 m → 20 m, 8 m → 30 m) bring
-  // these to about +1 to +2 % and a few metres, while cutting less than 1 % of a 400 m track bend.
-  // anchorMinM also stays the minimum residual committed when a segment closes.
+  // run-engine-1 committed fixed chords of anchorAccuracyFactor × accuracy (capped at anchorMaxM): 3 m chords counted
+  // the GPS noise (+9 to +14 %), 20 to 30 m chords cut every corner (-4.5 % on a city grid, -47 % on switchbacks).
+  // run-engine-2 follows the shape of the track instead (engine/odometer.ts); only anchorMinM is still used.
   anchorMinM: 3,
   anchorMaxM: 30,
   anchorAccuracyFactor: 4,

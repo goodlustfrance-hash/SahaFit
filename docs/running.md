@@ -12,7 +12,7 @@ et `app/api/running/`.
 - **Pendant la course** :
   - Mesures : distance, durée et allure, puis calories actives estimées, pas, cadence, progression et carte.
   - Commandes : Pause et Reprendre, Tour, et Terminer (appui maintenu 1,2 s).
-  - Options : pause automatique, annonces vocales, écran maintenu allumé.
+  - Options : pause automatique (sauf en fractionné), annonces vocales, écran maintenu allumé.
 - **Après la course** :
   - Récapitulatif : mesures avec leur provenance (mesuré, estimé, partiel, indisponible), tours, interruptions,
     qualité des données, titre, note et ressenti.
@@ -42,41 +42,74 @@ Les valeurs internes sont en mètres, millisecondes et kilogrammes. La conversio
 
 ## Moteur GPS (résumé)
 
-Les seuils sont dans `model/config.ts`. Ce sont des paramètres de conception à valider sur le terrain, pas des
-garanties.
+Les seuils sont dans `model/config.ts` et `model/engine/odometer.ts` (version `run-engine-2`). Ce sont des paramètres
+de conception mesurés sur un banc synthétique (`track-engine-distance-benchmark.test.ts`), à valider sur le terrain :
+pas des garanties. « Précision » désigne la précision annoncée par le téléphone, jamais moins de 3 m (une précision
+de 0 m n'est jamais crue).
 
 1. **Validation de chaque position** : coordonnées finies et dans les bornes, (0,0) refusé, précision négative refusée
    (une précision absente est acceptée). Une position est aussi refusée si c'est un doublon, si elle arrive dans le
    désordre, si c'est une position en cache (reçue plus de 30 s après son horodatage) ou si sa précision dépasse 75 m.
-2. **Sauts** : un déplacement plus rapide que 12 m/s, marge de précision déduite, est un saut. Un point rejeté
+   Un décalage constant entre l'horloge GPS et celle du téléphone est corrigé (estimé sur les positions valides ; une
+   position isolée datée dans le futur ne le fausse pas).
+2. **Horloge** : événements, positions et pas sont datés par la même horloge. Si elle recule pendant la course
+   (correction réseau, changement manuel), une seule correction s'applique à tous les enregistrements et à l'heure
+   courante : durées et allure restent justes (drapeau « horloge ajustée »).
+3. **Sauts** : un déplacement plus rapide que 12 m/s, marge de précision déduite, est un saut. Un point rejeté
    n'ajoute jamais de distance. Si 3 points cohérents confirment le nouvel endroit (sortie de tunnel, relocalisation),
-   un nouveau segment commence : le suivi ne reste jamais bloqué.
-3. **Segments** : un nouveau segment commence au départ, à chaque reprise, après 12 s sans position, après une
+   un nouveau segment commence : le suivi ne reste jamais bloqué. Si l'écart tient dans l'erreur annoncée par le point
+   quitté (au plus 3 × sa précision) et que les nouveaux points sont au moins deux fois plus précis, c'est ce point qui
+   était faux (position grossière au démarrage) : pas d'interruption.
+4. **Segments** : un nouveau segment commence au départ, à chaque reprise, après 12 s sans position, après une
    relocalisation et après une réouverture de l'application. La distance n'est jamais comptée entre deux segments.
-   Les zones non observées sont listées, jamais comblées.
-4. **Lissage et distance** : un filtre de Kalman à vitesse constante lisse la trace. La distance (formule de Haversine)
-   n'est ajoutée que lorsque la position lissée s'est éloignée d'au moins 3 à 10 m (selon la précision) du dernier
-   point compté. Les petits déplacements lents s'additionnent, et le tremblement à l'arrêt n'est pas compté.
-5. **Durées** : elles sont calculées à partir des horodatages des événements (départ, pauses, reprises, fin), jamais
+   Les zones non observées sont listées, jamais comblées. Un déplacement pendant une pause (bus, train) n'est pas une
+   interruption.
+5. **Lissage et distance** :
+   - Un filtre de Kalman à vitesse constante, puis un lissage arrière des points pas encore comptés, donne la trace
+     lissée. Une première ou une deuxième position grossière d'un segment ne compte jamais comme distance.
+   - La distance est la longueur d'une ligne qui suit la forme du parcours : un virage (écart à la corde supérieur à
+     2 × précision, entre 4 et 20 m) coupe la corde à l'angle ; une ligne droite est comptée par morceaux d'environ
+     40 m + 2 cordes minimales (corde minimale : 3,5 × précision, entre 10 et 30 m) ; une courbe douce est mesurée
+     comme un arc. Une corde n'est comptée que si elle est parcourue à 0,3 m/s au moins : la dérive lente d'un
+     téléphone immobile n'est jamais comptée.
+   - **Arrêts** : si les positions restent dans un rayon de 2 × précision (entre 8 et 30 m) pendant 2 × rayon ÷ 0,5 m/s
+     (40 s à 5 m de précision, 64 s à 8 m), le coureur est arrêté : la distance reste celle de l'arrivée jusqu'à ce que
+     les positions sortent du rayon pendant 3 s. Un tour, une pause ou la fin ne comptent jamais la dérive de l'arrêt,
+     et aucun mètre du départ n'est perdu.
+   - **Distance comptée et distance en direct** : pendant la course, la distance comptée (historique, records, envoi)
+     a jusqu'à environ 100 m de retard, le temps de connaître la forme du parcours. L'affichage, les objectifs et le
+     fractionné utilisent la distance en direct (distance comptée + progression pas encore comptée), qui ne recule
+     jamais. Les deux sont égales à la fin.
+   - Banc synthétique : moins de 1 % d'erreur sur des traces sans bruit (virages et lacets compris), au plus 2,5 % en
+     moyenne avec un bruit GPS réaliste, au plus une dizaine de mètres pour 10 min à l'arrêt.
+6. **Durées** : elles sont calculées à partir des horodatages des événements (départ, pauses, reprises, fin), jamais
    avec un compteur incrémenté chaque seconde.
    - Durée écoulée : du départ à la fin.
    - Durée active : durée écoulée moins les pauses.
    - Durée observée : temps couvert par les segments.
-   - Durée en mouvement : temps observé à plus de 0,5 m/s.
+   - Durée en mouvement : temps observé où la distance progresse d'au moins 0,5 m/s sur 10 s.
 
-   L'allure moyenne utilise la distance et la durée observée, qui couvrent exactement les mêmes intervalles.
-6. **Tours** : un tour automatique par kilomètre, plus les tours manuels. Le passage de la limite est interpolé
-   entre deux points. Un tour qui contient une interruption est marqué incomplet.
-7. **Calories actives estimées** (`model/calories.ts`) :
+   L'allure moyenne utilise la distance et la durée observée (pendant la course, la distance en direct), qui couvrent
+   les mêmes intervalles.
+7. **Pause automatique** (option, pas en fractionné : le temps de récupération doit continuer quand on reste immobile) :
+   la pause est datée du début de l'arrêt, la reprise du dernier point encore à l'arrêt, si bien que les mètres et les
+   pas du départ sont comptés.
+8. **Tours** : un tour automatique par kilomètre, plus les tours manuels. Le passage de la limite est interpolé
+   entre deux points ; un tour manuel prend sa distance à l'instant de l'appui, comme sa durée, et ne compte rien
+   lui-même. Un tour qui contient une interruption est marqué incomplet.
+9. **Calories actives estimées** (`model/calories.ts`) :
    - Méthode : MET du Compendium 2011, marche et course, avec `kcal ≈ max(MET − 1, 0) × 3,5 × poids / 200 × minutes`.
-   - Le calcul se fait par intervalle, à la vitesse de chaque intervalle.
+   - Le calcul se fait par fenêtres d'au moins 30 s ou 100 m, à la vitesse de chaque fenêtre (des cordes plus courtes
+     surestimaient la marche avec le bruit GPS).
    - Sans poids dans le profil : indisponible. Avec des interruptions : partiel.
    - Le poids utilisé est enregistré dans la séance.
-8. **Pas** : une seule source par séance.
-   - Capteur du téléphone : « Pas estimés par les mouvements du téléphone ».
-   - À défaut, distance ÷ longueur d'un pas calibrée.
-   - Sinon : indisponible.
-   - Aucune longueur de pas n'est inventée.
+10. **Pas** : une seule source par séance.
+    - Capteur du téléphone : « Pas estimés par les mouvements du téléphone ».
+    - À défaut, distance ÷ longueur d'un pas calibrée.
+    - Sinon : indisponible.
+    - Aucune longueur de pas n'est inventée.
+11. **Export GPX** : l'heure de chaque point est celle du moteur (décalage d'horloge et recul corrigés), jamais avant
+    le départ ni en arrière.
 
 ## Ce que la version web ne peut pas garantir
 

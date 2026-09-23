@@ -4,6 +4,7 @@ import { useCurrentLocale, useI18n } from "locales/client";
 
 import { GpsChip } from "./gps-chip";
 import { formatCount } from "../format-ui";
+import { liveDistanceOf } from "../../model/live-distance";
 import { distanceParts, formatDuration, formatPace, kcalParts, NO_VALUE } from "../../model/format";
 
 import type { ReactNode } from "react";
@@ -46,7 +47,8 @@ export function LiveMetrics({ snapshot, summary, times }: LiveMetricsProps) {
   const status = useStatusLabel(snapshot, summary);
   const paceReason = usePaceReason(snapshot, summary);
   const treadmill = snapshot.config?.mode === "treadmill";
-  const distance = distanceParts(summary.distanceM, locale);
+  // The live distance: the counted distance only grows by committed chords, up to about 100 m behind the runner
+  const distance = distanceParts(liveDistanceOf(summary), locale);
   const paused = snapshot.phase === "paused";
 
   let distanceNote: string | null = null;

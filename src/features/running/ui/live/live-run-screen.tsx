@@ -5,6 +5,7 @@ import { PauseCircle, Volume2, VolumeX } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { getRunTracker } from "../../service/run-tracker";
+import { autoPauseAvailable } from "../../model/auto-pause";
 import { useRunAnnouncements } from "./use-run-announcements";
 import { RunControls } from "./run-controls";
 import { GoalCard, IntervalCard } from "./progress-cards";
@@ -111,7 +112,7 @@ export function LiveRunScreen({ snapshot }: { snapshot: RunTrackerSnapshot }) {
           label={t("running.settings.voice")}
           onClick={() => tracker.updateSettings({ voice: !config.settings.voice })}
         />
-        {!treadmill && (
+        {autoPauseAvailable(config.mode) && (
           <QuickToggle
             active={config.settings.autoPause}
             icon={PauseCircle}

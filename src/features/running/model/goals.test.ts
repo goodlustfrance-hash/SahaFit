@@ -18,6 +18,17 @@ describe("goalProgress", () => {
     });
   });
 
+  it("measures a distance goal on the live distance when the summary has one (never below the counted distance)", () => {
+    // Standing at 400 m: 384 m committed, 400 m run (the last chord is not committed while the runner stands)
+    expect(goalProgress({ type: "distance", meters: 400 }, { distanceM: 384, liveDistanceM: 400, activeMs: 100_000 })).toEqual({
+      ratio: 1,
+      remaining: 0,
+      reached: true,
+    });
+    expect(goalProgress({ type: "distance", meters: 400 }, { distanceM: 384, liveDistanceM: Number.NaN, activeMs: 0 })?.remaining).toBe(16);
+    expect(goalProgress({ type: "distance", meters: 400 }, { distanceM: 390, liveDistanceM: 380, activeMs: 0 })?.remaining).toBe(10);
+  });
+
   it("measures a duration goal on the active time", () => {
     expect(goalProgress({ type: "duration", ms: 1_800_000 }, { distanceM: 0, activeMs: 900_000 })).toEqual({
       ratio: 0.5,

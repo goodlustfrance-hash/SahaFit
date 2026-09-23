@@ -201,8 +201,12 @@ describe("run tracker: restore after a reload", () => {
     const summary = header?.summary;
     expect(summary?.gaps).toContainEqual(expect.objectContaining({ reason: "app_interrupted", from: lastSeenAt, to: restore?.at }));
     expect(summary?.quality.flags).toContain("recovered");
-    expect(summary?.distanceM).toBeGreaterThan(before.distanceM + 60);
-    expect(summary?.distanceM).toBeLessThan(before.distanceM + 115);
+    // Before the reload the last metres run were not committed yet (liveDistanceM): the restore commits them. After it,
+    // 30 fixes at 3 m/s (about 87 m); the 300 m straight line of the interruption is never counted.
+    const beforeM = before.liveDistanceM ?? before.distanceM;
+    expect(Math.abs(beforeM - 177)).toBeLessThan(5);
+    expect(summary?.distanceM).toBeGreaterThan(beforeM + 60);
+    expect(summary?.distanceM).toBeLessThan(beforeM + 115);
     expect(await second.repository.listSessions(USER)).toHaveLength(1);
     expect(second.onFinished).toHaveBeenCalledWith(id, USER);
   });
@@ -361,7 +365,9 @@ describe("run tracker: automatic pause", () => {
     await runner.stand(15);
     expect(env.tracker.getSnapshot().phase).toBe("paused");
     expect(env.tracker.getSnapshot().summary?.pauseKind).toBe("auto");
-    const departAt = env.clock.now() + 1_000;
+    // The restart is dated at the last fix still at the stop point (the detector's departure), so that the engine
+    // counts the metres of the departure from the stop point: the first moving fix is already 3 m away
+    const lastStillAt = env.clock.now();
     await runner.move(10, 3);
     expect(env.tracker.getSnapshot().phase).toBe("recording");
     await env.tracker.finish();
@@ -370,12 +376,38 @@ describe("run tracker: automatic pause", () => {
     const auto = events(records).filter((event) => event.type === "auto_pause" || event.type === "auto_resume");
     expect(auto.map((event) => [event.type, event.data?.since])).toEqual([
       ["auto_pause", stopAt],
-      ["auto_resume", departAt],
+      ["auto_resume", lastStillAt],
     ]);
     const texts = env.announcer.announce.mock.calls.map((call) => call[0]);
     expect(texts).toEqual(["text:auto_pause", "text:auto_resume"]);
     const summary = (await env.repository.getSession(id))?.summary;
-    expect(summary?.pausedMs).toBe(departAt - stopAt);
+    expect(summary?.pausedMs).toBe(lastStillAt - stopAt);
+    // From the first fix (3 m) to the last one (90 m): the 3 m between the stop and the first moving fix are counted
+    expect(Math.abs((summary?.distanceM ?? 0) - 87)).toBeLessThan(1);
+  });
+
+  it("never pauses automatically in an interval session: a standing recovery ends on time", async () => {
+    const env = newEnv();
+    env.tracker.setAnnouncementFormatter((event) => (event.kind === "phase" ? `phase:${event.phaseIndex}` : `text:${event.kind}`));
+    const intervals = { warmup: null, work: { type: "distance" as const, meters: 400 }, recovery: { type: "time" as const, ms: 90_000 }, repeats: 6, cooldown: null };
+    const id = await startRun(env, runConfig({ mode: "intervals", intervals }, { autoPause: true }));
+    const runner = createRunner(env.clock, env.location);
+    // 404 m at 4 m/s (from the first fix, 4 m after the start line: 400 m counted), then the 90 s standing recovery
+    await runner.move(102, 4);
+    await runner.stand(3);
+    // The live distance ends the 400 m work phase as soon as the runner is there, before the chord is committed
+    expect(env.tracker.getSnapshot().intervals?.phaseIndex).toBe(1);
+    await runner.stand(92);
+    expect(env.tracker.getSnapshot().phase).toBe("recording");
+    expect(env.tracker.getSnapshot().intervals?.phaseIndex).toBe(2);
+    // The setting cannot be switched on during the run either
+    env.tracker.updateSettings({ autoPause: false });
+    env.tracker.updateSettings({ autoPause: true });
+    expect(env.tracker.getSnapshot().config?.settings.autoPause).toBe(false);
+    await env.tracker.finish();
+    const texts = env.announcer.announce.mock.calls.map((call) => call[0]);
+    expect(texts).toEqual(["phase:0", "phase:1", "phase:2"]);
+    expect(eventTypes(await env.repository.getRecords(id))).toEqual(["start", "finish"]);
   });
 
   it("never resumes a manual pause automatically", async () => {
@@ -418,6 +450,39 @@ describe("run tracker: steps", () => {
     // 24 steps before the pause, 10 after the resume; the 10 steps taken while paused are not counted
     expect(summary?.steps).toMatchObject({ source: "motion", status: "estimated", count: 34 });
     expect(eventTypes(records)).toEqual(["start", "pause", "resume", "finish"]);
+  });
+
+  it("counts the steps of the departure after an automatic pause, from the restart time (data.since)", async () => {
+    const env = newEnv();
+    const id = await startRun(env, runConfig({}, { autoPause: true, countSteps: true }), { motionPermission: "granted" });
+    let y = 0;
+    const second = async (speed: number, steps: number) => {
+      await env.clock.advance(1_000);
+      y += speed;
+      if (steps > 0) env.steps.step(steps, env.clock.now());
+      else env.steps.motion(env.clock.now());
+      env.location.emit(fixAt(env.clock.now(), y, speed));
+    };
+    for (let i = 0; i < 60; i++) await second(3, 3);
+    for (let i = 0; i < 30; i++) await second(0, 0);
+    expect(env.tracker.getSnapshot().phase).toBe("paused");
+    for (let i = 0; i < 60; i++) await second(3, 3);
+    expect(env.tracker.getSnapshot().phase).toBe("recording");
+    await env.tracker.finish();
+
+    const records = await env.repository.getRecords(id);
+    const resume = events(records).find((event) => event.type === "auto_resume");
+    const since = resume?.data?.since as number;
+    // Dated at the last fix at the stop point, a few seconds before the event
+    expect(resume!.at - since).toBeGreaterThanOrEqual(3_000);
+    // Right after the event: the reference sample of the restart, dated `since`
+    const afterResume = stepSamples(records).filter((sample) => sample.seq > resume!.seq);
+    expect(afterResume[0]).toMatchObject({ at: since, total: 180, baseline: true });
+    const summary = (await env.repository.getSession(id))?.summary;
+    // Every step was taken while running, inside the active time: 60 s + 60 s at 3 steps/s
+    expect(summary?.steps.count).toBe(360);
+    const pause = events(records).find((event) => event.type === "auto_pause");
+    expect(summary?.pausedMs).toBe(since - (pause?.data?.since as number));
   });
 
   it("restarts the provider after a restore with a new baseline", async () => {

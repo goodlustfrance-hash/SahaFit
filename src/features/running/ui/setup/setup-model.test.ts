@@ -102,6 +102,14 @@ describe("buildRunConfig", () => {
     expect(result).toMatchObject({ ok: true, config: { mode: "treadmill", settings: { autoPause: false, autoLapMeters: null } } });
   });
 
+  it("intervals: no automatic pause (a standing recovery must keep counting), other settings kept", () => {
+    const settings = { ...DEFAULT_SETUP_STATE.settings, autoPause: true, autoLapMeters: 1000 as const };
+    const result = buildRunConfig(withMode("intervals", { settings }), noExtras);
+    expect(result).toMatchObject({ ok: true, config: { mode: "intervals", settings: { autoPause: false, autoLapMeters: 1000 } } });
+    // The preference itself is kept for the other modes
+    expect(buildRunConfig(withMode("free", { settings }), noExtras)).toMatchObject({ ok: true, config: { settings: { autoPause: true } } });
+  });
+
   it("copies the weight and the step length only when they are valid, never a default", () => {
     const withData = buildRunConfig(withMode("free"), { weightKg: 72.5, stepLengthM: 0.82 });
     expect(withData).toMatchObject({

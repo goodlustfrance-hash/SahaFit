@@ -78,6 +78,7 @@ export const runningPt = {
     title: "Opções",
     auto_pause: "Pausa automática",
     auto_pause_hint: "Põe a corrida em pausa quando para (num semáforo) e retoma-a quando volta a mover-se.",
+    auto_pause_intervals: "Desativada no treino intervalado: o tempo de recuperação continua a contar enquanto está parado.",
     auto_lap: "Voltas automáticas",
     auto_lap_hint: "Uma volta a cada quilómetro, com o respetivo tempo e ritmo.",
     voice: "Anúncios de voz",

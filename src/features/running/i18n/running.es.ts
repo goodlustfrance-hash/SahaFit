@@ -78,6 +78,7 @@ export const runningEs = {
     title: "Opciones",
     auto_pause: "Pausa automática",
     auto_pause_hint: "Pausa la carrera cuando te detienes (semáforo) y la reanuda cuando vuelves a moverte.",
+    auto_pause_intervals: "Desactivada en los intervalos: el tiempo de recuperación sigue corriendo aunque estés parado.",
     auto_lap: "Vueltas automáticas",
     auto_lap_hint: "Una vuelta cada kilómetro, con su tiempo y su ritmo.",
     voice: "Avisos por voz",

@@ -73,6 +73,29 @@ describe("distance under GPS noise", () => {
     expect(meanAbs(SEEDS.map((seed) => relativeError(slowWalk, WHITE3, 5, seed)))).toBeLessThan(0.05);
   });
 
+  it("keeps the corners: city grids (100 m and 50 m blocks, sharp or rounded) and 160° switchbacks", () => {
+    const grid = (blockM: number, corners: number, radiusM = 0): PathPiece[] => {
+      const pieces: PathPiece[] = [];
+      for (let i = 0; i < corners; i++) {
+        const angleDeg = i % 2 === 0 ? 90 : -90;
+        pieces.push({ kind: "line", lengthM: blockM - 2 * radiusM, speedMps: 3 });
+        pieces.push(radiusM > 0 ? { kind: "arc", radiusM, angleDeg, speedMps: 3 } : { kind: "turn", angleDeg });
+      }
+      pieces.push({ kind: "line", lengthM: blockM, speedMps: 3 });
+      return pieces;
+    };
+    const switchbacks: PathPiece[] = [];
+    for (let i = 0; i < 30; i++) switchbacks.push({ kind: "line", lengthM: 30, speedMps: 1.5 }, { kind: "turn", angleDeg: i % 2 === 0 ? 160 : -160 });
+    switchbacks.push({ kind: "line", lengthM: 30, speedMps: 1.5 });
+    // Clean fixes: chords of 20 to 30 m used to cut every corner (-4.5 % on a 100 m grid, -13 % on 50 m, -47 % on switchbacks)
+    for (const pieces of [grid(100, 20), grid(50, 40), grid(100, 20, 4), switchbacks]) {
+      expect(Math.abs(relativeError(pieces, { sigmaM: 0 }, 5, 1))).toBeLessThan(0.01);
+    }
+    // With the slow drift of real GPS
+    expect(meanAbs(SEEDS.slice(0, 8).map((seed) => relativeError(grid(100, 20), { sigmaM: 3, rho: 0.9 }, 5, seed)))).toBeLessThan(0.03);
+    expect(meanAbs(SEEDS.slice(0, 8).map((seed) => relativeError(grid(50, 40), { sigmaM: 3, rho: 0.9 }, 5, seed)))).toBeLessThan(0.03);
+  });
+
   it("counts a clean track exactly (straight and 400 m loop)", () => {
     expect(Math.abs(relativeError(straight, { sigmaM: 0 }, 5, 1))).toBeLessThan(0.001);
     expect(Math.abs(relativeError(loop, { sigmaM: 0 }, 5, 1))).toBeLessThan(0.01);

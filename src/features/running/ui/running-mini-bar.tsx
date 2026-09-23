@@ -10,6 +10,7 @@ import { useRunAnnouncements } from "./live/use-run-announcements";
 import { useLiveTimes } from "./live/live-clock";
 import { useRunTracker } from "../service/use-run-tracker";
 import { useRunRecoveryStore } from "../service/run-recovery-store";
+import { liveDistanceOf } from "../model/live-distance";
 import { formatDistance, formatDuration } from "../model/format";
 
 import { cn } from "@/shared/lib/utils";
@@ -63,7 +64,7 @@ export function RunningMiniBar() {
             <span className="block text-[11px] font-black uppercase tracking-widest opacity-80">{state}</span>
             {active && snapshot.summary && times ? (
               <span className="block font-mono text-base font-black tabular-nums" dir="ltr">
-                {formatDistance(snapshot.summary.distanceM, locale)} · {formatDuration(times.activeMs)}
+                {formatDistance(liveDistanceOf(snapshot.summary), locale)} · {formatDuration(times.activeMs)}
               </span>
             ) : (
               <span className="block truncate text-sm font-semibold">{t("running.mini_bar.back")}</span>

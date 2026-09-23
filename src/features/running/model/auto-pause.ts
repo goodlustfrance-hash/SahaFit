@@ -1,6 +1,7 @@
 import { fromLocal, haversineM, toLocal } from "./geo";
 import { DEFAULT_ENGINE_CONFIG } from "./config";
 
+import type { RunMode } from "./types";
 import type { LatLon } from "./geo";
 import type { EngineConfig } from "./config";
 
@@ -63,6 +64,15 @@ export interface AutoPauseDetector {
 
 /** Below this cadence the runner is not stepping. */
 export const AUTO_PAUSE_STOP_MAX_CADENCE_SPM = 60;
+
+/**
+ * Modes in which the automatic pause can run. Not on a treadmill (no position to detect a stop), and not in an
+ * interval session: its time phases are measured on the active time, which an automatic pause stops, so a standing
+ * recovery would never end and the next repetition would never be announced.
+ */
+export function autoPauseAvailable(mode: RunMode): boolean {
+  return mode !== "treadmill" && mode !== "intervals";
+}
 /** The departure is searched among the fixes of this window before the moving window. */
 const DEPARTURE_WINDOW_MS = 10_000;
 /** A fix within this distance of the closest approach to the pause centroid is still at the stop point. */

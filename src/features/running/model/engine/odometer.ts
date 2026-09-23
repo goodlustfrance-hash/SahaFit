@@ -13,9 +13,10 @@
  *   farthest from the straight line C→P is found (perpendicular deviation). When that deviation exceeds the split
  *   tolerance τ, the path turned: the chord C→K is committed (K is the corner) and the search starts again from K.
  *   Corners are therefore kept, whatever the chord length, while noise smaller than τ never splits a straight line.
- * - When C→P reaches max(STRAIGHT_CHORD_M, 3 × minimum chord) without any turn, the part that is certainly straight
- *   is committed: up to the last point still two minimum chords away from P, so that a corner near P can still be
- *   found at its exact place later.
+ * - When C→P reaches STRAIGHT_CHORD_M + 2 minimum chords without any turn, the part that is certainly straight is
+ *   committed: up to the last point still two minimum chords away from P, so that a corner near P can still be found
+ *   at its exact place later. The counted distance is therefore up to about 100 m behind the runner; the live
+ *   distance adds the progress not committed yet (below).
  * - A split or a straight commit also needs its chord to be at least the minimum chord (standing jitter never forms
  *   such a chord) and to have been covered at MIN_CHORD_SPEED_MPS or more since C (elapsed time capped at
  *   CHORD_SPEED_WINDOW_MS): the slow drift of a still phone is never counted, while a real departure keeps growing
@@ -23,18 +24,30 @@
  * - Gentle curves: a committed chord gets the length of the arc through its intermediate points, estimated from a
  *   least-squares parabola (sagitta h, length ≈ chord + 8h²/(3 × chord)), only when the curvature is significant
  *   compared with the scatter of the points around it. A track bend is then measured as an arc instead of a polygon.
- * - Progress not committed yet: the pending path up to the last point that passes the drift guard ("valid" point).
- *   It is the live distance (goals, intervals, average pace during the run) and what flush() commits when the segment
- *   closes (pause, gap, finish...). Standing drift after the last movement is never flushed.
+ * - Stops: when the last points stayed within the stop radius of their centroid for 2 × radius / STOP_SPEED_MPS
+ *   (a still phone: the smoothed position wanders by a few metres), the runner stopped. The points from the arrival on
+ *   (where the smoothed track lost half of its approach speed) are still: they keep the distance of the arrival, are
+ *   never the end of a chord nor part of its shape, and never count as progress. The stop ends once the points stayed
+ *   out of its radius for DEPARTURE_CONFIRM_MS. The chord that spans a stop is unchanged (no metre of the departure is
+ *   lost): only the distances of its points are rescaled after the stop, so that the drift of the stop is never a jump
+ *   of the distance at the departure (a lap ending at the end of a standing recovery gets 0 m, not the drift).
+ * - Progress not committed yet: the pending path up to the last point that passes the drift guard ("valid" point;
+ *   never a still point). It is the live distance (goals, intervals, live display, average pace during the run) and
+ *   what flush() commits when the segment closes (pause, gap, finish...): the drift after the last movement, and the
+ *   whole drift of a stop, are never flushed, and a lap does not commit anything. The live distance never goes
+ *   backwards within a segment (the forward filter overshoots a sudden stop by a metre or two, and a displayed
+ *   distance that decreases would end an interval phase or reach a goal twice).
  * - The anchor of the segment is its first point, smoothed with the following ones until the first commit. While
  *   nothing has been committed yet, a fix at least twice as accurate as the anchor (and 10 m better) restarts the
  *   segment there: a coarse first fix (cold start, network position) is never counted as distance.
  * - Points inside a committed chord get the projection of their smoothed position on the chord as distance, made
- *   non-decreasing by an isotonic fit (a standing cluster gets one value), so that laps and best efforts can
- *   interpolate between points. Pending points carry the counted total until their chord is committed.
+ *   non-decreasing by an isotonic fit, so that laps and best efforts can interpolate between points. Pending points
+ *   carry a provisional distance (counted total plus their progress, never decreasing) until their chord is committed.
  *
- * Thresholds (a = effective accuracy, averaged over the pending points): τ = clamp(1.5 a, 4, 15) m, minimum chord =
- * clamp(3.5 a, 10, 30) m, straight chord 50 m. Measured on the synthetic benchmark (track-engine-distance-benchmark.test.ts).
+ * Thresholds (a = effective accuracy, averaged over the pending points): split tolerance τ = clamp(2 a, 4, 20) m,
+ * minimum chord = clamp(3.5 a, 10, 30) m, straight pieces of 40 m + 2 minimum chords, stop radius = clamp(2 a, 8,
+ * 30) m (a stop is recognized after 40 s at a = 5 m, 64 s at a = 8 m). Measured on the synthetic benchmark
+ * (track-engine-distance-benchmark.test.ts).
  */
 import { createKalmanFilter, rtsSmooth, shiftState } from "../kalman";
 import { fromLocal, haversineM, localScaleX, toLocal } from "../geo";
@@ -87,6 +100,20 @@ const SHARP_TURN_DEG = 70;
 const HAIRPIN_DEG = 120;
 /** Beyond this many pending points (a very long stop), the older ones are thinned out to bound the work per fix. */
 const MAX_PENDING = 1_200;
+/** Stop radius = clamp(STOP_RADIUS_FACTOR × accuracy, min, max): the smoothed positions of a still phone stay in it. */
+export const STOP_RADIUS_FACTOR = 2;
+export const STOP_RADIUS_MIN_M = 8;
+export const STOP_RADIUS_MAX_M = 30;
+/**
+ * A stop is recognized when the last points stayed within the stop radius of their centroid for 2 × radius /
+ * STOP_SPEED_MPS (40 s at 5 m accuracy, 64 s at 8 m): anything moving at this speed or faster leaves the radius first,
+ * so a slow walk is never taken for a stop.
+ */
+export const STOP_SPEED_MPS = 0.5;
+/** The departure from a stop is confirmed once the points stayed outside its radius this long. */
+export const DEPARTURE_CONFIRM_MS = 3_000;
+/** Steps before a stop whose median speed is the approach speed (the arrival is where half of it is lost). */
+const APPROACH_STEPS = 5;
 
 export interface Commit {
   segment: number;
@@ -133,6 +160,26 @@ interface Node {
   rx: number;
   ry: number;
   accuracy: number;
+  /** Point of a recognized stop, from its arrival on: it keeps the distance of the arrival (its drift is never counted). */
+  still: boolean;
+  /** The stop of a still point. */
+  stop: Stop | null;
+}
+
+interface Stop {
+  /** Centroid of the still points (plane): the reference of the stop radius. */
+  x: number;
+  y: number;
+  /**
+   * Where the runner stands, for the distance: the arrival, the point where the smoothed approach lost half of its
+   * speed. Later points would carry the drift of the stop: the smoothed position of a still phone can keep "moving"
+   * at 1 to 2 m/s for several seconds. The smoothing rounds a sudden stop, which puts the arrival a metre or two
+   * before a noiseless stop point. Its time, and its last known position.
+   */
+  arrivalT: number;
+  arrival: PlanePoint;
+  /** Time of the first point outside the radius of a departure not confirmed yet. */
+  awayFromT: number | null;
 }
 
 interface Anchor {
@@ -148,11 +195,23 @@ export interface OdometerThresholds {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+const medianOf = (values: readonly number[]) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = sorted.length >> 1;
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+};
+
 export function odometerThresholds(accuracy: number): OdometerThresholds {
   return {
     toleranceM: clamp(accuracy * SPLIT_TOLERANCE_FACTOR, SPLIT_TOLERANCE_MIN_M, SPLIT_TOLERANCE_MAX_M),
     minChordM: clamp(accuracy * MIN_CHORD_FACTOR, MIN_CHORD_MIN_M, MIN_CHORD_MAX_M),
   };
+}
+
+/** Radius of a stop and how long the points must stay in it before the stop is recognized. */
+export function stopThresholds(accuracy: number): { radiusM: number; minDurationMs: number } {
+  const radiusM = clamp(accuracy * STOP_RADIUS_FACTOR, STOP_RADIUS_MIN_M, STOP_RADIUS_MAX_M);
+  return { radiusM, minDurationMs: ((2 * radiusM) / STOP_SPEED_MPS) * 1000 };
 }
 
 /** Non-decreasing least-squares fit of a sequence (pool adjacent violators). */
@@ -279,6 +338,11 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
   /** Index in `nodes` of the last point that passes the drift guard, -1 when none. */
   let valid = -1;
   let accuracySum = 0;
+  /** Largest live progress shown in this segment: the live distance never goes backwards. */
+  let shownM = baseDistanceM;
+  /** Time of the first point of the compact tail (the last points, all within the stop radius of their centroid). */
+  let tailFromT: number | null = null;
+  let stop: Stop | null = null;
 
   const startAt = (point: TrackPoint) => {
     for (const node of nodes) for (const p of node.points) p.distanceM = total;
@@ -293,6 +357,8 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
     nodes = [];
     valid = -1;
     accuracySum = 0;
+    tailFromT = null;
+    stop = null;
   };
   startAt(first);
 
@@ -310,6 +376,7 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
    * metres before a stop); the drift of a still phone does neither.
    */
   const qualifies = (node: Node) => {
+    if (node.still) return false;
     const chord = plane(anchor, node);
     if (chord < config.anchorMinM) return false;
     const accuracy = nodes.length > 0 ? accuracySum / nodes.length : anchorAccuracy;
@@ -349,11 +416,12 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
     return Math.abs((node.y - anchor.y) * dx - (node.x - anchor.x) * dy) / length;
   };
 
-  /** Pending node farthest from the line anchor → nodes[end], among nodes[0..end-1]. */
+  /** Pending node farthest from the line anchor → nodes[end], among nodes[0..end-1] (still points of a stop excepted). */
   const farthest = (end: number) => {
     let best = -1;
     let bestDeviation = 0;
     for (let i = 0; i < end; i++) {
+      if (nodes[i].still) continue;
       const d = deviation(nodes[i], nodes[end]);
       if (d > bestDeviation) {
         bestDeviation = d;
@@ -390,6 +458,7 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
     let best = k;
     let bestAcross = across(turn);
     for (let v = Math.max(0, k - TURN_SEARCH); v <= Math.min(end - 1, k + TURN_SEARCH); v++) {
+      if (nodes[v].still) continue;
       const value = across(nodes[v]);
       if (value > bestAcross) {
         bestAcross = value;
@@ -416,8 +485,13 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
     const node = nodes[k];
     if (k < CORNER_LEG_POINTS + 1 || end - k < CORNER_LEG_POINTS + 1) return node;
     const measuredOf = (v: number) => ({ x: nodes[v].rx, y: nodes[v].ry });
-    const leg1 = fitLine(nodes.slice(0, k - 1).map((_, v) => measuredOf(v)));
-    const leg2 = fitLine(nodes.slice(k + 2, end + 1).map((_, v) => measuredOf(k + 2 + v)));
+    const measuredLeg = (from: number, to: number) =>
+      nodes
+        .slice(from, to)
+        .filter((leg) => !leg.still)
+        .map((leg) => ({ x: leg.rx, y: leg.ry }));
+    const leg1 = fitLine(measuredLeg(0, k - 1));
+    const leg2 = fitLine(measuredLeg(k + 2, end + 1));
     if (!leg1 || !leg2) return node;
     const turn = Math.acos(clamp(leg1.dx * leg2.dx + leg1.dy * leg2.dy, -1, 1));
     if (turn < (SHARP_TURN_DEG * Math.PI) / 180) return node;
@@ -428,7 +502,7 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
     const cross = { x: leg1.cx + s1 * leg1.dx, y: leg1.cy + s1 * leg1.dy };
     let nearest = k;
     for (let v = Math.max(1, k - CORNER_LEG_POINTS + 1); v <= Math.min(end - 1, k + CORNER_LEG_POINTS - 1); v++) {
-      if (plane(cross, measuredOf(v)) < plane(cross, measuredOf(nearest))) nearest = v;
+      if (!nodes[v].still && plane(cross, measuredOf(v)) < plane(cross, measuredOf(nearest))) nearest = v;
     }
     const measured = measuredOf(nearest);
     // Sampling step: speed on the legs × the longest interval around the point
@@ -455,15 +529,37 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
     const to = latLon(end);
     const chord = haversineM(from.lat, from.lon, to.lat, to.lon);
     const inside = nodes.slice(0, k);
-    const length = arcLength(anchor, end, inside, chord, ARC_NOISE_FACTOR * (inside.length > 0 ? accuracySum / Math.max(nodes.length, 1) : anchorAccuracy));
+    // The still points of a stop say nothing about the shape of the path: they are left out of the arc fit
+    const shape = inside.filter((node) => !node.still);
+    const noiseM = ARC_NOISE_FACTOR * (inside.length > 0 ? accuracySum / Math.max(nodes.length, 1) : anchorAccuracy);
+    const length = arcLength(anchor, end, shape, chord, noiseM);
     // Distance of the points inside the chord: projection on the chord, made non-decreasing
     const dx = end.x - anchor.x;
     const dy = end.y - anchor.y;
     const plane2 = dx * dx + dy * dy;
+    const project = (p: PlanePoint) => (plane2 > 0 ? (((p.x - anchor.x) * dx + (p.y - anchor.y) * dy) / plane2) * length : 0);
+    // The still points of a stop keep the distance of its arrival: their drift is not progress. After the stop the rest
+    // of the chord is rescaled from the departure (the last still point) to the end of the chord, so that the drift
+    // between the arrival and the departure is not a jump of the distance when the runner leaves (it would land in
+    // the lap of the stop)
+    let previous = 0;
+    let origin = { raw: 0, value: 0 };
+    let departure: number | null = null;
     const along = inside.map((node) => {
-      if (!(plane2 > 0)) return 0;
-      const u = ((node.x - anchor.x) * dx + (node.y - anchor.y) * dy) / plane2;
-      return clamp(u, 0, 1) * length;
+      if (node.still) {
+        // Where the runner stands (the arrival of the stop), never before the previous point
+        if (departure === null && node.stop) previous = Math.max(previous, clamp(project(standingPoint(node.stop)), 0, length));
+        departure = project(node);
+        return previous;
+      }
+      if (departure !== null) {
+        origin = { raw: departure, value: previous };
+        departure = null;
+      }
+      const span = length - origin.raw;
+      const value = span > 0 ? origin.value + ((project(node) - origin.raw) * (length - origin.value)) / span : origin.value;
+      previous = clamp(value, 0, length);
+      return previous;
     });
     const fitted = isotonic(along);
     inside.forEach((node, index) => {
@@ -477,13 +573,21 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
     anchor = { t: end.t, x: end.x, y: end.y };
     nodes = nodes.slice(k + 1);
     accuracySum = nodes.reduce((sum, node) => sum + node.accuracy, 0);
-    for (const node of nodes) for (const p of node.points) p.distanceM = total;
+    // The points still pending keep their provisional distance (never below the new total, see refreshPending)
+    for (const node of nodes) for (const p of node.points) p.distanceM = Math.max(p.distanceM, total);
     findValid();
     return commit;
   };
 
   /** Commits the turns found up to nodes[last]; with `straight`, also the certainly straight part of a long run. */
-  const simplify = (last: number, segment: number, tolerance: number, minChord: number, straight: boolean, afterTurn = minChord): Commit[] => {
+  const simplify = (
+    last: number,
+    segment: number,
+    tolerance: number,
+    minChord: number,
+    straight: boolean,
+    afterTurn = minChord,
+  ): Commit[] => {
     const commits: Commit[] = [];
     let end = last;
     while (end >= 1) {
@@ -502,7 +606,7 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
       if (straight && plane(anchor, nodes[end]) >= STRAIGHT_CHORD_M + 2 * minChord) {
         // Last point still two minimum chords before the end: what follows it can still hide a corner
         let q = end - 1;
-        while (q >= 0 && plane(nodes[q], nodes[end]) < 2 * minChord) q--;
+        while (q >= 0 && (nodes[q].still || plane(nodes[q], nodes[end]) < 2 * minChord)) q--;
         if (q >= 0) {
           const chord = plane(anchor, nodes[q]);
           if (chord >= minChord && fast(nodes[q], chord)) {
@@ -517,23 +621,163 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
     return commits;
   };
 
-  const pendingPath = () => {
-    if (valid < 0) return 0;
-    const { toleranceM } = thresholds();
-    const { index, deviation: d } = farthest(valid);
-    if (index >= 0 && d > toleranceM / 2) return plane(anchor, nodes[index]) + plane(nodes[index], nodes[valid]);
-    return plane(anchor, nodes[valid]);
+  /** Where the runner stands at a stop: its arrival, on its current smoothed position while it is pending. */
+  const standingPoint = (current: Stop): PlanePoint => nodes.find((candidate) => candidate.t === current.arrivalT) ?? current.arrival;
+
+  /** Keeps the last smoothed position of the arrivals still pending (for the time they are committed or thinned out). */
+  const rememberArrivals = () => {
+    for (const node of nodes) {
+      if (node.stop && node.t === node.stop.arrivalT) node.stop.arrival = { x: node.x, y: node.y };
+    }
   };
 
-  /** Provisional distance of the pending points: counted distance plus the progress up to them (non-decreasing). */
+  /** End of the progress: the last valid point, or the stop where the runner stands after it when it lies further. */
+  const progressEnd = (): PlanePoint | null => {
+    if (valid < 0) return null;
+    const next = valid + 1 < nodes.length ? nodes[valid + 1] : null;
+    const standing = next?.still && next.stop ? standingPoint(next.stop) : null;
+    return standing && plane(anchor, standing) > plane(anchor, nodes[valid]) ? standing : nodes[valid];
+  };
+
+  const pendingPath = () => {
+    const end = progressEnd();
+    if (!end) return 0;
+    const { toleranceM } = thresholds();
+    const { index, deviation: d } = farthest(valid);
+    if (index >= 0 && d > toleranceM / 2) return plane(anchor, nodes[index]) + plane(nodes[index], end);
+    return plane(anchor, end);
+  };
+
+  /**
+   * Provisional distance of the pending points: counted distance plus the progress up to them, non-decreasing along
+   * the track and never lower than the value already given to the point (a live value that went backwards would end
+   * an interval phase or reach a goal twice). The still points of a stop keep the value of the arrival.
+   */
   const refreshPending = () => {
     const pending = pendingPath();
     let floor = total;
     nodes.forEach((node, index) => {
-      floor = Math.max(floor, total + (index <= valid ? Math.min(plane(anchor, node), pending) : pending));
-      for (const p of node.points) p.distanceM = floor;
+      if (!node.still) floor = Math.max(floor, total + (index <= valid ? Math.min(plane(anchor, node), pending) : pending));
+      for (const p of node.points) {
+        p.distanceM = Math.max(p.distanceM, floor);
+        floor = p.distanceM;
+      }
     });
     return pending;
+  };
+
+  const meanAccuracy = () => (nodes.length > 0 ? accuracySum / nodes.length : anchorAccuracy);
+
+  /** Centroid of nodes[from..to] (plane) and whether they all lie within `radius` of it. */
+  const compact = (from: number, to: number, radius: number) => {
+    let x = 0;
+    let y = 0;
+    for (let i = from; i <= to; i++) {
+      x += nodes[i].x;
+      y += nodes[i].y;
+    }
+    const count = to - from + 1;
+    const center = { x: x / count, y: y / count };
+    for (let i = from; i <= to; i++) if (plane(nodes[i], center) > radius) return { center, fits: false };
+    return { center, fits: true };
+  };
+
+  /**
+   * The stop is over. The smoothed and the measured positions of a still phone wander by several metres, which makes
+   * the moment of a departure uncertain by a few seconds: the points stay at the stop until the first one out of its
+   * radius. The metres of the departure before that point are not lost: the chord that spans the stop counts them,
+   * they only get the distance of the stop in the trace (see commitTo), so that a lap ending just before the departure
+   * (end of a recovery) never gets the drift of the stop.
+   */
+  const depart = (current: Stop) => {
+    const awayFromT = current.awayFromT;
+    let first = awayFromT === null ? -1 : nodes.findIndex((node) => node.t >= awayFromT);
+    if (first < 0) first = nodes.length;
+    for (let i = first; i < nodes.length; i++) {
+      nodes[i].still = false;
+      nodes[i].stop = null;
+    }
+    stop = null;
+    tailFromT = first < nodes.length ? nodes[first].t : null;
+  };
+
+  /**
+   * Stops (see the header): while the last points stay within the stop radius of their centroid for long enough, the
+   * runner is standing. The points from the arrival on (where the approach slowed to half its speed) are still: they
+   * keep the distance of the arrival, never pass the drift guard and are never the end of a chord; the live distance
+   * and a flush go to the arrival, so neither counts their drift. The stop ends once the points stayed out of its
+   * radius for DEPARTURE_CONFIRM_MS.
+   */
+  const updateStop = () => {
+    const last = nodes.length - 1;
+    if (last < 0) return;
+    const newest = nodes[last];
+    const { radiusM, minDurationMs } = stopThresholds(meanAccuracy());
+    if (stop) {
+      const current = stop;
+      // Centroid of the still points, on their current smoothed positions
+      let x = 0;
+      let y = 0;
+      let count = 0;
+      for (const node of nodes) {
+        if (!node.still || (current.awayFromT !== null && node.t >= current.awayFromT)) continue;
+        x += node.x;
+        y += node.y;
+        count++;
+      }
+      if (count > 0) {
+        current.x = x / count;
+        current.y = y / count;
+      }
+      newest.still = true;
+      newest.stop = current;
+      if (plane(newest, current) <= radiusM) {
+        current.awayFromT = null;
+        return;
+      }
+      if (current.awayFromT === null) current.awayFromT = newest.t;
+      if (newest.t - current.awayFromT >= DEPARTURE_CONFIRM_MS) depart(current);
+      return;
+    }
+    let from = 0;
+    if (tailFromT !== null) while (from < last && nodes[from].t < tailFromT) from++;
+    let tail = compact(from, last, radiusM);
+    while (from < last && !tail.fits) {
+      from++;
+      tail = compact(from, last, radiusM);
+    }
+    tailFromT = nodes[from].t;
+    if (!tail.fits || newest.t - nodes[from].t < minDurationMs) return;
+    const center = tail.center;
+    // The drift at the beginning of the stop may have pushed the start of the compact tail late: the stop extends back
+    // over the points within its radius
+    let start = from;
+    while (start > 0 && !nodes[start - 1].still && plane(nodes[start - 1], center) <= radiusM) start--;
+    // Arrival: the first point from which the smoothed position no longer approaches the centroid at half the speed of
+    // the approach (the smoothing rounds the stop over a few seconds; its middle is the arrival)
+    const stepSpeed = (i: number) => {
+      const dt = (nodes[i + 1].t - nodes[i].t) / 1000;
+      return dt > 0 ? (plane(nodes[i], center) - plane(nodes[i + 1], center)) / dt : 0;
+    };
+    const before: number[] = [];
+    for (let i = Math.max(0, start - APPROACH_STEPS); i < start; i++) before.push(stepSpeed(i));
+    const approachSpeed = before.length > 0 ? medianOf(before) : stepSpeed(start);
+    const threshold = Math.max(SHORT_MOVE_SPEED_MPS, approachSpeed / 2);
+    let arrival = start;
+    while (arrival < last && stepSpeed(arrival) >= threshold) arrival++;
+    const arrivalNode = nodes[arrival];
+    const recognized: Stop = {
+      x: center.x,
+      y: center.y,
+      arrivalT: arrivalNode.t,
+      arrival: { x: arrivalNode.x, y: arrivalNode.y },
+      awayFromT: null,
+    };
+    for (let i = arrival; i <= last; i++) {
+      nodes[i].still = true;
+      nodes[i].stop = recognized;
+    }
+    stop = recognized;
   };
 
   const thin = () => {
@@ -543,7 +787,8 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
     for (let i = 0; i < half; i += 2) {
       const a = nodes[i];
       const b = i + 1 < half ? nodes[i + 1] : undefined;
-      merged.push(b ? { ...b, points: [...a.points, ...b.points] } : a);
+      const still = Boolean(b?.still && a.still);
+      merged.push(b ? { ...b, points: [...a.points, ...b.points], still, stop: still ? b.stop : null } : a);
     }
     nodes = [...merged, ...nodes.slice(half)];
     accuracySum = nodes.reduce((sum, node) => sum + node.accuracy, 0);
@@ -566,7 +811,18 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
       point.sLon = filtered.lon;
       point.distanceM = total;
       if (!state) return { commits: [], progressM: total };
-      nodes.push({ points: [point], t: point.t, state, x: estimate.x, y: estimate.y, rx: measured.x, ry: measured.y, accuracy });
+      nodes.push({
+        points: [point],
+        t: point.t,
+        state,
+        x: estimate.x,
+        y: estimate.y,
+        rx: measured.x,
+        ry: measured.y,
+        accuracy,
+        still: false,
+        stop: null,
+      });
       accuracySum += accuracy;
 
       if (Math.hypot(estimate.x, estimate.y) > REORIGIN_DISTANCE_M) {
@@ -579,6 +835,12 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
           p.y -= dy;
         };
         shift(anchor);
+        const stops = new Set<Stop>(stop ? [stop] : []);
+        for (const node of nodes) if (node.stop) stops.add(node.stop);
+        for (const each of stops) {
+          shift(each);
+          shift(each.arrival);
+        }
         if (anchorState) shiftState(anchorState, dx, dy, scale);
         for (const node of nodes) {
           shift(node);
@@ -590,32 +852,51 @@ export function createSegmentOdometer(config: EngineConfig, first: TrackPoint, b
       }
 
       smooth();
+      rememberArrivals();
+      updateStop();
       findValid();
       const { toleranceM, minChordM } = thresholds();
       const commits = simplify(nodes.length - 1, point.segment, toleranceM, minChordM, true);
       if (nodes.length > MAX_PENDING) thin();
-      return { commits, progressM: total + refreshPending() };
+      shownM = Math.max(shownM, total + refreshPending());
+      return { commits, progressM: shownM };
     },
     flush() {
+      if (stop && stop.awayFromT !== null) {
+        // Closing during a departure not confirmed yet: it counts when the points kept moving away from the stop
+        const current = stop;
+        const away = nodes.filter((node) => node.t >= (current.awayFromT ?? 0));
+        const receding =
+          away.length >= 2 && away.every((node, index) => index === 0 || plane(node, current) > plane(away[index - 1], current));
+        if (receding) {
+          depart(current);
+          findValid();
+        }
+      }
       if (valid < 0) {
         for (const node of nodes) for (const p of node.points) p.distanceM = total;
         nodes = [];
         return [];
       }
-      // Drift after the last movement is dropped; the turns before it are kept (no next leg to wait for any more)
+      // Drift after the last movement is dropped (at a stop, the progress goes to the stop itself); the turns before it
+      // are kept (no next leg to wait for any more)
+      const end = progressEnd();
+      const standing = end && end !== nodes[valid] ? end : null;
       const drift = nodes.slice(valid + 1);
       nodes = nodes.slice(0, valid + 1);
       const segment = nodes[0].points[0].segment;
       const { toleranceM, minChordM } = thresholds();
       const commits = simplify(nodes.length - 1, segment, toleranceM, minChordM / 2, false, 0);
-      if (nodes.length > 0 && plane(anchor, nodes[nodes.length - 1]) >= config.anchorMinM) commits.push(commitTo(nodes.length - 1, segment));
+      if (nodes.length > 0 && plane(anchor, standing ?? nodes[nodes.length - 1]) >= config.anchorMinM) {
+        commits.push(commitTo(nodes.length - 1, segment, standing));
+      }
       for (const node of [...nodes, ...drift]) for (const p of node.points) p.distanceM = total;
       nodes = [];
       valid = -1;
       return commits;
     },
     totalM: () => total,
-    pendingM: () => pendingPath(),
+    pendingM: () => Math.max(0, shownM - total, pendingPath()),
     lastCommitT: () => anchor.t,
   };
 }

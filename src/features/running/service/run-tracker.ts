@@ -1,11 +1,12 @@
 import { runConfigSchema } from "../sync/run-sync.schema";
 import { orderRecords } from "../sync/build-sync-payload";
 import { createRunEngine } from "../model/track-engine";
+import { liveDistanceOf } from "../model/live-distance";
 import { announcementsToMake, expandPlan, intervalProgress } from "../model/intervals";
 import { goalMilestones, goalProgress } from "../model/goals";
 import { createClockOffsetEstimator } from "../model/engine/fix-input";
 import { DEFAULT_ENGINE_CONFIG, RECORD_FLUSH_MAX, RECORD_FLUSH_MS, STEP_SAMPLE_MS, UI_REFRESH_MS } from "../model/config";
-import { createAutoPauseDetector } from "../model/auto-pause";
+import { autoPauseAvailable, createAutoPauseDetector } from "../model/auto-pause";
 import { createWakeLock } from "./wake-lock";
 import { STEP_DATA_TIMEOUT_MS, getStepProvider } from "./step-provider";
 import { requestRunSync, queueRunUpload } from "./run-sync-service";
@@ -64,12 +65,18 @@ import type { Announcer } from "./announcer";
  *   sees a finished header without its finish record.
  * - Every fix goes to the live engine (the same fold as the replay) and, with settings.autoPause, to the automatic
  *   pause detector, whose decisions become auto_pause / auto_resume events with data.since. Fixes received before the
- *   start only feed the acquisition indicator and are not stored.
+ *   start only feed the acquisition indicator and are not stored. The automatic pause never runs in an interval
+ *   session: time phases are measured on the active time, which an automatic pause stops, so a standing recovery
+ *   would never end (the setting is ignored in that mode, and the setup screen explains it).
+ * - Goals and interval phases use the live distance of the summary (liveDistanceM): the counted distance only grows
+ *   by committed chords, up to about 100 m behind the runner.
  * - Steps: the StepProvider runs from the start when settings.countSteps and the motion permission allow it. A
  *   sample is written every STEP_SAMPLE_MS while motion data flows, right before a pause and right after a resume.
  *   The first sample after the provider (re)started is a baseline: total 0 at the moment it started (the provider
  *   counts from 0 at its start, so no step is invented or lost). After a silence of the sensor (page hidden) the next
- *   sample is a new baseline, so the unobserved time is not counted as covered.
+ *   sample is a new baseline, so the unobserved time is not counted as covered. An automatic restart is dated in the
+ *   past (data.since, the departure from the stop): a baseline dated `since` with the provider total at that moment
+ *   comes right after the auto_resume event, so the steps of the departure are counted like its distance.
  * - Announcements (laps, goal marks, interval phases, automatic pauses) go through the formatter given by the UI.
  *   At most one utterance per refresh, and no burst after a restore: the "last announced" markers are set to the
  *   current values without speaking.
@@ -251,6 +258,14 @@ const EMPTY_TRACK: readonly TrackPoint[] = Object.freeze([]) as readonly TrackPo
 
 type OpenPhase = "recording" | "paused";
 
+interface StepPoint {
+  at: number;
+  total: number;
+}
+
+/** Provider callbacks kept to date an automatic restart (its `since` is at most a few seconds before its event). */
+const STEP_HISTORY_MS = 60_000;
+
 interface ActiveRun {
   id: string;
   ownerId: string | null;
@@ -276,6 +291,8 @@ interface ActiveRun {
   stepsRunning: boolean;
   stepsState: StepsState;
   stepTotal: number;
+  /** Recent (time, total) callbacks of the provider, to know the total at the past time of an automatic restart. */
+  stepHistory: StepPoint[];
   /** Set when the provider (re)started and no sample was written since: the next sample writes the baseline first. */
   stepOrigin: number | null;
   /** The sensor went silent: the next sample is a new baseline. */
@@ -366,6 +383,9 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
 
   const signalEngine = (): RunEngine | null => (run && (run.engine.lastFix() || !preview) ? run.engine : preview);
 
+  /** Position of the runner in an interval plan: active time and live distance. */
+  const planPosition = (summary: RunSummary) => ({ activeMs: summary.activeMs, distanceM: liveDistanceOf(summary) });
+
   const lastPositionOf = (fix: RawFix | null): RunTrackerSnapshot["lastPosition"] =>
     fix ? { lat: fix.lat, lon: fix.lon, accuracy: fix.accuracy } : null;
 
@@ -383,10 +403,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       summary = phase === "finished" && lastSummary ? lastSummary : run.engine.summary(run.finishAt ?? now);
       lastSummary = summary;
       goal = goalProgress(run.config.goal, summary);
-      if (run.phases.length > 0) {
-        const position = { activeMs: summary.activeMs, distanceM: summary.distanceM };
-        intervals = intervalProgress(run.phases, run.engine.track(), position, run.forced);
-      }
+      if (run.phases.length > 0) intervals = intervalProgress(run.phases, run.engine.track(), planPosition(summary), run.forced);
       const provider = deps.steps;
       if (run.stepsRunning && provider) {
         if (provider.hasData()) run.stepsState = "active";
@@ -479,10 +496,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
   const applyRecord = (target: ActiveRun, record: RunRecord) => {
     target.engine.apply(record);
     if (record.kind === "event" && record.type === "phase") {
-      const at = target.engine.summary(record.at);
       target.forced.push({
-        activeMs: at.activeMs,
-        distanceM: at.distanceM,
+        ...planPosition(target.engine.summary(record.at)),
         ...(typeof record.data?.phaseIndex === "number" ? { phaseIndex: record.data.phaseIndex } : {}),
       });
     }
@@ -639,7 +654,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       if (target.config.mode === "treadmill") return;
       const record = push(target, { kind: "fix", ...fix }) as RunFixRecord;
       if (preview && target.engine.lastFix()) preview = null;
-      if (target.config.settings.autoPause) handleAutoPause(target, record);
+      if (target.config.settings.autoPause && autoPauseAvailable(target.config.mode)) handleAutoPause(target, record);
       if (target.pending.length >= RECORD_FLUSH_MAX) void flush();
       return;
     }
@@ -678,7 +693,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     } else if (decision.action === "resume" && status === "paused" && target.engine.pauseKind() === "auto") {
       pushEvent(target, "auto_resume", now, { since: decision.since });
       syncPhase(target);
-      restartStepReference(target);
+      // The run restarts at `since`: the steps of the departure are counted from that moment when its total is known
+      if (!sampleStepsSince(target, decision.since)) restartStepReference(target);
       sampleSteps(target);
       announce(target, [{ kind: "auto_resume" }]);
     } else {
@@ -711,8 +727,11 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     target.stepTotal = 0;
     target.stepOrigin = clock.now();
     target.stepSilent = false;
-    provider.start((total) => {
-      if (Number.isFinite(total) && total >= 0) target.stepTotal = total;
+    target.stepHistory = [{ at: target.stepOrigin, total: 0 }];
+    provider.start((total, at) => {
+      if (!Number.isFinite(total) || total < 0) return;
+      target.stepTotal = total;
+      if (Number.isFinite(at)) rememberStepTotal(target, at, total);
     });
     target.stepsRunning = true;
     target.stepsState = "active";
@@ -743,6 +762,38 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       target.stepOrigin = null;
       target.stepSilent = true;
     }
+  };
+
+  /** Keeps the provider callbacks of the last STEP_HISTORY_MS, and the last one before them (the total at any time since). */
+  const rememberStepTotal = (target: ActiveRun, at: number, total: number) => {
+    const history = target.stepHistory;
+    history.push({ at, total });
+    while (history.length > 1 && history[1].at < at - STEP_HISTORY_MS) history.shift();
+  };
+
+  /** Provider total at a past time (the last callback at or before it); null when the provider started after it. */
+  const stepTotalAt = (target: ActiveRun, at: number): number | null => {
+    let total: number | null = null;
+    for (const point of target.stepHistory) if (point.at <= at) total = point.total;
+    return total;
+  };
+
+  /**
+   * The run restarted automatically at `since`, before its auto_resume event: writes the reference sample of that
+   * moment (a baseline dated `since` with the provider total then), so the steps of the departure are counted like its
+   * distance. False when that total is unknown (sensor silent, provider started later): the usual baseline follows.
+   */
+  const sampleStepsSince = (target: ActiveRun, since: number) => {
+    const provider = deps.steps;
+    if (!target.stepsRunning || !provider || !provider.hasData() || target.engine.status() !== "recording") return false;
+    const lastData = provider.lastDataAt();
+    if (lastData === null || clock.now() - lastData > STEP_SILENCE_MS) return false;
+    const total = stepTotalAt(target, since);
+    if (total === null) return false;
+    push(target, { kind: "steps", at: since, total, source: provider.source, baseline: true });
+    target.stepOrigin = null;
+    target.stepSilent = false;
+    return true;
   };
 
   /** Writes a step sample when motion data flows (see the file header for the baseline rules). Only while recording. */
@@ -844,7 +895,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     target.goalRatio = goal ? goal.ratio : null;
     target.goalReached = goal?.reached ?? false;
     if (target.phases.length > 0) {
-      const progress = intervalProgress(target.phases, target.engine.track(), summary, target.forced);
+      const progress = intervalProgress(target.phases, target.engine.track(), planPosition(summary), target.forced);
       target.announcedPhase = progress.phaseIndex;
     }
   };
@@ -905,6 +956,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     stepsRunning: false,
     stepsState: "off",
     stepTotal: 0,
+    stepHistory: [],
     stepOrigin: null,
     stepSilent: false,
     stepDataTimer: null,
@@ -1093,8 +1145,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       const target = run;
       if (!target || !isOpen(phase) || target.finishRequested || target.phases.length === 0) return;
       const now = clock.now();
-      const summary = target.engine.summary(now);
-      const progress = intervalProgress(target.phases, target.engine.track(), summary, target.forced);
+      const progress = intervalProgress(target.phases, target.engine.track(), planPosition(target.engine.summary(now)), target.forced);
       if (progress.done) return;
       pushEvent(target, "phase", now, { phaseIndex: progress.phaseIndex + 1 });
       refresh({ announce: true });
@@ -1277,6 +1328,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
         let changed = false;
         for (const key of LIVE_SETTINGS) {
           const value = patch[key];
+          // Never on in a mode where it cannot run (interval session): the stored setting stays truthful
+          if (key === "autoPause" && value && !autoPauseAvailable(target.config.mode)) continue;
           if (typeof value === "boolean" && settings[key] !== value) {
             settings[key] = value;
             changed = true;

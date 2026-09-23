@@ -1,3 +1,4 @@
+import { liveDistanceOf } from "./live-distance";
 import { DISTANCE_EPSILON_M } from "./intervals";
 
 import type { RunGoal } from "./types";
@@ -32,8 +33,7 @@ export function goalProgress(
   if (!goal) return null;
   const target = goal.type === "distance" ? goal.meters : goal.ms;
   if (!Number.isFinite(target) || target <= 0) return null;
-  const distance = typeof summary.liveDistanceM === "number" && Number.isFinite(summary.liveDistanceM) ? Math.max(summary.liveDistanceM, summary.distanceM) : summary.distanceM;
-  const done = nonNegative(goal.type === "distance" ? distance : summary.activeMs);
+  const done = nonNegative(goal.type === "distance" ? liveDistanceOf(summary) : summary.activeMs);
   return {
     ratio: Math.min(done / target, 1),
     remaining: Math.max(target - done, 0),

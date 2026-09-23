@@ -71,8 +71,10 @@ function DetailContent({ detail, isNew }: { detail: RunDetail; isNew: boolean })
       fixes: detail.fixes,
       statuses: detail.statuses,
       segments: detail.segments,
+      // Engine times (device clock offset and clock set-backs corrected), never the raw device timestamps
+      times: track.map((point) => [point.seq, point.t] as const),
     }),
-    [detail, summary.startedAt],
+    [detail, summary.startedAt, track],
   );
   const recovered = summary.quality.flags.includes("recovered");
 

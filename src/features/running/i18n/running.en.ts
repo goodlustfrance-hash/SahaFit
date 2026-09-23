@@ -77,6 +77,7 @@ export const runningEn = {
     title: "Options",
     auto_pause: "Auto-pause",
     auto_pause_hint: "Pauses the run when you stop (traffic light), resumes when you move again.",
+    auto_pause_intervals: "Off in interval sessions: the recovery time keeps running while you stand still.",
     auto_lap: "Automatic laps",
     auto_lap_hint: "One lap every kilometre, with its time and pace.",
     voice: "Voice announcements",

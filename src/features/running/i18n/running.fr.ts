@@ -78,6 +78,7 @@ export const runningFr = {
     title: "Options",
     auto_pause: "Pause automatique",
     auto_pause_hint: "Met la course en pause quand tu t'arrêtes (feu rouge) et la reprend quand tu repars.",
+    auto_pause_intervals: "Désactivée en fractionné : le temps de récupération continue de s'écouler quand tu restes immobile.",
     auto_lap: "Tours automatiques",
     auto_lap_hint: "Un tour chaque kilomètre, avec son temps et son allure.",
     voice: "Annonces vocales",

@@ -74,6 +74,21 @@ describe("toGpx", () => {
     expect(gpx).not.toContain(new Date(T0 + 3_600_000).toISOString());
   });
 
+  it("writes the engine time of every point: a device clock 18 s behind never puts a point before the start", () => {
+    // GPS time vs system time: every device timestamp is 18 s behind its reception
+    const behind = Array.from({ length: 30 }, (_, i) => fix(i + 1, i, 48.85 + i * 0.00003, 2.29, { timestamp: T0 + i * 1000 - 18_000 }));
+    const accepted = behind.map((point) => [point.seq, "accepted"] as [number, FixStatus]);
+    const oneSegment = behind.map((point) => [point.seq, 0] as [number, number]);
+    const times = (gpx: string) => [...gpx.matchAll(/<trkpt[^>]*>[\s\S]*?<time>([^<]+)<\/time>/g)].map((match) => Date.parse(match[1]));
+    const recomputed = times(toGpx({ title: null, startedAt: T0, fixes: behind, statuses: accepted, segments: oneSegment }));
+    expect(recomputed).toHaveLength(30);
+    expect(Math.min(...recomputed)).toBeGreaterThanOrEqual(T0);
+    // Engine times given by the caller (TrackPoint.t) are written as they are, never going backwards
+    const engineTimes = behind.map((point, i) => [point.seq, T0 + 200 + i * 1000] as [number, number]);
+    const given = times(toGpx({ title: null, startedAt: T0, fixes: behind, statuses: accepted, segments: oneSegment, times: engineTimes }));
+    expect(given).toEqual(engineTimes.map(([, t]) => t));
+  });
+
   it("is a GPX 1.1 document created by SahaFit with an escaped title", () => {
     const gpx = toGpx({ title: " 10 km <tempo> & \"côtes\" l'été\u0001 ", startedAt: T0, fixes, statuses, segments });
     expect(gpx.startsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"SahaFit\"")).toBe(true);

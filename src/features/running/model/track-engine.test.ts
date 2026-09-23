@@ -278,6 +278,21 @@ describe("segments, gaps and relocation", () => {
     expect(track[track.length - 1].seq).toBe(afterSeqs[afterSeqs.length - 1]);
   });
 
+  it("a coarse first fix contradicted by accurate fixes is corrected without a gap: the run is not partial", () => {
+    // Cold start: the first fix is 100 m off with a reported accuracy of 50 m, the next ones are accurate (5 m)
+    const fixes = cleanFixes([line(1000, 3)]).map((fix, index) => (index === 0 ? { ...shiftNorth(fix, 100), accuracy: 50 } : fix));
+    const { summary } = replay(simpleRun(fixes), testRunConfig({ weightKg: 70 }));
+    expect(summary.gaps).toEqual([]);
+    expect(summary.quality.flags).not.toContain("partial");
+    expect(summary.unobservedMs).toBe(0);
+    expect(summary.calories.status).toBe("estimated");
+    // Counted from the first accurate fix (3 m after the start); the 100 m error is never counted
+    expect(Math.abs(summary.distanceM - 997)).toBeLessThan(2);
+    // Control: the same jump between accurate fixes is a real relocation (unobserved displacement)
+    const accurate = cleanFixes([line(1000, 3)]).map((fix, index) => (index === 0 ? shiftNorth(fix, 100) : fix));
+    expect(replay(simpleRun(accurate), testRunConfig()).summary.gaps.map((gap) => gap.reason)).toEqual(["relocation"]);
+  });
+
   it("isolated inconsistent candidates never block the filter", () => {
     const fixes = cleanFixes([line(900, 3)]);
     const prng = createPrng(7);
@@ -740,13 +755,19 @@ describe("live values", () => {
 });
 
 describe("robustness", () => {
-  const finiteEverywhere = (value: unknown, path = "summary"): void => {
+  /** Paths of the numbers that are not finite (one assertion per object: an expect per number made the test slow). */
+  const nonFinitePaths = (value: unknown, path: string, found: string[] = []): string[] => {
     if (typeof value === "number") {
-      expect(Number.isFinite(value), path).toBe(true);
-      return;
+      if (!Number.isFinite(value)) found.push(path);
+    } else if (Array.isArray(value)) {
+      value.forEach((item, index) => nonFinitePaths(item, `${path}[${index}]`, found));
+    } else if (value && typeof value === "object") {
+      Object.entries(value).forEach(([key, item]) => nonFinitePaths(item, `${path}.${key}`, found));
     }
-    if (Array.isArray(value)) value.forEach((item, index) => finiteEverywhere(item, `${path}[${index}]`));
-    else if (value && typeof value === "object") Object.entries(value).forEach(([key, item]) => finiteEverywhere(item, `${path}.${key}`));
+    return found;
+  };
+  const finiteEverywhere = (value: unknown, path = "summary"): void => {
+    expect(nonFinitePaths(value, path)).toEqual([]);
   };
   const nonNegative = (summary: RunSummary) => {
     for (const key of ["elapsedMs", "activeMs", "pausedMs", "observedMs", "unobservedMs", "distanceM"] as const) {

@@ -28,7 +28,10 @@
  * 4. Jumps: within a segment, a fix is a candidate when (d − accuracy allowance) / max(dt, 1 s) > maxSpeedMps from
  *    the last accepted raw point. A fix consistent with that point is accepted and pending candidates become "jump".
  *    relocationFixes mutually consistent candidates are a real displacement (tunnel exit): relocation gap, new
- *    segment from the first candidate, all of them accepted. The filter is never blocked. The first fix of a segment
+ *    segment from the first candidate, all of them accepted. The filter is never blocked. When the jump lies within
+ *    the error reported by the point left behind (at most 3 × its accuracy) and the candidates are at least twice as
+ *    accurate, that point was wrong (coarse cold-start or network position), nothing went unobserved: new segment,
+ *    no gap. The first fix of a segment
  *    opened by start, resume, auto_resume or restore is not compared with the previous segment: a displacement made
  *    during a pause (a ride on a bus) is not a gap in the active time.
  * 5. Segments open at start, resume, auto_resume, restore, relocation and after a silence longer than gapMs between
@@ -36,8 +39,11 @@
  *    than gapMs (GPS lost before a pause, no fix after a start) is also a "signal_lost" gap, so that laps and calories
  *    know it. Distance is never counted across segments; the Kalman filter restarts with each segment.
  * 6. Distance: Kalman + RTS smoothing and an online line simplification that keeps corners, see engine/odometer.ts.
- *    TrackPoint.distanceM / activeMs are the cumulative distance and active time at that point (provisional for the
- *    points of the chord not committed yet). summary.liveDistanceM adds the progress not committed yet.
+ *    A stop (the smoothed position stays within a radius long enough) keeps the distance of its arrival: the drift
+ *    of a still phone is never counted, by a lap, a pause or the finish. TrackPoint.distanceM / activeMs are the
+ *    cumulative distance and active time at that point (provisional, never decreasing, for the points of the chord
+ *    not committed yet). summary.liveDistanceM adds the progress not committed yet and never decreases within a
+ *    segment: it is the value of the live display, goals and interval phases.
  * 7. Laps: engine/laps.ts (automatic laps interpolated between points; manual laps at the event time, their distance
  *    interpolated between the points around the event; final lap). A lap never commits distance by itself.
  * 8. observedMs = Σ over segments of (active time of the last point − active time of the first point);
@@ -155,6 +161,10 @@ interface ClosedSegment extends SegmentSpan {
 
 /** Valid fixes kept while paused, to be processed again when an auto_resume starts in the past. */
 const PAUSED_BUFFER_MAX = 300;
+/** A relocation within this many times the accuracy of the point left behind is explained by that point's error... */
+const RELOCATION_EXPLAINED_ACCURACY_FACTOR = 3;
+/** ...when the candidates are at least this many times more accurate than it. */
+const RELOCATION_EXPLAINED_GAIN = 2;
 
 const positiveOrNull = (value: number | null | undefined) =>
   typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
@@ -333,11 +343,18 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
     candidates = [];
     const first = list[0];
     if (current) {
-      // The jump happened inside an open segment: the time in between was not observed
+      // The jump happened inside an open segment: the time in between was not observed, unless the point left behind
+      // was itself wrong (a coarse position that accurate fixes contradict within its own reported error)
       const from = current.lastT;
       const straightLineM = lastAccepted ? haversineM(lastAccepted.lat, lastAccepted.lon, first.raw.lat, first.raw.lon) : null;
+      const leftAccuracy = lastAccepted ? effectiveAccuracy(lastAccepted.accuracy, ec) : 0;
+      const candidateAccuracy = Math.max(...list.map((candidate) => effectiveAccuracy(candidate.raw.accuracy, ec)));
+      const explained =
+        straightLineM !== null &&
+        straightLineM <= RELOCATION_EXPLAINED_ACCURACY_FACTOR * leftAccuracy &&
+        candidateAccuracy * RELOCATION_EXPLAINED_GAIN <= leftAccuracy;
       closeSegment(null, "relocation");
-      gaps.push({ from: Math.min(from, first.t), to: first.t, reason: "relocation", straightLineM });
+      if (!explained) gaps.push({ from: Math.min(from, first.t), to: first.t, reason: "relocation", straightLineM });
     }
     segmentOpen = true;
     segmentOpenAt = first.t;
