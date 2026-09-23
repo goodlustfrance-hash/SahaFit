@@ -3,7 +3,7 @@
 import { useAction } from "next-safe-action/hooks";
 import { useCurrentLocale, languages, useI18n } from "locales/client";
 
-import { Flag } from "./flag";
+import { LanguageCode } from "./language-code";
 
 import { updateUserAction } from "@/entities/user/model/update-user.action";
 
@@ -53,11 +53,11 @@ export function LanguageSelector() {
     <div className="dropdown dropdown-end">
       <div className="tooltip tooltip-bottom" data-tip={t("commons.change_language")}>
         <div
-          className="btn btn-ghost btn-circle h-8 w-8 p-0 text-xl flex items-center justify-center hover:bg-slate-200 border-none dark:hover:bg-gray-800 rounded-full"
+          className="btn btn-ghost h-8 min-h-8 px-1 flex items-center justify-center hover:bg-slate-200 border-none dark:hover:bg-gray-800 rounded-lg"
           role="button"
           tabIndex={0}
         >
-          <Flag className="h-5 w-7" locale={currentLocale} />
+          <LanguageCode locale={currentLocale} />
         </div>
       </div>
       <ul
@@ -70,7 +70,7 @@ export function LanguageSelector() {
               className={`flex items-center gap-3 text-base hover:bg-slate-200 dark:hover:bg-gray-800 rounded-lg px-3 py-2 transition-colors whitespace-nowrap min-w-fit ${language === currentLocale ? "font-bold text-amber-600 dark:text-amber-400" : ""}`}
               onClick={() => handleLanguageChange(language)}
             >
-              <Flag locale={language} />
+              <LanguageCode locale={language} />
               <span className="text-base whitespace-nowrap">{getLanguageName(language)}</span>
             </button>
           </li>
