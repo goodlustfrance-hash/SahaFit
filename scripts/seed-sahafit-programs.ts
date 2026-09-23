@@ -204,9 +204,20 @@ async function seedDrills() {
       fullVideoImageUrl: drill.image ?? null,
       fullVideoUrl: videos[drill.slug] ? `https://www.youtube.com/embed/${videos[drill.slug]}` : null,
     };
-    const existing = await prisma.exercise.findUnique({ where: { slugEn: drill.slug }, select: { id: true } });
+    const existing = await prisma.exercise.findUnique({
+      where: { slugEn: drill.slug },
+      select: { id: true, fullVideoUrl: true, fullVideoImageUrl: true },
+    });
+    // Media already set (Admin → Exercices, or `pnpm run videos:sync`) are never overwritten here
     const exercise = existing
-      ? await prisma.exercise.update({ where: { id: existing.id }, data })
+      ? await prisma.exercise.update({
+          where: { id: existing.id },
+          data: {
+            ...data,
+            fullVideoUrl: existing.fullVideoUrl ?? data.fullVideoUrl,
+            fullVideoImageUrl: existing.fullVideoImageUrl ?? data.fullVideoImageUrl,
+          },
+        })
       : await prisma.exercise.create({ data: { ...data, slugEn: drill.slug, slug: drill.slug } });
 
     const rows = [
