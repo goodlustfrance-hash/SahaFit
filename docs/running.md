@@ -174,7 +174,33 @@ de 0 m n'est jamais crue).
 - rejouer le journal donne les mêmes chiffres que le suivi en direct.
 
 Il lance aussi les tests du stockage (fake-indexeddb), de la synchronisation (fetch simulé) et des décisions du
-serveur.
+serveur. Au 23 septembre 2026 : 68 fichiers, 631 tests, tous verts.
+
+## Tests de bout en bout SIMULÉS (23 septembre 2026)
+
+Ces tests ont été faits dans Chrome sans interface, sur la version de production lancée en local, avec un écran de
+téléphone émulé (390 × 844). Le GPS était simulé : une position par seconde sur une boucle de 1 km, à 3 m/s, précision
+6 m. **Ce n'est pas une validation terrain.** 22 vérifications sur 22 sont passées :
+
+| Scénario | Résultat |
+|---|---|
+| Préparation, GPS stable, départ | OK |
+| Écran en course après 2 min | 356 m mesurés pour 360 m, durée 2:01, allure 5:37 |
+| Pause manuelle de 60 m, reprise, tour | les 60 m ne sont pas comptés, et la reprise ouvre un nouveau segment |
+| Navigation vers Outils puis retour | mini-barre visible, même course, aucun doublon |
+| Fin (appui maintenu), récapitulatif | 572 m mesurés pour 579 m (−1,2 %) |
+| Exports | GPX avec 2 segments (193 points), CSV de 31 lignes |
+| Historique | une seule course, totaux affichés |
+| Application fermée en pleine course, puis rouverte | carte de reprise, même identifiant, 198 m pour 210 m enregistrés, les 60 m non observés ne sont pas inventés, interruption affichée |
+| Fin de course sans réseau | le récapitulatif s'ouvre, 174 m pour 180 m, « Enregistrée sur cet appareil » |
+| Tapis | 2,5 km en 16 s refusés (plus de 30 km/h), 50 m acceptés et marqués « Saisie manuelle » |
+| Localisation refusée | message expliquant comment la réactiver |
+| Session injoignable au démarrage | l'écran de préparation s'affiche quand même |
+| Arabe | droite à gauche, aucun débordement horizontal, textes traduits |
+
+Non couvert par ces simulations : GPS réel, capteurs de mouvement réels (les pas), verrouillage de l'écran,
+économie d'énergie, installation de la PWA, synchronisation avec un vrai compte (couverte par des tests
+d'intégration avec une base simulée).
 
 ## Recette sur téléphone réel (à faire)
 

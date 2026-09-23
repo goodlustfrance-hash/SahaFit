@@ -148,6 +148,11 @@ export interface RunHistoryQuery {
   refetch(): Promise<unknown>;
 }
 
+/**
+ * Every running query uses networkMode "always": react-query pauses queries while the browser is offline by default,
+ * but these read IndexedDB first and report "offline" themselves for the server part (a run finished in airplane mode
+ * must show its summary).
+ */
 export function useRunHistory(filters: RunHistoryFilters = {}): RunHistoryQuery {
   const { ownerId, ready } = useRunOwner();
   const queryClient = useQueryClient();
@@ -156,6 +161,7 @@ export function useRunHistory(filters: RunHistoryFilters = {}): RunHistoryQuery 
 
   const local = useQuery<LocalRunHistory>({
     queryKey: runningQueryKeys.historyLocal(ownerId, normalized),
+    networkMode: "always",
     queryFn: () => loadLocalRunHistory(historyDeps(), ownerId, normalized),
     enabled: ready,
     staleTime: 30_000,
@@ -163,6 +169,7 @@ export function useRunHistory(filters: RunHistoryFilters = {}): RunHistoryQuery 
   });
   const server = useQuery<ServerRunHistory>({
     queryKey: runningQueryKeys.historyServer(ownerId, normalized),
+    networkMode: "always",
     queryFn: async () => {
       const result = await loadServerRunHistory(historyDeps(), ownerId, normalized);
       // Copies deleted on the account were removed from the device: the device lists and the records change too
@@ -208,6 +215,7 @@ export function useRunDetail(id: string) {
   const detailKey = runningQueryKeys.detail(ownerId, id);
   const query = useQuery<RunDetail | null>({
     queryKey: detailKey,
+    networkMode: "always",
     // The local copy at once; the comparison with the server copy runs below, in the background
     queryFn: () => loadRunDetail(historyDeps(), id, ownerId, { checkServer: false }),
     enabled: ready && typeof id === "string" && id.length > 0,
@@ -221,6 +229,7 @@ export function useRunDetail(id: string) {
     ready && ownerId !== null && !!detail && detail.origin === "local" && detail.ownerId === ownerId && detail.syncState === "synced";
   useQuery<boolean>({
     queryKey: runningQueryKeys.detailCheck(ownerId, id),
+    networkMode: "always",
     queryFn: async () => {
       const serverRevision = listedServerRevision(queryClient, ownerId, id);
       const refreshed = await refreshRunFromServer(historyDeps(), id, ownerId, { serverRevision });
@@ -239,6 +248,7 @@ export function useRunRecords() {
   const { ownerId, ready } = useRunOwner();
   return useQuery<RunRecordsResult>({
     queryKey: runningQueryKeys.records(ownerId),
+    networkMode: "always",
     queryFn: () => loadRunRecords(historyDeps(), ownerId),
     enabled: ready,
     staleTime: 60_000,
