@@ -96,10 +96,8 @@ async function main() {
   const skipped = readJson<Record<string, string>>(SKIPPED_PATH, {});
   const refused = new Set([...Object.values(videos), ...Object.keys(readJson<Record<string, string>>(REJECTED_PATH, {}))]);
   const todo = targets.filter((t) => !videos[t.id] && !candidates[t.id] && !skipped[t.id]);
-  const waiting = Object.keys(candidates).length;
-  console.log(
-    `${Object.keys(videos).length} with a video, ${waiting} awaiting review, ${Object.keys(skipped).length} skipped, ${todo.length} remaining.`,
-  );
+  const [withVideo, waiting, skippedCount] = [videos, candidates, skipped].map((file) => Object.keys(file).length);
+  console.log(`${withVideo} with a video, ${waiting} awaiting review, ${skippedCount} skipped, ${todo.length} remaining.`);
 
   let searches = 0;
   for (const t of todo) {
