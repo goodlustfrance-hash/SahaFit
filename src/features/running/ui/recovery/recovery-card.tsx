@@ -1,19 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { AlertTriangle, Flag, Loader2, Play, Trash2 } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { useTrackerErrorText } from "../use-tracker-error-text";
 import { useModeLabel } from "../use-mode-label";
 import { primaryButtonClass, secondaryButtonClass } from "../styles";
-import { runDetailHref } from "../running-paths";
+import { runDetailHref, showOnRunningPage } from "../running-paths";
 import { startWithMotionPermission } from "../motion-permission";
+import { shownRunDistance } from "../format-ui";
 import { getRunTracker } from "../../service/run-tracker";
 import { getRunRepository } from "../../service/run-storage";
 import { useRunRecoveryStore } from "../../service/run-recovery-store";
-import { liveDistanceOf } from "../../model/live-distance";
 import { formatDistance, formatDuration } from "../../model/format";
 
 import type { RunSessionHeader } from "../../model/types";
@@ -36,7 +35,6 @@ const refreshRecovery = () => {
 function RecoveryItem({ header }: { header: RunSessionHeader }) {
   const t = useI18n();
   const locale = useCurrentLocale();
-  const router = useRouter();
   const errorText = useTrackerErrorText();
   const modeLabel = useModeLabel();
   const [busy, setBusy] = useState<Busy>(null);
@@ -44,6 +42,8 @@ function RecoveryItem({ header }: { header: RunSessionHeader }) {
   const [message, setMessage] = useState<string | null>(null);
 
   const summary = header.summary;
+  // "—" with its reason when nothing measured the distance (not a measured 0 m)
+  const shown = summary ? shownRunDistance(summary, header.config.mode) : null;
   const startedAt = summary?.startedAt ?? header.createdAt;
   const date = new Date(startedAt);
   const when = t("running.recovery.started", {
@@ -73,7 +73,8 @@ function RecoveryItem({ header }: { header: RunSessionHeader }) {
       .finishRecovered(header.id)
       .then(() => getRunRepository().getSession(header.id))
       .then((stored) => {
-        if (stored?.status === "finished") router.push(runDetailHref(locale, header.id, true));
+        // The card is part of the /running page: its summary opens in place, also offline
+        if (stored?.status === "finished") showOnRunningPage(runDetailHref(locale, header.id, true), "push");
         else {
           // Nothing had been recorded (no start stored): the tracker removed the empty run
           setMessage(t("running.recovery.nothing_recorded"));
@@ -116,8 +117,13 @@ function RecoveryItem({ header }: { header: RunSessionHeader }) {
         <div className="p-3">
           <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("running.metrics.distance")}</p>
           <p className="font-mono text-2xl font-black tabular-nums text-slate-900 dark:text-white" dir="ltr">
-            {formatDistance(summary ? liveDistanceOf(summary) : null, locale)}
+            {formatDistance(shown?.meters, locale)}
           </p>
+          {shown?.unmeasured && (
+            <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+              {shown.unmeasured === "treadmill" ? t("running.recovery.distance_treadmill") : t("running.recovery.distance_no_gps")}
+            </p>
+          )}
         </div>
         <div className="p-3">
           <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("running.metrics.duration")}</p>

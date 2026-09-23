@@ -10,7 +10,8 @@
  */
 
 /** Bumped whenever a change in the engine can change the numbers computed from the same records. */
-export const RUN_ALGORITHM_VERSION = "run-engine-2";
+// run-engine-3: final corner-aware odometer and stop detection of the engine review (run-engine-2 was an interim state)
+export const RUN_ALGORITHM_VERSION = "run-engine-3";
 
 export type RunMode = "free" | "distance_goal" | "duration_goal" | "intervals" | "treadmill";
 

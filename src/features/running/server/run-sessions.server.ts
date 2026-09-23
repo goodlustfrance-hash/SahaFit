@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 
+import { withoutRunWeight } from "../sync/run-weight-scrub";
 import { describeIssues, runSessionPayloadSchema } from "../sync/run-sync.schema";
 import {
   chunkFixes,
@@ -194,12 +195,15 @@ export const REJECTED_BY_DATABASE_ISSUE = { path: "", code: "rejected_by_databas
  * of its issues, never their values), then sessions are written before deletions, one at a time. A run the
  * database refuses also gets "invalid" (logged by error name and code only) and never fails the other runs: a
  * 500 would make the client resend the whole batch, and that run would fail it again at every retry.
+ * `withoutWeight`: the user has no health-data consent: every copy of the body weight is dropped before storing
+ * (see sync/run-weight-scrub.ts), whatever the device sent.
  */
 export async function applySyncRequest(
   db: RunSessionsDb,
   userId: string,
   envelope: { sessions: ReadonlyArray<Pick<RunSyncEnvelope["sessions"][number], "id" | "revision">>; deletions: readonly RunSyncDeletion[] },
   now: Date,
+  options: { withoutWeight?: boolean } = {},
 ): Promise<RunSyncResult[]> {
   const results: RunSyncResult[] = [];
   for (const raw of envelope.sessions) {
@@ -208,8 +212,9 @@ export async function applySyncRequest(
       results.push({ id: raw.id, kind: "session", status: "invalid", revision: raw.revision, issues: describeIssues(parsed.error) });
       continue;
     }
+    const payload = options.withoutWeight ? withoutRunWeight(parsed.data) : parsed.data;
     try {
-      results.push(await upsertRunSession(db, userId, parsed.data));
+      results.push(await upsertRunSession(db, userId, payload));
     } catch (error) {
       if (!isRejectedByDatabase(error)) throw error;
       logRunApiError("sync session", error);

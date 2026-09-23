@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { makeSummary } from "../../sync/test-fixtures";
+import { replay } from "../../model/track-engine";
+import { createRunLog, mergeRecords, samplePath, T0, testRunConfig, toFixes } from "../../model/test-utils/synthetic-track";
 import { summaryProvenance } from "./metric-provenance";
 
 describe("summaryProvenance", () => {
@@ -16,10 +18,11 @@ describe("summaryProvenance", () => {
     expect(p.elevation).toEqual({ kind: "unavailable", reason: "elevation_insufficient" });
   });
 
-  it("marks a GPS distance with gaps as partial and says why calories are partial or missing", () => {
+  it("marks a GPS distance with unobserved active time as partial and says why calories are partial or missing", () => {
     const base = makeSummary();
     const summary = makeSummary({
-      quality: { ...base.quality, gapCount: 2 },
+      unobservedMs: 45_000,
+      quality: { ...base.quality, gapCount: 2, unobservedMs: 45_000 },
       calories: { ...base.calories, status: "partial" },
     });
     const p = summaryProvenance(summary, "free");
@@ -38,6 +41,42 @@ describe("summaryProvenance", () => {
     const p = summaryProvenance(summary, "free");
     expect(p.distance).toEqual({ kind: "unavailable", reason: "no_gps_position" });
     expect(p.pace).toEqual({ kind: "unavailable", reason: "no_gps_position" });
+    expect(p.movingTime).toEqual({ kind: "unavailable", reason: "no_gps_position" });
+  });
+
+  it("shows no moving time for a GPS run that never had a usable position (the engine says 0)", () => {
+    const log = createRunLog(0);
+    log.event("start", T0);
+    log.event("finish", T0 + 20 * 60_000);
+    const { summary } = replay(log.records, testRunConfig({ mode: "free" }));
+    expect(summary.movingMs).toBe(0);
+    expect(summaryProvenance(summary, "free").movingTime).toEqual({ kind: "unavailable", reason: "no_gps_position" });
+  });
+
+  it("keeps the distance measured when the app was reopened during a pause (no active time missed)", () => {
+    const config = testRunConfig({ mode: "free", weightKg: 70, weightSource: "profile" });
+    const first = toFixes(samplePath([{ kind: "line", lengthM: 900, speedMps: 3 }], { startTime: T0 }));
+    const second = toFixes(samplePath([{ kind: "line", lengthM: 900, speedMps: 3 }], { startTime: T0 + 1_000_000 }), {
+      origin: { lat: 48.8556, lon: 2.3106 },
+    });
+    const events = [
+      { type: "start" as const, at: T0 },
+      { type: "pause" as const, at: T0 + 300_500 },
+      { type: "restore" as const, at: T0 + 900_000, data: { lastSeenAt: T0 + 310_000 } },
+      { type: "resume" as const, at: T0 + 1_000_000 },
+      { type: "finish" as const, at: T0 + 1_300_000 },
+    ];
+    const { summary } = replay(mergeRecords([...first, ...second], events), config);
+    expect(summary.quality.gapCount).toBe(1);
+    expect(summary.unobservedMs).toBe(0);
+    const p = summaryProvenance(summary, "free");
+    expect({ distance: p.distance.kind, calories: p.calories.kind }).toEqual({ distance: "measured", calories: "estimated" });
+
+    // The same reopening while running misses active time: partial
+    const running = events.filter((event) => event.type !== "pause" && event.type !== "resume");
+    const interrupted = replay(mergeRecords([...first, ...second], running), config).summary;
+    expect(interrupted.unobservedMs).toBeGreaterThan(0);
+    expect(summaryProvenance(interrupted, "free").distance).toEqual({ kind: "partial", reason: "gps_gaps" });
   });
 
   it("explains a treadmill run without distance, then with a manual distance", () => {

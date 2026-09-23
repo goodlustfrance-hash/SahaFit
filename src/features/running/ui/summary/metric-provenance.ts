@@ -3,12 +3,15 @@
  *
  * - measured: observed directly (GPS positions, event timestamps, a hardware step counter)
  * - estimated: computed from a model (calories, steps from phone movements or from the distance, elevation...)
- * - partial: part of the active time was not observed and is not counted
+ * - partial: part of the active time was not observed and is not counted (a reopening of the app during a pause
+ *   misses nothing: it is listed in the interruptions, the distance stays measured)
  * - manual: entered by hand (treadmill distance) or computed from such a value
  * - unavailable: no value ("—"), always with a reason
  *
  * Pure: the UI turns the reason codes into short sentences.
  */
+import { knownMovingMs } from "../../model/export";
+
 import type { RunMode, RunSummary } from "../../model/types";
 
 export type ProvenanceKind = "measured" | "estimated" | "partial" | "manual" | "unavailable";
@@ -68,7 +71,8 @@ function distanceProvenance(summary: RunSummary, mode: RunMode): MetricProvenanc
   switch (summary.distanceSource) {
     case "gps":
       if (summary.quality.acceptedFixes === 0) return provenance("unavailable", "no_gps_position");
-      return summary.quality.gapCount > 0 ? provenance("partial", "gps_gaps") : provenance("measured");
+      // Same criterion as the calories and the laps: only active time that went unobserved makes it partial
+      return isPositive(summary.unobservedMs) ? provenance("partial", "gps_gaps") : provenance("measured");
     case "manual":
       return provenance("manual", "manual_distance");
     case "steps_estimate":
@@ -127,9 +131,11 @@ export function summaryProvenance(summary: RunSummary, mode: RunMode): SummaryPr
     pace: paceProvenance(summary, distance),
     activeTime: provenance("measured"),
     elapsedTime: provenance("measured"),
-    movingTime: isNonNegative(summary.movingMs)
-      ? provenance("estimated", "moving_gps")
-      : provenance("unavailable", treadmill ? "treadmill_no_gps" : "no_gps_position"),
+    // No usable GPS position at all: the moving time was never observed ("—", not "0:00")
+    movingTime:
+      knownMovingMs(summary) !== null
+        ? provenance("estimated", "moving_gps")
+        : provenance("unavailable", treadmill ? "treadmill_no_gps" : "no_gps_position"),
     calories: caloriesProvenance(summary, mode),
     steps,
     cadence: cadenceProvenance(summary, steps),

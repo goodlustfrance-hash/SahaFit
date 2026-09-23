@@ -27,6 +27,21 @@ export function logRunApiError(context: string, error: unknown): void {
   console.error(`[running] ${context} failed`, code ? `${name} ${code}` : name);
 }
 
+/**
+ * Header X-Run-Owner (RUN_SYNC_OWNER_HEADER, URI-encoded user id): the account the page means to act as. True
+ * without the header (mobile app, older clients) or when it names the signed-in user; every running route answers
+ * 409 ACCOUNT_MISMATCH otherwise (a tab still showing account A while the cookie is now account B's), so that
+ * nothing of one account is listed, copied, exported or deleted in a view of another. It never grants access.
+ */
+export function runOwnerMatches(header: string | null, userId: string): boolean {
+  if (header === null) return true;
+  try {
+    return decodeURIComponent(header) === userId;
+  } catch {
+    return false;
+  }
+}
+
 /** Parses a date query parameter given as epoch milliseconds or as an ISO 8601 date; undefined when absent. */
 export function parseDateParam(value: string | null): number | null | undefined {
   if (value === null || value.trim() === "") return undefined;

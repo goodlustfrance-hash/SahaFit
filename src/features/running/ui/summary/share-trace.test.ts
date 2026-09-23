@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { replay } from "../../model/track-engine";
+import { testRunConfig } from "../../model/test-utils/synthetic-track";
 import { fromLocal, haversineM } from "../../model/geo";
 import { fitTrace, shareableTrace } from "./share-trace";
 
-import type { TrackPoint } from "../../model/types";
+import type { RunRecord, TrackPoint } from "../../model/types";
 
 const ORIGIN = { lat: 48.8556, lon: 2.2986 };
 
@@ -66,6 +68,43 @@ describe("shareableTrace", () => {
   it("returns nothing for a run too short to hide both ends", () => {
     expect(shareableTrace(trackFrom(line(0, 350)))).toEqual([]);
     expect(shareableTrace([])).toEqual([]);
+  });
+
+  it("hides the home block even when the first fix of the run is a coarse cold-start position", () => {
+    // Replayed by the engine: a network position 150 m north of the door (70 m accuracy) is kept as the first track
+    // point, then the real run from the door: 150 m south, a loop of the home block (radius 150 m), 1.5 km east
+    const T = Date.UTC(2026, 8, 20, 7, 0, 0);
+    const records: RunRecord[] = [{ kind: "event", seq: 0, type: "start", at: T }];
+    let seq = 1;
+    let t = T + 1_000;
+    const fix = (x: number, y: number, accuracy: number) => {
+      const { lat, lon } = fromLocal(ORIGIN, x, y);
+      records.push({ kind: "fix", seq: seq++, timestamp: t, receivedAt: t + 100, lat, lon, accuracy, altitude: null, altitudeAccuracy: null, speed: null, heading: null });
+      t += 1_000;
+    };
+    fix(0, 150, 70);
+    for (let y = 0; y > -150; y -= 3) fix(0, y, 5);
+    for (let a = -Math.PI / 2; a < (3 * Math.PI) / 2; a += 3 / 150) fix(150 * Math.cos(a), 150 * Math.sin(a), 5);
+    for (let x = 0; x <= 1_500; x += 3) fix(x, -150, 5);
+    records.push({ kind: "event", seq: seq++, type: "finish", at: t });
+
+    const { track } = replay(records, testRunConfig());
+    expect(track[0].accuracy).toBe(70);
+    const drawn = shareableTrace(track).flat();
+    expect(drawn.length).toBeGreaterThan(100);
+    for (const point of drawn) expect(haversineM(ORIGIN.lat, ORIGIN.lon, point.lat, point.lon)).toBeGreaterThanOrEqual(199.9);
+  });
+
+  it("hides the real finish when the last point is coarse", () => {
+    const track = trackFrom(line(0, 1000));
+    // The last fix is a network position 150 m east of the finish
+    const last = track[track.length - 1];
+    const moved = fromLocal(ORIGIN, 150, 1000);
+    track[track.length - 1] = { ...last, lat: moved.lat, lon: moved.lon, sLat: moved.lat, sLon: moved.lon, accuracy: 60 };
+    const finish = track[track.length - 2];
+    const drawn = shareableTrace(track).flat();
+    expect(drawn.length).toBeGreaterThan(0);
+    for (const point of drawn) expect(haversineM(finish.lat, finish.lon, point.lat, point.lon)).toBeGreaterThanOrEqual(199.9);
   });
 
   it("never joins two segments", () => {

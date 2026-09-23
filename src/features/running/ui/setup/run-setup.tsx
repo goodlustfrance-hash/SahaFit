@@ -4,7 +4,8 @@ import { useState } from "react";
 import { ChevronRight, Footprints, History, Loader2, MapPin, Play } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
-import { getRunTracker } from "../../service/run-tracker";
+import { getRunTracker, RunTrackerError } from "../../service/run-tracker";
+import { useRunRecoveryStore } from "../../service/run-recovery-store";
 import { useProfileWeight, useSetupData } from "./use-setup-data";
 import { StepLengthCard } from "./step-length-card";
 import { StatusPanel, useLocationStatus, useStepSupport } from "./status-panel";
@@ -74,7 +75,11 @@ export function RunSetup({ owner }: { owner: SessionOwner }) {
         })
       : tracker.prepare(config, owner.ownerId);
     run
-      .catch((reason: unknown) => setError(errorText(reason)))
+      .catch((reason: unknown) => {
+        setError(errorText(reason));
+        // A run is recording in another tab or window: the page shows it instead of the setup
+        if (reason instanceof RunTrackerError && reason.code === "run_active_elsewhere") void useRunRecoveryStore.getState().refresh(owner.ownerId);
+      })
       .finally(() => setBusy(false));
   };
 

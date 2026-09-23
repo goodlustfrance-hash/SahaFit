@@ -126,6 +126,23 @@ de 0 m n'est jamais crue).
   permettrait le suivi écran verrouillé. L'interface `LocationProvider` est prête pour un tel adaptateur, mais aucun
   n'existe aujourd'hui et l'application n'en affiche aucun.
 
+## Fonctionnement sans réseau et sur plusieurs onglets
+
+- **Session injoignable.** Si la vérification de connexion échoue (hors ligne, erreur serveur), le module ne bloque
+  jamais : il utilise le dernier compte confirmé sur l'appareil, ou le mode invité si aucun ne l'a été. L'envoi au
+  serveur exige toujours une vraie session. La session est redemandée quand le réseau revient.
+- **Récapitulatif hors ligne.** Le récapitulatif s'ouvre à l'adresse `/{langue}/running?run=<id>`, servie par la page
+  Course déjà en cache. Les anciennes adresses `/running/<id>` redirigent vers elle hors ligne.
+- **Préparation du GPS.** Elle s'arrête d'elle-même après 10 min sans départ, ou après 2 min en arrière-plan.
+- **Un seul enregistrement par navigateur.** Un deuxième onglet ou une deuxième fenêtre affiche « Une course est en
+  cours dans un autre onglet » et refuse d'en démarrer une autre.
+- **Historique.** Les courses de l'appareil s'affichent tout de suite. Celles du compte arrivent ensuite, avec des
+  délais maximaux sur chaque requête. Une course supprimée sur un autre appareil est retirée de celui-ci après
+  vérification auprès du serveur. Une course dont la suppression n'est pas encore envoyée n'est plus affichée.
+- **Compte de la page.** Chaque requête indique le compte de la page. Le serveur refuse (409) si le cookie désigne un
+  autre compte, par exemple un onglet resté ouvert après un changement de compte.
+- **Distance du tapis.** Une distance saisie est refusée si la vitesse moyenne dépasse 30 km/h.
+
 ## Carte
 
 - **Tuiles.** Leaflet et les tuiles OpenStreetMap standard, avec l'attribution. L'adresse des tuiles se change avec
@@ -145,6 +162,8 @@ de 0 m n'est jamais crue).
   derniers mètres masqués.
 - **Comptes.** Sur un appareil partagé, les courses d'un autre compte ne sont ni affichées ni envoyées avec le compte
   connecté. Une course faite sans compte reste sur l'appareil jusqu'à ce qu'on l'associe à un compte.
+- **Retrait du consentement santé.** Retirer ce consentement dans le profil efface le poids enregistré dans les
+  courses, sur le serveur et sur l'appareil. Les calories déjà estimées sont gardées.
 
 ## Tests automatisés
 

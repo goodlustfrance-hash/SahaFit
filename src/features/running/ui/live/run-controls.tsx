@@ -85,7 +85,7 @@ export function RunControls({ phase, onPause, onResume, onLap, onFinish, finishi
         </button>
 
         <HoldButton
-          className="flex min-h-16 flex-1 flex-col rounded-2xl bg-rose-600 font-bold text-white transition disabled:opacity-60"
+          className="flex min-h-16 flex-1 items-center justify-center rounded-2xl bg-rose-600 font-bold text-white transition disabled:opacity-60"
           disabled={finishing}
           label={t("running.controls.finish_hold")}
           onConfirm={onFinish}

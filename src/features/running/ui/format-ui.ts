@@ -1,4 +1,7 @@
+import { liveDistanceOf } from "../model/live-distance";
 import { NO_VALUE } from "../model/format";
+
+import type { RunMode, RunSummary } from "../model/types";
 
 const NBSP = "\u00a0";
 
@@ -63,4 +66,19 @@ export function formatStepLength(meters: number | null | undefined, locale: stri
 /** Whole number ("12 345"), "—" when not showable. */
 export function formatCount(value: number | null | undefined, locale: string): string {
   return showable(value) ? formatNumber(Math.round(value), locale) : NO_VALUE;
+}
+
+/** Why a run shows no distance: a treadmill run without estimate (typed at the end), or a GPS run with no usable fix yet. */
+export type UnmeasuredDistanceReason = "treadmill" | "no_gps_fix";
+
+/**
+ * Distance to show for a run in progress or unfinished: the live distance, or null ("—") when nothing measured it
+ * (distanceSource "none"). A distance that was never measured is not a measured 0 m.
+ */
+export function shownRunDistance(
+  summary: Pick<RunSummary, "distanceM" | "liveDistanceM" | "distanceSource">,
+  mode: RunMode | null | undefined,
+): { meters: number | null; unmeasured: UnmeasuredDistanceReason | null } {
+  if (summary.distanceSource === "none") return { meters: null, unmeasured: mode === "treadmill" ? "treadmill" : "no_gps_fix" };
+  return { meters: liveDistanceOf(summary), unmeasured: null };
 }

@@ -1,4 +1,5 @@
 import { createRunSync } from "../sync/run-sync-client";
+import { requestSessionCheck } from "./session-check";
 import { getRunRepository } from "./run-storage";
 import { notifyRunDataChanged } from "./run-events";
 
@@ -7,8 +8,10 @@ import type { RunSync, RunSyncRoundResult } from "../sync/run-sync-client";
 /**
  * The page's sync client (sync/run-sync-client.ts) wired to the IndexedDB repository, fetch and the signed-in user.
  *
- * - The user id comes from RunBackgroundServices (BetterAuth useSession): until it is known, nothing is sent, and
- *   runs of another account on this device are never sent under the current one.
+ * - The user id comes from RunBackgroundServices (BetterAuth useSession): only an account the session request
+ *   confirmed (never a failed or pending one); until it is known, nothing is sent, and runs of another account on
+ *   this device are never sent under the current one. A round refused with 401/409 asks the page to check its
+ *   session again (requestSessionCheck): the cookie may belong to nobody or to another account now.
  * - requestRunSync() is fire-and-forget (single flight in the client); after each round a timer is set for the next
  *   op that becomes due (backoff), and the page is told that local runs may have changed (sync states).
  * - Never logs: failures are kept in the outbox and in the header syncState.
@@ -74,6 +77,7 @@ export function requestRunSync(): void {
     .syncNow()
     .then((result) => {
       lastResult = result;
+      if (result.authRequired) requestSessionCheck();
     })
     .catch(() => {
       // Storage unavailable: nothing can be sent now, the next trigger retries

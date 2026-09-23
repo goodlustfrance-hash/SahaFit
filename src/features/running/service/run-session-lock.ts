@@ -1,9 +1,14 @@
+import type { RunSessionHeader } from "../model/types";
+
 /**
- * One writer per run across the tabs of this browser.
+ * One writer per run, and one recording per browser, across its tabs and windows.
  *
  * Two tabs recording the same run would both number records from their own counter and overwrite each other's
  * records (key [sessionId, seq]). The tab that records a run holds a Web Lock named after it; another tab can
- * neither restore, finish nor delete that run while the lock is held, and its recovery banner hides it.
+ * neither restore, finish nor delete that run while the lock is held. Its recovery banner does not offer it: it
+ * reports it as "held elsewhere" (a run recording in another tab or window), and its tracker refuses to prepare or
+ * start a second recording meanwhile (RunTrackerError "run_active_elsewhere"). A browser tab and the installed app
+ * window share the lock manager of the origin on Android; iOS home-screen apps have their own storage.
  * Without the Web Locks API (old browsers) there is no cross-tab protection: the lock is always granted.
  */
 
@@ -79,4 +84,25 @@ let locks: RunSessionLocks | null = null;
 export function getRunSessionLocks(): RunSessionLocks {
   if (!locks) locks = createWebRunSessionLocks();
   return locks;
+}
+
+/**
+ * Splits unfinished runs: those this page may offer to resume ("unfinished"), and those another tab or window holds
+ * ("heldElsewhere": being recorded there). The run this page records itself (`liveId`) is in neither.
+ */
+export function partitionUnfinished(
+  headers: readonly RunSessionHeader[],
+  held: ReadonlySet<string>,
+  liveId: string | null,
+): { unfinished: RunSessionHeader[]; heldElsewhere: RunSessionHeader[] } {
+  const unfinished: RunSessionHeader[] = [];
+  const heldElsewhere: RunSessionHeader[] = [];
+  const seen = new Set<string>();
+  for (const header of headers) {
+    if (header.id === liveId || seen.has(header.id)) continue;
+    seen.add(header.id);
+    (held.has(header.id) ? heldElsewhere : unfinished).push(header);
+  }
+  const newestFirst = (a: RunSessionHeader, b: RunSessionHeader) => b.createdAt - a.createdAt;
+  return { unfinished: unfinished.sort(newestFirst), heldElsewhere: heldElsewhere.sort(newestFirst) };
 }

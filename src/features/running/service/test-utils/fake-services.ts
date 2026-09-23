@@ -290,6 +290,8 @@ export interface TrackerEnvOptions {
   locks?: ReturnType<typeof createFakeLocks>;
   /** Wraps the IndexedDB repository (e.g. createFailingRepository). */
   repository?: (inner: RunRepository) => RunRepository;
+  /** Account the page resolves now (RunTrackerDeps.currentOwner). */
+  currentOwner?: () => string | null | undefined;
 }
 
 export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
@@ -315,6 +317,7 @@ export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
     lifecycle,
     newId: () => crypto.randomUUID(),
     onFinished,
+    ...(options.currentOwner ? { currentOwner: options.currentOwner } : {}),
   });
   return { tracker, repository, factory, clock, location, steps, wakeLock, announcer, locks, lifecycle, onFinished };
 }

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Database, Flame, Footprints, MapPin } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Database, Flame, Footprints, MapPin } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
-import { legendClass, sectionClass } from "../styles";
+import { legendClass, secondaryButtonClass, sectionClass } from "../styles";
 import { formatNumber } from "../format-ui";
 import { getStepProvider } from "../../service/step-provider";
 import { getLocationProvider } from "../../service/location-provider";
@@ -17,7 +18,6 @@ import type { RunMode } from "../../model/types";
 import type { LocalStorageStatus, WeightStatus } from "./use-setup-data";
 
 import { cn } from "@/shared/lib/utils";
-import { Link } from "@/components/ui/link";
 
 type Tone = "ok" | "info" | "warn" | "error" | "muted";
 
@@ -35,9 +35,11 @@ interface StatusRowProps {
   tone: Tone;
   value: string;
   children?: ReactNode;
+  /** Link that fixes the problem (sign in, complete the profile): a full 48 px button, never an inline text link. */
+  action?: { href: string; label: string } | null;
 }
 
-function StatusRow({ icon: Icon, label, tone, value, children }: StatusRowProps) {
+function StatusRow({ icon: Icon, label, tone, value, children, action }: StatusRowProps) {
   return (
     <li className="flex gap-3 py-3">
       <span className="relative mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-full bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300">
@@ -48,6 +50,15 @@ function StatusRow({ icon: Icon, label, tone, value, children }: StatusRowProps)
         <span className="block text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</span>
         <span className="block font-semibold text-slate-900 dark:text-white">{value}</span>
         {children && <span className="mt-1 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">{children}</span>}
+        {action && (
+          <Link
+            className={cn(secondaryButtonClass, "mt-2 inline-flex text-sm text-amber-800 !no-underline dark:text-amber-300")}
+            href={action.href}
+          >
+            {action.label}
+            <ChevronRight aria-hidden className="h-4 w-4 rtl:rotate-180" />
+          </Link>
+        )}
       </span>
     </li>
   );
@@ -143,7 +154,7 @@ export function StatusPanel({ mode, countSteps, location, stepSupport, storage, 
           ? { tone: "error", value: t("running.status.storage_unavailable"), detail: t("running.status.storage_unavailable_hint") }
           : { tone: "warn", value: t("running.status.storage_error"), detail: t("running.status.storage_error_hint") };
 
-  let calories: { tone: Tone; value: string; detail: ReactNode };
+  let calories: { tone: Tone; value: string; detail: ReactNode; action?: StatusRowProps["action"] };
   if ((weight.status === "ready" || weight.status === "cached") && weight.weightKg !== null) {
     calories = {
       tone: "ok",
@@ -155,27 +166,15 @@ export function StatusPanel({ mode, countSteps, location, stepSupport, storage, 
     calories = {
       tone: "warn",
       value: t("running.status.no_weight"),
-      detail: (
-        <>
-          {t("running.status.weight_guest")}{" "}
-          <Link className="font-semibold text-amber-700 underline dark:text-amber-400" href={`/${locale}/auth/signin`}>
-            {t("running.status.sign_in")}
-          </Link>
-        </>
-      ),
+      detail: t("running.status.weight_guest"),
+      action: { href: `/${locale}/auth/signin`, label: t("running.status.sign_in") },
     };
   } else {
     calories = {
       tone: "warn",
       value: weight.status === "error" ? t("running.status.weight_error") : t("running.status.no_weight"),
-      detail: (
-        <>
-          {t("running.status.weight_missing")}{" "}
-          <Link className="font-semibold text-amber-700 underline dark:text-amber-400" href={`/${locale}/onboarding`}>
-            {t("running.status.edit_profile")}
-          </Link>
-        </>
-      ),
+      detail: t("running.status.weight_missing"),
+      action: { href: `/${locale}/onboarding`, label: t("running.status.edit_profile") },
     };
   }
 
@@ -192,7 +191,7 @@ export function StatusPanel({ mode, countSteps, location, stepSupport, storage, 
         <StatusRow icon={Database} label={t("running.status.storage")} tone={save.tone} value={save.value}>
           {save.detail}
         </StatusRow>
-        <StatusRow icon={Flame} label={t("running.status.calories")} tone={calories.tone} value={calories.value}>
+        <StatusRow action={calories.action} icon={Flame} label={t("running.status.calories")} tone={calories.tone} value={calories.value}>
           {calories.detail}
         </StatusRow>
       </ul>

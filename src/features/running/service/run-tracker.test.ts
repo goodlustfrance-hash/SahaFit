@@ -52,7 +52,7 @@ describe("run tracker: records", () => {
     const runner = createRunner(clock, location);
     await runner.stand(3);
     await clock.advance(1_000);
-    expect(tracker.getSnapshot().acquisition).toEqual({ stableFixes: 3, ready: true });
+    expect(tracker.getSnapshot().acquisition).toMatchObject({ stableFixes: 3, ready: true });
     expect(tracker.getSnapshot().signal.signal).toBe("good");
 
     await tracker.start();

@@ -42,8 +42,9 @@ interface RunTotalsProps {
 }
 
 /**
- * Totals of the selection and distance per week or month. The average pace is total time / total distance
- * (aggregate.ts), never an average of paces.
+ * Totals of the selection and distance per week or month. The average pace is the time during which the distances were
+ * measured (GPS observed time, active time for a typed distance) / total distance (aggregate.ts), never an average of
+ * paces; its hint says so, since that time is not the active time shown next to it.
  */
 export function RunTotals({ items, chartItems, now }: RunTotalsProps) {
   const t = useI18n();

@@ -16,7 +16,9 @@ import type { FixStatus, Lap, RawFix, RunMode, RunSummary } from "./types";
  *
  * CSV: a summary section (label, value) then a laps table, RFC 4180 (comma, CRLF, double quotes), dot decimal,
  * UTF-8 BOM so that spreadsheets detect the encoding. Labels are localized by the caller, values stay machine
- * readable (ISO dates, SI units, codes). The body weight is deliberately not exported.
+ * readable (ISO dates, SI units, codes). A value nobody measured is an empty cell, never 0: the moving time of a run
+ * without any usable GPS position, the distance and pace of treadmill laps (only the whole run has a distance) and of
+ * the laps of a run without distance. The body weight is deliberately not exported.
  */
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -164,6 +166,35 @@ export function toGpx(run: GpxRun, options: GpxOptions = {}): string {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Values that were not measured (shared with the summary screen)
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * Moving time of a run, or null when nothing observed it: treadmill (no GPS), or a GPS run without any accepted
+ * position (the engine then reports 0, which would read as "never moved").
+ */
+export function knownMovingMs(summary: Pick<RunSummary, "movingMs" | "distanceSource" | "quality">): number | null {
+  const moving = summary.movingMs;
+  if (typeof moving !== "number" || !Number.isFinite(moving) || moving < 0) return null;
+  return summary.distanceSource === "gps" && summary.quality.acceptedFixes > 0 ? moving : null;
+}
+
+/**
+ * Whether the distance (and so the pace) of a lap is known. A run without distance has none for any lap. On a
+ * treadmill the distance is only known for the whole run: a lap marked during the run carries none (the engine stores
+ * 0), only a single final lap covering the whole run has the distance of the run.
+ */
+export function isLapDistanceKnown(
+  lap: Lap,
+  laps: readonly Lap[],
+  run: { mode: RunMode; distanceSource: RunSummary["distanceSource"] },
+): boolean {
+  if (run.distanceSource === "none") return false;
+  if (run.mode !== "treadmill") return true;
+  return laps.length === 1 && lap.kind === "final";
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // CSV
 // ---------------------------------------------------------------------------------------------------------------
 
@@ -246,7 +277,7 @@ function summaryValues(summary: RunSummary, meta: CsvMeta): Record<CsvSummaryFie
     activeS: seconds(summary.activeMs),
     pausedS: seconds(summary.pausedMs),
     observedS: seconds(summary.observedMs),
-    movingS: seconds(summary.movingMs),
+    movingS: seconds(knownMovingMs(summary)),
     unobservedS: seconds(summary.unobservedMs),
     distanceM: csvNumber(summary.distanceM, 2),
     distanceSource: summary.distanceSource,
@@ -266,14 +297,14 @@ function summaryValues(summary: RunSummary, meta: CsvMeta): Record<CsvSummaryFie
   };
 }
 
-function lapValues(lap: Lap, position: number): Record<CsvLapColumn, string> {
+function lapValues(lap: Lap, position: number, distanceKnown: boolean): Record<CsvLapColumn, string> {
   return {
     number: String(position + 1),
     kind: lap.kind,
     startActiveS: seconds(lap.startActiveMs),
     durationS: seconds(lap.durationMs),
-    distanceM: csvNumber(lap.distanceM, 2),
-    paceSecPerKm: csvNumber(lap.paceSecPerKm, 2),
+    distanceM: distanceKnown ? csvNumber(lap.distanceM, 2) : "",
+    paceSecPerKm: distanceKnown ? csvNumber(lap.paceSecPerKm, 2) : "",
     complete: lap.complete ? "true" : "false",
   };
 }
@@ -285,8 +316,9 @@ export function toCsv(summary: RunSummary, laps: readonly Lap[], meta: CsvMeta):
   for (const field of CSV_SUMMARY_FIELDS) rows.push(csvRow([meta.labels.summary[field], values[field]]));
   rows.push("");
   rows.push(csvRow(CSV_LAP_COLUMNS.map((column) => meta.labels.laps[column])));
+  const run = { mode: meta.mode, distanceSource: summary.distanceSource };
   laps.forEach((lap, position) => {
-    const lapRow = lapValues(lap, position);
+    const lapRow = lapValues(lap, position, isLapDistanceKnown(lap, laps, run));
     rows.push(csvRow(CSV_LAP_COLUMNS.map((column) => lapRow[column])));
   });
   return `${BOM}${rows.join(CRLF)}${CRLF}`;

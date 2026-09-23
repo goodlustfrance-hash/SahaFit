@@ -11,8 +11,9 @@ import { primaryButtonClass, secondaryButtonClass } from "../styles";
 import { RunMap } from "../run-map";
 import { startWithMotionPermission } from "../motion-permission";
 import { formatAccuracy } from "../format-ui";
-import { getRunTracker } from "../../service/run-tracker";
+import { ACQUISITION_HIDDEN_MAX_MS, ACQUISITION_MAX_MS, getRunTracker } from "../../service/run-tracker";
 import { DEFAULT_ENGINE_CONFIG } from "../../model/config";
+import { wholeMinutes } from "./acquisition-limit";
 
 import type { RunTrackerSnapshot } from "../../service/run-tracker";
 
@@ -163,6 +164,14 @@ export function AcquisitionView({ snapshot }: { snapshot: RunTrackerSnapshot }) 
           <X aria-hidden className="h-5 w-5" />
           {t("running.acquisition.cancel")}
         </button>
+        {!treadmill && (
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+            {t("running.acquisition.auto_stop", {
+              duration: t("running.units.minutes", { n: wholeMinutes(ACQUISITION_MAX_MS) }),
+              hidden: t("running.units.minutes", { n: wholeMinutes(ACQUISITION_HIDDEN_MAX_MS) }),
+            })}
+          </p>
+        )}
       </div>
     </div>
   );

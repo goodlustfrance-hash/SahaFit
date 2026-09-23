@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { RunStorageError } from "../../storage/run-repository";
+import { useRunningOwner } from "../../service/use-running-owner";
 import { getRunRepository } from "../../service/run-storage";
+import { profileWeightMetaKey } from "../../service/local-weight-scrub";
 import { sanitizeStoredStepLength } from "./step-calibration";
 import { DEFAULT_SETUP_STATE, sanitizeSetupState } from "./setup-model";
 
@@ -11,7 +13,6 @@ import type { StoredStepLength } from "./step-calibration";
 import type { RunSetupState } from "./setup-model";
 
 import { getFitnessProfileAction } from "@/features/fitness-profile/model/fitness-profile.action";
-import { useSession } from "@/features/auth/lib/auth-client";
 
 /**
  * Data the setup screen needs besides the tracker: the weight of the signed-in user, the calibrated step length,
@@ -28,19 +29,19 @@ export interface SessionOwner {
   ownerId: string | null;
 }
 
+/** Never blocks on an unreachable session (offline): see service/running-owner.ts. */
 export function useSessionOwner(): SessionOwner {
-  const session = useSession();
-  // The session is only known in the browser: treat the first render as unknown so server and client HTML match
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  if (!mounted || session.isPending) return { known: false, ownerId: null };
-  return { known: true, ownerId: session.data?.user?.id ?? null };
+  const { known, ownerId } = useRunningOwner();
+  return { known, ownerId };
 }
 
 export type WeightStatus = "loading" | "guest" | "missing" | "ready" | "cached" | "error";
 
-/** Last weight read from the profile, kept on the device so that a run started offline still gets it. */
-export const profileWeightMetaKey = (ownerId: string) => `profileWeight:${ownerId}`;
+/**
+ * Last weight read from the profile, kept on the device so that a run started offline still gets it. The key lives
+ * with the consent scrub that erases it (one definition).
+ */
+export { profileWeightMetaKey };
 /** Past this delay the profile request is considered failed (the last known weight is used, if any). */
 const PROFILE_TIMEOUT_MS = 6_000;
 

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { CloudOff, Footprints, Plus, RotateCw, TriangleAlert } from "lucide-react";
+import { CloudOff, Footprints, LoaderCircle, Plus, RotateCw, TriangleAlert, UserX } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { downloadBlob } from "../summary/run-files";
@@ -52,12 +52,16 @@ export function RunHistoryScreen() {
   const exportAll = async () => {
     const result = await mutations.exportAllRuns();
     if (!downloadBlob(result.blob, result.filename)) throw new Error("download");
-    return { name: result.filename, deviceOnly: ownerId !== null && result.account !== "ok" };
+    return {
+      name: result.filename,
+      deviceOnly: ownerId !== null && result.account !== "ok",
+      accountMismatch: result.account === "account_mismatch",
+    };
   };
 
   const deleteAll = async () => {
     const result = await mutations.deleteAllRuns();
-    return { serverFailed: result.server === "failed", skipped: result.skipped };
+    return { serverFailed: result.server === "failed", accountMismatch: result.server === "account_mismatch", skipped: result.skipped };
   };
 
   const attachGuestRuns = async () => {
@@ -68,6 +72,7 @@ export function RunHistoryScreen() {
   if (list.server === "offline") notice = <Notice icon={<CloudOff className="h-4 w-4" />}>{t("running_history.history.offline")}</Notice>;
   else if (list.server === "error") notice = <Notice icon={<TriangleAlert className="h-4 w-4" />}>{t("running_history.history.server_error")}</Notice>;
   else if (list.server === "unauthorized") notice = <Notice icon={<TriangleAlert className="h-4 w-4" />}>{t("running_history.history.unauthorized")}</Notice>;
+  else if (list.server === "account_mismatch") notice = <Notice icon={<UserX className="h-4 w-4" />}>{t("running_history.history.account_mismatch")}</Notice>;
 
   return (
     <main className="flex flex-col">
@@ -86,6 +91,13 @@ export function RunHistoryScreen() {
 
       <div className="space-y-6 p-4 sm:p-6">
         {notice}
+        {list.server === "pending" && !list.loading ? (
+          // The runs of this device are shown; those of the account are still on their way
+          <p className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400" role="status">
+            <LoaderCircle aria-hidden className="h-4 w-4 flex-none animate-spin text-amber-500" />
+            {t("running_history.history.server_loading")}
+          </p>
+        ) : null}
         {list.localError ? <Notice icon={<TriangleAlert className="h-4 w-4" />}>{t("running_history.history.local_error")}</Notice> : null}
         {ownerId && !list.loading ? <AttachGuestRunsCard count={list.guestRunCount} onAttach={attachGuestRuns} /> : null}
 

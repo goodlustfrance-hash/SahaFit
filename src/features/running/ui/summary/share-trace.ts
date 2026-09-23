@@ -3,15 +3,24 @@
  *
  * A shared route can reveal where the runner lives, so the part of the trace near the start and the finish is never
  * drawn: the first and last `hideM` metres of counted distance are removed, and so is every point closer than `hideM`
- * (straight line) to the start or the finish (a loop around the home block would otherwise show it). What remains is
- * drawn one polyline per segment and per visible stretch: a removed part or an unobserved gap is never bridged by a
- * straight line. No coordinate leaves this module: the caller only gets canvas pixels.
+ * (straight line, smoothed positions) to the start or the finish (a loop around the home block would otherwise show
+ * it). What remains is drawn one polyline per segment and per visible stretch: a removed part or an unobserved gap is
+ * never bridged by a straight line. No coordinate leaves this module: the caller only gets canvas pixels.
+ *
+ * The start is not trusted to a single point: a coarse first fix (network position at a cold start, up to 3 times its
+ * reported accuracy away from the door) is kept by the engine as the first track point. Every point from the first
+ * one up to the first accurate one (within the first `hideM` of counted distance) is a start anchor, raw and smoothed;
+ * the same from the end for the finish. When no point there is accurate, all of them are anchors (more is hidden).
  */
 import { haversineM, wrapLongitude } from "../../model/geo";
+import { DEFAULT_ENGINE_CONFIG } from "../../model/config";
 
 import type { TrackPoint } from "../../model/types";
 
 export const SHARE_HIDDEN_DISTANCE_M = 200;
+
+/** A point this accurate (reported accuracy, m) is trusted as the real start or finish. */
+export const SHARE_ANCHOR_ACCURACY_M = DEFAULT_ENGINE_CONFIG.goodAccuracyM;
 
 export interface TraceLatLon {
   lat: number;
@@ -26,22 +35,33 @@ export interface TracePixel {
 const isCoordinate = (lat: number, lon: number) =>
   Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
 
+const isAccurate = (point: TrackPoint) =>
+  typeof point.accuracy === "number" && Number.isFinite(point.accuracy) && point.accuracy >= 0 && point.accuracy <= SHARE_ANCHOR_ACCURACY_M;
+
+/**
+ * Positions that may be the real start (or, with the points reversed, the real finish): the first point and the next
+ * ones up to the first accurate one, never beyond `hideM` of counted distance from the edge.
+ */
+function edgeAnchors(ordered: readonly TrackPoint[], hideM: number): TraceLatLon[] {
+  const edge = ordered[0].distanceM;
+  const anchors: TraceLatLon[] = [];
+  for (const point of ordered) {
+    if (anchors.length > 0 && Math.abs(point.distanceM - edge) > hideM) break;
+    anchors.push({ lat: point.lat, lon: point.lon }, { lat: point.sLat, lon: point.sLon });
+    if (isAccurate(point)) break;
+  }
+  return anchors;
+}
+
 /** Visible stretches of the route (smoothed positions), each with at least two points. Empty when nothing can be shown. */
 export function shareableTrace(track: readonly TrackPoint[], hideM: number = SHARE_HIDDEN_DISTANCE_M): TraceLatLon[][] {
   const points = track.filter((p) => isCoordinate(p.lat, p.lon) && isCoordinate(p.sLat, p.sLon) && Number.isFinite(p.distanceM));
   if (points.length < 2 || !(hideM >= 0)) return [];
 
-  const first = points[0];
-  const last = points[points.length - 1];
-  const startDistance = first.distanceM;
-  const endDistance = last.distanceM;
-  // Real start and finish (raw and smoothed): a drawn point must be far from all of them
-  const anchors: TraceLatLon[] = [
-    { lat: first.lat, lon: first.lon },
-    { lat: first.sLat, lon: first.sLon },
-    { lat: last.lat, lon: last.lon },
-    { lat: last.sLat, lon: last.sLon },
-  ];
+  const startDistance = points[0].distanceM;
+  const endDistance = points[points.length - 1].distanceM;
+  // Possible real start and finish (raw and smoothed): a drawn point must be far from all of them
+  const anchors: TraceLatLon[] = [...edgeAnchors(points, hideM), ...edgeAnchors([...points].reverse(), hideM)];
 
   const visible = (point: TrackPoint) =>
     point.distanceM >= startDistance + hideM &&

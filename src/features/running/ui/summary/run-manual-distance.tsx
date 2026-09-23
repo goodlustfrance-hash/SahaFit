@@ -4,14 +4,21 @@ import { useId, useState } from "react";
 import { Check, LoaderCircle } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
-import { formatDistance } from "../../model/format";
+import {
+  manualDistanceProblem,
+  MAX_MANUAL_DISTANCE_M,
+  MAX_MANUAL_SPEED_KMH,
+  MIN_MANUAL_DISTANCE_M,
+  RunHistoryError,
+} from "../../service/run-history-service";
+import { formatDistance, formatDuration, formatSpeedKmh } from "../../model/format";
 import { formatDecimal, parseKilometres } from "./run-numbers";
 
 import type { FormEvent } from "react";
 
 /** Accepted treadmill distances (km). Above 100 km in one treadmill session is a typing error, not a run. */
-export const MANUAL_DISTANCE_MIN_KM = 0.01;
-export const MANUAL_DISTANCE_MAX_KM = 100;
+export const MANUAL_DISTANCE_MIN_KM = MIN_MANUAL_DISTANCE_M / 1000;
+export const MANUAL_DISTANCE_MAX_KM = MAX_MANUAL_DISTANCE_M / 1000;
 
 /** The stored distance in km, typed the way parseKilometres reads it back (comma or dot, no grouping). */
 function initialText(currentM: number | null, locale: string): string {
@@ -23,30 +30,39 @@ function initialText(currentM: number | null, locale: string): string {
 interface RunManualDistanceProps {
   /** Distance entered before (metres), null when none. */
   currentM: number | null;
+  /** Active time of the run: the typed distance must give a possible average speed over it. */
+  activeMs: number;
   onSave(meters: number): Promise<void>;
 }
 
-/** Distance of a treadmill run, typed from the machine's display. Pace and calories are recomputed from it. */
-export function RunManualDistance({ currentM, onSave }: RunManualDistanceProps) {
+/**
+ * Distance of a treadmill run, typed from the machine's display. Pace and calories are recomputed from it. Refused
+ * outside 10 m..100 km, and when its average over the active time would be above 30 km/h (a typing error).
+ */
+export function RunManualDistance({ currentM, activeMs, onSave }: RunManualDistanceProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const id = useId();
   const [text, setText] = useState(() => initialText(currentM, locale));
-  const [state, setState] = useState<"idle" | "invalid" | "saving" | "saved" | "error">("idle");
+  const [state, setState] = useState<"idle" | "invalid" | "too_fast" | "saving" | "saved" | "error">("idle");
+  const [typedM, setTypedM] = useState<number | null>(null);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const km = parseKilometres(text);
-    if (km === null || km < MANUAL_DISTANCE_MIN_KM || km > MANUAL_DISTANCE_MAX_KM) {
-      setState("invalid");
+    const meters = km === null ? null : km * 1000;
+    setTypedM(meters);
+    const problem = meters === null ? "out_of_range" : manualDistanceProblem(meters, activeMs);
+    if (problem !== null || meters === null) {
+      setState(problem === "too_fast" ? "too_fast" : "invalid");
       return;
     }
     setState("saving");
     try {
-      await onSave(km * 1000);
+      await onSave(meters);
       setState("saved");
-    } catch {
-      setState("error");
+    } catch (error) {
+      setState(error instanceof RunHistoryError && error.code === "manual_distance_too_fast" ? "too_fast" : "error");
     }
   };
 
@@ -65,7 +81,7 @@ export function RunManualDistance({ currentM, onSave }: RunManualDistanceProps) 
       <div className="mt-1 flex flex-wrap gap-2">
         <input
           aria-describedby={`${id}-status`}
-          aria-invalid={state === "invalid"}
+          aria-invalid={state === "invalid" || state === "too_fast"}
           className="min-h-12 w-36 rounded-xl border border-slate-300 bg-white px-3 text-lg font-bold tabular-nums text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
           dir="ltr"
           id={`${id}-km`}
@@ -93,6 +109,16 @@ export function RunManualDistance({ currentM, onSave }: RunManualDistanceProps) 
             {t("running_history.manual.invalid", {
               min: formatDecimal(MANUAL_DISTANCE_MIN_KM, locale, 2),
               max: formatDecimal(MANUAL_DISTANCE_MAX_KM, locale, 0),
+            })}
+          </span>
+        ) : null}
+        {state === "too_fast" && typedM !== null ? (
+          <span className="text-red-600 dark:text-red-400">
+            {t("running_history.manual.too_fast", {
+              distance: formatDistance(typedM, locale),
+              duration: formatDuration(activeMs),
+              speed: formatSpeedKmh(activeMs > 0 ? typedM / (activeMs / 1000) : null, locale),
+              max: formatDecimal(MAX_MANUAL_SPEED_KMH, locale, 0),
             })}
           </span>
         ) : null}

@@ -20,7 +20,8 @@ interface HoldButtonProps {
 
 /**
  * Button confirmed by holding it (pointer, or Space / Enter held on a keyboard). The fill shows the progress; releasing
- * before the end cancels. A vibration marks the confirmation.
+ * before the end cancels. A vibration marks the confirmation. The content is centred on both axes whatever the height
+ * the caller gives (the fill is absolutely positioned and takes no room).
  */
 export function HoldButton({ children, className, disabled = false, label, onConfirm }: HoldButtonProps) {
   const [holding, setHolding] = useState(false);
@@ -57,7 +58,7 @@ export function HoldButton({ children, className, disabled = false, label, onCon
   return (
     <button
       aria-label={label}
-      className={cn("relative select-none overflow-hidden [-webkit-touch-callout:none] [touch-action:none]", className)}
+      className={cn("relative flex select-none items-center justify-center overflow-hidden [-webkit-touch-callout:none] [touch-action:none]", className)}
       disabled={disabled}
       onContextMenu={(event) => event.preventDefault()}
       onKeyDown={(event) => {

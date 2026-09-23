@@ -6,6 +6,7 @@ import { fitnessProfileSchema, parseFitnessProfile } from "./fitness-profile.sch
 
 import { prisma } from "@/shared/lib/prisma";
 import { authenticatedActionClient } from "@/shared/api/safe-actions";
+import { scrubRunWeights } from "@/features/running/server/run-weight-privacy";
 
 
 export const getFitnessProfileAction = authenticatedActionClient.action(async ({ ctx }) => {
@@ -32,6 +33,13 @@ export const saveFitnessProfileAction = authenticatedActionClient.schema(fitness
     goals: parsedInput.goal ? [parsedInput.goal] : [],
   };
 
-  await prisma.user.update({ where: { id: ctx.user.id }, data: { onboardingPreferences: next as Prisma.InputJsonValue } });
+  const update = prisma.user.update({ where: { id: ctx.user.id }, data: { onboardingPreferences: next as Prisma.InputJsonValue } });
+  if (parsedInput.healthDataConsent) {
+    await update;
+  } else {
+    // Consent withdrawn (or never given): the weight copied into the user's runs goes too, in the same transaction
+    // (column and JSON copies; the calories already estimated are kept). Each device scrubs its own copies.
+    await prisma.$transaction([update, scrubRunWeights(prisma, ctx.user.id)]);
+  }
   return parseFitnessProfile(next);
 });

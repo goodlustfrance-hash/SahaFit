@@ -2,9 +2,9 @@
 
 import { useCurrentLocale, useI18n } from "locales/client";
 
+import { liveCadenceView } from "./live-cadence";
 import { GpsChip } from "./gps-chip";
-import { formatCount } from "../format-ui";
-import { liveDistanceOf } from "../../model/live-distance";
+import { formatCount, shownRunDistance } from "../format-ui";
 import { distanceParts, formatDuration, formatPace, kcalParts, NO_VALUE } from "../../model/format";
 
 import type { ReactNode } from "react";
@@ -47,13 +47,16 @@ export function LiveMetrics({ snapshot, summary, times }: LiveMetricsProps) {
   const status = useStatusLabel(snapshot, summary);
   const paceReason = usePaceReason(snapshot, summary);
   const treadmill = snapshot.config?.mode === "treadmill";
-  // The live distance: the counted distance only grows by committed chords, up to about 100 m behind the runner
-  const distance = distanceParts(liveDistanceOf(summary), locale);
+  // The live distance (the counted distance only grows by committed chords, up to about 100 m behind the runner);
+  // "—" when nothing measures it yet: a distance never measured is not a measured 0 m
+  const shown = shownRunDistance(summary, snapshot.config?.mode);
+  const distance = distanceParts(shown.meters, locale);
   const paused = snapshot.phase === "paused";
 
   let distanceNote: string | null = null;
   if (summary.distanceSource === "steps_estimate") distanceNote = t("running.live.distance_from_steps");
-  else if (treadmill && summary.distanceSource === "none") distanceNote = t("running.live.distance_after");
+  else if (shown.unmeasured === "treadmill") distanceNote = t("running.live.distance_after");
+  else if (shown.unmeasured === "no_gps_fix") distanceNote = t("running.live.distance_no_gps");
 
   // A treadmill run has no current pace: its average pace over the active time comes second
   const secondPace = treadmill
@@ -175,7 +178,31 @@ export function LiveSecondaryMetrics({ snapshot, summary }: { snapshot: RunTrack
   else if (stepsState === "active") stepsNote = t("running.live.steps_waiting");
   else stepsNote = t("running.live.steps_off");
 
-  const cadence = snapshot.cadenceSpm ?? summary.steps.cadenceSpm;
+  // One definition per tile, never a silent switch between the current cadence and the run average
+  const cadence = liveCadenceView({ phase: snapshot.phase, stepsState, currentSpm: snapshot.cadenceSpm, steps: summary.steps });
+  const cadenceLabel =
+    cadence.kind === "current"
+      ? t("running.metrics.cadence_current")
+      : cadence.kind === "average_estimate"
+        ? t("running.metrics.cadence_average")
+        : t("running.metrics.cadence");
+  const cadenceReason =
+    cadence.reason === "paused"
+      ? t("running.live.pace_paused")
+      : cadence.reason === "no_rhythm"
+        ? t("running.live.cadence_no_rhythm")
+        : cadence.reason === "not_enough"
+          ? t("running.live.pace_not_enough")
+          : cadence.reason === "no_data"
+            ? t("running.live.cadence_unavailable")
+            : null;
+  const cadenceLines = [
+    cadenceReason,
+    cadence.kind === "average_estimate" ? t("running.live.cadence_from_distance") : null,
+    cadence.averageSpm !== null
+      ? t("running.live.cadence_average_note", { cadence: `${formatCount(cadence.averageSpm, locale)} ${t("running.units.spm")}` })
+      : null,
+  ].filter((line): line is string => line !== null);
 
   return (
     <div className="grid grid-cols-2 gap-3">
@@ -196,10 +223,18 @@ export function LiveSecondaryMetrics({ snapshot, summary }: { snapshot: RunTrack
       />
       <Tile label={t("running.metrics.steps")} note={stepsNote} value={formatCount(summary.steps.count, locale)} />
       <Tile
-        label={t("running.metrics.cadence")}
-        note={cadence === null ? t("running.live.cadence_unavailable") : undefined}
+        label={cadenceLabel}
+        note={
+          cadenceLines.length > 0
+            ? cadenceLines.map((line) => (
+                <span className="block" key={line}>
+                  {line}
+                </span>
+              ))
+            : undefined
+        }
         unit={t("running.units.spm")}
-        value={formatCount(cadence, locale)}
+        value={formatCount(cadence.valueSpm, locale)}
       />
     </div>
   );

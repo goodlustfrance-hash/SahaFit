@@ -11,8 +11,8 @@ import { createWakeLock } from "./wake-lock";
 import { STEP_DATA_TIMEOUT_MS, getStepProvider } from "./step-provider";
 import { requestRunSync, queueRunUpload } from "./run-sync-service";
 import { getRunRepository } from "./run-storage";
-import { getRunSessionLocks } from "./run-session-lock";
-import { notifyRunDataChanged } from "./run-events";
+import { getRunSessionLocks, partitionUnfinished } from "./run-session-lock";
+import { broadcastRunsChanged, notifyRunDataChanged } from "./run-events";
 import { getLocationProvider } from "./location-provider";
 import { createAnnouncer } from "./announcer";
 
@@ -56,13 +56,23 @@ import type { Announcer } from "./announcer";
  * Rules:
  * - One run at a time and ONE location subscription: subscribing components (navigation) never start anything;
  *   prepare/start/restore while a run is recording, paused or finishing throw RunTrackerError("run_active").
- *   Across tabs, the tab recording a run holds a Web Lock on it (run-session-lock.ts).
+ *   Across tabs, the tab recording a run holds a Web Lock on it (run-session-lock.ts), and prepare/start/restore
+ *   throw RunTrackerError("run_active_elsewhere") while another tab or window of this browser holds the lock of an
+ *   unfinished run of the same owner (or of a guest run): one recording per browser, one GPS watch.
+ * - The GPS acquisition (prepare(), before the start) is bounded: it ends by itself (cancelPreparation) after
+ *   ACQUISITION_MAX_MS without a start, and when the page stays hidden for ACQUISITION_HIDDEN_MAX_MS (checked again
+ *   when the page comes back, since a hidden page may not run its timers). The position is only read around a run.
+ * - The owner of a new run is the account the page resolves at start() (setRunTrackerOwner), not the one of prepare():
+ *   after a sign-out or a sign-in in this page during the acquisition, the run belongs to the current account (or is a
+ *   guest run), and the weight read for the previous account is not recorded in it.
  * - Records: events are written at once (awaited); fixes and step samples are buffered and written every
  *   RECORD_FLUSH_MS or RECORD_FLUSH_MAX records, and when the page is hidden (a "hidden" event, "visible" on return).
  *   The header (cached summary, status, nextSeq, lastRecordAt) is updated in the same transaction as the records.
  *   A failed write keeps the records in memory and retries (1 s, 2 s, 5 s, 10 s then every 30 s); snapshot.storage
- *   shows it. The header only becomes "finished" in the transaction that stores the finish event, so the sync never
- *   sees a finished header without its finish record.
+ *   shows it. While the storage fails, the buffer size and the flush timer trigger no write (each attempt rewrites
+ *   the whole buffer): only the retry schedule, events, lifecycle flushes and user actions do. The header only
+ *   becomes "finished" in the transaction that stores the finish event, so the sync never sees a finished header
+ *   without its finish record.
  * - Every fix goes to the live engine (the same fold as the replay) and, with settings.autoPause, to the automatic
  *   pause detector, whose decisions become auto_pause / auto_resume events with data.since. Fixes received before the
  *   start only feed the acquisition indicator and are not stored. The automatic pause never runs in an interval
@@ -79,7 +89,7 @@ import type { Announcer } from "./announcer";
  *   comes right after the auto_resume event, so the steps of the departure are counted like its distance.
  * - Announcements (laps, goal marks, interval phases, automatic pauses) go through the formatter given by the UI.
  *   At most one utterance per refresh, and no burst after a restore: the "last announced" markers are set to the
- *   current values without speaking.
+ *   current values without speaking. start() and restore() unlock the audio synchronously (call them in the gesture).
  * - Finish: sensors stopped first (no fix after the finish event), last step sample, finish event, flush, then the
  *   upload is queued for a run of an account.
  * - Ids: crypto.randomUUID(). Treadmill: no GPS at all. Nothing is logged (no coordinates, no weight).
@@ -113,7 +123,8 @@ export interface RunTrackerSnapshot {
   /** Live summary, refreshed at most every UI_REFRESH_MS (null before the start). */
   summary: RunSummary | null;
   signal: { signal: GpsSignal; accuracyM: number | null; lastFixAt: number | null };
-  acquisition: { stableFixes: number; ready: boolean };
+  /** endsAt: when the GPS acquisition stops by itself without a start (null when no acquisition runs). */
+  acquisition: { stableFixes: number; ready: boolean; endsAt: number | null };
   lastPosition: { lat: number; lon: number; accuracy: number | null } | null;
   /** Changes when track() gets new points. */
   trackVersion: number;
@@ -135,12 +146,19 @@ export interface RunTracker {
   /** The SAME object until something changed (useSyncExternalStore). */
   getSnapshot(): RunTrackerSnapshot;
   subscribe(listener: () => void): () => void;
-  /** GPS acquisition (not for a treadmill run); nothing is stored. Allowed again while acquiring (new config). */
+  /**
+   * GPS acquisition (not for a treadmill run); nothing is stored. Allowed again while acquiring (new config).
+   * Ends by itself after ACQUISITION_MAX_MS without a start or ACQUISITION_HIDDEN_MAX_MS hidden. A GPS preparation
+   * rejects with RunTrackerError("run_active_elsewhere") while another tab records a run of this owner (a treadmill
+   * one is refused at start()).
+   */
   prepare(config: RunConfig, ownerId: string | null): Promise<void>;
   cancelPreparation(): void;
   /**
    * Persists the header and the start event. Call it from the click handler: it unlocks the audio synchronously.
    * On iOS, call getStepProvider()?.requestPermission() in the same handler first and pass the answer.
+   * Rejects with RunTrackerError("run_active_elsewhere") (and ends the preparation) while another tab or window of
+   * this browser records a run of this owner.
    */
   start(options?: { motionPermission?: MotionPermission }): Promise<void>;
   pause(): Promise<void>;
@@ -150,7 +168,10 @@ export interface RunTracker {
   nextPhase(): Promise<void>;
   /** Returns the session id; stops every sensor. Rejects with RunTrackerError("storage") if the end could not be written yet (retried). */
   finish(): Promise<string>;
-  /** Reopens an unfinished run: replays its records and writes a "restore" event (the interruption becomes a gap). */
+  /**
+   * Reopens an unfinished run: replays its records and writes a "restore" event (the interruption becomes a gap).
+   * Call it from the click handler: it unlocks the audio synchronously, like start().
+   */
   restore(sessionId: string, options?: { motionPermission?: MotionPermission }): Promise<void>;
   /** Ends an unfinished run at its last record, with data.recovered. A run with nothing recorded is deleted. */
   finishRecovered(sessionId: string): Promise<void>;
@@ -215,6 +236,8 @@ export interface RunTrackerDeps {
   onFinished?(sessionId: string, ownerId: string | null): void;
   /** A local run was created, finished, restored or deleted. */
   onRunsChanged?(): void;
+  /** Account the page resolves now (undefined while unknown): the owner of a run started now. See start(). */
+  currentOwner?(): string | null | undefined;
   engineConfig?: EngineConfig;
 }
 
@@ -236,7 +259,7 @@ export const IDLE_SNAPSHOT: RunTrackerSnapshot = Object.freeze({
   config: null,
   summary: null,
   signal: IDLE_SIGNAL,
-  acquisition: { stableFixes: 0, ready: false },
+  acquisition: { stableFixes: 0, ready: false, endsAt: null },
   lastPosition: null,
   trackVersion: 0,
   steps: { state: "off", source: "none" },
@@ -250,6 +273,10 @@ export const IDLE_SNAPSHOT: RunTrackerSnapshot = Object.freeze({
 
 /** Delays between retries of a failed write; the last one repeats. */
 const WRITE_RETRY_MS = [1_000, 2_000, 5_000, 10_000, 30_000] as const;
+/** The GPS acquisition stops by itself after this time without a start. */
+export const ACQUISITION_MAX_MS = 10 * 60_000;
+/** It also stops when the page stays hidden this long during the acquisition (the runner left the app). */
+export const ACQUISITION_HIDDEN_MAX_MS = 2 * 60_000;
 /** Motion data older than this: the sensor is silent (page hidden), steps are not sampled. */
 const STEP_SILENCE_MS = 2_000;
 /** Settings that may change during a run (the others change the numbers of the replay). */
@@ -337,6 +364,11 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
   let previewSeq = 0;
   let acquisition = { stableFixes: 0, ready: false };
   let preStartSteps: StepsState = "off";
+  // Bounds of the acquisition (see the file header)
+  let acquisitionEndsAt: number | null = null;
+  let acquisitionTimer: unknown = null;
+  let hiddenSince: number | null = null;
+  let hiddenTimer: unknown = null;
 
   let gpsError: "denied" | "unavailable" | "unsupported" | null = null;
   let storageState: RunTrackerSnapshot["storage"]["state"] = "ok";
@@ -417,11 +449,12 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     const next: RunTrackerSnapshot = {
       phase,
       sessionId: run?.id ?? null,
-      ownerId: run?.ownerId ?? prepared?.ownerId ?? null,
+      // A guest run (ownerId null) never shows the owner of the preparation
+      ownerId: run ? run.ownerId : (prepared?.ownerId ?? null),
       config,
       summary,
       signal: currentSignal(now),
-      acquisition,
+      acquisition: { ...acquisition, endsAt: phase === "acquiring" && !run ? acquisitionEndsAt : null },
       lastPosition: engine && config?.mode !== "treadmill" ? lastPositionOf(engine.lastFix()) : null,
       trackVersion: run ? run.engine.track().length : 0,
       steps,
@@ -465,11 +498,14 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     if (!stopTick) stopTick = every(UI_REFRESH_MS, () => refresh({ announce: true }));
   };
 
+  /** A write failed and its retry is scheduled: only the retry schedule and explicit flushes write meanwhile. */
+  const writesBackingOff = () => writeFailures > 0 || retryTimer !== null;
+
   const startRunTimers = () => {
     startTick();
     if (!stopFlushTimer) {
       stopFlushTimer = every(RECORD_FLUSH_MS, () => {
-        if (run && (run.pending.length > 0 || run.headerDirty)) void flush();
+        if (run && (run.pending.length > 0 || run.headerDirty) && !writesBackingOff()) void flush();
       });
     }
     if (!stopStepTimer) {
@@ -655,7 +691,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       const record = push(target, { kind: "fix", ...fix }) as RunFixRecord;
       if (preview && target.engine.lastFix()) preview = null;
       if (target.config.settings.autoPause && autoPauseAvailable(target.config.mode)) handleAutoPause(target, record);
-      if (target.pending.length >= RECORD_FLUSH_MAX) void flush();
+      // While the storage fails, every attempt rewrites the whole buffer: leave it to the retry schedule
+      if (target.pending.length >= RECORD_FLUSH_MAX && !writesBackingOff()) void flush();
       return;
     }
     if (phase === "acquiring" && preview) {
@@ -906,6 +943,10 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
 
   function onLifecycle(event: LifecycleEvent) {
     const target = run;
+    if (!target && phase === "acquiring") {
+      onAcquisitionLifecycle(event);
+      return;
+    }
     if (!target || target.finishRequested || !isOpen(phase)) {
       if (event !== "visible" && target && target.pending.length > 0) void flush();
       return;
@@ -927,6 +968,60 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       pushEvent(target, "hidden", now);
     }
     void flush();
+  }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Acquisition bounds
+  // -------------------------------------------------------------------------------------------------------------
+
+  const clearHiddenTimer = () => {
+    if (hiddenTimer !== null) clock.clearTimeout(hiddenTimer);
+    hiddenTimer = null;
+    hiddenSince = null;
+  };
+
+  const clearAcquisitionTimers = () => {
+    if (acquisitionTimer !== null) clock.clearTimeout(acquisitionTimer);
+    acquisitionTimer = null;
+    acquisitionEndsAt = null;
+    clearHiddenTimer();
+  };
+
+  /** Ends a GPS acquisition that nobody started (timer or page hidden too long). */
+  const expireAcquisition = () => {
+    if (phase !== "acquiring" || run || operation) return;
+    resetPreparation();
+  };
+
+  /** (Re)arms the limit of the acquisition: a new prepare() is a new request of the runner. */
+  const armAcquisitionTimer = () => {
+    clearAcquisitionTimers();
+    acquisitionEndsAt = clock.now() + ACQUISITION_MAX_MS;
+    acquisitionTimer = clock.setTimeout(() => {
+      acquisitionTimer = null;
+      expireAcquisition();
+    }, ACQUISITION_MAX_MS);
+  };
+
+  function onAcquisitionLifecycle(event: LifecycleEvent) {
+    const now = clock.now();
+    if (event === "visible") {
+      // Timers may not run in a hidden page: check the limits when it comes back
+      const hiddenTooLong = hiddenSince !== null && now - hiddenSince >= ACQUISITION_HIDDEN_MAX_MS;
+      const expired = acquisitionEndsAt !== null && now >= acquisitionEndsAt;
+      if (hiddenTooLong || expired) {
+        expireAcquisition();
+        return;
+      }
+      clearHiddenTimer();
+      return;
+    }
+    if (hiddenSince !== null) return;
+    hiddenSince = now;
+    hiddenTimer = clock.setTimeout(() => {
+      hiddenTimer = null;
+      expireAcquisition();
+    }, ACQUISITION_HIDDEN_MAX_MS);
   }
 
   // -------------------------------------------------------------------------------------------------------------
@@ -992,6 +1087,55 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     storageState = code === "quota" ? "quota" : "error";
   };
 
+  /** Back to idle from a preparation (GPS off, nothing stored). */
+  function resetPreparation() {
+    stopLocation();
+    stopAllTimers();
+    clearAcquisitionTimers();
+    prepared = null;
+    preview = null;
+    run = null;
+    lastSummary = null;
+    gpsError = null;
+    acquisition = { stableFixes: 0, ready: false };
+    preStartSteps = "off";
+    phase = "idle";
+    refresh();
+  }
+
+  /**
+   * True when another tab or window of this browser holds the lock of an unfinished run of `ownerId` or of a guest
+   * run: it is recording there, and a second recording must not start here. `exceptId`: a run this page holds.
+   */
+  const recordingElsewhere = async (ownerId: string | null, exceptId: string | null = null): Promise<boolean> => {
+    const held = new Set(await deps.locks.held().catch(() => new Set<string>()));
+    const live = run && isBusyPhase(phase) ? run.id : null;
+    for (const id of [live, exceptId]) if (id) held.delete(id);
+    if (held.size === 0) return false;
+    try {
+      const [own, guest] = await Promise.all([
+        repository.findUnfinished(ownerId),
+        ownerId === null ? Promise.resolve([] as RunSessionHeader[]) : repository.findUnfinished(null),
+      ]);
+      return partitionUnfinished([...own, ...guest], held, null).heldElsewhere.length > 0;
+    } catch {
+      // The local runs cannot be read: a run lock held by another tab is enough to refuse
+      return true;
+    }
+  };
+
+  /**
+   * Owner and config of a run started now. The account may have changed since prepare() (sign-out or sign-in in this
+   * page while the GPS was acquiring): the run belongs to the current one, and a weight read for another account is
+   * never recorded in it (no weight: calories unavailable, never someone else's).
+   */
+  const ownerForStart = (setup: { config: RunConfig; ownerId: string | null }) => {
+    const current = deps.currentOwner?.();
+    if (current === undefined || current === setup.ownerId) return setup;
+    const config = setup.config.weightKg === null ? setup.config : { ...setup.config, weightKg: null, weightSource: null };
+    return { config, ownerId: current };
+  };
+
   // -------------------------------------------------------------------------------------------------------------
   // API
   // -------------------------------------------------------------------------------------------------------------
@@ -1010,6 +1154,16 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       if (isBusyPhase(phase)) throw new RunTrackerError("run_active");
       if (operation) throw new RunTrackerError("busy");
       validateConfig(config);
+      // Before the GPS starts. A treadmill preparation starts no sensor and is followed at once by start() in the same
+      // click (which checks too): no wait here, so that start() stays as close to the user gesture as before
+      if (config.mode !== "treadmill" && (await recordingElsewhere(ownerId))) {
+        // The other tab or window records: a preparation of this page ends too (no second GPS watch)
+        if ((phase === "acquiring" || phase === "preparing") && !operation) resetPreparation();
+        throw new RunTrackerError("run_active_elsewhere");
+      }
+      // The state may have changed during the check
+      if (isBusyPhase(phase)) throw new RunTrackerError("run_active");
+      if (operation) throw new RunTrackerError("busy");
       const next = cloneConfig(config);
       prepared = { config: next, ownerId };
       run = null;
@@ -1018,6 +1172,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       preStartSteps = preStartStepsState(next);
       if (next.mode === "treadmill") {
         stopLocation();
+        clearAcquisitionTimers();
         preview = null;
         gpsError = null;
         acquisition = { stableFixes: 0, ready: false };
@@ -1030,6 +1185,9 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
         }
         phase = "acquiring";
         startLocation(next);
+        // Bounded: see ACQUISITION_MAX_MS / ACQUISITION_HIDDEN_MAX_MS
+        armAcquisitionTimer();
+        if (!stopLifecycle) stopLifecycle = deps.lifecycle.subscribe(onLifecycle);
       }
       startTick();
       refresh();
@@ -1046,17 +1204,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
 
     cancelPreparation() {
       if (isBusyPhase(phase) || operation) return;
-      stopLocation();
-      stopAllTimers();
-      prepared = null;
-      preview = null;
-      run = null;
-      lastSummary = null;
-      gpsError = null;
-      acquisition = { stableFixes: 0, ready: false };
-      preStartSteps = "off";
-      phase = "idle";
-      refresh();
+      resetPreparation();
     },
 
     start(options = {}) {
@@ -1067,13 +1215,19 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       return guardOperation(async () => {
         const setup = prepared;
         if (!setup) throw new RunTrackerError("not_prepared");
+        const { config, ownerId } = ownerForStart(setup);
+        if (await recordingElsewhere(ownerId)) {
+          resetPreparation();
+          deps.onRunsChanged?.();
+          throw new RunTrackerError("run_active_elsewhere");
+        }
+        if (prepared !== setup) throw new RunTrackerError("not_prepared");
         const id = deps.newId();
         const lock = await deps.locks.acquire(id);
         const now = clock.now();
-        const config = setup.config;
         const header: RunSessionHeader = {
           id,
-          ownerId: setup.ownerId,
+          ownerId,
           status: "recording",
           config,
           createdAt: now,
@@ -1093,6 +1247,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
         const target = newActiveRun(header, createRunEngine(config, { engineConfig }), false, 0);
         target.lock = lock;
         run = target;
+        clearAcquisitionTimers();
         storageState = "ok";
         writeFailures = 0;
         pushEvent(target, "start", now);
@@ -1178,6 +1333,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     restore(sessionId, options = {}) {
       if (run && run.id === sessionId && isBusyPhase(phase)) return Promise.resolve();
       if (isBusyPhase(phase)) return Promise.reject(new RunTrackerError("run_active"));
+      // Synchronously, inside the user gesture ("Reprendre"), exactly like start(): iOS only allows sound after one
+      announcer.unlock();
       return guardOperation(async () => {
         const lock = await deps.locks.acquire(sessionId);
         if (!lock) throw new RunTrackerError("run_active_elsewhere");
@@ -1186,6 +1343,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
           const header = await repository.getSession(sessionId);
           if (!header) throw new RunTrackerError("not_found");
           if (header.status === "finished") throw new RunTrackerError("already_finished");
+          // Another run of this owner records in another tab: one recording per browser
+          if (await recordingElsewhere(header.ownerId, sessionId)) throw new RunTrackerError("run_active_elsewhere");
           const records = orderRecords(await repository.getRecords(sessionId));
           const engine = createRunEngine(header.config, { engineConfig, manualDistanceM: header.manualDistanceM });
           const maxSeq = records.reduce((max, record) => Math.max(max, record.seq), -1);
@@ -1207,6 +1366,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
           const now = clock.now();
           const lastSeenAt = engine.lastRecordAt() ?? header.lastRecordAt;
           stopLocation();
+          clearAcquisitionTimers();
           target.lock = lock;
           adopted = true;
           run = target;
@@ -1364,6 +1524,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
 
     dispose() {
       stopAllTimers();
+      clearAcquisitionTimers();
       stopWakeLockListener();
       if (retryTimer !== null) clock.clearTimeout(retryTimer);
       retryTimer = null;
@@ -1423,6 +1584,15 @@ export function newRunId(): string {
 
 const GLOBAL_KEY = "__sahafitRunTracker";
 
+/** Account the page resolves (RunBackgroundServices, useRunningOwner); kept next to the tracker (see getRunTracker). */
+const OWNER_KEY = "__sahafitRunOwner";
+const ownerHolder = () => globalThis as typeof globalThis & { [OWNER_KEY]?: string | null };
+
+/** Called by RunBackgroundServices whenever the resolved owner changes (undefined: unknown): start() uses it. */
+export function setRunTrackerOwner(ownerId: string | null | undefined): void {
+  ownerHolder()[OWNER_KEY] = ownerId;
+}
+
 /** The page's tracker. Kept on globalThis so that a hot reload in development never creates a second GPS watch. */
 export function getRunTracker(): RunTracker {
   const holder = globalThis as typeof globalThis & { [GLOBAL_KEY]?: RunTrackerInstance };
@@ -1441,7 +1611,12 @@ export function getRunTracker(): RunTracker {
       onFinished: (sessionId, ownerId) => {
         if (ownerId) void queueRunUpload(sessionId).finally(() => requestRunSync());
       },
-      onRunsChanged: notifyRunDataChanged,
+      onRunsChanged: () => {
+        notifyRunDataChanged();
+        // The other tabs update their "run recording elsewhere" state
+        broadcastRunsChanged();
+      },
+      currentOwner: () => ownerHolder()[OWNER_KEY],
     });
     holder[GLOBAL_KEY] = tracker;
   }

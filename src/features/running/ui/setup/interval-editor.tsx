@@ -34,7 +34,8 @@ function KindSwitch({ value, onChange, label }: { value: IntervalTargetKind; onC
         <button
           aria-checked={value === kind}
           className={cn(
-            "min-h-10 rounded-full px-4 text-sm font-semibold transition-colors",
+            // 48 px touch target, like every control of the running screens
+            "min-h-12 rounded-full px-4 text-sm font-semibold transition-colors",
             value === kind ? "bg-amber-500 text-amber-950 shadow" : "text-slate-600 dark:text-slate-300",
           )}
           key={kind}

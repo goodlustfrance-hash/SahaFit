@@ -34,10 +34,11 @@ export function WorkoutSessionTimer() {
     return null;
   }
 
-  // Elsewhere in the app: a discreet bar to come back to the session or leave it, never covering the content
+  // Elsewhere in the app: a discreet bar to come back to the session or leave it, never covering the content.
+  // It sits right above the bottom navigation, which grows by the home indicator inset (iPhone, installed app).
   if (!isWorkoutPage(pathname)) {
     return (
-      <div className="fixed bottom-16 left-1/2 z-40 w-full max-w-3xl -translate-x-1/2 border-t border-amber-500/40 bg-amber-500 px-3 py-2 text-amber-950">
+      <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-1/2 z-40 w-full max-w-3xl -translate-x-1/2 border-t border-amber-500/40 bg-amber-500 px-3 py-2 text-amber-950">
         <div className="flex items-center gap-3">
           <span className="font-mono text-sm font-bold tabular-nums">
             <Timer initialSeconds={0} isRunning={isTimerRunning} key={resetCount} />

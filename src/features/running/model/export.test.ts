@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { CSV_LAP_COLUMNS, CSV_SUMMARY_FIELDS, csvField, escapeXml, toCsv, toGpx } from "./export";
+import { replay } from "./track-engine";
+import { createRunLog, T0 as TRACK_T0, testRunConfig } from "./test-utils/synthetic-track";
+import { CSV_LAP_COLUMNS, CSV_SUMMARY_FIELDS, csvField, escapeXml, isLapDistanceKnown, knownMovingMs, toCsv, toGpx } from "./export";
 
 import type { FixStatus, Lap, RawFix, RunSummary } from "./types";
 import type { CsvLabels } from "./export";
@@ -212,6 +214,54 @@ describe("toCsv", () => {
 
   it("uses a dot decimal whatever the locale of the labels", () => {
     expect(csv).not.toMatch(/\d,\d{1,3}\r\n/);
+  });
+});
+
+describe("toCsv: values nobody measured", () => {
+  const keyLabels = <T extends string>(keys: readonly T[]) =>
+    Object.fromEntries(keys.map((key) => [key, key as string])) as Record<T, string>;
+  const labels: CsvLabels = { field: "f", value: "v", summary: keyLabels(CSV_SUMMARY_FIELDS), laps: keyLabels(CSV_LAP_COLUMNS) };
+  const rowsOf = (csv: string) => csv.slice(1).split("\r\n");
+
+  it("leaves the moving time empty for a GPS run without any usable position", () => {
+    const log = createRunLog(0);
+    log.event("start", TRACK_T0);
+    log.event("finish", TRACK_T0 + 20 * 60_000);
+    const { summary } = replay(log.records, testRunConfig({ mode: "free" }));
+    expect(summary.movingMs).toBe(0);
+    expect(knownMovingMs(summary)).toBeNull();
+    const rows = rowsOf(toCsv(summary, summary.laps, { title: null, mode: "free", labels }));
+    expect(rows).toContain("movingS,");
+    expect(rows).toContain("activeS,1200");
+  });
+
+  it("leaves the distance and pace of treadmill laps empty, except the single lap of the whole run", () => {
+    const log = createRunLog(0);
+    log.event("start", TRACK_T0);
+    log.event("lap", TRACK_T0 + 10 * 60_000);
+    log.event("finish", TRACK_T0 + 25 * 60_000);
+    const config = testRunConfig({ mode: "treadmill" });
+    const { summary } = replay(log.records, config, { manualDistanceM: 5_000 });
+    expect(summary.laps.map((lap) => lap.distanceM)).toEqual([0, 0]);
+    const rows = rowsOf(toCsv(summary, summary.laps, { title: null, mode: "treadmill", labels }));
+    const lapRows = rows.slice(rows.indexOf("") + 2, -1);
+    expect(lapRows).toEqual(["1,manual,0,600,,,true", "2,final,600,900,,,false"]);
+
+    const whole = createRunLog(0);
+    whole.event("start", TRACK_T0);
+    whole.event("finish", TRACK_T0 + 25 * 60_000);
+    const single = replay(whole.records, config, { manualDistanceM: 5_000 }).summary;
+    const singleRows = rowsOf(toCsv(single, single.laps, { title: null, mode: "treadmill", labels }));
+    expect(singleRows[singleRows.length - 2]).toBe("1,final,0,1500,5000,300,false");
+    // Without a typed distance, not even the whole run has one
+    const none = replay(whole.records, config).summary;
+    expect(isLapDistanceKnown(none.laps[0], none.laps, { mode: "treadmill", distanceSource: none.distanceSource })).toBe(false);
+  });
+
+  it("keeps the lap distances of a GPS run", () => {
+    const lap: Lap = { index: 0, kind: "auto", startActiveMs: 0, endActiveMs: 300_000, durationMs: 300_000, distanceM: 1000, paceSecPerKm: 300, complete: true };
+    expect(isLapDistanceKnown(lap, [lap, lap], { mode: "free", distanceSource: "gps" })).toBe(true);
+    expect(isLapDistanceKnown(lap, [lap], { mode: "free", distanceSource: "none" })).toBe(false);
   });
 });
 

@@ -14,6 +14,9 @@ export function RunQuality({ quality, algorithmVersion }: { quality: QualityRepo
   const t = useI18n();
   const locale = useCurrentLocale();
   const noGps = quality.flags.includes("no_gps");
+  // "Part of the run was not observed" only when active time really was (a reopening during a pause misses nothing:
+  // it is listed in the interruptions and flagged "recovered")
+  const flags = quality.flags.filter((flag) => flag !== "partial" || quality.unobservedMs > 0);
   const count = (status: FixStatus) => {
     const value = quality.rejected[status];
     return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
@@ -109,14 +112,14 @@ export function RunQuality({ quality, algorithmVersion }: { quality: QualityRepo
 
       <div className="mt-4">
         <h3 className="mb-1 text-sm font-semibold text-slate-700 dark:text-slate-200">{t("running_history.quality.flags_title")}</h3>
-        {quality.flags.length === 0 ? (
+        {flags.length === 0 ? (
           <p className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
             <BadgeCheck aria-hidden className="h-4 w-4 flex-none text-emerald-500" />
             {t("running_history.quality.all_good")}
           </p>
         ) : (
           <ul className="space-y-1.5">
-            {quality.flags.map((flag) => {
+            {flags.map((flag) => {
               const warning = flag === "low_accuracy" || flag === "few_points" || flag === "background_interrupted" || flag === "partial";
               const Icon = warning ? ShieldAlert : Info;
               return (

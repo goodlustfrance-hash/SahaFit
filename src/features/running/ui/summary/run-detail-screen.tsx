@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CircleCheck, CloudOff, Map as MapIcon, RotateCw, SearchX, TriangleAlert } from "lucide-react";
+import { ArrowLeft, CircleCheck, CloudOff, CloudUpload, LoaderCircle, Map as MapIcon, RotateCw, SearchX, TriangleAlert } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
+import { detailSyncHint } from "./sync-hint";
 import { SyncBadge } from "./sync-badge";
 import { RunQuality } from "./run-quality";
 import { RunMetrics } from "./run-metrics";
@@ -19,7 +20,7 @@ import { lapMarkerPositions } from "./lap-markers";
 import { sectionClass } from "../styles";
 import { runningHistoryHref, runningHref } from "../running-paths";
 import { RunMap } from "../run-map";
-import { RunHistoryError, useRunDetail, useRunMutations } from "../../service/run-history-service";
+import { RunHistoryError, useRunDetail, useRunMutations, useRunOwner } from "../../service/run-history-service";
 
 import type { ReactNode } from "react";
 import type { RunDetail } from "../../service/run-history-service";
@@ -50,12 +51,49 @@ function StateCard({ icon, title, text, action }: { icon: ReactNode; title: stri
   );
 }
 
+/** A guest run seen while signed in: it can be saved in the account (signing in again would do nothing). */
+function AttachToAccount({ onAttach }: { onAttach(): Promise<number> }) {
+  const t = useI18n();
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const attach = async () => {
+    setState("busy");
+    try {
+      await onAttach();
+      setState("idle");
+    } catch {
+      setState("error");
+    }
+  };
+  return (
+    <div className="mt-2">
+      <p className="text-xs text-white">{t("running_history.sync.attach_hint")}</p>
+      <button
+        className="mt-2 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 font-bold text-amber-800 shadow-md shadow-amber-900/20 transition hover:bg-amber-50 disabled:opacity-60"
+        disabled={state === "busy"}
+        onClick={attach}
+        type="button"
+      >
+        {state === "busy" ? <LoaderCircle aria-hidden className="h-5 w-5 animate-spin" /> : <CloudUpload aria-hidden className="h-5 w-5" />}
+        {t("running_history.sync.attach_button")}
+      </button>
+      {state === "error" ? (
+        <p className="mt-2 text-xs font-semibold text-white" role="alert">
+          {t("running_history.sync.attach_error")}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function DetailContent({ detail, isNew }: { detail: RunDetail; isNew: boolean }) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const router = useRouter();
   const mutations = useRunMutations();
+  // Who looks at the run: a guest run seen while signed in can be saved in the account
+  const { ownerId: viewerId } = useRunOwner();
   const { summary, track } = detail;
+  const syncHint = detailSyncHint(detail, viewerId);
 
   const displayTitle = detail.title ?? t("running_history.default_title", { date: formatLongDate(summary.startedAt ?? detail.startedAt, locale) });
   const finished = detail.status === "finished" && summary.status === "finished";
@@ -123,11 +161,10 @@ function DetailContent({ detail, isNew }: { detail: RunDetail; isNew: boolean })
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <SyncBadge className="border-white/60 bg-white text-slate-900 dark:border-white/60 dark:bg-white dark:text-slate-900" state={detail.syncState} />
         </div>
-        {detail.syncState === "local" && detail.ownerId === null ? (
-          <p className="mt-2 text-xs text-white">{t("running_history.sync.local_hint")}</p>
-        ) : null}
-        {detail.syncState === "pending" ? <p className="mt-2 text-xs text-white">{t("running_history.sync.pending_hint")}</p> : null}
-        {detail.syncState === "error" ? <p className="mt-2 text-xs text-white">{t("running_history.sync.error_hint")}</p> : null}
+        {syncHint === "attach" ? <AttachToAccount onAttach={() => mutations.attachGuestRun(detail.id)} /> : null}
+        {syncHint === "sign_in" ? <p className="mt-2 text-xs text-white">{t("running_history.sync.local_hint")}</p> : null}
+        {syncHint === "pending" ? <p className="mt-2 text-xs text-white">{t("running_history.sync.pending_hint")}</p> : null}
+        {syncHint === "error" ? <p className="mt-2 text-xs text-white">{t("running_history.sync.error_hint")}</p> : null}
       </header>
 
       {!finished ? (
@@ -149,7 +186,9 @@ function DetailContent({ detail, isNew }: { detail: RunDetail; isNew: boolean })
 
       <RunMetrics mode={detail.mode} summary={summary} />
 
-      {detail.mode === "treadmill" && detail.editable ? <RunManualDistance currentM={detail.manualDistanceM} onSave={saveDistance} /> : null}
+      {detail.mode === "treadmill" && detail.editable ? (
+        <RunManualDistance activeMs={summary.activeMs} currentM={detail.manualDistanceM} onSave={saveDistance} />
+      ) : null}
 
       {detail.mode !== "treadmill" ? (
         <section aria-labelledby="run-map-title" className={sectionClass}>
@@ -168,7 +207,7 @@ function DetailContent({ detail, isNew }: { detail: RunDetail; isNew: boolean })
         </section>
       ) : null}
 
-      <RunLaps laps={summary.laps} />
+      <RunLaps distanceSource={summary.distanceSource} laps={summary.laps} mode={detail.mode} />
       {detail.mode !== "treadmill" || summary.gaps.length > 0 ? <RunInterruptions gaps={summary.gaps} unobservedMs={summary.unobservedMs} /> : null}
       <RunQuality algorithmVersion={summary.algorithmVersion} quality={summary.quality} />
 
@@ -216,7 +255,9 @@ export function RunDetailScreen({ id, isNew }: { id: string; isNew: boolean }) {
         ? t("running_history.detail.offline_text")
         : code === "unauthorized"
           ? t("running_history.detail.unauthorized_text")
-          : t("running_history.detail.error_text");
+          : code === "account_mismatch"
+            ? t("running_history.detail.account_mismatch_text")
+            : t("running_history.detail.error_text");
     body = (
       <StateCard
         action={

@@ -8,7 +8,7 @@ import { POST } from "./route";
 import { makeFixTuple, makePayload, testUuid } from "@/features/running/sync/test-fixtures";
 import { createFakeRunDb } from "@/features/running/server/test-run-db";
 
-const mocks = vi.hoisted(() => ({ db: null as unknown, userId: null as string | null }));
+const mocks = vi.hoisted(() => ({ db: null as unknown, userId: null as string | null, profile: null as unknown, profileReads: 0 }));
 
 vi.mock("@/shared/lib/prisma", () => ({
   get prisma() {
@@ -21,10 +21,20 @@ vi.mock("@/shared/api/mobile-auth", () => ({
 
 let fake: ReturnType<typeof createFakeRunDb>;
 
+/** The fitness profile of the signed-in user (onboardingPreferences), read for the health-data consent. */
+const userTable = {
+  findUnique: async () => {
+    mocks.profileReads++;
+    return { onboardingPreferences: mocks.profile };
+  },
+};
+
 beforeEach(() => {
   fake = createFakeRunDb();
-  mocks.db = fake.db;
+  mocks.db = { ...fake.db, user: userTable };
   mocks.userId = "user-a";
+  mocks.profile = { healthDataConsent: true, weightKg: 70 };
+  mocks.profileReads = 0;
 });
 
 const post = (body: BodyInit, headers: Record<string, string> = { "content-type": "application/json" }) =>
@@ -123,8 +133,34 @@ describe("POST /api/running/sync", () => {
     expect(fake.state.sessions[0]).toMatchObject({ userId: "user-b", title: "B", deletedAt: null });
   });
 
+  it("stores the runs without any copy of the weight while the health-data consent is withdrawn", async () => {
+    mocks.profile = { healthDataConsent: false, weightKg: null };
+    const response = await post(JSON.stringify({ sessions: [makePayload()], deletions: [] }));
+    expect(response.status).toBe(200);
+    const row = fake.state.sessions.find((candidate) => candidate.id === testUuid(1));
+    expect(row).toMatchObject({ weightKg: null, activeKcal: 350.25, calorieStatus: "estimated" });
+    expect(row?.config).toMatchObject({ weightKg: null, weightSource: null });
+    expect(row?.summary).toMatchObject({ calories: { weightKg: null, activeKcal: 350.25, status: "estimated" } });
+
+    // Without a profile at all there is no consent either
+    mocks.profile = null;
+    await post(JSON.stringify({ sessions: [makePayload({ id: testUuid(2) })], deletions: [] }));
+    expect(fake.state.sessions.find((candidate) => candidate.id === testUuid(2))).toMatchObject({ weightKg: null });
+  });
+
+  it("keeps the weight with the consent, and reads the profile only when runs are uploaded", async () => {
+    await post(JSON.stringify({ sessions: [makePayload()], deletions: [] }));
+    const row = fake.state.sessions.find((candidate) => candidate.id === testUuid(1));
+    expect(row).toMatchObject({ weightKg: 70 });
+    expect(row?.config).toMatchObject({ weightKg: 70, weightSource: "profile" });
+    expect(mocks.profileReads).toBe(1);
+    await post(JSON.stringify({ sessions: [], deletions: [{ id: testUuid(1), revision: 2 }] }));
+    expect(mocks.profileReads).toBe(1);
+  });
+
   it("answers 500 without details when the database fails", async () => {
     mocks.db = {
+      user: userTable,
       runSession: {
         findUnique: async () => {
           throw new Error("connection to 48.8566 lost");

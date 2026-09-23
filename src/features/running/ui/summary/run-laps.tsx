@@ -4,19 +4,31 @@ import { Flag } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { formatDistance, formatDuration, formatPace, NO_VALUE } from "../../model/format";
+import { isLapDistanceKnown } from "../../model/export";
 
-import type { Lap } from "../../model/types";
+import type { Lap, RunMode, RunSummary } from "../../model/types";
 
 import { cn } from "@/shared/lib/utils";
 
-/** Laps table: exact lap distance, time and pace; incomplete laps are marked and explained. */
-export function RunLaps({ laps }: { laps: readonly Lap[] }) {
+interface RunLapsProps {
+  laps: readonly Lap[];
+  mode: RunMode;
+  distanceSource: RunSummary["distanceSource"];
+}
+
+/**
+ * Laps table: exact lap distance, time and pace; incomplete laps are marked and explained. A lap distance nobody
+ * measured (treadmill laps, a run without distance) is "—", never "0 m".
+ */
+export function RunLaps({ laps, mode, distanceSource }: RunLapsProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
+  const known = laps.map((lap) => isLapDistanceKnown(lap, laps, { mode, distanceSource }));
   const hasIncomplete = laps.some((lap) => !lap.complete);
+  const treadmillUnknown = mode === "treadmill" && known.some((value) => !value);
   // The fastest complete lap is highlighted; an incomplete one is never presented as a best
-  const fastest = laps.reduce<number | null>((best, lap) => {
-    if (!lap.complete || lap.paceSecPerKm === null || !(lap.paceSecPerKm > 0)) return best;
+  const fastest = laps.reduce<number | null>((best, lap, position) => {
+    if (!known[position] || !lap.complete || lap.paceSecPerKm === null || !(lap.paceSecPerKm > 0)) return best;
     return best === null || lap.paceSecPerKm < best ? lap.paceSecPerKm : best;
   }, null);
 
@@ -49,8 +61,8 @@ export function RunLaps({ laps }: { laps: readonly Lap[] }) {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60">
               {laps.map((lap, position) => {
-                const isFastest = fastest !== null && lap.complete && lap.paceSecPerKm === fastest && laps.length > 1;
-                const pace = formatPace(lap.paceSecPerKm);
+                const isFastest = fastest !== null && known[position] && lap.complete && lap.paceSecPerKm === fastest && laps.length > 1;
+                const pace = known[position] ? formatPace(lap.paceSecPerKm) : NO_VALUE;
                 return (
                   <tr className={cn(isFastest && "bg-amber-500/10")} key={`${lap.index}-${position}`}>
                     <td className="px-1 py-2 align-top">
@@ -65,7 +77,7 @@ export function RunLaps({ laps }: { laps: readonly Lap[] }) {
                       ) : null}
                     </td>
                     <td className="px-1 py-2 text-end align-top tabular-nums text-slate-800 dark:text-slate-100">
-                      <span dir="ltr">{formatDistance(lap.distanceM, locale)}</span>
+                      <span dir="ltr">{known[position] ? formatDistance(lap.distanceM, locale) : NO_VALUE}</span>
                     </td>
                     <td className="px-1 py-2 text-end align-top tabular-nums text-slate-800 dark:text-slate-100">
                       <span dir="ltr">{formatDuration(lap.durationMs)}</span>
@@ -84,6 +96,7 @@ export function RunLaps({ laps }: { laps: readonly Lap[] }) {
         </div>
       )}
       {hasIncomplete ? <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{t("running_history.laps.incomplete_hint")}</p> : null}
+      {treadmillUnknown ? <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("running_history.laps.treadmill_hint")}</p> : null}
     </section>
   );
 }

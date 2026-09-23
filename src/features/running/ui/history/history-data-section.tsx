@@ -5,6 +5,7 @@ import { Braces, Link2, LoaderCircle, Trash2 } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { ConfirmDialog } from "../summary/confirm-dialog";
+import { deleteAllFeedback } from "./delete-all-feedback";
 import { secondaryButtonClass, sectionClass } from "../styles";
 
 import { cn } from "@/shared/lib/utils";
@@ -68,11 +69,17 @@ export function AttachGuestRunsCard({ count, onAttach }: { count: number; onAtta
 }
 
 interface HistoryDataSectionProps {
-  /** Downloads the JSON export; `deviceOnly`: signed in but the account part could not be included. */
-  onExportAll(): Promise<{ name: string; deviceOnly: boolean }>;
-  /** `serverFailed`: the copies of the account could not be deleted now; `skipped`: runs being recorded, kept. */
-  onDeleteAll(): Promise<{ serverFailed: boolean; skipped: number }>;
-  /** Signed out: the runs are on this device only (changes the delete warning). */
+  /**
+   * Downloads the JSON export; `deviceOnly`: signed in but the account part could not be included; `accountMismatch`:
+   * because the browser session is another account.
+   */
+  onExportAll(): Promise<{ name: string; deviceOnly: boolean; accountMismatch?: boolean }>;
+  /**
+   * `serverFailed`: the copies of the account could not be deleted now; `accountMismatch`: the browser session is another
+   * account, nothing was deleted; `skipped`: runs being recorded, kept.
+   */
+  onDeleteAll(): Promise<{ serverFailed: boolean; accountMismatch?: boolean; skipped: number }>;
+  /** Signed out: only the runs made without an account on this device are concerned (changes the texts). */
   localOnly: boolean;
   hasRuns: boolean;
 }
@@ -89,12 +96,10 @@ export function HistoryDataSection({ onExportAll, onDeleteAll, localOnly, hasRun
     setExporting(true);
     setFeedback(null);
     try {
-      const { name, deviceOnly } = await onExportAll();
-      setFeedback(
-        deviceOnly
-          ? { tone: "warn", text: t("running_history.data.export_device_only", { name }) }
-          : { tone: "ok", text: t("running_history.data.export_done", { name }) },
-      );
+      const { name, deviceOnly, accountMismatch } = await onExportAll();
+      if (accountMismatch) setFeedback({ tone: "warn", text: t("running_history.data.export_account_mismatch", { name }) });
+      else if (deviceOnly) setFeedback({ tone: "warn", text: t("running_history.data.export_device_only", { name }) });
+      else setFeedback({ tone: "ok", text: t("running_history.data.export_done", { name }) });
     } catch {
       setFeedback({ tone: "error", text: t("running_history.data.export_error") });
     } finally {
@@ -103,10 +108,10 @@ export function HistoryDataSection({ onExportAll, onDeleteAll, localOnly, hasRun
   };
 
   const deleteAll = async () => {
-    const { serverFailed, skipped } = await onDeleteAll();
-    const texts = [serverFailed ? t("running_history.data.delete_all_server_failed") : t("running_history.data.delete_all_done")];
+    const { tone, message, skipped } = deleteAllFeedback(await onDeleteAll(), localOnly);
+    const texts = [t(`running_history.data.${message}`)];
     if (skipped > 0) texts.push(t("running_history.data.delete_all_skipped", { count: skipped }));
-    setFeedback({ tone: serverFailed || skipped > 0 ? "warn" : "ok", text: texts.join(" ") });
+    setFeedback({ tone, text: texts.join(" ") });
   };
 
   return (

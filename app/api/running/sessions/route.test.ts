@@ -6,6 +6,7 @@ import { GET as getDetail } from "./[id]/route";
 import { GET as getExport } from "../export/route";
 
 import { makeFixTuple, makePayload, makeSummary, T0, testUuid } from "@/features/running/sync/test-fixtures";
+import { RUN_SYNC_OWNER_HEADER } from "@/features/running/sync/run-sync.schema";
 import { createFakeRunDb } from "@/features/running/server/test-run-db";
 import { applySyncRequest } from "@/features/running/server/run-sessions.server";
 
@@ -34,7 +35,7 @@ beforeEach(async () => {
   await applySyncRequest(fake.db, "user-b", { sessions: [run(4, 1)], deletions: [] }, new Date());
 });
 
-const request = (url: string, method = "GET") => new NextRequest(`http://localhost${url}`, { method });
+const request = (url: string, method = "GET", headers: Record<string, string> = {}) => new NextRequest(`http://localhost${url}`, { method, headers });
 
 describe("GET /api/running/sessions", () => {
   it("lists the runs of the signed-in user with filters", async () => {
@@ -95,5 +96,42 @@ describe("GET /api/running/export", () => {
   it("answers 401 without a session", async () => {
     mocks.userId = null;
     expect((await getExport(request("/api/running/export"))).status).toBe(401);
+  });
+});
+
+describe("X-Run-Owner on every running route (a tab still showing another account)", () => {
+  // The page shows user-b, the cookie is user-a's since an account switch in another tab
+  const stale = { [RUN_SYNC_OWNER_HEADER]: "user-b" };
+  const own = { [RUN_SYNC_OWNER_HEADER]: encodeURIComponent("user-a") };
+
+  it("answers 409 ACCOUNT_MISMATCH and never lists, shows, exports nor deletes the runs of the signed-in account", async () => {
+    const list = await GET(request("/api/running/sessions", "GET", stale));
+    expect(list.status).toBe(409);
+    expect(await list.json()).toEqual({ error: "ACCOUNT_MISMATCH" });
+
+    const detail = await getDetail(request(`/api/running/sessions/${testUuid(1)}`, "GET", stale), { params: Promise.resolve({ id: testUuid(1) }) });
+    expect(detail.status).toBe(409);
+    expect(JSON.stringify(await detail.json())).not.toContain(testUuid(1));
+
+    expect((await getExport(request("/api/running/export", "GET", stale))).status).toBe(409);
+
+    const deletion = await DELETE(request("/api/running/sessions", "DELETE", stale));
+    expect(deletion.status).toBe(409);
+    expect(fake.state.sessions.filter((row) => row.userId === "user-a" && row.deletedAt === null)).toHaveLength(3);
+    // A malformed header never matches
+    expect((await GET(request("/api/running/sessions", "GET", { [RUN_SYNC_OWNER_HEADER]: "%E0%A4%A" }))).status).toBe(409);
+  });
+
+  it("serves the request when the header names the signed-in account, or when there is none (mobile app)", async () => {
+    expect((await GET(request("/api/running/sessions", "GET", own))).status).toBe(200);
+    expect((await getDetail(request(`/api/running/sessions/${testUuid(1)}`, "GET", own), { params: Promise.resolve({ id: testUuid(1) }) })).status).toBe(200);
+    expect((await getExport(request("/api/running/export", "GET", own))).status).toBe(200);
+    expect(await (await DELETE(request("/api/running/sessions", "DELETE", own))).json()).toEqual({ deleted: 3 });
+  });
+
+  it("checks the session first: 401 without one, whatever the header", async () => {
+    mocks.userId = null;
+    expect((await GET(request("/api/running/sessions", "GET", stale))).status).toBe(401);
+    expect((await DELETE(request("/api/running/sessions", "DELETE", stale))).status).toBe(401);
   });
 });
