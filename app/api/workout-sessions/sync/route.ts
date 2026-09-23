@@ -1,41 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
-import { syncWorkoutSessionAction } from "@/features/workout-session/actions/sync-workout-sessions.action";
+import { syncWorkoutSessionForUser, WorkoutSessionError } from "@/features/workout-session/lib/workout-session.server";
+import { workoutSessionSyncSchema } from "@/features/workout-session/lib/workout-session-sync.schema";
 
 export async function POST(request: NextRequest) {
   try {
     const session = await getMobileCompatibleSession(request);
-    console.log("session:", session);
 
     if (!session?.user) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
 
-    if (!body.session) {
+    if (!body?.session) {
       return NextResponse.json({ error: "Session data is required" }, { status: 400 });
     }
 
-    // Use the existing server action
-    const result = await syncWorkoutSessionAction({ session: body.session });
-
-    if (result?.serverError) {
-      return NextResponse.json({ error: result.serverError }, { status: 500 });
+    const parsed = workoutSessionSyncSchema.safeParse(body.session);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "INVALID_INPUT", details: parsed.error.issues.map((issue) => issue.path.join(".")) },
+        { status: 400 },
+      );
     }
 
-    if (result?.data) {
-      return NextResponse.json({
-        success: true,
-        data: result.data,
-      });
-    }
-
-    console.error("Failed to sync session", JSON.stringify(result, null, 2));
-    return NextResponse.json({ error: "Failed to sync session" }, { status: 500 });
+    // The owner is always the authenticated user: a userId in the body is ignored
+    const data = await syncWorkoutSessionForUser(session.user.id, parsed.data);
+    return NextResponse.json({ success: true, data });
   } catch (error) {
-    console.error("Error in workout session sync:", error);
+    if (error instanceof WorkoutSessionError) {
+      if (error.code === "EXERCISES_NOT_FOUND") {
+        return NextResponse.json({ error: `Exercises not found: ${error.details.join(", ")}` }, { status: 400 });
+      }
+      return NextResponse.json({ error: "Session not found" }, { status: 404 });
+    }
+    console.error("Error in workout session sync:", error instanceof Error ? error.name : "unknown");
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

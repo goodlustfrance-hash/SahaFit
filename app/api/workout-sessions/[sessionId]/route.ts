@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
-import { deleteWorkoutSessionAction } from "@/features/workout-session/actions/delete-workout-session.action";
+import { deleteWorkoutSessionForUser } from "@/features/workout-session/lib/workout-session.server";
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ sessionId: string }> }) {
   try {
@@ -12,27 +12,15 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
 
-    // Use the existing server action for deletion
-    const result = await deleteWorkoutSessionAction({
-      id: sessionId,
-    });
-
-    if (result?.serverError) {
-      if (result.serverError === "NOT_AUTHENTICATED") {
-        return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-      }
-      if (result.serverError === "Unauthorized") {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
-      }
-      if (result.serverError === "Session not found") {
-        return NextResponse.json({ error: "Session not found" }, { status: 404 });
-      }
-      return NextResponse.json({ error: result.serverError }, { status: 500 });
+    // Only the owner can delete; someone else's session is answered as not found
+    const deleted = await deleteWorkoutSessionForUser(session.user.id, sessionId);
+    if (!deleted) {
+      return NextResponse.json({ error: "Session not found" }, { status: 404 });
     }
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Error deleting workout session:", error);
+    console.error("Error deleting workout session:", error instanceof Error ? error.name : "unknown");
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
