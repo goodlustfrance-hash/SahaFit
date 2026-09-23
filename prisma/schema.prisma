@@ -52,6 +52,9 @@ model User {
   programEnrollments UserProgramEnrollment[]
   ownedPrograms      Program[]
 
+  // GPS running sessions
+  runSessions RunSession[]
+
   @@map("user")
 }
 
@@ -740,4 +743,78 @@ enum ProgramVisibility {
   DRAFT
   PUBLISHED
   ARCHIVED
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Running (GPS). A session row is written from a validated client payload; the raw log (events, fixes, step
+// samples) is kept so that every number can be recomputed. A deleted run stays as a tombstone (deletedAt set,
+// personal fields emptied) so that an old copy uploaded later never brings it back.
+// ---------------------------------------------------------------------------------------------------------------
+
+model RunSession {
+  id               String    @id // client generated UUID (idempotency key)
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revision         Int
+  deletedAt        DateTime?
+  mode             String
+  status           String
+  title            String?
+  note             String?   @db.Text
+  feeling          Int?
+  startedAt        DateTime
+  endedAt          DateTime?
+  elapsedMs        Float
+  activeMs         Float
+  observedMs       Float
+  movingMs         Float?
+  distanceM        Float
+  distanceSource   String
+  avgPaceSecPerKm  Float?
+  activeKcal       Float?
+  calorieStatus    String
+  weightKg         Float?
+  steps            Int?
+  stepSource       String
+  algorithmVersion String
+  manualDistanceM  Float?
+  config           Json
+  summary          Json
+  stepSamples      Json?
+  clientCreatedAt  DateTime
+  clientUpdatedAt  DateTime
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  events RunSessionEvent[]
+  chunks RunTrackChunk[]
+
+  @@index([userId, startedAt])
+  @@map("run_sessions")
+}
+
+model RunSessionEvent {
+  id        String     @id @default(cuid())
+  sessionId String
+  session   RunSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  seq       Int
+  type      String
+  at        DateTime
+  data      Json?
+
+  @@unique([sessionId, seq])
+  @@map("run_session_events")
+}
+
+// GPS fixes of a session, 1 000 compact tuples per row (see src/features/running/sync/run-sync.schema.ts)
+model RunTrackChunk {
+  id         String     @id @default(cuid())
+  sessionId  String
+  session    RunSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  chunkIndex Int
+  pointCount Int
+  points     Json
+
+  @@unique([sessionId, chunkIndex])
+  @@map("run_track_chunks")
 }
