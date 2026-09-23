@@ -1,8 +1,8 @@
 import { Locale } from "locales/types";
 
 // All SEO metadata in one place for easy maintenance
-export const HEART_RATE_ZONES_SEO: Record<
-  Locale,
+const HEART_RATE_ZONES_SEO_BASE: Record<
+  Exclude<Locale, "ar">,
   {
     title: string;
     description: string;
@@ -131,3 +131,6 @@ export const HEART_RATE_ZONES_SEO: Record<
     ],
   },
 };
+
+// Arabic pages reuse the French texts until they are translated
+export const HEART_RATE_ZONES_SEO = { ...HEART_RATE_ZONES_SEO_BASE, ar: HEART_RATE_ZONES_SEO_BASE.fr };

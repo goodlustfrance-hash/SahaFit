@@ -32,7 +32,7 @@ export function WorkoutBuilderFooter({
           {/* Previous button */}
           <Button className={`flex-1 rounded-full min-h-12 ${isFinalStep ? "w-full" : ""}`} disabled={isFirstStep} onClick={onPrevious} size="default" variant="ghost">
             <div className="flex items-center gap-2">
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
               <span className="font-medium">{t("workout_builder.navigation.previous")}</span>
             </div>
           </Button>
@@ -61,7 +61,7 @@ export function WorkoutBuilderFooter({
             >
               <div className="flex items-center justify-center gap-2">
                 <span className="font-semibold">{t("workout_builder.navigation.continue")}</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </div>
             </Button>
           )}

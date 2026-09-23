@@ -1,35 +1,31 @@
 "use client";
 
 import { useAction } from "next-safe-action/hooks";
-import { Languages } from "lucide-react";
-import { useChangeLocale, languages, useI18n } from "locales/client";
+import { useCurrentLocale, languages, useI18n } from "locales/client";
+
+import { Flag } from "./flag";
 
 import { updateUserAction } from "@/entities/user/model/update-user.action";
 
-const languageFlags: Record<string, string> = {
-  en: "🇬🇧",
-  fr: "🇫🇷",
-  es: "🇪🇸",
-  "zh-CN": "🇨🇳",
-  ru: "🇷🇺",
-  pt: "🇵🇹",
-};
 
 export function LanguageSelector() {
   const action = useAction(updateUserAction);
-  const changeLocale = useChangeLocale();
+  const currentLocale = useCurrentLocale();
 
   const t = useI18n();
 
   const handleLanguageChange = async (newLocale: string) => {
-    // update cookie to prevent auto-detection conflicts
-    document.cookie = `detected-locale=${newLocale}; max-age=${60 * 60 * 24 * 365}; path=/; samesite=lax`;
+    if (newLocale === currentLocale) return;
+    const year = 60 * 60 * 24 * 365;
+    // Both cookies decide the language of the next page load (ours for auto-detection, next-international's for rendering)
+    document.cookie = `detected-locale=${newLocale}; max-age=${year}; path=/; samesite=lax`;
+    document.cookie = `Next-Locale=${newLocale}; max-age=${year}; path=/; samesite=lax`;
 
-    // change locale immediately for better UX
-    changeLocale(newLocale as "en" | "fr" | "es" | "zh-CN" | "ru" | "pt");
+    // Save the choice on the account; anonymous visitors simply get an error that we ignore. Never wait more than 1.5 s.
+    await Promise.race([action.executeAsync({ locale: newLocale }).catch(() => null), new Promise((resolve) => setTimeout(resolve, 1500))]);
 
-    // save to database (fire and forget)
-    action.execute({ locale: newLocale });
+    // A full load is required: the writing direction (right to left for Arabic) is set on the <html> element
+    window.location.reload();
   };
 
   const getLanguageName = (language: string) => {
@@ -46,6 +42,8 @@ export function LanguageSelector() {
         return "Русский";
       case "pt":
         return "Português";
+      case "ar":
+        return "العربية";
       default:
         return language;
     }
@@ -59,7 +57,7 @@ export function LanguageSelector() {
           role="button"
           tabIndex={0}
         >
-          <Languages className="w-5 h-5 text-amber-500 dark:text-amber-400" />
+          <Flag className="h-5 w-7" locale={currentLocale} />
         </div>
       </div>
       <ul
@@ -69,10 +67,10 @@ export function LanguageSelector() {
         {languages.map((language) => (
           <li className="" key={language}>
             <button
-              className="flex items-center gap-2 text-base hover:bg-slate-200 dark:hover:bg-gray-800 rounded-lg px-3 py-2 transition-colors whitespace-nowrap min-w-fit"
+              className={`flex items-center gap-3 text-base hover:bg-slate-200 dark:hover:bg-gray-800 rounded-lg px-3 py-2 transition-colors whitespace-nowrap min-w-fit ${language === currentLocale ? "font-bold text-amber-600 dark:text-amber-400" : ""}`}
               onClick={() => handleLanguageChange(language)}
             >
-              <span className="text-lg">{languageFlags[language]}</span>
+              <Flag locale={language} />
               <span className="text-base whitespace-nowrap">{getLanguageName(language)}</span>
             </button>
           </li>

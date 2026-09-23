@@ -927,7 +927,7 @@ const zhCN: PeptidePageContent = {
   disclaimer: "仅为换算工具。浓度、注射器的单位刻度以及任何处方，都请向有资质的医疗专业人员核实。本计算器不提供医疗意见。",
 };
 
-export const PEPTIDE_CALCULATOR_CONTENT: Record<Locale, PeptidePageContent> = { en, es, fr, pt, ru, "zh-CN": zhCN };
+export const PEPTIDE_CALCULATOR_CONTENT: Record<Locale, PeptidePageContent> = { en, es, fr, pt, ru, "zh-CN": zhCN, ar: fr };
 
 /** Repli utilisé tant qu'une locale n'a pas son contenu rédigé. */
 export const PEPTIDE_CALCULATOR_CONTENT_FALLBACK = en;

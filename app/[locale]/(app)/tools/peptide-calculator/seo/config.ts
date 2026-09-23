@@ -1,7 +1,7 @@
 import { Locale } from "locales/types";
 
-export const PEPTIDE_CALCULATOR_SEO: Record<
-  Locale,
+const PEPTIDE_CALCULATOR_SEO_BASE: Record<
+  Exclude<Locale, "ar">,
   {
     title: string;
     description: string;
@@ -102,3 +102,6 @@ export const PEPTIDE_CALCULATOR_SEO: Record<
     ],
   },
 };
+
+// Arabic pages reuse the French texts until they are translated
+export const PEPTIDE_CALCULATOR_SEO = { ...PEPTIDE_CALCULATOR_SEO_BASE, ar: PEPTIDE_CALCULATOR_SEO_BASE.fr };

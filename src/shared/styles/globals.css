@@ -503,3 +503,9 @@
   from { width: 0; }
   to { width: 100%; }
 }
+
+/* Nothing may make the page scroll sideways: in right-to-left languages the browser would shift the whole app */
+html,
+body {
+  overflow-x: clip;
+}

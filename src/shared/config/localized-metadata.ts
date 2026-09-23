@@ -1,4 +1,13 @@
 export const LocalizedMetadata = {
+  ar: {
+    title: "SahaFit",
+    description: "منصة تدريب رياضي حديثة: ملاكمة، مواي تاي، فنون قتالية مختلطة، مصارعة ولياقة بدنية، مع مكتبة تمارين كاملة",
+    keywords: ["لياقة بدنية", "تمارين", "ملاكمة", "مواي تاي", "فنون قتالية مختلطة", "تدريب", "كمال أجسام", "برنامج تدريبي"],
+    ogAlt: "SahaFit - منصة لياقة بدنية حديثة",
+    applicationName: "SahaFit",
+    category: "fitness",
+    classification: "Fitness & Health",
+  },
   en: {
     title: "SahaFit",
     description: "Modern fitness coaching platform with comprehensive exercise database",
@@ -113,7 +122,7 @@ export const LocalizedMetadata = {
 export type SupportedLocale = keyof typeof LocalizedMetadata;
 
 export function getLocalizedMetadata(locale: string) {
-  const supportedLocales: SupportedLocale[] = ["en", "fr", "es", "pt", "ru", "zh-CN"];
+  const supportedLocales: SupportedLocale[] = ["en", "fr", "es", "pt", "ru", "zh-CN", "ar"];
 
   if (supportedLocales.includes(locale as SupportedLocale)) {
     return LocalizedMetadata[locale as SupportedLocale];

@@ -53,7 +53,7 @@ function StepperStep({
         </div>
 
         {/* Contenu textuel à droite */}
-        <div className="ml-4">
+        <div className="ms-4">
           <h3
             className={cn("font-semibold text-sm transition-colors", {
               "text-green-600 dark:text-green-400": isCompleted,
@@ -129,7 +129,7 @@ export function StepperHeader({ steps, currentStep, onStepClick }: StepperHeader
 
             {/* Ligne de connexion verticale */}
             {index < steps.length - 1 && (
-              <div className="absolute left-6 top-12 w-0.5 h-6 -translate-x-0.5">
+              <div className="absolute start-6 top-12 w-0.5 h-6 -translate-x-0.5 rtl:translate-x-0.5">
                 <div
                   className={cn(
                     "w-full h-full transition-colors duration-300",

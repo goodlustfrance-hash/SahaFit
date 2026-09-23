@@ -21,7 +21,8 @@ export type I18nSlug = I18nField<"slug">;
 export type I18nName = I18nField<"name">;
 
 // Utility type to extract a specific locale field
-export type ExtractLocaleField<T extends Record<string, any>, Field extends keyof T, L extends Locale> = L extends "fr"
+// Arabic has no content columns in the database: it reads the French ones
+export type ExtractLocaleField<T extends Record<string, any>, Field extends keyof T, L extends Locale> = L extends "fr" | "ar"
   ? T[Field]
   : L extends "en"
     ? T[`${string & Field}En`]

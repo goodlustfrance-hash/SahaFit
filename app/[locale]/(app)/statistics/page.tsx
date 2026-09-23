@@ -19,7 +19,7 @@ export default async function StatisticsPage() {
 
       <StatisticsOverview />
 
-      <Link className="mb-8 flex items-center justify-center gap-2 rounded-xl border border-amber-500/50 px-4 py-3 font-semibold text-amber-700 !no-underline dark:text-amber-300 sm:hidden" href="/leaderboard">
+      <Link className="mb-8 flex items-center justify-center gap-2 rounded-xl border border-amber-500/50 px-4 py-3 font-semibold text-amber-700 !no-underline dark:text-amber-300" href="/leaderboard">
         <Trophy className="h-5 w-5" />
         {t("bottom_navigation.leaderboard")}
       </Link>

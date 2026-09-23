@@ -1,4 +1,5 @@
 import { Inter, Permanent_Marker } from "next/font/google";
+import { rtlLocales } from "locales/types";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Providers } from "app/[locale]/providers";
@@ -240,7 +241,7 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
 
   return (
     <>
-      <html className="h-full" dir="ltr" lang={locale} suppressHydrationWarning>
+      <html className="h-full" dir={rtlLocales.includes(locale) ? "rtl" : "ltr"} lang={locale} suppressHydrationWarning>
         <head>
           <meta charSet="UTF-8" />
           <meta content="width=device-width, initial-scale=1, maximum-scale=1 viewport-fit=cover" name="viewport" />

@@ -1,20 +1,23 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { LogIn, UserPlus, LogOut, User } from "lucide-react";
+import { LogIn, UserPlus, LogOut, User, Activity, Trophy } from "lucide-react";
 import { useI18n } from "locales/client";
 import Logo from "@public/sahafit-icon.png";
 
 import { LanguageSelector } from "@/widgets/language-selector/language-selector";
 import { ThemeToggle } from "@/features/theme/ThemeToggle";
 import { ReleaseNotesDialog } from "@/features/release-notes";
-import WorkoutStreakHeader from "@/features/layout/workout-streak-header";
 import { useLogout } from "@/features/auth/model/useLogout";
 import { useSession } from "@/features/auth/lib/auth-client";
 import { Link } from "@/components/ui/link";
 
 export const Header = () => {
   const session = useSession();
+  // The session is only known in the browser: render the login/logout items after mount so server and client HTML match
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const logout = useLogout();
   const t = useI18n();
 
@@ -60,8 +63,6 @@ export const Header = () => {
 
         {/* User Menu */}
         <div className="navbar-end w-auto flex-none">
-          {/* Last 5 days of training: too cryptic and too wide for a phone header */}
-          <WorkoutStreakHeader className="hidden md:flex" />
           <ReleaseNotesDialog />
           <ThemeToggle />
           <LanguageSelector />
@@ -86,10 +87,22 @@ export const Header = () => {
                   {t("commons.profile")}
                 </Link>
               </li>
+              <li>
+                <Link className="!no-underline" href="/statistics" size="base" variant="nav">
+                  <Activity className="w-4 h-4 text-gray-700 dark:text-gray-300" />
+                  {t("bottom_navigation.statistics")}
+                </Link>
+              </li>
+              <li>
+                <Link className="!no-underline" href="/leaderboard" size="base" variant="nav">
+                  <Trophy className="w-4 h-4 text-gray-700 dark:text-gray-300" />
+                  {t("bottom_navigation.leaderboard")}
+                </Link>
+              </li>
 
               <hr className="my-1 border-slate-200 dark:border-gray-800" />
 
-              {!session.data && !session.isPending ? (
+              {!mounted || session.isPending ? null : !session.data ? (
                 <>
                   <li>
                     <Link className="!no-underline" href="/auth/signin" size="base" variant="nav">
