@@ -26,7 +26,9 @@ export interface RunRepository {
   /**
    * Writes records and the header patch in ONE transaction: either everything is stored or nothing.
    * Records are idempotent (key [sessionId, seq]). `nextSeq` never moves backwards and becomes at least
-   * max(seq) + 1; `lastRecordAt` becomes the time of the highest seq written unless the patch sets it.
+   * max(seq) + 1. Unless the patch sets it, `lastRecordAt` becomes the latest write time of the batch but never
+   * moves backwards (a flush of buffered observations after an event written at once, or a replay of stored
+   * records, must not rewind the interruption marker), as the engine's lastRecordAt.
    */
   appendRecords(sessionId: string, records: RunRecord[], patch?: Partial<RunSessionHeader>): Promise<void>;
   getSession(id: string): Promise<RunSessionHeader | null>;
@@ -49,9 +51,16 @@ export interface RunRepository {
   enqueue(op: OutboxOp): Promise<void>;
   /** Oldest first. */
   listOutbox(): Promise<OutboxOp[]>;
-  removeOutbox(id: string): Promise<void>;
-  /** No-op when the op no longer exists; id, kind and sessionId cannot be changed. */
-  updateOutbox(id: string, patch: Partial<OutboxOp>): Promise<void>;
+  /**
+   * Removes the op. With `expectedRevision`, the check and the delete run in ONE transaction and the op is only
+   * removed while it still holds that revision (a newer revision queued meanwhile, by this tab or another, stays).
+   */
+  removeOutbox(id: string, expectedRevision?: number): Promise<void>;
+  /**
+   * No-op when the op no longer exists; id, kind and sessionId cannot be changed. With `expectedRevision`, the
+   * patch is only applied (in the same transaction as the check) while the op still holds that revision.
+   */
+  updateOutbox(id: string, patch: Partial<OutboxOp>, expectedRevision?: number): Promise<void>;
   getMeta<T>(key: string): Promise<T | null>;
   setMeta<T>(key: string, value: T): Promise<void>;
   /** Asks the browser not to evict our storage (navigator.storage.persist). False when unsupported or refused. */
@@ -224,16 +233,20 @@ export function createRunRepository(factory?: IDBFactory): RunRepository {
             return;
           }
           const recordStore = tx.objectStore(RUN_STORE.records);
-          let last: RunRecord | null = null;
+          let maxSeq = -1;
+          // Latest write time of the batch, not the time of its highest seq: an event written at once can have a
+          // higher seq and a later time than the buffered observations flushed after it
+          let latestWrittenAt = Number.NEGATIVE_INFINITY;
           for (const record of records) {
             recordStore.put({ ...record, sessionId } satisfies StoredRecord);
-            if (!last || record.seq > last.seq) last = record;
+            maxSeq = Math.max(maxSeq, record.seq);
+            const writtenAt = recordWrittenAt(record);
+            if (Number.isFinite(writtenAt)) latestWrittenAt = Math.max(latestWrittenAt, writtenAt);
           }
           const next = mergeHeader(current, patch);
-          if (last) {
-            next.nextSeq = Math.max(next.nextSeq, last.seq + 1);
-            const writtenAt = recordWrittenAt(last);
-            if (patch?.lastRecordAt === undefined && Number.isFinite(writtenAt)) next.lastRecordAt = writtenAt;
+          if (maxSeq >= 0) next.nextSeq = Math.max(next.nextSeq, maxSeq + 1);
+          if (patch?.lastRecordAt === undefined && Number.isFinite(latestWrittenAt)) {
+            next.lastRecordAt = Number.isFinite(current.lastRecordAt) ? Math.max(current.lastRecordAt, latestWrittenAt) : latestWrittenAt;
           }
           tx.objectStore(RUN_STORE.sessions).put(next);
         });
@@ -326,19 +339,29 @@ export function createRunRepository(factory?: IDBFactory): RunRepository {
       });
     },
 
-    async removeOutbox(id) {
+    async removeOutbox(id, expectedRevision) {
       await transact<void>([RUN_STORE.outbox], "readwrite", (tx) => {
-        tx.objectStore(RUN_STORE.outbox).delete(id);
+        const store = tx.objectStore(RUN_STORE.outbox);
+        if (expectedRevision === undefined) {
+          store.delete(id);
+          return;
+        }
+        const request = store.get(id);
+        request.onsuccess = () => {
+          const current = request.result as OutboxOp | undefined;
+          if (current && current.revision === expectedRevision) store.delete(id);
+        };
       });
     },
 
-    async updateOutbox(id, patch) {
+    async updateOutbox(id, patch, expectedRevision) {
       await transact<void>([RUN_STORE.outbox], "readwrite", (tx) => {
         const store = tx.objectStore(RUN_STORE.outbox);
         const request = store.get(id);
         request.onsuccess = () => {
           const current = request.result as OutboxOp | undefined;
           if (!current) return;
+          if (expectedRevision !== undefined && current.revision !== expectedRevision) return;
           const next: OutboxOp = { ...current };
           for (const [key, value] of Object.entries(patch)) {
             if (value !== undefined) (next as unknown as Record<string, unknown>)[key] = value;

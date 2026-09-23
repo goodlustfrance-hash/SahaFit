@@ -1,9 +1,8 @@
 /**
  * Wall-clock timeline of a run: start, pauses, finish, and the active time at any instant.
  *
- * - Event times never go backwards: an event earlier than the previous one is clamped to it and counted as a clock
- *   adjustment. The correction is carried over to the following events (the device clock was set back, so they are
- *   late by the same amount), which keeps the timeline continuous instead of freezing every later event.
+ * - Event times come corrected by the wall clock (wall-clock.ts): they never go backwards. eventTime() still clamps
+ *   them to the previous event as a last guard.
  * - activeAt(t) = time since the start minus the paused time before t, clamped to [start, finish]. It is monotonic.
  * - Pauses are stored as intervals; only the last one can be open. An automatic pause may begin in the past
  *   (`data.since`), never before the previous event.
@@ -18,13 +17,10 @@ export interface PauseInterval {
 }
 
 export interface Timeline {
-  /** Engine time of an event given its recorded time (clamped, clock corrections applied). null if unusable. */
+  /** Records an event at its corrected time, never before the previous event. null if unusable. */
   eventTime(at: number): number | null;
-  /** Applies the current clock correction to another time of the event clock (data.since, data.lastSeenAt). */
-  corrected(t: number): number;
-  /** Time of the last event, after clamping. */
+  /** Time of the last event. */
   lastEventAt(): number | null;
-  clockAdjustments(): number;
   start(at: number): void;
   startAt(): number | null;
   finish(at: number): void;
@@ -46,8 +42,6 @@ export function createTimeline(): Timeline {
   let startAt: number | null = null;
   let finishAt: number | null = null;
   let lastEventAt: number | null = null;
-  let offset = 0;
-  let adjustments = 0;
   const pauses: PauseInterval[] = [];
   /** prefix[i] = total duration of the closed pauses 0..i-1. */
   const prefix: number[] = [0];
@@ -80,18 +74,11 @@ export function createTimeline(): Timeline {
   return {
     eventTime(at) {
       if (!Number.isFinite(at)) return lastEventAt;
-      let time = at + offset;
-      if (lastEventAt !== null && time < lastEventAt) {
-        adjustments++;
-        offset += lastEventAt - time;
-        time = lastEventAt;
-      }
+      const time = lastEventAt !== null ? Math.max(at, lastEventAt) : at;
       lastEventAt = time;
       return time;
     },
-    corrected: (t) => t + offset,
     lastEventAt: () => lastEventAt,
-    clockAdjustments: () => adjustments,
     start(at) {
       startAt = at;
     },

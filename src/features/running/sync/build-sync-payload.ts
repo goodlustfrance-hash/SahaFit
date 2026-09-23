@@ -1,4 +1,5 @@
 import { replay } from "../model/track-engine";
+import { toStorableText } from "./run-sync.schema";
 
 import type { FixStatus, RunEventData, RunEventRecord, RunFixRecord, RunRecord, RunSessionHeader, RunStepRecord } from "../model/types";
 import type { RunEventPayload, RunFixTuple, RunSessionPayload, RunStepTuple } from "./run-sync.schema";
@@ -9,6 +10,7 @@ import type { RunEventPayload, RunFixTuple, RunSessionPayload, RunStepTuple } fr
  * - The summary is recomputed with replay() (the same fold as during the run), never taken from the cached header.
  * - Records are ordered by seq and deduplicated by seq (first copy kept), as the engine does.
  * - Each fix carries its final engine status and, when accepted, its segment index.
+ * - Title and note lose the characters PostgreSQL cannot store (U+0000, unpaired surrogates).
  * - Values that JSON cannot carry are never invented: an optional value that is not a finite number in its valid
  *   range becomes null ("not reported"); a record whose required values are not finite (or whose coordinates are
  *   out of range) cannot be represented and is left out. The engine already counted such fixes as "invalid".
@@ -91,9 +93,10 @@ export function toStepTuple(sample: RunStepRecord): RunStepTuple | null {
   return [sample.seq, sample.at, sample.total, sample.source, sample.baseline === true];
 }
 
+/** Title and note as stored: U+0000 (from a paste) and unpaired surrogates would make the run impossible to store. */
 const cleanText = (value: string | null): string | null => {
   if (typeof value !== "string") return null;
-  const trimmed = value.trim();
+  const trimmed = toStorableText(value).trim();
   return trimmed.length > 0 ? trimmed : null;
 };
 

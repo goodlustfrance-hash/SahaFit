@@ -80,6 +80,30 @@ describe("POST /api/running/sync", () => {
     expect(JSON.stringify(results)).not.toContain("91.123");
   });
 
+  it("answers 409 and writes nothing when the request names another account than the session", async () => {
+    // The client signed in as user-b in this tab, but user-a is signed in (cookies) since a switch in another tab
+    const response = await post(JSON.stringify({ sessions: [makePayload()], deletions: [{ id: testUuid(9), revision: 1 }] }), {
+      "content-type": "application/json",
+      "x-run-owner": "user-b",
+    });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "ACCOUNT_MISMATCH" });
+    expect(fake.state.sessions).toEqual([]);
+
+    const invalid = await post(JSON.stringify({ sessions: [], deletions: [] }), { "content-type": "application/json", "x-run-owner": "%E0%A4%A" });
+    expect(invalid.status).toBe(409);
+  });
+
+  it("accepts a request that names the signed-in account (URI-encoded)", async () => {
+    mocks.userId = "user a/é";
+    const response = await post(JSON.stringify({ sessions: [makePayload()], deletions: [] }), {
+      "content-type": "application/json",
+      "x-run-owner": encodeURIComponent("user a/é"),
+    });
+    expect(response.status).toBe(200);
+    expect(fake.state.sessions[0]).toMatchObject({ id: testUuid(1), userId: "user a/é" });
+  });
+
   it("answers 413 above 4 MB and 415 for a body that is not JSON", async () => {
     const huge = JSON.stringify({ sessions: [], deletions: [], padding: "x".repeat(4 * 1024 * 1024) });
     expect((await post(huge)).status).toBe(413);

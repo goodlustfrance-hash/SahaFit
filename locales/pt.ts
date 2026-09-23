@@ -1,4 +1,7 @@
 /* eslint-disable quotes */
+import { runningHistoryPt } from "@/features/running/i18n/running-history.pt";
+import { runningPt } from "@/features/running/i18n/running.pt";
+
 export default {
   leaderboard: {
     title: "Classificação",
@@ -1836,4 +1839,6 @@ export default {
     label: "TRX / fitas",
     hint: "Fitas de suspensão fixadas no alto, mais o peso do corpo",
   },
+  running: runningPt,
+  running_history: runningHistoryPt,
 } as const;

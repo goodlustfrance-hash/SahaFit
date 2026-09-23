@@ -23,16 +23,12 @@ describe("timeline", () => {
     expect(timeline.pausedMs(99_000)).toBe(20_000);
   });
 
-  it("clamps an event that goes backwards and carries the correction over", () => {
+  it("never places an event before the previous one", () => {
     const timeline = createTimeline();
     expect(timeline.eventTime(10_000)).toBe(10_000);
     expect(timeline.eventTime(4_000)).toBe(10_000);
-    expect(timeline.clockAdjustments()).toBe(1);
-    // The clock was set back by 6 s: later events keep their spacing
-    expect(timeline.eventTime(5_000)).toBe(11_000);
-    expect(timeline.corrected(4_500)).toBe(10_500);
+    expect(timeline.eventTime(11_000)).toBe(11_000);
     expect(timeline.eventTime(Number.NaN)).toBe(11_000);
-    expect(timeline.clockAdjustments()).toBe(1);
   });
 
   it("turns an automatic pause into a manual one and never closes a pause before it began", () => {

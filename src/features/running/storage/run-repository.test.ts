@@ -135,6 +135,33 @@ describe("records", () => {
     expect((await repository.getSession(testUuid(1)))?.status).toBe("recording");
   });
 
+  it("keeps the header as it is when stored records are appended again (lastRecordAt never moves backwards)", async () => {
+    const repository = newRepository();
+    await repository.createSession(makeHeader({ status: "recording", nextSeq: 0, lastRecordAt: T0 }));
+    const batch = Array.from({ length: 11 }, (_, seq) => fix(seq));
+    await repository.appendRecords(testUuid(1), batch);
+    const before = await repository.getSession(testUuid(1));
+    expect(before).toMatchObject({ nextSeq: 11, lastRecordAt: T0 + 10_000 });
+
+    // A retry of an earlier flush: nothing new is written, so nothing in the header changes
+    await repository.appendRecords(testUuid(1), batch.slice(0, 4));
+    expect(await repository.getSession(testUuid(1))).toEqual(before);
+  });
+
+  it("keeps the latest write time when buffered fixes are flushed after an event written at once", async () => {
+    // Events are written immediately, observations every 5 s: the lap (seq 4) is stored before the fixes 1..3
+    const repository = newRepository();
+    await repository.createSession(makeHeader({ status: "recording", nextSeq: 0, lastRecordAt: T0 }));
+    await repository.appendRecords(testUuid(1), [event(0, "start", T0)]);
+    await repository.appendRecords(testUuid(1), [{ kind: "event", seq: 4, type: "lap", at: T0 + 4_500 }]);
+    await repository.appendRecords(testUuid(1), [fix(1), fix(2), fix(3)]);
+    expect(await repository.getSession(testUuid(1))).toMatchObject({ nextSeq: 5, lastRecordAt: T0 + 4_500 });
+
+    // The latest time of a batch counts, not the time of its highest seq
+    await repository.appendRecords(testUuid(1), [fix(6, T0 + 9_000), { kind: "event", seq: 7, type: "lap", at: T0 + 8_000 }]);
+    expect(await repository.getSession(testUuid(1))).toMatchObject({ nextSeq: 8, lastRecordAt: T0 + 9_000 });
+  });
+
   it("keeps the records of each session apart and deletes only one session", async () => {
     const repository = newRepository();
     await repository.createSession(makeHeader({ id: testUuid(1) }));
@@ -168,6 +195,39 @@ describe("outbox and meta", () => {
     await repository.updateOutbox("upsert:missing", { attempts: 1 });
     await repository.removeOutbox(outboxId("delete", testUuid(2)));
     expect((await repository.listOutbox()).map((item) => item.id)).toEqual([outboxId("upsert", testUuid(1))]);
+  });
+
+  it("removes or updates an op only while it holds the expected revision, in one transaction", async () => {
+    const repository = newRepository();
+    const id = outboxId("upsert", testUuid(1));
+    await repository.enqueue(op({ revision: 2 }));
+
+    // Revision 3 was queued (by another tab) after revision 2 was sent: the answer for 2 changes nothing
+    await repository.enqueue(op({ revision: 3 }));
+    await repository.updateOutbox(id, { attempts: 5, lastError: "invalid" }, 2);
+    await repository.removeOutbox(id, 2);
+    expect(await repository.listOutbox()).toEqual([op({ id, revision: 3 })]);
+
+    await repository.updateOutbox(id, { attempts: 1, lastError: "network" }, 3);
+    expect((await repository.listOutbox())[0]).toMatchObject({ revision: 3, attempts: 1, lastError: "network" });
+    await repository.removeOutbox(id, 3);
+    expect(await repository.listOutbox()).toEqual([]);
+    // A missing op is not an error
+    await repository.removeOutbox(id, 3);
+    await repository.updateOutbox(id, { attempts: 1 }, 3);
+    expect(await repository.listOutbox()).toEqual([]);
+  });
+
+  it("does not remove a revision another connection queued between the read and the removal", async () => {
+    const factory = new IDBFactory();
+    const tab1 = createRunRepository(factory);
+    const tab2 = createRunRepository(factory);
+    const id = outboxId("upsert", testUuid(1));
+    await tab1.enqueue(op({ revision: 2 }));
+    const [sent] = await tab1.listOutbox();
+    await tab2.enqueue(op({ revision: 3 }));
+    await Promise.all([tab1.removeOutbox(id, sent.revision), tab2.enqueue(op({ revision: 4 }))]);
+    expect((await tab1.listOutbox()).map((item) => item.revision)).toEqual([4]);
   });
 
   it("reads and writes meta values", async () => {

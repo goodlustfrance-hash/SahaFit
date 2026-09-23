@@ -1,3 +1,6 @@
+import { runningHistoryEs } from "@/features/running/i18n/running-history.es";
+import { runningEs } from "@/features/running/i18n/running.es";
+
 export default {
   leaderboard: {
     title: "Clasificación",
@@ -1836,4 +1839,6 @@ export default {
     label: "TRX / cintas",
     hint: "Cintas de suspensión ancladas en alto, más el peso corporal",
   },
+  running: runningEs,
+  running_history: runningHistoryEs,
 } as const;

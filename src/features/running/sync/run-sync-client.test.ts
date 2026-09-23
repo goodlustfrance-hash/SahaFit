@@ -1,12 +1,13 @@
 import { gunzipSync } from "node:zlib";
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { IDBFactory } from "fake-indexeddb";
 
 import { createRunRepository, outboxId } from "../storage/run-repository";
 import { makeFixTuple, makeHeader, makePayload, T0, testUuid } from "./test-fixtures";
-import { backoffDelay, createRunSync, SYNC_MAX_INVALID_ATTEMPTS } from "./run-sync-client";
+import { backoffDelay, createRunSync, isParked, SYNC_MAX_INVALID_ATTEMPTS, SYNC_REQUEST_TIMEOUT_MS } from "./run-sync-client";
 
+import type { RunRepository } from "../storage/run-repository";
 import type { RunSessionHeader } from "../model/types";
 import type { RunSyncRequest, RunSyncResult } from "./run-sync.schema";
 
@@ -15,12 +16,12 @@ vi.mock("../model/track-engine", () => ({ replay: vi.fn() }));
 
 const USER = "user-a";
 
-type Handler = (request: RunSyncRequest) => Response | Promise<Response>;
+type Handler = (request: RunSyncRequest, init: RequestInit) => Response | Promise<Response>;
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 /** The server answer when everything is accepted. */
-const acceptAll: Handler = (request) =>
+const acceptAll = (request: RunSyncRequest): Response =>
   json({
     results: [
       ...request.sessions.map((session): RunSyncResult => ({ id: session.id, kind: "session", status: "ok", revision: session.revision })),
@@ -28,28 +29,41 @@ const acceptAll: Handler = (request) =>
     ],
   });
 
-function setup(options: { handler?: Handler; fixesPerRun?: number } = {}) {
+interface SetupOptions {
+  handler?: Handler;
+  fixesPerRun?: number;
+  /** Wraps the IndexedDB repository used by the sync client (to interleave another tab's writes). */
+  wrap?: (repository: RunRepository) => RunRepository;
+  /** Called while the payload of a run is built (inside the round). */
+  onBuild?: (header: RunSessionHeader) => void;
+}
+
+function setup(options: SetupOptions = {}) {
   const repository = createRunRepository(new IDBFactory());
   const clock = { now: T0 + 3_600_000 };
   const user: { id: string | null } = { id: USER };
   let handler: Handler = options.handler ?? acceptAll;
-  const requests: Array<{ body: RunSyncRequest; gzip: boolean }> = [];
+  const requests: Array<{ body: RunSyncRequest; gzip: boolean; owner: string | undefined; cookieUser: string | null }> = [];
   const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
     const headers = init.headers as Record<string, string>;
     const gzip = headers["Content-Encoding"] === "gzip";
     const text = gzip ? gunzipSync(Buffer.from(init.body as ArrayBuffer)).toString("utf8") : (init.body as string);
     const body = JSON.parse(text) as RunSyncRequest;
-    requests.push({ body, gzip });
-    return handler(body);
+    // The cookies a browser would send: those of whoever is signed in when the request leaves
+    requests.push({ body, gzip, owner: headers["X-Run-Owner"], cookieUser: user.id });
+    return handler(body, init);
   });
   const fixes = Array.from({ length: options.fixesPerRun ?? 3 }, (_, index) => makeFixTuple(index + 10));
   const sync = createRunSync({
-    repository,
+    repository: options.wrap ? options.wrap(repository) : repository,
     fetch: fetchMock as unknown as typeof fetch,
     now: () => clock.now,
     currentUserId: () => user.id,
     random: () => 0.5,
-    buildPayload: (header) => makePayload({ id: header.id, revision: header.revision, title: header.title, fixes }),
+    buildPayload: (header) => {
+      options.onBuild?.(header);
+      return makePayload({ id: header.id, revision: header.revision, title: header.title, fixes });
+    },
   });
   const addRun = async (overrides: Partial<RunSessionHeader> = {}) => {
     const header = makeHeader({ syncState: "local", ...overrides });
@@ -347,5 +361,357 @@ describe("createRunSync", () => {
     await env.sync.queueUpsert(testUuid(1));
     expect(await env.sync.syncNow()).toEqual({ sent: 0, failed: 1, authRequired: false });
     expect((await env.repository.listOutbox())[0]).toMatchObject({ attempts: 1, lastError: "missing_result" });
+  });
+});
+
+/** Lets fake-indexeddb (setImmediate) and promise chains progress. */
+const flush = async (rounds = 20) => {
+  for (let index = 0; index < rounds; index++) await new Promise((resolve) => setImmediate(resolve));
+};
+
+describe("createRunSync: signed-in account", () => {
+  it("names the account it sends as in every request", async () => {
+    const env = setup();
+    env.user.id = "user a/é";
+    await env.addRun({ ownerId: "user a/é" });
+    await env.sync.queueUpsert(testUuid(1));
+    await env.sync.syncNow();
+    expect(env.requests.map((request) => request.owner)).toEqual([encodeURIComponent("user a/é")]);
+  });
+
+  it("stops the round when another account signs in during it, and never sends a run under that account", async () => {
+    const env = setup({
+      handler: (request) => {
+        // Account A signs out and B signs in while the first request is in flight (a long round after a time offline)
+        env.user.id = "user-b";
+        return acceptAll(request);
+      },
+    });
+    for (const n of [1, 2, 3, 4]) {
+      await env.addRun({ id: testUuid(n), createdAt: T0 + n });
+      await env.sync.queueUpsert(testUuid(n));
+    }
+
+    expect(await env.sync.syncNow()).toEqual({ sent: 3, failed: 0, authRequired: false });
+    // One request, sent while A was signed in; the 4th run of A was neither built nor sent
+    expect(env.requests.map((request) => [request.cookieUser, request.body.sessions.length])).toEqual([[USER, 3]]);
+    const [left] = await env.repository.listOutbox();
+    expect(left).toMatchObject({ sessionId: testUuid(4), ownerId: USER, revision: 1, attempts: 0, lastError: null });
+    expect(await env.repository.getSession(testUuid(4))).toMatchObject({ syncState: "pending", syncedRevision: 0 });
+
+    // The rounds of B never touch it; it leaves with the next round of A
+    await env.sync.syncNow();
+    expect(env.fetchMock).toHaveBeenCalledTimes(1);
+    env.user.id = USER;
+    env.setHandler(acceptAll);
+    await env.sync.syncNow();
+    expect(env.requests.map((request) => [request.cookieUser, request.body.sessions.map((session) => session.id)])).toEqual([
+      [USER, [testUuid(1), testUuid(2), testUuid(3)]],
+      [USER, [testUuid(4)]],
+    ]);
+  });
+
+  it("sends nothing when the account changes while the last run is being built", async () => {
+    const env = setup({
+      onBuild: () => {
+        env.user.id = "user-b";
+      },
+    });
+    await env.addRun();
+    await env.sync.queueUpsert(testUuid(1));
+    expect(await env.sync.syncNow()).toEqual({ sent: 0, failed: 0, authRequired: false });
+    expect(env.fetchMock).not.toHaveBeenCalled();
+    expect((await env.repository.listOutbox())[0]).toMatchObject({ attempts: 0, lastError: null });
+  });
+
+  it("keeps the ops like a 401 when the server says its session is another account (409)", async () => {
+    const env = setup({ handler: () => json({ error: "ACCOUNT_MISMATCH" }, 409) });
+    await env.addRun();
+    await env.sync.queueUpsert(testUuid(1));
+    expect(await env.sync.syncNow()).toEqual({ sent: 0, failed: 0, authRequired: true });
+    expect(await env.repository.getSession(testUuid(1))).toMatchObject({ syncState: "auth_required", syncError: "account_mismatch" });
+    expect((await env.repository.listOutbox())[0]).toMatchObject({ attempts: 0, nextAttemptAt: env.clock.now });
+    expect(env.sync.nextAttemptAt()).toBeNull();
+  });
+});
+
+describe("createRunSync: after a 401", () => {
+  /** What the service does: a round each time nextAttemptAt() is reached. */
+  const runScheduler = async (env: ReturnType<typeof setup>, steps: number) => {
+    for (let step = 0; step < steps; step++) {
+      const due = env.sync.nextAttemptAt();
+      if (due === null || due > env.clock.now) return;
+      await env.sync.syncNow();
+      env.clock.now += 1_000;
+    }
+  };
+
+  it("reports nothing due until the account changes, so that a timer does not send a 401 every second", async () => {
+    const env = setup({ handler: () => json({ error: "UNAUTHORIZED" }, 401) });
+    await env.addRun();
+    await env.sync.queueUpsert(testUuid(1));
+    expect((await env.sync.syncNow()).authRequired).toBe(true);
+    expect(env.sync.nextAttemptAt()).toBeNull();
+    await runScheduler(env, 10);
+    expect(env.fetchMock).toHaveBeenCalledTimes(1);
+    // The op itself is kept as it was
+    expect((await env.repository.listOutbox())[0]).toMatchObject({ attempts: 0, lastError: null });
+
+    // Signed out, then another account: the block was for user-a only
+    env.user.id = null;
+    expect(env.sync.nextAttemptAt()).not.toBeNull();
+    env.user.id = "user-b";
+    await env.addRun({ id: testUuid(2), ownerId: "user-b" });
+    await env.sync.queueUpsert(testUuid(2));
+    expect(env.sync.nextAttemptAt()).toBe(env.clock.now);
+  });
+
+  it("reports the ops as due again after resumeAfterSignIn() or once a request is accepted", async () => {
+    const env = setup({ handler: () => json({ error: "UNAUTHORIZED" }, 401) });
+    await env.addRun();
+    await env.sync.queueUpsert(testUuid(1));
+    await env.sync.syncNow();
+    expect(env.sync.nextAttemptAt()).toBeNull();
+    env.sync.resumeAfterSignIn();
+    expect(env.sync.nextAttemptAt()).toBe(env.clock.now);
+
+    // 401 again, then the same account signs in again (the client may never have seen it signed out)
+    await env.sync.syncNow();
+    expect(env.sync.nextAttemptAt()).toBeNull();
+    env.setHandler(acceptAll);
+    await env.addRun({ id: testUuid(2), createdAt: T0 + 10 });
+    await env.sync.queueUpsert(testUuid(2));
+    expect(await env.sync.syncNow()).toEqual({ sent: 2, failed: 0, authRequired: false });
+    await env.addRun({ id: testUuid(3), createdAt: T0 + 20 });
+    await env.sync.queueUpsert(testUuid(3));
+    expect(env.sync.nextAttemptAt()).toBe(env.clock.now);
+  });
+});
+
+describe("createRunSync: a request that never answers", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** A stalled connection: never answers, but honours an AbortSignal like a real fetch. */
+  const stalled: Handler = (_request, init) =>
+    new Promise<Response>((_resolve, reject) => {
+      init.signal?.addEventListener("abort", () => reject(new DOMException("The operation was aborted", "AbortError")));
+    });
+
+  async function stallThenRecover(handler: Handler) {
+    // Only the timers are fake: fake-indexeddb runs on setImmediate
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const env = setup({ handler });
+    await env.addRun();
+    await env.sync.queueUpsert(testUuid(1));
+
+    let settled = false;
+    const first = env.sync.syncNow();
+    void first.then(() => (settled = true));
+    while (env.fetchMock.mock.calls.length === 0) await flush(1);
+    await vi.advanceTimersByTimeAsync(SYNC_REQUEST_TIMEOUT_MS - 1);
+    await flush();
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    // The stalled request counts as a network failure: the op is rescheduled and the round ends
+    expect(await first).toEqual({ sent: 0, failed: 1, authRequired: false });
+    expect((await env.repository.listOutbox())[0]).toMatchObject({ attempts: 1, lastError: "network", nextAttemptAt: env.clock.now + 5_000 });
+
+    // The network is back: a later round is a new one and sends the run again
+    env.setHandler(acceptAll);
+    env.clock.now += 5_000;
+    const second = env.sync.syncNow();
+    expect(second).not.toBe(first);
+    expect(await second).toEqual({ sent: 1, failed: 0, authRequired: false });
+    expect(await env.repository.getSession(testUuid(1))).toMatchObject({ syncState: "synced" });
+    expect(env.fetchMock).toHaveBeenCalledTimes(2);
+  }
+
+  it("aborts the request after the timeout and lets the next round send the run", async () => {
+    let aborted = false;
+    await stallThenRecover((request, init) => {
+      init.signal?.addEventListener("abort", () => (aborted = true));
+      return stalled(request, init);
+    });
+    expect(aborted).toBe(true);
+  });
+
+  it("does not wait forever for a fetch that ignores the abort signal", async () => {
+    await stallThenRecover(() => new Promise<Response>(() => undefined));
+  });
+
+  it("does not wait forever for an answer body that stops arriving", async () => {
+    await stallThenRecover(() => new Response(new ReadableStream({ start: () => undefined }), { status: 200 }));
+  });
+});
+
+describe("createRunSync: another tab queues a revision while the previous one is completed", () => {
+  const ID = testUuid(1);
+  const OP = outboxId("upsert", ID);
+
+  /**
+   * The edit of another tab (new revision + queueUpsert) runs right before the removeOutbox / updateOutbox of the
+   * op that was sent: the latest point where it can happen. Arguments are passed through unchanged.
+   */
+  function racing(hookOn: "removeOutbox" | "updateOutbox", status: RunSyncResult["status"], edit: (repository: RunRepository) => Promise<void>) {
+    let armed = false;
+    const env = setup({
+      handler: (request) => json({ results: request.sessions.map((session) => ({ id: session.id, kind: "session", status, revision: session.revision })) }),
+      wrap: (inner) => ({
+        ...inner,
+        async removeOutbox(...args) {
+          if (armed && hookOn === "removeOutbox" && args[0] === OP) {
+            armed = false;
+            await edit(inner);
+          }
+          return inner.removeOutbox(...args);
+        },
+        async updateOutbox(...args) {
+          if (armed && hookOn === "updateOutbox" && args[0] === OP && args[1].attempts !== undefined) {
+            armed = false;
+            await edit(inner);
+          }
+          return inner.updateOutbox(...args);
+        },
+      }),
+    });
+    const otherTab = createRunSync({
+      repository: env.repository,
+      fetch: env.fetchMock as unknown as typeof fetch,
+      now: () => env.clock.now,
+      currentUserId: () => USER,
+    });
+    return {
+      env,
+      otherTab,
+      arm() {
+        armed = true;
+      },
+    };
+  }
+
+  it("keeps the newer revision queued when the older one is acknowledged, and sends it next", async () => {
+    const setupResult = racing("removeOutbox", "ok", async (repository) => {
+      await repository.updateSession(ID, { title: "Titre corrigé", revision: 2 });
+      await setupResult.otherTab.queueUpsert(ID);
+    });
+    const { env, arm } = setupResult;
+    await env.addRun({ revision: 1 });
+    await env.sync.queueUpsert(ID);
+    arm();
+
+    await env.sync.syncNow();
+    expect(await env.repository.getSession(ID)).toMatchObject({ revision: 2, syncedRevision: 1, syncState: "pending" });
+    expect((await env.repository.listOutbox()).map((op) => [op.id, op.revision, op.attempts])).toEqual([[OP, 2, 0]]);
+
+    env.setHandler(acceptAll);
+    await env.sync.syncNow();
+    expect(env.requests.map((request) => request.body.sessions.map((session) => session.revision))).toEqual([[1], [2]]);
+    expect(await env.repository.getSession(ID)).toMatchObject({ syncedRevision: 2, syncState: "synced" });
+  });
+
+  it("never parks the newer revision with the failures of the older one", async () => {
+    const setupResult = racing("updateOutbox", "invalid", async (repository) => {
+      await repository.updateSession(ID, { title: "Fractionné au stade", revision: 2 });
+      await setupResult.otherTab.queueUpsert(ID);
+    });
+    const { env, arm } = setupResult;
+    await env.addRun({ revision: 1 });
+    await env.sync.queueUpsert(ID);
+    await env.repository.updateOutbox(OP, { attempts: SYNC_MAX_INVALID_ATTEMPTS - 1, lastError: "invalid" });
+    arm();
+
+    await env.sync.syncNow();
+    const [op] = await env.repository.listOutbox();
+    expect(op).toMatchObject({ revision: 2, attempts: 0, lastError: null });
+    expect(isParked(op)).toBe(false);
+  });
+
+  it("does not move a newer op back to the revision it is building", async () => {
+    const other: { tab: ReturnType<typeof createRunSync> | null } = { tab: null };
+    let armed = true;
+    const env = setup({
+      wrap: (inner) => ({
+        ...inner,
+        async updateOutbox(...args) {
+          // Another tab saves revision 3 and queues it after revision 2 was built, before the op is moved to 2
+          if (armed && args[1].revision !== undefined) {
+            armed = false;
+            await inner.updateSession(ID, { revision: 3, title: "Encore" });
+            await other.tab?.queueUpsert(ID);
+          }
+          return inner.updateOutbox(...args);
+        },
+      }),
+    });
+    other.tab = createRunSync({
+      repository: env.repository,
+      fetch: env.fetchMock as unknown as typeof fetch,
+      now: () => env.clock.now,
+      currentUserId: () => USER,
+    });
+    // The op still holds revision 1 while the run is at revision 2 (its queueUpsert has not run yet)
+    await env.addRun({ revision: 2 });
+    await env.repository.enqueue({ id: OP, kind: "upsert", sessionId: ID, ownerId: USER, revision: 1, attempts: 3, nextAttemptAt: T0, lastError: "network", createdAt: T0 });
+
+    await env.sync.syncNow();
+    expect(armed).toBe(false);
+    expect(env.requests[0].body.sessions.map((session) => session.revision)).toEqual([2]);
+    expect((await env.repository.listOutbox()).map((op) => [op.revision, op.attempts, op.lastError])).toEqual([[3, 0, null]]);
+    expect(await env.repository.getSession(ID)).toMatchObject({ syncedRevision: 2, syncState: "pending" });
+    await env.sync.syncNow();
+    expect(env.requests.map((request) => request.body.sessions.map((session) => session.revision))).toEqual([[2], [3]]);
+  });
+
+  it("resets the failures when it moves an op to the newer revision it sends", async () => {
+    const env = setup({ handler: () => json({ error: "INTERNAL_SERVER_ERROR" }, 500) });
+    await env.addRun({ revision: 2 });
+    await env.repository.enqueue({ id: OP, kind: "upsert", sessionId: ID, ownerId: USER, revision: 1, attempts: 4, nextAttemptAt: T0, lastError: "invalid", createdAt: T0 });
+    await env.sync.syncNow();
+    expect((await env.repository.listOutbox())[0]).toMatchObject({ revision: 2, attempts: 1, lastError: "server_error" });
+  });
+
+  it("keeps the newer revision with natural IndexedDB scheduling and three open tabs", async () => {
+    // S uploads revision 1; E saves a new title (revision 2) and queues it as the answer arrives; X queues another
+    // run at the same moment. The writes of X delay those of E, so that the op of E lands between the read and the
+    // write of a non-atomic check.
+    const factory = new IDBFactory();
+    const [repoS, repoE, repoX] = [createRunRepository(factory), createRunRepository(factory), createRunRepository(factory)];
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const sent: number[] = [];
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(init.body as string) as RunSyncRequest;
+      sent.push(...body.sessions.map((session) => session.revision));
+      await gate;
+      return acceptAll(body);
+    });
+    const deps = {
+      fetch: fetchMock as unknown as typeof fetch,
+      now: () => T0 + 3_600_000,
+      currentUserId: () => USER,
+      random: () => 0.5,
+      compress: false,
+    };
+    const buildPayload = (header: RunSessionHeader) => makePayload({ id: header.id, revision: header.revision });
+    const syncS = createRunSync({ ...deps, repository: repoS, buildPayload });
+    const syncE = createRunSync({ ...deps, repository: repoE, buildPayload });
+    await repoS.createSession(makeHeader({ id: ID, revision: 1, syncedRevision: 0 }));
+    await syncS.queueUpsert(ID);
+
+    const round = syncS.syncNow();
+    while (fetchMock.mock.calls.length === 0) await flush(1);
+    await repoE.updateSession(ID, { title: "Fractionné au stade", revision: 2 });
+    release();
+    const edit = syncE.queueUpsert(ID);
+    const otherRun = { id: "", kind: "upsert" as const, sessionId: testUuid(2), ownerId: USER, attempts: 0, nextAttemptAt: 0, lastError: null };
+    const other = Promise.all([1, 2].map((revision) => repoX.enqueue({ ...otherRun, revision, createdAt: 0 })));
+    await Promise.all([round, edit, other]);
+
+    expect((await repoS.listOutbox()).filter((op) => op.id === OP).map((op) => op.revision)).toEqual([2]);
+    await syncS.syncNow();
+    expect(sent).toEqual([1, 2]);
+    expect(await repoS.getSession(ID)).toMatchObject({ syncedRevision: 2, syncState: "synced" });
   });
 });

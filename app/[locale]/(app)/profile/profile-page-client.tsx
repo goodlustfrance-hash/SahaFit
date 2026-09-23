@@ -6,6 +6,7 @@ import { useI18n } from "locales/client";
 import { WorkoutSessionList } from "@/features/workout-session/ui/workout-session-list";
 import { WorkoutSessionHeatmap } from "@/features/workout-session/ui/workout-session-heatmap";
 import { useWorkoutSessions } from "@/features/workout-session/model/use-workout-sessions";
+import { ProfileRunsSection } from "@/features/running/ui/cards/profile-runs-section";
 import { FitnessProfileCard } from "@/features/fitness-profile/ui/fitness-profile-card";
 import { useCurrentSession } from "@/entities/user/model/useCurrentSession";
 import { LocalAlert } from "@/components/ui/local-alert";
@@ -49,6 +50,7 @@ export function ProfilePageClient({ coachTools }: ProfilePageClientProps) {
       <div className="mt-4">
         <WorkoutSessionHeatmap until={until} values={values} />
       </div>
+      <ProfileRunsSection />
       <WorkoutSessionList />
       <div className="mt-8 flex justify-center">
         <Button onClick={() => router.push("/")} size="large">

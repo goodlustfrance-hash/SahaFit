@@ -18,6 +18,7 @@ import type {
   SegmentSummary,
   TrackPoint,
 } from "../types";
+import type { WallClock } from "./wall-clock";
 import type { Timeline } from "./timeline";
 import type { StepTotals } from "./steps";
 import type { Commit } from "./odometer";
@@ -25,6 +26,13 @@ import type { EngineConfig } from "../config";
 
 /** Minimum observed share of the active time for a calorie estimate that is not flagged partial. */
 const CALORIE_MIN_COVERAGE = 0.9;
+/**
+ * Calories are priced on windows of at least this active time or distance (consecutive chords of one segment): the
+ * MET curve is convex, so pricing short chords whose apparent speed jitters with the GPS noise overestimates a
+ * steady walk (+16 % measured at 4.3 km/h with ordinary noise). Real walk / run phases last longer than this.
+ */
+export const CALORIE_WINDOW_MS = 30_000;
+export const CALORIE_WINDOW_M = 100;
 /** "few_points": less than one accepted fix per this many ms of active time, over more than a minute. */
 const FEW_POINTS_MIN_ACTIVE_MS = 60_000;
 const FEW_POINTS_MS_PER_FIX = 10_000;
@@ -43,13 +51,15 @@ export interface OpenSegmentView extends SegmentSpan {
   pointCount: number;
   firstPointIndex: number;
   startDistanceM: number;
+  /** Corrected reception time of the last accepted fix. */
   lastReceivedAt: number;
+  /** Distance run since the last committed point, not committed yet (drift excluded). */
+  pendingM: number;
 }
 
 export interface LapEventMark {
+  /** Engine time of the "lap" event. */
   at: number;
-  distanceM: number;
-  pointCount: number;
 }
 
 export interface SummaryState {
@@ -61,9 +71,12 @@ export interface SummaryState {
   autoLapMeters: number | null;
   status: RunStatus;
   timeline: Timeline;
+  clock: WallClock;
+  /**
+   * Accepted points. distanceM is final for committed points and provisional (counted distance plus the pending
+   * progress) for the points of the current chord.
+   */
   track: readonly TrackPoint[];
-  /** Counted distance at a point: final for committed points, provisional (with the pending chord) after them. */
-  progressAt(index: number): number;
   altitudes: ReadonlyArray<number | null>;
   commits: readonly Commit[];
   closedSegments: ReadonlyArray<SegmentSpan & { summary: SegmentSummary }>;
@@ -74,7 +87,6 @@ export interface SummaryState {
   statusCounts: ReadonlyMap<FixStatus, number>;
   acceptedAccuracies: readonly number[];
   stepTotals: StepTotals;
-  fixClockAdjustments: number;
   hiddenCount: number;
   backgroundInterrupted: boolean;
   recovered: boolean;
@@ -82,7 +94,7 @@ export interface SummaryState {
 
 /**
  * Current pace over the last currentPaceWindowMs of the current segment (counted distance including the pending
- * chord). null when too short, too slow, not recording, or when the last fix is older than gapMs.
+ * progress). null when too short, too slow, not recording, or when the last fix is older than gapMs.
  */
 function currentPace(state: SummaryState, now: number): number | null {
   const { current, track, ec } = state;
@@ -92,7 +104,7 @@ function currentPace(state: SummaryState, now: number): number | null {
   const last = track[lastIndex];
   let oldest = lastIndex;
   while (oldest > current.firstPointIndex && track[oldest - 1].t >= last.t - ec.currentPaceWindowMs) oldest--;
-  const distance = state.progressAt(lastIndex) - state.progressAt(oldest);
+  const distance = last.distanceM - track[oldest].distanceM;
   const time = last.activeMs - track[oldest].activeMs;
   if (!(distance >= ec.currentPaceMinDistanceM) || !(time >= ec.currentPaceMinMs)) return null;
   const pace = time / 1000 / (distance / 1000);
@@ -116,10 +128,58 @@ function movingTime(state: SummaryState, activeMs: number): number {
     }
     while (from < i - 1 && (track[from].segment !== track[i].segment || track[from].t < track[i].t - MOVING_WINDOW_MS)) from++;
     const windowMs = act(i) - act(from);
-    const windowM = state.progressAt(i) - state.progressAt(from);
+    const windowM = track[i].distanceM - track[from].distanceM;
     if (windowMs > 0 && windowM / (windowMs / 1000) >= state.ec.movingSpeedMps) moving += Math.max(0, act(i) - act(i - 1));
   }
   return moving;
+}
+
+/** Index of the first point after `t` (points are in time order). */
+function firstPointAfter(track: readonly TrackPoint[], t: number): number {
+  let lo = 0;
+  let hi = track.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (track[mid].t > t) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
+}
+
+/**
+ * Counted distance at instant `t`: interpolated between the points around it when they belong to the same segment
+ * (the runner was observed moving between them), else the distance of the last point before it.
+ */
+function distanceAt(track: readonly TrackPoint[], t: number): number {
+  const next = firstPointAfter(track, t);
+  if (next === 0) return 0;
+  const before = track[next - 1];
+  const after = track[next];
+  if (!after || after.segment !== before.segment || !(after.t > before.t)) return before.distanceM;
+  const share = (t - before.t) / (after.t - before.t);
+  return before.distanceM + Math.min(1, Math.max(0, share)) * (after.distanceM - before.distanceM);
+}
+
+/** Active kcal of the committed chords, grouped by windows of at least CALORIE_WINDOW_MS or CALORIE_WINDOW_M. */
+function chordKcal(commits: readonly Commit[], act: (t: number) => number, weightKg: number): number {
+  let kcal = 0;
+  let windowM = 0;
+  let windowMs = 0;
+  let segment: number | null = null;
+  const close = () => {
+    if (windowMs > 0 || windowM > 0) kcal += activeKcalForInterval(windowM, windowMs, weightKg);
+    windowM = 0;
+    windowMs = 0;
+  };
+  for (const commit of commits) {
+    if (segment !== null && commit.segment !== segment) close();
+    segment = commit.segment;
+    windowM += commit.chordM;
+    windowMs += Math.max(0, act(commit.t) - act(commit.fromT));
+    if (windowMs >= CALORIE_WINDOW_MS || windowM >= CALORIE_WINDOW_M) close();
+  }
+  close();
+  return kcal;
 }
 
 export function buildSummary(state: SummaryState, now: number): RunSummary {
@@ -127,7 +187,8 @@ export function buildSummary(state: SummaryState, now: number): RunSummary {
   const startAt = timeline.startAt();
   const finishAt = timeline.finishAt();
   const lastEventAt = timeline.lastEventAt();
-  const safeNow = Number.isFinite(now) ? now : (lastEventAt ?? 0);
+  // `now` comes from the same system clock as the records: it gets the same correction
+  const safeNow = Number.isFinite(now) ? state.clock.corrected(now) : (lastEventAt ?? 0);
   const end = finishAt ?? Math.max(safeNow, lastEventAt ?? safeNow);
   const elapsedMs = startAt === null ? 0 : Math.max(0, end - startAt);
   const pausedMs = startAt === null ? 0 : Math.min(elapsedMs, Math.max(0, timeline.pausedMs(end)));
@@ -160,9 +221,11 @@ export function buildSummary(state: SummaryState, now: number): RunSummary {
   const acceptedFixes = state.statusCounts.get("accepted") ?? 0;
   const { stepTotals, stepLengthM } = state;
   let distanceM = 0;
+  let liveDistanceM = 0;
   let distanceSource: RunSummary["distanceSource"] = "none";
   if (!treadmill) {
     distanceM = state.totalDistanceM;
+    liveDistanceM = distanceM + (current ? Math.max(0, current.pendingM) : 0);
     distanceSource = acceptedFixes > 0 ? "gps" : "none";
   } else if (state.manualDistanceM !== null) {
     distanceM = state.manualDistanceM;
@@ -171,22 +234,25 @@ export function buildSummary(state: SummaryState, now: number): RunSummary {
     distanceM = stepTotals.count * stepLengthM;
     distanceSource = "steps_estimate";
   }
+  if (treadmill) liveDistanceM = distanceM;
+  // During the run the observed time runs up to the last fix: the distance used with it includes the progress not
+  // committed yet, so that both cover the same interval (equal to distanceM once the run is finished)
+  const speedDistanceM = distanceSource === "gps" ? liveDistanceM : distanceM;
   const speedTimeMs = distanceSource === "gps" ? observedMs : activeMs;
-  const hasAverage = distanceM >= 1 && speedTimeMs > 0;
-  const avgSpeedMps = hasAverage ? distanceM / (speedTimeMs / 1000) : null;
-  const avgPaceSecPerKm = hasAverage ? speedTimeMs / 1000 / (distanceM / 1000) : null;
+  const hasAverage = speedDistanceM >= 1 && speedTimeMs > 0;
+  const avgSpeedMps = hasAverage ? speedDistanceM / (speedTimeMs / 1000) : null;
+  const avgPaceSecPerKm = hasAverage ? speedTimeMs / 1000 / (speedDistanceM / 1000) : null;
 
   const movingMs = treadmill ? null : Math.min(observedMs, movingTime(state, activeMs));
 
-  // Calories: per committed chord, plus the uncounted tail of each segment at standing MET
+  // Calories: committed chords by windows, plus the uncounted tail of each segment at standing MET
   let calories: CalorieEstimate;
   if (weightKg === null) {
     calories = { status: "unavailable", activeKcal: null, reason: "no_weight", weightKg: null, model: CALORIE_MODEL };
   } else if (!(distanceM > 0)) {
     calories = { status: "unavailable", activeKcal: null, reason: "no_speed_data", weightKg, model: CALORIE_MODEL };
   } else if (distanceSource === "gps") {
-    let kcal = 0;
-    for (const commit of state.commits) kcal += activeKcalForInterval(commit.chordM, act(commit.t) - act(commit.fromT), weightKg);
+    let kcal = chordKcal(state.commits, act, weightKg);
     for (const span of spans) kcal += activeKcalForInterval(0, act(span.lastT) - act(span.lastCommitT), weightKg);
     const partial = unobservedMs > 0 || coverage < CALORIE_MIN_COVERAGE;
     calories = { status: partial ? "partial" : "estimated", activeKcal: kcal, reason: null, weightKg, model: CALORIE_MODEL };
@@ -197,7 +263,11 @@ export function buildSummary(state: SummaryState, now: number): RunSummary {
 
   const laps = computeLaps({
     track: state.track,
-    manual: state.lapMarks.map((mark) => ({ activeMs: act(mark.at), distanceM: mark.distanceM, pointCount: mark.pointCount })),
+    manual: state.lapMarks.map((mark) => ({
+      activeMs: act(mark.at),
+      distanceM: treadmill ? 0 : distanceAt(state.track, mark.at),
+      pointCount: firstPointAfter(state.track, mark.at),
+    })),
     autoLapMeters: treadmill ? null : state.autoLapMeters,
     totalDistanceM: distanceM,
     activeMs,
@@ -212,7 +282,7 @@ export function buildSummary(state: SummaryState, now: number): RunSummary {
     if (fixStatus !== "accepted" && count > 0) rejected[fixStatus] = count;
   });
   const medianAccuracyM = medianOfSorted(state.acceptedAccuracies);
-  const clockAdjustments = timeline.clockAdjustments() + state.fixClockAdjustments;
+  const clockAdjustments = state.clock.adjustments();
   const flags: QualityFlag[] = [];
   if (state.gaps.length > 0 || state.recovered) flags.push("partial");
   if (medianAccuracyM !== null && medianAccuracyM > ec.weakAccuracyM) flags.push("low_accuracy");
@@ -236,6 +306,7 @@ export function buildSummary(state: SummaryState, now: number): RunSummary {
     movingMs,
     unobservedMs,
     distanceM,
+    liveDistanceM,
     distanceSource,
     avgSpeedMps,
     avgPaceSecPerKm,

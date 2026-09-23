@@ -56,3 +56,4 @@ product-development/
 
 # Local copy of the variables to import into Vercel (contains secrets)
 .env.vercel
+.review-tests/

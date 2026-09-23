@@ -18,7 +18,13 @@ import type { EngineConfig } from "./config";
  *
  * Restart (only after an automatic pause; a manual pause is never ended here): during autoPauseMoveConfirmMs, every
  * fix is further than max(autoPauseMoveDistanceM, its accuracy) from the pause centroid or reports a speed above
- * autoPauseMoveSpeedMps. `since` is the first fix of that moving window. Thresholds differ from the stop ones
+ * autoPauseMoveSpeedMps. `since` is the departure: the last fix still at the stop point before the moving window,
+ * so that the engine counts the metres from the stop point (the first fix of the moving window is already
+ * max(12 m, accuracy) away; dating the restart there lost those metres and their time at every automatic restart).
+ * The stop point is where the fixes of the DEPARTURE_WINDOW_MS before the moving window come closest to the pause
+ * centroid: the last fix within DEPARTURE_MARGIN_M of that closest distance. Any jitter is at most a few seconds of
+ * standing counted as active time, never metres lost. Without fixes in that window, the first fix of the moving window.
+ * Thresholds differ from the stop ones
  * (hysteresis) so that GPS jitter while standing does not restart the run. Two refinements against the slow drift
  * of a standing phone: the pause centroid keeps being averaged with the fixes seen while standing, and a far fix
  * whose reported speed is below autoPauseStopSpeedMps is taken as drift, not as a departure (the reported speed
@@ -57,6 +63,10 @@ export interface AutoPauseDetector {
 
 /** Below this cadence the runner is not stepping. */
 export const AUTO_PAUSE_STOP_MAX_CADENCE_SPM = 60;
+/** The departure is searched among the fixes of this window before the moving window. */
+const DEPARTURE_WINDOW_MS = 10_000;
+/** A fix within this distance of the closest approach to the pause centroid is still at the stop point. */
+const DEPARTURE_MARGIN_M = 1.5;
 /** A stationary window needs at least this many fixes, whatever their rate. */
 const MIN_STOP_FIXES = 3;
 /** Bound on the stationary window (a few minutes of fixes), to keep each update cheap. */
@@ -80,12 +90,24 @@ function toObservation(input: AutoPauseInput): Observation | null {
   return { t, lat, lon, accuracy: input.accuracy, speed: finiteOrNull(input.speed), cadenceSpm: finiteOrNull(input.cadenceSpm) };
 }
 
+/** Last fix at the stop point before `movingSince`: within DEPARTURE_MARGIN_M of the closest approach to `center`. */
+function departureTime(center: LatLon, fixes: readonly Observation[], movingSince: number): number {
+  const window = fixes.filter((fix) => fix.t < movingSince && fix.t >= movingSince - DEPARTURE_WINDOW_MS);
+  if (window.length === 0) return movingSince;
+  const distances = window.map((fix) => haversineM(center.lat, center.lon, fix.lat, fix.lon));
+  const closest = Math.min(...distances);
+  for (let i = window.length - 1; i >= 0; i--) if (distances[i] <= closest + DEPARTURE_MARGIN_M) return window[i].t;
+  return movingSince;
+}
+
 export function createAutoPauseDetector(cfg: EngineConfig = DEFAULT_ENGINE_CONFIG): AutoPauseDetector {
   let still: Observation[] = [];
   let moving: Observation[] = [];
   /** Where the runner stopped: mean of the stationary fixes, refined during the pause. */
   let pauseCenter: LatLon | null = null;
   let pauseCenterWeight = 0;
+  /** Fixes seen during the automatic pause, the last DEPARTURE_WINDOW_MS and the moving window (to date the departure). */
+  let recent: Observation[] = [];
   let lastT: number | null = null;
 
   const stillAllowance = (fix: Observation) => Math.max(cfg.autoPauseStopRadiusM, fix.accuracy ?? 0);
@@ -127,6 +149,7 @@ export function createAutoPauseDetector(cfg: EngineConfig = DEFAULT_ENGINE_CONFI
 
     pauseCenter = examined.center;
     pauseCenterWeight = still.length;
+    recent = [fix];
     still = [];
     moving = [];
     return { action: "pause", since: first.t };
@@ -137,8 +160,11 @@ export function createAutoPauseDetector(cfg: EngineConfig = DEFAULT_ENGINE_CONFI
     if (!pauseCenter) {
       pauseCenter = { lat: fix.lat, lon: fix.lon };
       pauseCenterWeight = 1;
+      recent = [fix];
       return null;
     }
+    recent.push(fix);
+    while (recent.length > 2 && recent[0].t < fix.t - DEPARTURE_WINDOW_MS - cfg.autoPauseMoveConfirmMs) recent.shift();
     const distance = haversineM(pauseCenter.lat, pauseCenter.lon, fix.lat, fix.lon);
     // A reported speed (Doppler, independent of the position drift) near zero contradicts a displacement: jitter
     const far = distance > Math.max(cfg.autoPauseMoveDistanceM, fix.accuracy ?? 0);
@@ -158,11 +184,13 @@ export function createAutoPauseDetector(cfg: EngineConfig = DEFAULT_ENGINE_CONFI
     const first = moving[0];
     if (moving.length < 2 || fix.t - first.t < cfg.autoPauseMoveConfirmMs) return null;
 
+    const departure = departureTime(pauseCenter, recent, first.t);
     pauseCenter = null;
     pauseCenterWeight = 0;
+    recent = [];
     moving = [];
     still = [];
-    return { action: "resume", since: first.t };
+    return { action: "resume", since: departure };
   };
 
   return {
@@ -186,6 +214,7 @@ export function createAutoPauseDetector(cfg: EngineConfig = DEFAULT_ENGINE_CONFI
         moving = [];
         pauseCenter = null;
         pauseCenterWeight = 0;
+        recent = [];
         return null;
       }
       return whileAutoPaused(fix);
@@ -196,6 +225,7 @@ export function createAutoPauseDetector(cfg: EngineConfig = DEFAULT_ENGINE_CONFI
       moving = [];
       pauseCenter = null;
       pauseCenterWeight = 0;
+      recent = [];
       lastT = null;
     },
   };

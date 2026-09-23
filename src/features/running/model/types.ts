@@ -10,7 +10,7 @@
  */
 
 /** Bumped whenever a change in the engine can change the numbers computed from the same records. */
-export const RUN_ALGORITHM_VERSION = "run-engine-1";
+export const RUN_ALGORITHM_VERSION = "run-engine-2";
 
 export type RunMode = "free" | "distance_goal" | "duration_goal" | "intervals" | "treadmill";
 
@@ -169,7 +169,7 @@ export type FixStatus =
 /** A point of the recorded trace (accepted fixes only), with the smoothed position used for distance. */
 export interface TrackPoint {
   seq: number;
-  /** Engine time of the fix (normalized device timestamp). */
+  /** Engine time of the fix: device timestamp normalized (device clock offset) and set-backs of the clock corrected. */
   t: number;
   /** Raw observed coordinates (what the GPS said). */
   lat: number;
@@ -180,9 +180,12 @@ export interface TrackPoint {
   accuracy: number | null;
   altitude: number | null;
   segment: number;
-  /** Cumulative counted distance of the whole run at this point (metres). */
+  /**
+   * Cumulative counted distance of the whole run at this point (metres). Provisional for the points of the chord not
+   * committed yet (counted distance plus the progress since), final once committed.
+   */
   distanceM: number;
-  /** Cumulative active (non paused) time of the run at this point (ms). */
+  /** Cumulative active (non paused) time of the run at this point (ms), never beyond the active time of the run. */
   activeMs: number;
 }
 
@@ -286,9 +289,20 @@ export interface RunSummary {
   /** Active time in which the runner was moving, when it can be computed. */
   movingMs: number | null;
   unobservedMs: number;
+  /** Counted distance: the official value (history, records, sync). */
   distanceM: number;
+  /**
+   * Live distance: distanceM plus the distance run since the last committed chord (GPS drift excluded). A chord is
+   * committed only once its shape is known (up to a few tens of metres behind the runner), so during the run this is
+   * the value for the goal and interval progress and the live display; it equals distanceM once the run is finished
+   * or paused. Optional: absent from summaries computed before run-engine-2.
+   */
+  liveDistanceM?: number;
   distanceSource: "gps" | "manual" | "steps_estimate" | "none";
-  /** Distance / the time that produced exactly that distance (observedMs for GPS, activeMs for manual). */
+  /**
+   * Distance / the time that produced exactly that distance (observedMs for GPS, activeMs for manual). During the run
+   * the GPS average uses liveDistanceM, which covers the observed time up to the last fix.
+   */
   avgSpeedMps: number | null;
   avgPaceSecPerKm: number | null;
   /** Over the last currentPaceWindowMs of the current segment; null when data is insufficient. */

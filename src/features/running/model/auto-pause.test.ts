@@ -44,9 +44,10 @@ describe("createAutoPauseDetector", () => {
       expect(pause.since - t0).toBeGreaterThanOrEqual(61_000);
       expect(pause.since - t0).toBeLessThanOrEqual(64_000);
       expect(pause.at - pause.since).toBeGreaterThanOrEqual(DEFAULT_ENGINE_CONFIG.autoPauseStopConfirmMs);
-      // Restarted at 93 s: moving is confirmed on speed above 1.2 m/s (about 94.2 s)
-      expect(resume.since - t0).toBeGreaterThanOrEqual(93_000);
-      expect(resume.since - t0).toBeLessThanOrEqual(96_000);
+      // Restarted at 93 s: dated at the last fix still at the stop point (never after the restart, so that the engine
+      // counts the departure from the stop), confirmed once moving is sustained
+      expect(resume.since - t0).toBeGreaterThanOrEqual(89_000);
+      expect(resume.since - t0).toBeLessThanOrEqual(94_000);
       expect(resume.at - resume.since).toBeGreaterThanOrEqual(DEFAULT_ENGINE_CONFIG.autoPauseMoveConfirmMs);
     }
   });
@@ -68,7 +69,9 @@ describe("createAutoPauseDetector", () => {
     // Stopped at 60 s; without speed the start is known to the time needed to cross the 8 m radius (~3 s at 3 m/s)
     expect(decisions[0].since - t0).toBeGreaterThanOrEqual(56_000);
     expect(decisions[0].since - t0).toBeLessThanOrEqual(64_000);
-    expect(decisions[1].since - t0).toBeGreaterThanOrEqual(150_000);
+    // Restarted at 150 s: dated at the last fix at the stop point, a few seconds early at most (standing, no metre lost)
+    expect(decisions[1].since - t0).toBeGreaterThanOrEqual(145_000);
+    expect(decisions[1].since - t0).toBeLessThanOrEqual(151_000);
   });
 
   it("does not resume on GPS jitter while standing (hysteresis)", () => {
@@ -117,9 +120,22 @@ describe("createAutoPauseDetector", () => {
     const fixes = gpsSequence({ seed: 18, phases: [run(60_000, 0), run(60_000, 2.5)], reportSpeed: false, noiseSigmaM: 2 });
     const decisions = drive(fixes, { recording: false, pausedAutomatically: true });
     expect(decisions.map((d) => d.action)).toEqual(["resume"]);
-    // 12 m at 2.5 m/s from the pause centroid: a few seconds after the restart at 60 s
-    expect(decisions[0].since - startOf(fixes)).toBeGreaterThan(60_000);
-    expect(decisions[0].since - startOf(fixes)).toBeLessThan(70_000);
+    // Confirmed 12 m from the pause centroid, dated at the departure from the stop point (60 s)
+    expect(decisions[0].since - startOf(fixes)).toBeGreaterThanOrEqual(55_000);
+    expect(decisions[0].since - startOf(fixes)).toBeLessThanOrEqual(61_000);
+  });
+
+  it("dates the restart at the last fix still at the stop point, not at the first fix already far from it", () => {
+    // Clean fixes without speed: standing 60 s at the pause point, then 3 m/s. The moving window starts 12 m away
+    // (4 s after the departure); the restart must be dated at the departure so that no metre is lost.
+    const fixes: AutoPauseInput[] = [];
+    for (let second = 0; second <= 90; second++) {
+      const metres = Math.max(0, second - 60) * 3;
+      fixes.push({ t: second * 1000, lat: 45 + metres / 111_195, lon: 4, accuracy: 5, speed: null });
+    }
+    const decisions = drive(fixes, { recording: false, pausedAutomatically: true });
+    expect(decisions.map((d) => d.action)).toEqual(["resume"]);
+    expect(decisions[0].since).toBe(60_000);
   });
 
   it("ignores invalid, duplicated and out of order fixes", () => {

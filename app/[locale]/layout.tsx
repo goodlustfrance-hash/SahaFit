@@ -15,6 +15,7 @@ import { getLocalizedMetadata } from "@/shared/config/localized-metadata";
 import { WorkoutSessionsSynchronizer } from "@/features/workout-session/ui/workout-sessions-synchronizer";
 import { FavoriteExercisesSynchronizer } from "@/features/workout-builder/model/favorite-exercises-synchronizer";
 import { ThemeSynchronizer } from "@/features/theme/ui/ThemeSynchronizer";
+import { RunBackgroundServices } from "@/features/running/service/run-background-services";
 import { env } from "@/env";
 import { Version } from "@/components/version";
 import { TailwindIndicator } from "@/components/utils/TailwindIndicator";
@@ -244,7 +245,7 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
       <html className="h-full" dir={rtlLocales.includes(locale) ? "rtl" : "ltr"} lang={locale} suppressHydrationWarning>
         <head>
           <meta charSet="UTF-8" />
-          <meta content="width=device-width, initial-scale=1, maximum-scale=1 viewport-fit=cover" name="viewport" />
+          <meta content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" name="viewport" />
           {/* PWA Meta Tags */}
           <meta content="yes" name="apple-mobile-web-app-capable" />
           <meta content="default" name="apple-mobile-web-app-status-bar-style" />
@@ -314,6 +315,7 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
             <ServiceWorkerRegistration />
             <FavoriteExercisesSynchronizer />
             <WorkoutSessionsSynchronizer />
+            <RunBackgroundServices />
             <ThemeSynchronizer />
             <NextTopLoader color="#f59e0b" delay={100} showSpinner={false} />
 

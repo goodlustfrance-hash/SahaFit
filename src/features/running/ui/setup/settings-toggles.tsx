@@ -1,0 +1,103 @@
+"use client";
+
+import { Flag, Footprints, PauseCircle, Smartphone, Vibrate, Volume2 } from "lucide-react";
+import { useI18n } from "locales/client";
+
+import { legendClass, sectionClass } from "../styles";
+
+import type { LucideIcon } from "lucide-react";
+import type { RunMode, RunSettings } from "../../model/types";
+
+import { cn } from "@/shared/lib/utils";
+
+interface SettingsTogglesProps {
+  mode: RunMode;
+  value: RunSettings;
+  onChange(patch: Partial<RunSettings>): void;
+}
+
+interface ToggleRowProps {
+  checked: boolean;
+  disabled?: boolean;
+  hint: string;
+  icon: LucideIcon;
+  label: string;
+  onChange(checked: boolean): void;
+}
+
+export function ToggleRow({ checked, disabled = false, hint, icon: Icon, label, onChange }: ToggleRowProps) {
+  return (
+    <label className={cn("flex min-h-14 cursor-pointer items-center gap-3 py-2", disabled && "cursor-not-allowed opacity-50")}>
+      <Icon aria-hidden className={cn("h-5 w-5 flex-none", checked && !disabled ? "text-amber-500" : "text-slate-400")} />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-slate-900 dark:text-white">{label}</span>
+        <span className="block text-xs leading-snug text-slate-500 dark:text-slate-400">{hint}</span>
+      </span>
+      <input
+        checked={checked && !disabled}
+        className="toggle toggle-warning flex-none"
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+        type="checkbox"
+      />
+    </label>
+  );
+}
+
+/** Options of the run. Automatic pause and laps need GPS: they are off (and explained) for a treadmill run. */
+export function SettingsToggles({ mode, value, onChange }: SettingsTogglesProps) {
+  const t = useI18n();
+  const noGps = mode === "treadmill";
+
+  return (
+    <section className={sectionClass}>
+      <h2 className={legendClass}>{t("running.settings.title")}</h2>
+      <div className="divide-y divide-slate-100 dark:divide-slate-700/60">
+        <ToggleRow
+          checked={value.autoPause}
+          disabled={noGps}
+          hint={noGps ? t("running.settings.needs_gps") : t("running.settings.auto_pause_hint")}
+          icon={PauseCircle}
+          label={t("running.settings.auto_pause")}
+          onChange={(checked) => onChange({ autoPause: checked })}
+        />
+        <ToggleRow
+          checked={value.autoLapMeters !== null}
+          disabled={noGps}
+          hint={noGps ? t("running.settings.needs_gps") : t("running.settings.auto_lap_hint")}
+          icon={Flag}
+          label={t("running.settings.auto_lap")}
+          onChange={(checked) => onChange({ autoLapMeters: checked ? 1000 : null })}
+        />
+        <ToggleRow
+          checked={value.voice}
+          hint={t("running.settings.voice_hint")}
+          icon={Volume2}
+          label={t("running.settings.voice")}
+          onChange={(checked) => onChange({ voice: checked })}
+        />
+        <ToggleRow
+          checked={value.vibrate}
+          hint={t("running.settings.vibrate_hint")}
+          icon={Vibrate}
+          label={t("running.settings.vibrate")}
+          onChange={(checked) => onChange({ vibrate: checked })}
+        />
+        <ToggleRow
+          checked={value.keepScreenOn}
+          hint={t("running.settings.keep_screen_on_hint")}
+          icon={Smartphone}
+          label={t("running.settings.keep_screen_on")}
+          onChange={(checked) => onChange({ keepScreenOn: checked })}
+        />
+        <ToggleRow
+          checked={value.countSteps}
+          hint={t("running.settings.count_steps_hint")}
+          icon={Footprints}
+          label={t("running.settings.count_steps")}
+          onChange={(checked) => onChange({ countSteps: checked })}
+        />
+      </div>
+    </section>
+  );
+}

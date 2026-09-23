@@ -230,7 +230,8 @@ describe("fix validation", () => {
     const log = createRunLog();
     const early = log.fix(fixes[0]);
     log.event("start", fixes[5].timestamp);
-    const late = log.fix(fixes[1]);
+    // Timed before the start, delivered after it (the records are stamped in the order they are written)
+    const late = log.fix({ ...fixes[1], receivedAt: fixes[5].timestamp + 200 });
     for (const fix of fixes.slice(6)) log.fix(fix);
     const { statuses, summary } = replay(log.records, testRunConfig());
     expect(statuses.get(early.seq)).toBe("paused");
@@ -510,18 +511,24 @@ describe("clock", () => {
     expect(summary.activeMs).toBe(120_000);
   });
 
-  it("rebases the fix clock when the device clock is set back during the run", () => {
+  it("keeps one time base when the device clock is set back during the run (fixes, events and now)", () => {
     const fixes = cleanFixes([line(1200, 3)]);
-    // From 200 s on, the device clock is 1 hour late (timestamps and reception times)
-    const late = (fix: RawFix) => ({ ...fix, timestamp: fix.timestamp - 3_600_000, receivedAt: fix.receivedAt - 3_600_000 });
+    // From 200 s on, the system clock is 1 hour late: fix timestamps, reception times and the finish event alike
+    const HOUR = 3_600_000;
+    const late = (fix: RawFix) => ({ ...fix, timestamp: fix.timestamp - HOUR, receivedAt: fix.receivedAt - HOUR });
     const moved = fixes.map((fix) => (fix.timestamp >= T0 + 200_000 ? late(fix) : fix));
-    const records = simpleRun(moved, { finishAt: T0 + 400_000 });
-    const { summary, statuses } = replay(records, testRunConfig());
+    const records = simpleRun(moved, { finishAt: T0 + 400_000 - HOUR });
+    const { summary, statuses, track } = replay(records, testRunConfig());
     expect(summary.quality.clockAdjustments).toBe(1);
-    expect(summary.segments).toHaveLength(2);
-    expect(summary.quality.rejected.out_of_order).toBeUndefined();
+    expect(summary.quality.flags).toContain("clock_adjusted");
+    expect(summary.segments).toHaveLength(1);
     expect([...statuses.values()].every((status) => status === "accepted")).toBe(true);
-    expect(Math.abs(summary.distanceM - 1197)).toBeLessThan(4);
+    expect(Math.abs(summary.distanceM - 1200)).toBeLessThan(2);
+    expect(summary.elapsedMs).toBe(400_000);
+    expect(summary.activeMs).toBe(400_000);
+    expect(Math.abs((summary.avgPaceSecPerKm ?? 0) - 1000 / 3)).toBeLessThan(2);
+    for (let i = 1; i < track.length; i++) expect(track[i].t).toBeGreaterThan(track[i - 1].t);
+    for (const lap of summary.laps) expect(lap.endActiveMs).toBeLessThanOrEqual(summary.activeMs);
   });
 });
 

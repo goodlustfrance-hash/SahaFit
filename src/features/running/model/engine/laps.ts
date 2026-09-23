@@ -4,7 +4,8 @@
  * - Automatic laps every `autoLapMeters` of counted distance since the previous lap (a manual lap restarts the
  *   count). The crossing time is interpolated linearly between the two points around the boundary, inside one
  *   segment only (distance never grows across segments), so a lap gets its exact share of distance and time.
- * - Manual laps split at the event: active time of the event, counted distance at that moment.
+ * - Manual laps split at the event: active time of the event, counted distance interpolated at that instant between
+ *   the points around it (engine/summary.ts), so that the distance and the time of the lap cover the same interval.
  * - Once the run is finished, a "final" lap takes the remainder if it has any distance or time.
  * - A lap is incomplete when unobserved active time (a gap) overlaps it, and the final lap is always incomplete.
  */
@@ -13,7 +14,7 @@ import type { Lap, TrackPoint } from "../types";
 export interface LapMark {
   /** Active time of the lap event. */
   activeMs: number;
-  /** Counted distance when the event was applied. */
+  /** Counted distance at the event (interpolated between the points around it). */
   distanceM: number;
   /** Number of track points at that moment (the lap lies between points pointCount-1 and pointCount). */
   pointCount: number;
@@ -50,7 +51,8 @@ export function computeLaps(input: LapInput): Lap[] {
   const containsGap = (from: number, to: number) => input.gaps.some(([gapFrom, gapTo]) => gapTo > gapFrom && gapFrom < to && gapTo > from);
 
   const close = (endActive: number, endDistance: number, kind: Lap["kind"]) => {
-    const end = Math.max(endActive, startActive);
+    // Never beyond the active time of the run (a point stamped after the finish, a clock correction...)
+    const end = Math.max(Math.min(endActive, input.activeMs), startActive);
     const distance = Math.max(0, endDistance - startDistance);
     laps.push({
       index: laps.length,

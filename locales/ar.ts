@@ -1,4 +1,7 @@
 // Arabic (Modern Standard Arabic), machine-assisted translation of fr.ts: to be reviewed by a native speaker.
+import { runningHistoryAr } from "@/features/running/i18n/running-history.ar";
+import { runningAr } from "@/features/running/i18n/running.ar";
+
 export default {
   leaderboard: {
     title: "الترتيب",
@@ -1805,4 +1808,6 @@ export default {
     label: "TRX / أشرطة تعليق",
     hint: "أشرطة تعليق مثبّتة في الأعلى، بالإضافة إلى وزن الجسم",
   },
+  running: runningAr,
+  running_history: runningHistoryAr,
 } as const;

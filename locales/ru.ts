@@ -1,3 +1,6 @@
+import { runningHistoryRu } from "@/features/running/i18n/running-history.ru";
+import { runningRu } from "@/features/running/i18n/running.ru";
+
 export default {
   leaderboard: {
     title: "Рейтинг",
@@ -1836,4 +1839,6 @@ export default {
     label: "TRX / петли",
     hint: "Подвесные петли, закреплённые сверху, плюс вес тела",
   },
+  running: runningRu,
+  running_history: runningHistoryRu,
 } as const;

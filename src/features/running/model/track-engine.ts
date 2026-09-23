@@ -6,54 +6,63 @@
  * 1. Status: "preparing" until "start", then recording / paused / finished. pause → manual pause; auto_pause →
  *    automatic pause, only while recording; resume ends any pause; auto_resume ends ONLY an automatic pause (a
  *    manual pause is never ended automatically; a "pause" during an automatic pause makes it manual); finish ends
- *    the run and every later record is ignored. "restore" keeps the status, breaks the segment and records an
- *    "app_interrupted" gap from data.lastSeenAt; "hidden" while recording counts a background interruption.
- * 2. Time: elapsed = (finish or now) − start; paused = union of pause intervals; active = elapsed − paused.
- *    auto_pause / auto_resume take effect at data.since, clamped between the previous event and the event. Event
- *    times that go backwards are clamped and counted (clock_adjusted); see engine/timeline.ts.
- *    A pause starting in the past updates the active time of the points recorded after its beginning, and the valid
- *    fixes received since data.since of an auto_resume are processed again as recorded fixes (no lost departure).
- * 3. Fix validation (engine/fix-input.ts): device timestamps are first shifted by the device clock offset (a
- *    constant offset between the GPS clock and the system clock, estimated from the reception delays), then:
- *    invalid, stale (cached, or older than the start), duplicate (same time
- *    as the previous processed fix), out_of_order (older). relocationFixes consecutive, increasing out_of_order fixes
- *    mean that the device clock was set back: they are shifted after the previous fix (clock rebase, new segment,
- *    clockAdjustments++). Before the start, while paused, before the resume time or after the finish → "paused".
- *    accuracy > rejectAccuracyM → "inaccurate".
- * 4. Jumps: a fix is a candidate when (d − accuracy allowance) / max(dt, 1 s) > maxSpeedMps from the last accepted
- *    raw point. A fix consistent with that point is accepted and pending candidates become "jump". relocationFixes
- *    mutually consistent candidates are a real displacement (tunnel exit): relocation gap, new segment from the first
- *    candidate, all of them accepted. The filter is never blocked.
- * 5. Segments open at start, resume, auto_resume, restore, relocation, clock rebase and after a silence longer than
- *    gapMs between two accepted fixes ("signal_lost" gap). Unobserved active time at the beginning or at the end of a
- *    segment longer than gapMs (GPS lost before a pause, no fix after a start) is also a "signal_lost" gap, so that
- *    laps and calories know it. Distance is never counted across segments; the Kalman filter restarts at the first
- *    accepted fix of each segment.
- * 6. Distance: Kalman smoothing and anchor hysteresis, see engine/odometer.ts. TrackPoint.distanceM / activeMs are
- *    the cumulative counted distance and active time at that point.
- * 7. Laps: engine/laps.ts (automatic laps interpolated between points, manual laps at the event, final lap).
- *    A manual lap first commits the displacement not counted yet, so the lap gets the metres run up to the press.
+ *    the run and every later record is ignored (a later fix only feeds the GPS indicator, it is not even counted in
+ *    the quality report). "restore" keeps the status, breaks the segment and records an "app_interrupted" gap from
+ *    data.lastSeenAt; "hidden" while recording counts a background interruption.
+ * 2. Time: all records are stamped with the system clock by the service, so one correction applies to all of them
+ *    (engine/wall-clock.ts): a record stamped clearly earlier than the latest one means the clock was set back, and
+ *    every later event, fix, step sample and `now` is shifted by the same offset (clock_adjusted). Then elapsed =
+ *    (finish or now) − start; paused = union of pause intervals; active = elapsed − paused. auto_pause / auto_resume
+ *    take effect at data.since, clamped between the previous event and the event. A pause starting in the past
+ *    updates the active time of the points recorded after its beginning, and the valid fixes received since
+ *    data.since of an auto_resume are processed again as recorded fixes: the automatic pause detector dates the
+ *    restart at the last fix still at the stop, so the departure is counted from the stop point (distance, time and,
+ *    when the log holds a sample of that moment, steps). At the finish, the active time of the points is capped at
+ *    the active time of the run.
+ * 3. Fix validation (engine/fix-input.ts): invalid (coordinates, accuracy, times), then the device timestamp is
+ *    shifted by the device clock offset (a constant offset between the GPS clock and the system clock, estimated from
+ *    the reception delays of VALID fixes only, robust to a single fix stamped in the future) and by the wall clock
+ *    correction; then stale (cached, or older than the start), duplicate (same time as the previous processed fix),
+ *    out_of_order (older). Before the start, while paused, before the resume time or after the finish → "paused".
+ *    accuracy > rejectAccuracyM → "inaccurate". A reported accuracy below 3 m is used as 3 m (never trusted as perfect).
+ * 4. Jumps: within a segment, a fix is a candidate when (d − accuracy allowance) / max(dt, 1 s) > maxSpeedMps from
+ *    the last accepted raw point. A fix consistent with that point is accepted and pending candidates become "jump".
+ *    relocationFixes mutually consistent candidates are a real displacement (tunnel exit): relocation gap, new
+ *    segment from the first candidate, all of them accepted. The filter is never blocked. The first fix of a segment
+ *    opened by start, resume, auto_resume or restore is not compared with the previous segment: a displacement made
+ *    during a pause (a ride on a bus) is not a gap in the active time.
+ * 5. Segments open at start, resume, auto_resume, restore, relocation and after a silence longer than gapMs between
+ *    two accepted fixes ("signal_lost" gap). Unobserved active time at the beginning or at the end of a segment longer
+ *    than gapMs (GPS lost before a pause, no fix after a start) is also a "signal_lost" gap, so that laps and calories
+ *    know it. Distance is never counted across segments; the Kalman filter restarts with each segment.
+ * 6. Distance: Kalman + RTS smoothing and an online line simplification that keeps corners, see engine/odometer.ts.
+ *    TrackPoint.distanceM / activeMs are the cumulative distance and active time at that point (provisional for the
+ *    points of the chord not committed yet). summary.liveDistanceM adds the progress not committed yet.
+ * 7. Laps: engine/laps.ts (automatic laps interpolated between points; manual laps at the event time, their distance
+ *    interpolated between the points around the event; final lap). A lap never commits distance by itself.
  * 8. observedMs = Σ over segments of (active time of the last point − active time of the first point);
  *    unobservedMs = union of the gaps within active time. Average speed and pace use observedMs for GPS distance
- *    (time and distance cover the same intervals) and activeMs for a manual distance. movingMs = observed time where
- *    the counted distance progresses at movingSpeedMps or more over 10 s (not the Kalman speed: noise biases it
- *    upwards). Current pace: over the last currentPaceWindowMs of the current segment (counted distance including the
- *    part not committed yet), null when too short, too slow, not recording or when the last fix is older than gapMs.
+ *    (with the live distance during the run: time and distance cover the same intervals) and activeMs for a manual
+ *    distance. movingMs = observed time where the counted distance progresses at movingSpeedMps or more over 10 s
+ *    (not the Kalman speed: noise biases it upwards). Current pace: over the last currentPaceWindowMs of the current
+ *    segment (live distance), null when too short, too slow, not recording or when the last fix is older than gapMs.
  * 9. Treadmill: fixes are "paused"; distance = manual distance, else steps × step length, else 0.
- * 10. Calories (calories.ts): per committed chord with its own duration (and the uncounted tail of each segment at
- *    standing MET); active time without observation is not estimated → "partial". Treadmill: one interval.
+ * 10. Calories (calories.ts): committed chords priced by windows of at least 30 s or 100 m of one segment (and the
+ *    uncounted tail of each segment at standing MET); active time without observation is not estimated → "partial".
+ *    Treadmill: one interval.
  * 11. Steps: engine/steps.ts; 12. Elevation: engine/metrics.ts; 13. Quality flags; 14. Signal indicator from the
  *    last valid fix only (age and accuracy), independent of the run status.
  * This file holds the fold (state changes); the summary is assembled from that state in engine/summary.ts.
  * Nothing is logged: coordinates, weight and personal data never leave this module.
  */
 import { haversineM } from "./geo";
+import { createWallClock } from "./engine/wall-clock";
 import { createTimeline } from "./engine/timeline";
 import { buildSummary } from "./engine/summary";
 import { createStepCounter } from "./engine/steps";
 import { createSegmentOdometer } from "./engine/odometer";
 import { insertSorted } from "./engine/metrics";
-import { checkFix, createClockOffsetEstimator } from "./engine/fix-input";
+import { ACCURACY_FLOOR_M, checkFix, createClockOffsetEstimator, effectiveAccuracy, isValidFix } from "./engine/fix-input";
 import { DEFAULT_ENGINE_CONFIG } from "./config";
 
 import type {
@@ -83,23 +92,28 @@ export interface RunEngine {
    * fixStatuses()), null for other records. A repeated fix returns its current status.
    */
   apply(record: RunRecord): FixStatus | null;
-  /** Cheap enough to call every second (linear in the number of accepted points, no sorting). */
+  /** Cheap enough to call every second (linear in the number of accepted points, no sorting). `now`: Date.now(). */
   summary(now: number): RunSummary;
   /**
-   * Accepted points, append-only. The last points of the current chord (at most anchorMaxM of distance) get their
-   * final distanceM when the chord is committed, and an automatic pause starting in the past updates the activeMs of
-   * the points recorded after its beginning; nothing else changes once appended.
+   * Accepted points, append-only. The points of the chord not committed yet carry a provisional distanceM, final once
+   * the chord is committed (at most a few tens of metres later), an automatic pause starting in the past updates the
+   * activeMs of the points recorded after its beginning, and the finish caps activeMs at the active time of the run;
+   * nothing else changes once appended.
    */
   track(): readonly TrackPoint[];
   /** seq → current status (candidates are resolved as "accepted" or "jump"). */
   fixStatuses(): ReadonlyMap<number, FixStatus>;
+  /** `now`: Date.now(). lastFixAt is on the same clock as `now` (corrected like the records). */
   signal(now: number): { signal: GpsSignal; accuracyM: number | null; lastFixAt: number | null };
   /** Last valid fix (any status except invalid, duplicate, out_of_order and stale). */
   lastFix(): RawFix | null;
   /** "preparing" until "start", then recording / paused / finished. */
   status(): RunStatus;
   pauseKind(): PauseKind | null;
-  /** Latest time carried by an applied record (event time, fix reception time, step sample time). */
+  /**
+   * Latest time carried by an applied record (event time, fix reception time, step sample time), expressed on the
+   * current system clock: after a set-back of the clock, the latest record is still the latest.
+   */
   lastRecordAt(): number | null;
 }
 
@@ -110,8 +124,10 @@ export interface RunEngineOptions {
 
 interface EngineFix {
   seq: number;
-  /** Engine time: normalized device time plus the clock rebase offset. */
+  /** Engine time: normalized device time on the corrected clock. */
   t: number;
+  /** Corrected reception time. */
+  receivedAt: number;
   raw: RawFix;
 }
 
@@ -139,8 +155,6 @@ interface ClosedSegment extends SegmentSpan {
 
 /** Valid fixes kept while paused, to be processed again when an auto_resume starts in the past. */
 const PAUSED_BUFFER_MAX = 300;
-/** Spacing given to the first fix after a clock rebase (the real spacing is unknown; 1 s is the usual GPS rate). */
-const REBASE_SPACING_MS = 1_000;
 
 const positiveOrNull = (value: number | null | undefined) =>
   typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
@@ -155,11 +169,11 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
   const stepLengthM = positiveOrNull(config.stepLengthM);
   const autoLapMeters = positiveOrNull(config.settings?.autoLapMeters);
 
+  const clock = createWallClock();
   const timeline = createTimeline();
   const steps = createStepCounter();
   let status: RunStatus = "preparing";
   const applied = new Set<number>();
-  let lastRecordAt: number | null = null;
 
   const statuses = new Map<number, FixStatus>();
   const statusCounts = new Map<FixStatus, number>();
@@ -172,10 +186,7 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
   };
 
   const track: TrackPoint[] = [];
-  const progress: number[] = [];
   const altitudes: Array<number | null> = [];
-  /** Index of the last point whose distance is final (points after it wait for the next commit). */
-  let committedIndex = -1;
   const commits: Commit[] = [];
   const closedSegments: ClosedSegment[] = [];
   let current: OpenSegment | null = null;
@@ -189,11 +200,10 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
   let lastAccepted: AcceptedRef | null = null;
   let candidates: EngineFix[] = [];
   let lastProcessedT: number | null = null;
-  let rebaseBuffer: EngineFix[] = [];
-  let fixClockOffset = 0;
   const deviceClock = createClockOffsetEstimator();
-  let fixClockAdjustments = 0;
   let lastValid: RawFix | null = null;
+  /** Corrected reception time of lastValid. */
+  let lastValidAt: number | null = null;
   const pausedBuffer: EngineFix[] = [];
   const acceptedAccuracies: number[] = [];
   let hiddenCount = 0;
@@ -204,10 +214,8 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
   // Segments
   // ------------------------------------------------------------------------------------------------------------
 
-  const recordCommit = (commit: Commit | null) => {
-    if (!commit) return;
-    commits.push(commit);
-    committedIndex = track.length - 1;
+  const recordCommits = (list: readonly Commit[]) => {
+    for (const commit of list) commits.push(commit);
     if (current) totalDistanceM = current.odometer.totalM();
   };
 
@@ -216,17 +224,19 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
     candidates = [];
   };
 
+  /** A new segment: its first fix is its anchor, never compared with a point of an earlier segment. */
   const openSegment = (at: number) => {
     if (treadmill) return;
     segmentOpen = true;
     segmentOpenAt = at;
+    lastAccepted = null;
   };
 
   /** Closes the current segment. With `closeAt`, unobserved time before it longer than gapMs becomes a gap. */
   const closeSegment = (closeAt: number | null, reason: SegmentEndReason) => {
     rejectCandidates();
     if (current) {
-      recordCommit(current.odometer.flush());
+      recordCommits(current.odometer.flush());
       if (closeAt !== null && closeAt - current.lastT > ec.gapMs) {
         gaps.push({ from: current.lastT, to: closeAt, reason: "signal_lost", straightLineM: null });
       }
@@ -258,7 +268,7 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
   const consistent = (from: AcceptedRef, fix: EngineFix) => {
     const distance = haversineM(from.lat, from.lon, fix.raw.lat, fix.raw.lon);
     const dt = Math.max(fix.t - from.t, 1000) / 1000;
-    const allowance = (from.accuracy ?? ec.defaultAccuracyM) + (fix.raw.accuracy ?? ec.defaultAccuracyM);
+    const allowance = effectiveAccuracy(from.accuracy, ec) + effectiveAccuracy(fix.raw.accuracy, ec);
     return (distance - allowance) / dt <= ec.maxSpeedMps;
   };
 
@@ -300,25 +310,21 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
         index: point.segment,
         firstT: fix.t,
         lastT: fix.t,
-        lastReceivedAt: fix.raw.receivedAt,
+        lastReceivedAt: fix.receivedAt,
         pointCount: 1,
         firstPointIndex: track.length - 1,
         startDistanceM: totalDistanceM,
         odometer: createSegmentOdometer(ec, point, totalDistanceM),
       };
-      progress.push(totalDistanceM);
-      committedIndex = track.length - 1;
     } else {
       current.lastT = fix.t;
-      current.lastReceivedAt = fix.raw.receivedAt;
+      current.lastReceivedAt = fix.receivedAt;
       current.pointCount++;
-      const step = current.odometer.add(point);
-      progress.push(step.progressM);
-      recordCommit(step.commit);
+      recordCommits(current.odometer.add(point).commits);
     }
     segmentOpenAt = null;
     lastAccepted = refOf(fix);
-    if (fix.raw.accuracy !== null) insertSorted(acceptedAccuracies, fix.raw.accuracy);
+    if (fix.raw.accuracy !== null) insertSorted(acceptedAccuracies, Math.max(fix.raw.accuracy, ACCURACY_FLOOR_M));
     setStatus(fix.seq, "accepted");
   };
 
@@ -326,13 +332,16 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
     const list = candidates;
     candidates = [];
     const first = list[0];
-    const openedAt = segmentOpenAt ?? Number.NEGATIVE_INFINITY;
-    const from = current ? current.lastT : Math.max(lastAccepted?.t ?? first.t, openedAt);
-    const straightLineM = lastAccepted ? haversineM(lastAccepted.lat, lastAccepted.lon, first.raw.lat, first.raw.lon) : null;
-    if (current) closeSegment(null, "relocation");
+    if (current) {
+      // The jump happened inside an open segment: the time in between was not observed
+      const from = current.lastT;
+      const straightLineM = lastAccepted ? haversineM(lastAccepted.lat, lastAccepted.lon, first.raw.lat, first.raw.lon) : null;
+      closeSegment(null, "relocation");
+      gaps.push({ from: Math.min(from, first.t), to: first.t, reason: "relocation", straightLineM });
+    }
     segmentOpen = true;
     segmentOpenAt = first.t;
-    gaps.push({ from: Math.min(from, first.t), to: first.t, reason: "relocation", straightLineM });
+    lastAccepted = null;
     for (const candidate of list) accept(candidate);
   };
 
@@ -370,52 +379,25 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
     accept(fix);
   };
 
-  const rebaseClock = () => {
-    const buffered = rebaseBuffer;
-    rebaseBuffer = [];
-    fixClockAdjustments++;
-    const shift = (lastProcessedT ?? buffered[0].t) + REBASE_SPACING_MS - buffered[0].t;
-    fixClockOffset += shift;
-    if (status === "recording") {
-      closeSegment(null, "gap");
-      openSegment(buffered[0].t + shift);
-    }
-    // Positions before and after the clock change cannot be compared in time
-    lastAccepted = null;
-    for (const fix of buffered) {
-      const shifted = { ...fix, t: fix.t + shift };
-      lastProcessedT = shifted.t;
-      lastValid = shifted.raw;
-      process(shifted);
-    }
-  };
-
   const applyFix = (record: RunFixRecord): FixStatus | null => {
+    const stamp = Number.isFinite(record.receivedAt) ? clock.stamp(record.receivedAt, "fix") : null;
+    // The system clock moved: the reception delays measured before are not comparable any more
+    if (stamp?.setBack) deviceClock.reset();
+    if (!stamp || !isValidFix(record)) {
+      setStatus(record.seq, "invalid");
+      return "invalid";
+    }
     const checked = checkFix(record, ec, deviceClock.observe(record.timestamp, record.receivedAt));
     if (checked.kind !== "ok") {
       setStatus(record.seq, checked.kind);
       return checked.kind;
     }
-    const fix: EngineFix = { seq: record.seq, t: checked.fix.t + fixClockOffset, raw: checked.fix.raw };
-    if (status === "finished") {
-      // Ignored by the run (not even counted in the quality report); still a valid position for the GPS indicator
-      lastValid = fix.raw;
-      statuses.set(fix.seq, "paused");
-      return "paused";
-    }
+    const fix: EngineFix = { seq: record.seq, t: checked.fix.t + clock.offset(), receivedAt: stamp.t, raw: checked.fix.raw };
     if (lastProcessedT !== null && fix.t <= lastProcessedT) {
-      if (fix.t === lastProcessedT) {
-        setStatus(fix.seq, "duplicate");
-        return "duplicate";
-      }
-      const lastBuffered = rebaseBuffer[rebaseBuffer.length - 1];
-      if (lastBuffered && fix.t > lastBuffered.t) rebaseBuffer.push(fix);
-      else if (!lastBuffered || fix.t < lastBuffered.t) rebaseBuffer = [fix];
-      setStatus(fix.seq, "out_of_order");
-      if (rebaseBuffer.length >= ec.relocationFixes) rebaseClock();
-      return statuses.get(fix.seq) ?? null;
+      const kind: FixStatus = fix.t === lastProcessedT ? "duplicate" : "out_of_order";
+      setStatus(fix.seq, kind);
+      return kind;
     }
-    rebaseBuffer = [];
     lastProcessedT = fix.t;
     const startAt = timeline.startAt();
     if (startAt !== null && fix.t < startAt) {
@@ -423,8 +405,22 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
       return "stale";
     }
     lastValid = fix.raw;
+    lastValidAt = fix.receivedAt;
     process(fix);
     return statuses.get(fix.seq) ?? null;
+  };
+
+  /** After the finish nothing changes in the run: a valid fix only feeds the GPS indicator. */
+  const applyAfterFinish = (record: RunRecord): FixStatus | null => {
+    clock.note(record.kind === "fix" ? record.receivedAt : record.at);
+    if (record.kind !== "fix") return null;
+    const checked = checkFix(record, ec, 0);
+    if (checked.kind === "ok") {
+      lastValid = checked.fix.raw;
+      lastValidAt = clock.corrected(record.receivedAt);
+    }
+    statuses.set(record.seq, "paused");
+    return "paused";
   };
 
   // ------------------------------------------------------------------------------------------------------------
@@ -434,7 +430,7 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
   const sinceOf = (event: RunEventRecord, previousEventAt: number | null, at: number) => {
     const since = event.data?.since;
     if (typeof since !== "number" || !Number.isFinite(since)) return at;
-    return Math.min(at, Math.max(previousEventAt ?? at, timeline.corrected(since)));
+    return Math.min(at, Math.max(previousEventAt ?? at, clock.corrected(since)));
   };
 
   /** A pause that began in the past: the points recorded after its beginning get their real active time. */
@@ -442,10 +438,12 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
     for (let i = track.length - 1; i >= 0 && track[i].t > since; i--) track[i].activeMs = timeline.activeAt(track[i].t);
   };
 
-  const applyEvent = (event: RunEventRecord, previousRecordAt: number | null) => {
-    if (status === "finished") return;
+  const applyEvent = (event: RunEventRecord) => {
+    const previousRecordAt = clock.latest();
     const previousEventAt = timeline.lastEventAt();
-    const at = timeline.eventTime(event.at);
+    const stamp = clock.stamp(event.at, "event");
+    if (stamp?.setBack) deviceClock.reset();
+    const at = timeline.eventTime(stamp ? stamp.t : Number.NaN);
     if (at === null) return;
     switch (event.type) {
       case "start":
@@ -493,15 +491,15 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
         status = "recording";
         recordingSince = since;
         openSegment(since);
+        steps.resumeAt(since);
         const again = pausedBuffer.filter((fix) => fix.t >= since);
         pausedBuffer.length = 0;
         again.forEach(process);
         return;
       }
       case "lap":
-        if (status !== "recording" && status !== "paused") return;
-        if (current) recordCommit(current.odometer.flush());
-        lapMarks.push({ at, distanceM: totalDistanceM, pointCount: track.length });
+        // The distance of the lap is interpolated at its time when the summary is built: nothing is committed here
+        if (status === "recording" || status === "paused") lapMarks.push({ at });
         return;
       case "hidden":
         if (status === "recording") {
@@ -514,17 +512,19 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
         recovered = true;
         const seen = event.data?.lastSeenAt;
         const fallback = previousRecordAt ?? at;
-        const lastSeen = typeof seen === "number" && Number.isFinite(seen) ? timeline.corrected(seen) : fallback;
+        const lastSeen = typeof seen === "number" && Number.isFinite(seen) ? clock.corrected(seen) : fallback;
         const from = Math.min(at, Math.max(lastSeen, timeline.startAt() ?? lastSeen));
         if (status === "recording") {
           closeSegment(from, "restore");
           openSegment(at);
+          // Like a resume: a fix timed inside the interruption (cached position, delivery delay) is not recorded
+          recordingSince = at;
         }
         if (at > from) gaps.push({ from, to: at, reason: "app_interrupted", straightLineM: null });
         steps.breakReference();
         return;
       }
-      case "finish":
+      case "finish": {
         if (status === "recording") closeSegment(at, "finish");
         else if (status === "paused") timeline.closePause(at);
         timeline.finish(at);
@@ -532,7 +532,11 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
         if (event.data?.recovered) recovered = true;
         rejectCandidates();
         steps.breakReference();
+        // No point lies after the end of the active time (a fix stamped after the finish, a clock change)
+        const cap = timeline.activeAt(at);
+        for (let i = track.length - 1; i >= 0 && track[i].activeMs > cap; i--) track[i].activeMs = cap;
         return;
+      }
       default:
         // visible, phase, goal_reached: informational
         return;
@@ -542,8 +546,6 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
   // ------------------------------------------------------------------------------------------------------------
   // Summary (engine/summary.ts)
   // ------------------------------------------------------------------------------------------------------------
-
-  const progressAt = (index: number) => (index <= committedIndex ? track[index].distanceM : progress[index]);
 
   const summary = (now: number): RunSummary =>
     buildSummary(
@@ -556,19 +558,18 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
         autoLapMeters,
         status,
         timeline,
+        clock,
         track,
-        progressAt,
         altitudes,
         commits,
         closedSegments,
-        current: current ? { ...current, lastCommitT: current.odometer.lastCommitT() } : null,
+        current: current ? { ...current, lastCommitT: current.odometer.lastCommitT(), pendingM: current.odometer.pendingM() } : null,
         gaps,
         lapMarks,
         totalDistanceM,
         statusCounts,
         acceptedAccuracies,
         stepTotals: steps.totals(),
-        fixClockAdjustments,
         hiddenCount,
         backgroundInterrupted,
         recovered,
@@ -581,30 +582,35 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
       if (!record || !Number.isFinite(record.seq)) return null;
       if (applied.has(record.seq)) return record.kind === "fix" ? (statuses.get(record.seq) ?? null) : null;
       applied.add(record.seq);
-      const previousRecordAt = lastRecordAt;
-      const time = record.kind === "fix" ? record.receivedAt : record.at;
-      if (Number.isFinite(time)) lastRecordAt = lastRecordAt === null ? time : Math.max(lastRecordAt, time);
+      if (status === "finished") return applyAfterFinish(record);
       if (record.kind === "fix") return applyFix(record);
-      if (record.kind === "event") applyEvent(record, previousRecordAt);
-      else if (status !== "finished") steps.sample(record, status === "recording");
+      if (record.kind === "event") {
+        applyEvent(record);
+      } else {
+        clock.note(record.at);
+        steps.sample({ ...record, at: clock.corrected(record.at) }, status === "recording");
+      }
       return null;
     },
     summary,
     track: () => track,
     fixStatuses: () => statuses,
     signal(now) {
-      if (!lastValid) return { signal: "searching", accuracyM: null, lastFixAt: null };
-      const lastFixAt = lastValid.receivedAt;
+      if (!lastValid || lastValidAt === null) return { signal: "searching", accuracyM: null, lastFixAt: null };
+      const lastFixAt = lastValidAt - clock.offset();
       const accuracyM = lastValid.accuracy;
-      if (now - lastFixAt > ec.signalStaleMs) return { signal: "stale", accuracyM, lastFixAt };
-      const accuracy = accuracyM ?? ec.defaultAccuracyM;
+      if (clock.corrected(now) - lastValidAt > ec.signalStaleMs) return { signal: "stale", accuracyM, lastFixAt };
+      const accuracy = effectiveAccuracy(accuracyM, ec);
       const signal: GpsSignal = accuracy <= ec.goodAccuracyM ? "good" : accuracy <= ec.weakAccuracyM ? "fair" : "weak";
       return { signal, accuracyM, lastFixAt };
     },
     lastFix: () => lastValid,
     status: () => status,
     pauseKind: () => (status === "paused" ? (timeline.currentPause()?.kind ?? null) : null),
-    lastRecordAt: () => lastRecordAt,
+    lastRecordAt() {
+      const latest = clock.latest();
+      return latest === null ? null : latest - clock.offset();
+    },
   };
 }
 

@@ -1,5 +1,5 @@
 import { outboxId } from "../storage/run-repository";
-import { RUN_SYNC_LIMITS, runSessionPayloadSchema, runSyncResponseSchema } from "./run-sync.schema";
+import { RUN_SYNC_LIMITS, RUN_SYNC_OWNER_HEADER, runSessionPayloadSchema, runSyncResponseSchema } from "./run-sync.schema";
 import { buildSyncPayload } from "./build-sync-payload";
 
 import type { OutboxOp, RunRepository } from "../storage/run-repository";
@@ -12,14 +12,22 @@ import type { RunSessionPayload, RunSyncDeletion, RunSyncResult } from "./run-sy
  * - Single flight: a call while a round is running returns the same promise.
  * - Only ops whose ownerId is the signed-in account are sent: runs recorded under another account on this
  *   device are never uploaded under this one. Guest runs (ownerId null) are never queued.
+ * - The account is checked again before each run is built and right before each request: when the signed-in
+ *   account changed during the round (the cookies now belong to another account), the round stops and the ops
+ *   are kept untouched. Each request also names its account (X-Run-Owner) so that the server refuses it (409)
+ *   when its session is another account, e.g. after an account switch in another tab.
  * - Backoff per op after a failure: 5 s, 15 s, 1 min, 5 min, 15 min, then 30 min, ±20 % jitter.
- * - 401: ops are kept, headers show "auth_required", the round stops.
- * - Offline (fetch throws): ops are kept with their backoff, the round stops.
+ * - 401 (or 409, the server session is another account): ops are kept, headers show "auth_required", the round
+ *   stops, and nextAttemptAt() reports nothing due until the signed-in account changes, a later request is
+ *   accepted or resumeAfterSignIn() is called (a retry timer would otherwise send a 401 every second).
+ * - Offline (fetch throws) or no answer within the request timeout (60 s by default: a stalled connection must
+ *   never hold the single flight forever): ops are kept with their backoff, the round stops.
  * - Results: ok/unchanged → syncedRevision = sent revision ("synced" when nothing newer is pending);
  *   deleted → the local copy is purged; not_found/invalid → "error" and a 30 min backoff, and an invalid op
  *   stops being retried after 5 attempts (a new revision of the run makes it eligible again). A run too large
  *   for one request (> 4 MB even gzipped) is parked the same way.
- * - An op is removed only if it still holds the revision that was sent (a newer revision queued meanwhile stays).
+ * - An op is removed or rescheduled only if it still holds the revision that was sent (a newer revision queued
+ *   meanwhile, by this tab or another one, stays as it is): the check and the write are one IndexedDB transaction.
  * - Deletions go first; runs are built one at a time (replay of their log) and sent by at most 3 and about 1 MB
  *   of JSON, gzipped above 32 KB when CompressionStream exists (the server limit is 4 MB per request).
  */
@@ -37,6 +45,8 @@ export interface RunSyncDeps {
   buildPayload?: (header: RunSessionHeader, records: RunRecord[]) => RunSessionPayload;
   /** Gzip large bodies when CompressionStream exists. Default true. */
   compress?: boolean;
+  /** A request (answer body included) that takes longer is abandoned as a network failure. Default 60 s. */
+  requestTimeoutMs?: number;
 }
 
 export interface RunSyncRoundResult {
@@ -56,8 +66,13 @@ export interface RunSync {
   queueUpsert(sessionId: string): Promise<void>;
   /** Deletes the local run at once and, for a run of an account, queues the server deletion (revision + 1). */
   queueDelete(sessionId: string): Promise<void>;
-  /** Earliest time an op of the signed-in account can be retried, from the last outbox read; null when none. */
+  /**
+   * Earliest time an op of the signed-in account can be retried, from the last outbox read; null when none, and
+   * null after a 401/409 until the account changes, a request is accepted again or resumeAfterSignIn() is called.
+   */
   nextAttemptAt(): number | null;
+  /** Call after a sign-in: ops held back by a 401/409 are reported as due again by nextAttemptAt(). */
+  resumeAfterSignIn(): void;
 }
 
 export const SYNC_BACKOFF_MS = [5_000, 15_000, 60_000, 5 * 60_000, 15 * 60_000, 30 * 60_000] as const;
@@ -65,6 +80,11 @@ export const SYNC_MAX_BACKOFF_MS = 30 * 60_000;
 export const SYNC_BACKOFF_JITTER = 0.2;
 /** An op the server keeps refusing as invalid is parked after this many attempts. */
 export const SYNC_MAX_INVALID_ATTEMPTS = 5;
+/**
+ * Default request timeout. Generous because one request may carry up to 4 MB on a slow uplink and the server may
+ * spend up to 30 s in one write; a request abandoned after the server stored it is answered "unchanged" on retry.
+ */
+export const SYNC_REQUEST_TIMEOUT_MS = 60_000;
 /** Sessions are grouped in one request while their JSON stays below this size. */
 const BATCH_SOFT_LIMIT_BYTES = 1024 * 1024;
 /** Bodies above this size are gzipped when possible. */
@@ -73,6 +93,7 @@ const COMPRESS_THRESHOLD_BYTES = 32 * 1024;
 export const SYNC_ERROR = {
   network: "network",
   auth: "auth_required",
+  accountMismatch: "account_mismatch",
   invalid: "invalid",
   notFound: "not_found",
   tooLarge: "too_large",
@@ -98,6 +119,34 @@ export function backoffDelay(attempts: number, random: () => number): number {
 const textEncoder = new TextEncoder();
 const byteLength = (text: string) => textEncoder.encode(text).byteLength;
 
+class RequestTimeoutError extends Error {
+  constructor() {
+    super("The sync request timed out");
+    this.name = "RequestTimeoutError";
+  }
+}
+
+/** Aborts the request and rejects `expired` after `ms`, so that a stalled connection never holds a round forever. */
+function startDeadline(ms: number) {
+  const controller = typeof AbortController === "undefined" ? null : new AbortController();
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const expired = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      controller?.abort();
+      reject(new RequestTimeoutError());
+    }, ms);
+  });
+  // Raced against fetch and json(): nobody may be listening any more when it fires
+  expired.catch(() => undefined);
+  return {
+    signal: controller?.signal,
+    expired,
+    clear() {
+      if (timer !== null) clearTimeout(timer);
+    },
+  };
+}
+
 async function gzip(text: string): Promise<ArrayBuffer | null> {
   if (typeof CompressionStream === "undefined") return null;
   try {
@@ -117,7 +166,9 @@ interface PreparedSession {
 type RequestOutcome =
   | { kind: "results"; results: RunSyncResult[] }
   | { kind: "network" }
-  | { kind: "auth" }
+  | { kind: "auth"; error: string }
+  /** The signed-in account changed before the request left: nothing was sent. */
+  | { kind: "account_changed" }
   | { kind: "too_large" }
   | { kind: "invalid" }
   | { kind: "server"; error: string };
@@ -130,9 +181,12 @@ export function createRunSync(deps: RunSyncDeps): RunSync {
   const endpoint = deps.endpoint ?? "/api/running/sync";
   const buildPayload = deps.buildPayload ?? buildSyncPayload;
   const compress = deps.compress ?? true;
+  const requestTimeoutMs = deps.requestTimeoutMs ?? SYNC_REQUEST_TIMEOUT_MS;
 
   let inFlight: Promise<RunSyncRoundResult> | null = null;
   let cachedNextAttemptAt: number | null = null;
+  /** Account whose last request got a 401/409: its ops are not reported as due until this is cleared. */
+  let authBlockedUserId: string | null = null;
 
   const refreshNextAttempt = (ops: OutboxOp[]) => {
     const userId = deps.currentUserId();
@@ -146,22 +200,20 @@ export function createRunSync(deps: RunSyncDeps): RunSync {
 
   const reloadNextAttempt = async () => refreshNextAttempt(await repository.listOutbox());
 
-  /** Reschedules an op after a failure (only if it still holds the revision that was tried). */
+  /**
+   * Reschedules an op after a failure, only if it still holds the revision that was tried (checked in the same
+   * transaction as the write: a newer revision queued meanwhile keeps its own attempts and is never parked by them).
+   */
   const reschedule = async (op: OutboxOp, error: string, options: { long?: boolean } = {}) => {
     const attempts = op.attempts + 1;
     const delay = backoffDelay(options.long ? SYNC_BACKOFF_MS.length : attempts, random);
-    const current = await findOp(op.id);
-    if (!current || current.revision !== op.revision) return;
-    await repository.updateOutbox(op.id, { attempts, nextAttemptAt: deps.now() + delay, lastError: error });
+    await repository.updateOutbox(op.id, { attempts, nextAttemptAt: deps.now() + delay, lastError: error }, op.revision);
   };
 
   const findOp = async (id: string) => (await repository.listOutbox()).find((candidate) => candidate.id === id) ?? null;
 
-  /** Removes the op unless a newer revision was queued while the request was in flight. */
-  const completeOp = async (op: OutboxOp) => {
-    const current = await findOp(op.id);
-    if (current && current.revision === op.revision) await repository.removeOutbox(op.id);
-  };
+  /** Removes the op unless a newer revision was queued while the request was in flight (one transaction). */
+  const completeOp = (op: OutboxOp) => repository.removeOutbox(op.id, op.revision);
 
   const setSyncState = (sessionId: string, patch: Pick<RunSessionHeader, "syncState" | "syncError">) =>
     repository.mutateSession(sessionId, (header) => {
@@ -183,10 +235,14 @@ export function createRunSync(deps: RunSyncDeps): RunSync {
     for (const op of ops) if (op.sessionId === sessionId) await repository.removeOutbox(op.id);
   };
 
-  const send = async (sessions: PreparedSession[], deletions: OutboxOp[]): Promise<RequestOutcome> => {
+  const send = async (userId: string, sessions: PreparedSession[], deletions: OutboxOp[]): Promise<RequestOutcome> => {
     const deletionBody: RunSyncDeletion[] = deletions.map((op) => ({ id: op.sessionId, revision: op.revision }));
     const body = `{"sessions":[${sessions.map((session) => session.json).join(",")}],"deletions":${JSON.stringify(deletionBody)}}`;
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      // The server answers 409 when its session is another account (encoded: a header value is Latin-1 only)
+      [RUN_SYNC_OWNER_HEADER]: encodeURIComponent(userId),
+    };
     let requestBody: string | ArrayBuffer = body;
     let size = byteLength(body);
     if (compress && size > COMPRESS_THRESHOLD_BYTES) {
@@ -198,23 +254,38 @@ export function createRunSync(deps: RunSyncDeps): RunSync {
       }
     }
     if (size > RUN_SYNC_LIMITS.maxBodyBytes) return { kind: "too_large" };
+    // The request leaves with the cookies of whoever is signed in NOW: never send these ops under another account
+    // (no await between this check and fetch)
+    const ops = [...sessions.map((session) => session.op), ...deletions];
+    if (deps.currentUserId() !== userId || ops.some((op) => op.ownerId !== userId)) return { kind: "account_changed" };
 
-    let response: Response;
+    const deadline = startDeadline(requestTimeoutMs);
     try {
-      response = await fetchImpl(endpoint, { method: "POST", headers, body: requestBody, credentials: "same-origin" });
-    } catch {
-      return { kind: "network" };
-    }
-    if (response.status === 401) return { kind: "auth" };
-    if (response.status === 413) return { kind: "too_large" };
-    if (response.status === 400) return { kind: "invalid" };
-    if (!response.ok) return { kind: "server", error: SYNC_ERROR.server };
-    try {
-      const parsed = runSyncResponseSchema.safeParse(await response.json());
+      let response: Response;
+      try {
+        const request = fetchImpl(endpoint, { method: "POST", headers, body: requestBody, credentials: "same-origin", signal: deadline.signal });
+        // Raced as well: a fetch that ignores the abort signal must not hold the round either
+        response = await Promise.race([request, deadline.expired]);
+      } catch {
+        return { kind: "network" };
+      }
+      if (response.status === 401) return { kind: "auth", error: SYNC_ERROR.auth };
+      if (response.status === 409) return { kind: "auth", error: SYNC_ERROR.accountMismatch };
+      if (response.status === 413) return { kind: "too_large" };
+      if (response.status === 400) return { kind: "invalid" };
+      if (!response.ok) return { kind: "server", error: SYNC_ERROR.server };
+      let data: unknown;
+      try {
+        data = await Promise.race([response.json(), deadline.expired]);
+      } catch (error) {
+        // An answer that stops arriving is a network failure (the server may have stored it: the retry is idempotent)
+        return error instanceof RequestTimeoutError ? { kind: "network" } : { kind: "server", error: SYNC_ERROR.badResponse };
+      }
+      const parsed = runSyncResponseSchema.safeParse(data);
       if (!parsed.success) return { kind: "server", error: SYNC_ERROR.badResponse };
       return { kind: "results", results: parsed.data.results };
-    } catch {
-      return { kind: "server", error: SYNC_ERROR.badResponse };
+    } finally {
+      deadline.clear();
     }
   };
 
@@ -280,9 +351,13 @@ export function createRunSync(deps: RunSyncDeps): RunSync {
       outcome.failed++;
       return null;
     }
-    // The op may hold an older revision than the header: what is sent is the header's current revision
-    const sentOp: OutboxOp = { ...op, revision: payload.revision };
-    if (payload.revision !== op.revision) await repository.updateOutbox(op.id, { revision: payload.revision });
+    // The op may hold an older revision than the header: what is sent is the header's current revision. Like a
+    // queueUpsert, a new revision starts with no failures. Conditional: a newer op queued meanwhile is left as it is
+    let sentOp: OutboxOp = op;
+    if (payload.revision !== op.revision) {
+      sentOp = { ...op, revision: payload.revision, attempts: 0, lastError: null };
+      await repository.updateOutbox(op.id, { revision: payload.revision, attempts: 0, lastError: null }, op.revision);
+    }
     if (!runSessionPayloadSchema.safeParse(payload).success) {
       await setSyncState(op.sessionId, { syncState: "error", syncError: SYNC_ERROR.invalid });
       await reschedule(sentOp, SYNC_ERROR.invalid, { long: true });
@@ -301,20 +376,25 @@ export function createRunSync(deps: RunSyncDeps): RunSync {
     };
     const userId = deps.currentUserId();
     if (!userId) return finish();
+    // A 401/409 only holds back the account it was answered for
+    if (authBlockedUserId !== null && authBlockedUserId !== userId) authBlockedUserId = null;
     const now = deps.now();
     const ops = await repository.listOutbox();
     const mine = ops.filter((op) => op.ownerId === userId && !isParked(op));
     const pendingDeletes = new Set(mine.filter((op) => op.kind === "delete").map((op) => op.sessionId));
     const due = mine.filter((op) => op.nextAttemptAt <= now);
 
-    /** Sends one request and applies its results; returns false when the round must stop (401, offline). */
+    /** Sends one request and applies its results; returns false when the round must stop (401, offline, account changed). */
     const dispatch = async (sessions: PreparedSession[], deletions: OutboxOp[], upsertsLeft: OutboxOp[]): Promise<boolean> => {
       const ops = [...sessions.map((session) => session.op), ...deletions];
-      const response = await send(sessions, deletions);
+      const response = await send(userId, sessions, deletions);
+      // Nothing was sent: the ops stay exactly as they are, for their own account
+      if (response.kind === "account_changed") return false;
       if (response.kind === "auth") {
         outcome.authRequired = true;
+        authBlockedUserId = userId;
         for (const op of [...sessions.map((session) => session.op), ...upsertsLeft]) {
-          await setSyncState(op.sessionId, { syncState: "auth_required", syncError: SYNC_ERROR.auth });
+          await setSyncState(op.sessionId, { syncState: "auth_required", syncError: response.error });
         }
         return false;
       }
@@ -323,6 +403,8 @@ export function createRunSync(deps: RunSyncDeps): RunSync {
         outcome.failed += ops.length;
         return false;
       }
+      // The server accepted this account's session again
+      if (response.kind === "results" && authBlockedUserId === userId) authBlockedUserId = null;
       if (response.kind !== "results") {
         const error = response.kind === "server" ? response.error : response.kind === "too_large" ? SYNC_ERROR.tooLarge : SYNC_ERROR.invalid;
         const long = response.kind === "too_large" || response.kind === "invalid";
@@ -361,6 +443,8 @@ export function createRunSync(deps: RunSyncDeps): RunSync {
     let batch: PreparedSession[] = [];
     let batchBytes = 0;
     for (let index = 0; index < upserts.length; index++) {
+      // Another account signed in meanwhile: stop before building (and later sending) anything more
+      if (deps.currentUserId() !== userId) return finish();
       const session = await prepare(upserts[index], userId, pendingDeletes, outcome);
       if (!session) continue;
       const fits = batch.length < RUN_SYNC_LIMITS.maxSessionsPerRequest && batchBytes + session.bytes <= BATCH_SOFT_LIMIT_BYTES;
@@ -436,7 +520,16 @@ export function createRunSync(deps: RunSyncDeps): RunSync {
     },
 
     nextAttemptAt() {
+      if (authBlockedUserId !== null) {
+        if (deps.currentUserId() === authBlockedUserId) return null;
+        // Another account (or none) since the 401: the block does not apply to it
+        authBlockedUserId = null;
+      }
       return cachedNextAttemptAt;
+    },
+
+    resumeAfterSignIn() {
+      authBlockedUserId = null;
     },
   };
 }

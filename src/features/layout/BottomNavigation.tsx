@@ -2,16 +2,19 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Dumbbell, Grid, Hammer, Share2, Swords } from "lucide-react";
+import { Dumbbell, Footprints, Grid, Hammer, Swords } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
+import { isRunningPath, runningHref } from "@/features/running/ui/running-paths";
 
 export function BottomNavigation() {
   const pathname = usePathname();
   const t = useI18n();
   const locale = useCurrentLocale();
+  // Guided rounds live under /tools but belong to the Combat tab: only one tab is active at a time
+  const isBagRounds = pathname.includes("/tools/bag-rounds");
 
   const tabs = [
     {
@@ -37,6 +40,16 @@ export function BottomNavigation() {
       isActive: pathname.includes(paths.programs),
     },
     {
+      id: "running",
+      label: t("running.nav.tab"),
+      shortLabel: t("running.nav.tab"),
+      mobileLabel: t("running.nav.tab"),
+      href: runningHref(locale),
+      icon: Footprints,
+      description: t("running.nav.tab_tooltip"),
+      isActive: isRunningPath(pathname),
+    },
+    {
       id: "combat",
       label: t("combat.tab"),
       shortLabel: t("combat.tab"),
@@ -44,7 +57,7 @@ export function BottomNavigation() {
       href: `/${locale}/combat`,
       icon: Swords,
       description: t("combat.tab_tooltip"),
-      isActive: pathname.includes("/combat") || pathname.includes("/tools/bag-rounds"),
+      isActive: pathname.includes("/combat") || isBagRounds,
     },
     {
       id: "tools",
@@ -54,17 +67,7 @@ export function BottomNavigation() {
       href: `/${locale}/tools`,
       icon: Hammer,
       description: t("bottom_navigation.tools_tooltip"),
-      isActive: pathname.includes("/tools"),
-    },
-    {
-      id: "share",
-      label: t("bottom_navigation_share.label"),
-      shortLabel: t("bottom_navigation_share.label"),
-      mobileLabel: t("bottom_navigation_share.label"),
-      href: `/${locale}/share`,
-      icon: Share2,
-      description: t("bottom_navigation_share.tooltip"),
-      isActive: pathname.includes("/share"),
+      isActive: pathname.includes("/tools") && !isBagRounds,
     },
   ];
 
@@ -73,7 +76,8 @@ export function BottomNavigation() {
     // nav sitting at the end of the document. `left-1/2 -translate-x-1/2 w-full max-w-3xl`
     // keeps it aligned with the app shell's centred card rather than spanning the whole
     // desktop viewport, ad columns included.
-    <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-3xl -translate-x-1/2 bg-white/90 dark:bg-[#232324]/90 backdrop-blur-xl border-t border-[#f59e0b]/15 dark:border-slate-700/50">
+    // pb: the tabs stay above the iPhone home indicator in the installed app (viewport-fit=cover)
+    <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-3xl -translate-x-1/2 bg-white/90 dark:bg-[#232324]/90 backdrop-blur-xl border-t border-[#f59e0b]/15 dark:border-slate-700/50 pb-[env(safe-area-inset-bottom)]">
       {/* Subtle background gradient */}
       <div className="absolute inset-0 bg-gradient-to-r from-[#f59e0b]/3 via-transparent to-[#fbbf24]/3 pointer-events-none" />
 
@@ -85,6 +89,7 @@ export function BottomNavigation() {
 
             return (
               <Link
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "group relative flex flex-col items-center gap-0.5 sm:gap-1 flex-1 min-w-0 px-1 sm:px-4 py-1 rounded-2xl transition-all duration-300 ease-out",
                   "hover:scale-105 active:scale-95",

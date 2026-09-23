@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { useI18n } from "locales/client";
 
@@ -8,11 +9,23 @@ const SPLASH_MS = 3000;
 const FADE_MS = 500;
 
 /**
- * Full-screen brand splash shown on every full page load, then faded out.
+ * /running and /{locale}/running(/...): a reload during a run must show the run controls at once, never a splash.
+ * Both spellings are matched so that the server (rewritten path) and the browser (visible path) always agree.
+ */
+const RUNNING_PATH = /^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?running(?:\/|$)/;
+
+export function isSplashFreePath(pathname: string | null): boolean {
+  return pathname !== null && RUNNING_PATH.test(pathname);
+}
+
+/**
+ * Full-screen brand splash shown on every full page load, then faded out (except on the running pages).
  * Rendered on the server too, so it is visible from the very first paint.
  */
 export function SplashScreen() {
   const t = useI18n();
+  const pathname = usePathname();
+  const skipped = isSplashFreePath(pathname);
   const [phase, setPhase] = useState<"visible" | "fading" | "hidden">("visible");
 
   useEffect(() => {
@@ -24,7 +37,7 @@ export function SplashScreen() {
     };
   }, []);
 
-  if (phase === "hidden") return null;
+  if (phase === "hidden" || skipped) return null;
 
   return (
     <div

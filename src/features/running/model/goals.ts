@@ -1,8 +1,12 @@
+import { DISTANCE_EPSILON_M } from "./intervals";
+
 import type { RunGoal } from "./types";
 
 /**
- * Progress towards the goal chosen before the run. A distance goal is measured on the counted distance, a duration
- * goal on the active time (pauses excluded), both taken from the engine summary.
+ * Progress towards the goal chosen before the run. A distance goal is measured on the live distance of the engine
+ * summary (liveDistanceM: the counted distance plus the metres run since the last committed chord, so that a goal is
+ * reached when the runner reaches it, not up to a chord later), else on the counted distance; a duration goal on the
+ * active time (pauses excluded).
  */
 
 export interface GoalProgress {
@@ -21,15 +25,20 @@ const MILESTONES: readonly GoalMilestone[] = [25, 50, 75, 100];
 const nonNegative = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
 /** null when there is no goal or when its target is not a positive finite number. */
-export function goalProgress(goal: RunGoal | null, summary: { distanceM: number; activeMs: number }): GoalProgress | null {
+export function goalProgress(
+  goal: RunGoal | null,
+  summary: { distanceM: number; activeMs: number; liveDistanceM?: number },
+): GoalProgress | null {
   if (!goal) return null;
   const target = goal.type === "distance" ? goal.meters : goal.ms;
   if (!Number.isFinite(target) || target <= 0) return null;
-  const done = nonNegative(goal.type === "distance" ? summary.distanceM : summary.activeMs);
+  const distance = typeof summary.liveDistanceM === "number" && Number.isFinite(summary.liveDistanceM) ? Math.max(summary.liveDistanceM, summary.distanceM) : summary.distanceM;
+  const done = nonNegative(goal.type === "distance" ? distance : summary.activeMs);
   return {
     ratio: Math.min(done / target, 1),
     remaining: Math.max(target - done, 0),
-    reached: done >= target,
+    // Distances are known to the centimetre (rounding): 399.999… m reaches a 400 m goal
+    reached: goal.type === "distance" ? done >= target - DISTANCE_EPSILON_M : done >= target,
   };
 }
 

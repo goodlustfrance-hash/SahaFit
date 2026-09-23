@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { makeFixTuple, makePayload, makeSummary, testUuid } from "./test-fixtures";
+import { makeFixTuple, makePayload, makeSummary, T0, testUuid } from "./test-fixtures";
 import {
   describeIssues,
+  findUnstorableText,
+  hasUnstorableText,
   RUN_SYNC_LIMITS,
   runSessionPayloadSchema,
   runSyncEnvelopeSchema,
   runSyncRequestSchema,
   runSyncResponseSchema,
+  toStorableText,
 } from "./run-sync.schema";
 
 const parse = (value: unknown) => runSessionPayloadSchema.safeParse(value);
@@ -104,6 +107,62 @@ describe("runSessionPayloadSchema", () => {
     const text = JSON.stringify(describeIssues(result.error));
     expect(text).not.toContain("123.456789");
     expect(text).toContain("fixes.0.3");
+  });
+});
+
+describe("text PostgreSQL cannot store", () => {
+  const NUL = "\u0000";
+  const LONE_HIGH = "\ud83c";
+  const LONE_LOW = "\udfc3";
+  const RUNNER = "\ud83c\udfc3";
+
+  it("finds U+0000 and unpaired surrogates, and nothing else", () => {
+    expect(hasUnstorableText(`Sortie${NUL}`)).toBe(true);
+    expect(hasUnstorableText(`Course ${LONE_HIGH}`)).toBe(true);
+    expect(hasUnstorableText(`${LONE_LOW} Course`)).toBe(true);
+    expect(hasUnstorableText(`${LONE_HIGH}${RUNNER}`)).toBe(true);
+    expect(hasUnstorableText(`Course ${RUNNER} à l'aube\t\n`)).toBe(false);
+    expect(hasUnstorableText("")).toBe(false);
+  });
+
+  it("makes a text storable: U+0000 removed, an unpaired surrogate replaced, a pair kept", () => {
+    expect(toStorableText(`So${NUL}rtie${NUL}`)).toBe("Sortie");
+    expect(toStorableText(`Course ${RUNNER}${LONE_HIGH}`)).toBe(`Course ${RUNNER}\ufffd`);
+    expect(toStorableText(`${LONE_LOW}x`)).toBe("\ufffdx");
+    const plain = "Footing du matin";
+    expect(toStorableText(plain)).toBe(plain);
+  });
+
+  it("finds the path of a bad string or key in nested JSON", () => {
+    expect(findUnstorableText({ a: [1, "ok", { b: `x${NUL}` }] })).toEqual(["a", 2, "b"]);
+    expect(findUnstorableText({ a: { [`k${NUL}`]: 1 } })).toEqual(["a"]);
+    expect(findUnstorableText({ a: [RUNNER, null, 3, true] })).toBeNull();
+    expect(findUnstorableText(`${NUL}`)).toEqual([]);
+    // Deep nesting does not exhaust the stack
+    let deep: unknown = `x${NUL}`;
+    for (let level = 0; level < 100_000; level++) deep = [deep];
+    expect(findUnstorableText(deep)).toHaveLength(100_000);
+  });
+
+  it("rejects a run holding such text in a column or in the JSON kept as it came, at the path of the value", () => {
+    const issuesOf = (value: unknown) => {
+      const result = parse(value);
+      return result.success ? [] : describeIssues(result.error).map((issue) => issue.path);
+    };
+    const summary = makeSummary();
+    const config = makePayload().config;
+    expect(issuesOf(makePayload({ title: `Sortie${NUL}` }))).toEqual(["title"]);
+    expect(issuesOf(makePayload({ note: `genou ${LONE_HIGH}` }))).toEqual(["note"]);
+    expect(issuesOf(makePayload({ algorithmVersion: `v1${NUL}` }))).toEqual(["algorithmVersion"]);
+    expect(issuesOf(makePayload({ config: { ...config, device: `x${NUL}` } as never }))).toEqual(["config.device"]);
+    expect(issuesOf(makePayload({ summary: { ...summary, quality: { ...summary.quality, flags: [`p${NUL}`] } } as never }))).toEqual([
+      "summary.quality.flags.0",
+    ]);
+    expect(issuesOf(makePayload({ events: [{ seq: 0, type: "start", at: T0, data: { note: `a${NUL}` } as never }] }))).toEqual([
+      "events.0.data.note",
+    ]);
+    // A real emoji is fine
+    expect(parse(makePayload({ title: `Course ${RUNNER}`, note: `Au stade ${RUNNER}` })).success).toBe(true);
   });
 });
 

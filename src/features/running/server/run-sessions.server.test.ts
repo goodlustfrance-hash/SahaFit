@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Prisma } from "@prisma/client";
 
 import { makeFixTuple, makePayload, makeSummary, T0, testUuid } from "../sync/test-fixtures";
 import { runSessionPayloadSchema } from "../sync/run-sync.schema";
@@ -9,11 +10,13 @@ import {
   deleteRunSession,
   exportRunSessions,
   getRunSessionDetail,
+  isRejectedByDatabase,
   listRunSessions,
   upsertRunSession,
 } from "./run-sessions.server";
 
 import type { RunSessionPayload } from "../sync/run-sync.schema";
+import type { RunSessionsDb } from "./run-sessions.server";
 
 const NOW = new Date(T0 + 86_400_000);
 const parsed = (overrides: Partial<RunSessionPayload> = {}) => runSessionPayloadSchema.parse(makePayload(overrides));
@@ -148,6 +151,124 @@ describe("applySyncRequest", () => {
     expect(results[1].issues).toContainEqual({ path: "fixes.0.3", code: "too_big" });
     expect(JSON.stringify(results)).not.toContain("123.456");
     expect(fake.state.sessions.map((row) => row.id).sort()).toEqual([testUuid(1), testUuid(3)]);
+  });
+});
+
+describe("applySyncRequest: a run the database refuses", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** How Prisma reports a PostgreSQL error it has no code for (message shape of Prisma 6). */
+  const postgresError = (code: string, message: string) =>
+    new Prisma.PrismaClientUnknownRequestError(
+      "Error occurred during query execution:\nConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { " +
+        `code: "${code}", message: "${message}", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })`,
+      { clientVersion: "test" },
+    );
+
+  /** The fake database with the PostgreSQL rules the fake does not have: `refuse` decides per written row. */
+  function refusing(db: RunSessionsDb, refuse: (data: unknown) => Error | null): RunSessionsDb {
+    const guard = <T extends object>(table: T): T =>
+      new Proxy(table, {
+        get(target, key, receiver) {
+          const original = Reflect.get(target, key, receiver);
+          if (typeof original !== "function" || !["create", "createMany", "updateMany"].includes(String(key))) return original;
+          return async (args: { data: unknown }) => {
+            const error = refuse(args.data);
+            if (error) throw error;
+            return (original as (value: unknown) => unknown).call(target, args);
+          };
+        },
+      });
+    const guarded = (client: RunSessionsDb) => ({
+      runSession: guard(client.runSession),
+      runSessionEvent: guard(client.runSessionEvent),
+      runTrackChunk: guard(client.runTrackChunk),
+    });
+    return {
+      ...guarded(db),
+      $transaction: (body: (tx: unknown) => Promise<unknown>, options?: unknown) =>
+        (db.$transaction as unknown as (run: (tx: unknown) => Promise<unknown>, options?: unknown) => Promise<unknown>)(
+          (tx) => body({ ...(tx as object), ...guarded(tx as RunSessionsDb) }),
+          options,
+        ),
+    } as unknown as RunSessionsDb;
+  }
+
+  /** PostgreSQL: no U+0000 in TEXT (22021) nor in jsonb (22P05). */
+  const postgresNulRule = (data: unknown) =>
+    JSON.stringify(data ?? null).includes("\\u0000") ? postgresError("22021", "invalid byte sequence for encoding UTF8: 0x00") : null;
+
+  it("answers invalid for a run with U+0000 and still stores the other run of the request", async () => {
+    const fake = createFakeRunDb(() => NOW);
+    const db = refusing(fake.db, postgresNulRule);
+    const poison = makePayload({ id: testUuid(1), note: "genou\u0000" });
+    const good = makePayload({ id: testUuid(2) });
+    const results = await applySyncRequest(db, "user-a", { sessions: [poison, good], deletions: [] }, NOW);
+    expect(results.map((result) => [result.id, result.status])).toEqual([
+      [testUuid(1), "invalid"],
+      [testUuid(2), "ok"],
+    ]);
+    expect(results[0].issues).toEqual([{ path: "note", code: "custom" }]);
+    expect(fake.state.sessions.map((row) => row.id)).toEqual([testUuid(2)]);
+  });
+
+  it("answers invalid for a run the database refuses, logs only the kind of error, and answers the others", async () => {
+    const fake = createFakeRunDb(() => NOW);
+    // A value the shared schema lets through but the database refuses (data exception, SQLSTATE class 22)
+    const db = refusing(fake.db, (data) =>
+      JSON.stringify(data ?? null).includes("Refusé 48.8566") ? postgresError("22P05", "unsupported Unicode escape sequence") : null,
+    );
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const results = await applySyncRequest(
+      db,
+      "user-a",
+      {
+        sessions: [makePayload({ id: testUuid(1) }), makePayload({ id: testUuid(2), title: "Refusé 48.8566" }), makePayload({ id: testUuid(3) })],
+        deletions: [{ id: testUuid(4), revision: 1 }],
+      },
+      NOW,
+    );
+    expect(results.map((result) => [result.id, result.kind, result.status])).toEqual([
+      [testUuid(1), "session", "ok"],
+      [testUuid(2), "session", "invalid"],
+      [testUuid(3), "session", "ok"],
+      [testUuid(4), "deletion", "ok"],
+    ]);
+    expect(results[1]).toMatchObject({ revision: 1, issues: [{ path: "", code: "rejected_by_database" }] });
+    // The failed write left nothing behind
+    expect(fake.state.sessions.map((row) => row.id).sort()).toEqual([testUuid(1), testUuid(3), testUuid(4)]);
+    expect(fake.state.events.every((event) => event.sessionId !== testUuid(2))).toBe(true);
+    expect(errors).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(errors.mock.calls)).not.toContain("48.8566");
+    expect(JSON.stringify(errors.mock.calls)).toContain("PrismaClientUnknownRequestError");
+  });
+
+  it("fails the whole request when the database itself fails (the client retries it later)", async () => {
+    const fake = createFakeRunDb(() => NOW);
+    const db = refusing(fake.db, () => postgresError("57P01", "terminating connection due to administrator command"));
+    await expect(applySyncRequest(db, "user-a", { sessions: [makePayload()], deletions: [] }, NOW)).rejects.toBeInstanceOf(
+      Prisma.PrismaClientUnknownRequestError,
+    );
+  });
+
+  it("tells a refused value from a failure of the database", () => {
+    const known = (code: string) => new Prisma.PrismaClientKnownRequestError("failed", { code, clientVersion: "test" });
+    expect(isRejectedByDatabase(postgresError("22021", "invalid byte sequence for encoding"))).toBe(true);
+    expect(isRejectedByDatabase(postgresError("22P05", "unsupported Unicode escape sequence"))).toBe(true);
+    const withoutCode = new Prisma.PrismaClientUnknownRequestError("invalid byte sequence for encoding \"UTF8\": 0x00", { clientVersion: "test" });
+    expect(isRejectedByDatabase(withoutCode)).toBe(true);
+    expect(isRejectedByDatabase(new Prisma.PrismaClientValidationError("Invalid value", { clientVersion: "test" }))).toBe(true);
+    expect(isRejectedByDatabase(known("P2000"))).toBe(true);
+    expect(isRejectedByDatabase(known("P2020"))).toBe(true);
+
+    expect(isRejectedByDatabase(postgresError("57P01", "terminating connection due to administrator command"))).toBe(false);
+    expect(isRejectedByDatabase(postgresError("40001", "could not serialize access"))).toBe(false);
+    expect(isRejectedByDatabase(known("P1001"))).toBe(false);
+    expect(isRejectedByDatabase(known("P2024"))).toBe(false);
+    expect(isRejectedByDatabase(known("P2028"))).toBe(false);
+    expect(isRejectedByDatabase(new Error("socket hang up"))).toBe(false);
   });
 });
 

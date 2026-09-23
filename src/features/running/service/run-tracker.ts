@@ -1,0 +1,1396 @@
+import { runConfigSchema } from "../sync/run-sync.schema";
+import { orderRecords } from "../sync/build-sync-payload";
+import { createRunEngine } from "../model/track-engine";
+import { announcementsToMake, expandPlan, intervalProgress } from "../model/intervals";
+import { goalMilestones, goalProgress } from "../model/goals";
+import { createClockOffsetEstimator } from "../model/engine/fix-input";
+import { DEFAULT_ENGINE_CONFIG, RECORD_FLUSH_MAX, RECORD_FLUSH_MS, STEP_SAMPLE_MS, UI_REFRESH_MS } from "../model/config";
+import { createAutoPauseDetector } from "../model/auto-pause";
+import { createWakeLock } from "./wake-lock";
+import { STEP_DATA_TIMEOUT_MS, getStepProvider } from "./step-provider";
+import { requestRunSync, queueRunUpload } from "./run-sync-service";
+import { getRunRepository } from "./run-storage";
+import { getRunSessionLocks } from "./run-session-lock";
+import { notifyRunDataChanged } from "./run-events";
+import { getLocationProvider } from "./location-provider";
+import { createAnnouncer } from "./announcer";
+
+import type { RunRepository } from "../storage/run-repository";
+import type {
+  GpsSignal,
+  Lap,
+  RawFix,
+  RunConfig,
+  RunEventData,
+  RunEventRecord,
+  RunEventType,
+  RunFixRecord,
+  RunRecord,
+  RunSessionHeader,
+  RunSettings,
+  RunStatus,
+  RunStepRecord,
+  RunSummary,
+  StepSource,
+  TrackPoint,
+} from "../model/types";
+import type { RunEngine } from "../model/track-engine";
+import type { ForcedPhaseChange, IntervalPhase, IntervalProgress } from "../model/intervals";
+import type { EngineConfig } from "../model/config";
+import type { AutoPauseDecision, AutoPauseDetector } from "../model/auto-pause";
+import type { WakeLockController, WakeLockState } from "./wake-lock";
+import type { MotionPermission, StepProvider } from "./step-provider";
+import type { RunSessionLock, RunSessionLocks } from "./run-session-lock";
+import type { LocationError, LocationListener, LocationProvider } from "./location-provider";
+import type { Announcer } from "./announcer";
+
+/**
+ * Run tracker: the orchestrator of a run in the page (module singleton, survives client-side navigation).
+ *
+ * Lifecycle: idle → prepare() ("acquiring" = GPS listening before the start, or "preparing" for a treadmill run,
+ * nothing stored) → start() → recording ⇄ paused → finish() ("finishing" while the end is written, then "finished",
+ * which stays until the next prepare()). restore() reopens an unfinished run after a reload or a crash;
+ * finishRecovered() ends it with the data available; discard() deletes it.
+ *
+ * Rules:
+ * - One run at a time and ONE location subscription: subscribing components (navigation) never start anything;
+ *   prepare/start/restore while a run is recording, paused or finishing throw RunTrackerError("run_active").
+ *   Across tabs, the tab recording a run holds a Web Lock on it (run-session-lock.ts).
+ * - Records: events are written at once (awaited); fixes and step samples are buffered and written every
+ *   RECORD_FLUSH_MS or RECORD_FLUSH_MAX records, and when the page is hidden (a "hidden" event, "visible" on return).
+ *   The header (cached summary, status, nextSeq, lastRecordAt) is updated in the same transaction as the records.
+ *   A failed write keeps the records in memory and retries (1 s, 2 s, 5 s, 10 s then every 30 s); snapshot.storage
+ *   shows it. The header only becomes "finished" in the transaction that stores the finish event, so the sync never
+ *   sees a finished header without its finish record.
+ * - Every fix goes to the live engine (the same fold as the replay) and, with settings.autoPause, to the automatic
+ *   pause detector, whose decisions become auto_pause / auto_resume events with data.since. Fixes received before the
+ *   start only feed the acquisition indicator and are not stored.
+ * - Steps: the StepProvider runs from the start when settings.countSteps and the motion permission allow it. A
+ *   sample is written every STEP_SAMPLE_MS while motion data flows, right before a pause and right after a resume.
+ *   The first sample after the provider (re)started is a baseline: total 0 at the moment it started (the provider
+ *   counts from 0 at its start, so no step is invented or lost). After a silence of the sensor (page hidden) the next
+ *   sample is a new baseline, so the unobserved time is not counted as covered.
+ * - Announcements (laps, goal marks, interval phases, automatic pauses) go through the formatter given by the UI.
+ *   At most one utterance per refresh, and no burst after a restore: the "last announced" markers are set to the
+ *   current values without speaking.
+ * - Finish: sensors stopped first (no fix after the finish event), last step sample, finish event, flush, then the
+ *   upload is queued for a run of an account.
+ * - Ids: crypto.randomUUID(). Treadmill: no GPS at all. Nothing is logged (no coordinates, no weight).
+ */
+
+// ---------------------------------------------------------------------------------------------------------------
+// Public types
+// ---------------------------------------------------------------------------------------------------------------
+
+export type AnnouncementEvent =
+  | { kind: "lap"; lap: Lap }
+  | { kind: "goal"; milestone: number }
+  | { kind: "goal_reached" }
+  | { kind: "phase"; phase: IntervalPhase; phaseIndex: number }
+  | { kind: "intervals_done" }
+  | { kind: "auto_pause" }
+  | { kind: "auto_resume" };
+
+/** Localized text of an announcement (null: vibration / beep only). Goal marks are 25, 50 and 75; 100 % is "goal_reached". */
+export type AnnouncementFormatter = (event: AnnouncementEvent) => string | null;
+
+export type RunTrackerPhase = "idle" | RunStatus;
+
+export type StepsState = "off" | "needs_permission" | "active" | "denied" | "unavailable";
+
+export interface RunTrackerSnapshot {
+  phase: RunTrackerPhase;
+  sessionId: string | null;
+  ownerId: string | null;
+  config: RunConfig | null;
+  /** Live summary, refreshed at most every UI_REFRESH_MS (null before the start). */
+  summary: RunSummary | null;
+  signal: { signal: GpsSignal; accuracyM: number | null; lastFixAt: number | null };
+  acquisition: { stableFixes: number; ready: boolean };
+  lastPosition: { lat: number; lon: number; accuracy: number | null } | null;
+  /** Changes when track() gets new points. */
+  trackVersion: number;
+  /**
+   * Before the start: "needs_permission" (iOS), "unavailable" (no sensor API), "off" (disabled, or waiting for the
+   * start). During the run: "active" while the provider runs, "unavailable" when no motion data came within 3 s.
+   */
+  steps: { state: StepsState; source: StepSource };
+  storage: { state: "ok" | "error" | "quota"; lastSavedAt: number | null; pendingRecords: number };
+  wakeLock: WakeLockState;
+  intervals: IntervalProgress | null;
+  goal: { ratio: number; remaining: number; reached: boolean } | null;
+  cadenceSpm: number | null;
+  /** gps_denied / gps_unsupported first, then storage, then gps_unavailable. GPS errors never apply to a treadmill run. */
+  error: "gps_denied" | "gps_unavailable" | "gps_unsupported" | "storage" | null;
+}
+
+export interface RunTracker {
+  /** The SAME object until something changed (useSyncExternalStore). */
+  getSnapshot(): RunTrackerSnapshot;
+  subscribe(listener: () => void): () => void;
+  /** GPS acquisition (not for a treadmill run); nothing is stored. Allowed again while acquiring (new config). */
+  prepare(config: RunConfig, ownerId: string | null): Promise<void>;
+  cancelPreparation(): void;
+  /**
+   * Persists the header and the start event. Call it from the click handler: it unlocks the audio synchronously.
+   * On iOS, call getStepProvider()?.requestPermission() in the same handler first and pass the answer.
+   */
+  start(options?: { motionPermission?: MotionPermission }): Promise<void>;
+  pause(): Promise<void>;
+  resume(): Promise<void>;
+  lap(): Promise<void>;
+  /** Intervals: ends the current phase now (a distance phase without GPS never ends by itself). */
+  nextPhase(): Promise<void>;
+  /** Returns the session id; stops every sensor. Rejects with RunTrackerError("storage") if the end could not be written yet (retried). */
+  finish(): Promise<string>;
+  /** Reopens an unfinished run: replays its records and writes a "restore" event (the interruption becomes a gap). */
+  restore(sessionId: string, options?: { motionPermission?: MotionPermission }): Promise<void>;
+  /** Ends an unfinished run at its last record, with data.recovered. A run with nothing recorded is deleted. */
+  finishRecovered(sessionId: string): Promise<void>;
+  /** Deletes an unfinished run (the UI confirms first). */
+  discard(sessionId: string): Promise<void>;
+  track(): readonly TrackPoint[];
+  /** voice / vibrate / keepScreenOn / autoPause during a run; every setting before the start. */
+  updateSettings(patch: Partial<RunSettings>): void;
+  setAnnouncementFormatter(formatter: AnnouncementFormatter | null): void;
+  /** Writes the buffered records now (the tracker also does it on its own). Resolves false when the write failed. */
+  flush(): Promise<boolean>;
+}
+
+export type RunTrackerErrorCode =
+  | "run_active"
+  | "not_prepared"
+  | "busy"
+  | "invalid_config"
+  | "not_found"
+  | "already_finished"
+  | "not_started"
+  | "run_active_elsewhere"
+  | "storage";
+
+export class RunTrackerError extends Error {
+  readonly code: RunTrackerErrorCode;
+
+  constructor(code: RunTrackerErrorCode, message?: string, options?: { cause?: unknown }) {
+    super(message ?? code, options);
+    this.name = "RunTrackerError";
+    this.code = code;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Dependencies (injected; the browser ones are wired in getRunTracker)
+// ---------------------------------------------------------------------------------------------------------------
+
+export interface TrackerClock {
+  now(): number;
+  setTimeout(callback: () => void, ms: number): unknown;
+  clearTimeout(handle: unknown): void;
+}
+
+export type LifecycleEvent = "hidden" | "visible" | "pagehide";
+
+export interface TrackerLifecycle {
+  subscribe(listener: (event: LifecycleEvent) => void): () => void;
+}
+
+export interface RunTrackerDeps {
+  repository: RunRepository;
+  location: LocationProvider;
+  steps: StepProvider | null;
+  wakeLock: WakeLockController;
+  announcer: Announcer;
+  locks: RunSessionLocks;
+  clock: TrackerClock;
+  lifecycle: TrackerLifecycle;
+  newId(): string;
+  /** After the finish event is stored (upload queue for a run of an account). */
+  onFinished?(sessionId: string, ownerId: string | null): void;
+  /** A local run was created, finished, restored or deleted. */
+  onRunsChanged?(): void;
+  engineConfig?: EngineConfig;
+}
+
+export interface RunTrackerInstance extends RunTracker {
+  /** Stops timers, sensors and listeners without writing anything (tests; a crash does the same). */
+  dispose(): void;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------------------------------------------
+
+const IDLE_SIGNAL: RunTrackerSnapshot["signal"] = { signal: "idle", accuracyM: null, lastFixAt: null };
+
+export const IDLE_SNAPSHOT: RunTrackerSnapshot = Object.freeze({
+  phase: "idle",
+  sessionId: null,
+  ownerId: null,
+  config: null,
+  summary: null,
+  signal: IDLE_SIGNAL,
+  acquisition: { stableFixes: 0, ready: false },
+  lastPosition: null,
+  trackVersion: 0,
+  steps: { state: "off", source: "none" },
+  storage: { state: "ok", lastSavedAt: null, pendingRecords: 0 },
+  wakeLock: "inactive",
+  intervals: null,
+  goal: null,
+  cadenceSpm: null,
+  error: null,
+}) as RunTrackerSnapshot;
+
+/** Delays between retries of a failed write; the last one repeats. */
+const WRITE_RETRY_MS = [1_000, 2_000, 5_000, 10_000, 30_000] as const;
+/** Motion data older than this: the sensor is silent (page hidden), steps are not sampled. */
+const STEP_SILENCE_MS = 2_000;
+/** Settings that may change during a run (the others change the numbers of the replay). */
+const LIVE_SETTINGS = ["voice", "vibrate", "keepScreenOn", "autoPause"] as const;
+const EMPTY_TRACK: readonly TrackPoint[] = Object.freeze([]) as readonly TrackPoint[];
+
+type OpenPhase = "recording" | "paused";
+
+interface ActiveRun {
+  id: string;
+  ownerId: string | null;
+  config: RunConfig;
+  engine: RunEngine;
+  /** The header to create if it is not stored yet. */
+  initialHeader: RunSessionHeader;
+  headerStored: boolean;
+  headerDirty: boolean;
+  nextSeq: number;
+  pending: RunRecord[];
+  finishRequested: boolean;
+  finishStored: boolean;
+  finishAt: number | null;
+  discarded: boolean;
+  lock: RunSessionLock | null;
+  phases: IntervalPhase[];
+  forced: ForcedPhaseChange[];
+  hidden: boolean;
+  autoPause: AutoPauseDetector;
+  deviceClock: ReturnType<typeof createClockOffsetEstimator>;
+  // Steps
+  stepsRunning: boolean;
+  stepsState: StepsState;
+  stepTotal: number;
+  /** Set when the provider (re)started and no sample was written since: the next sample writes the baseline first. */
+  stepOrigin: number | null;
+  /** The sensor went silent: the next sample is a new baseline. */
+  stepSilent: boolean;
+  stepDataTimer: unknown;
+  // Announcements
+  announcedLaps: number;
+  goalRatio: number | null;
+  goalReached: boolean;
+  announcedPhase: number | null;
+}
+
+const isOpen = (phase: RunTrackerPhase): phase is OpenPhase => phase === "recording" || phase === "paused";
+const isBusyPhase = (phase: RunTrackerPhase) => isOpen(phase) || phase === "finishing";
+
+const isFinishRecord = (record: RunRecord) => record.kind === "event" && record.type === "finish";
+
+function cloneConfig(config: RunConfig): RunConfig {
+  return JSON.parse(JSON.stringify(config)) as RunConfig;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Tracker
+// ---------------------------------------------------------------------------------------------------------------
+
+export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
+  const { repository, location, clock, announcer } = deps;
+  const engineConfig = deps.engineConfig ?? DEFAULT_ENGINE_CONFIG;
+
+  const listeners = new Set<() => void>();
+  let snapshot: RunTrackerSnapshot = { ...IDLE_SNAPSHOT, wakeLock: deps.wakeLock.state() };
+  let snapshotKey = "";
+
+  let phase: RunTrackerPhase = "idle";
+  let prepared: { config: RunConfig; ownerId: string | null } | null = null;
+  let run: ActiveRun | null = null;
+  let operation = false;
+
+  // Acquisition (before the start): a throwaway engine gives the same signal rules as the run. It keeps giving the
+  // signal after the start until the run engine has its own first position (no "searching" flash at the start).
+  let preview: RunEngine | null = null;
+  let previewSeq = 0;
+  let acquisition = { stableFixes: 0, ready: false };
+  let preStartSteps: StepsState = "off";
+
+  let gpsError: "denied" | "unavailable" | "unsupported" | null = null;
+  let storageState: RunTrackerSnapshot["storage"]["state"] = "ok";
+  let lastSavedAt: number | null = null;
+  let writeFailures = 0;
+  let retryTimer: unknown = null;
+  let formatter: AnnouncementFormatter | null = null;
+  let persistenceRequested = false;
+  let lastSummary: RunSummary | null = null;
+
+  let writeChain: Promise<unknown> = Promise.resolve();
+  let stopTick: (() => void) | null = null;
+  let stopFlushTimer: (() => void) | null = null;
+  let stopStepTimer: (() => void) | null = null;
+  let stopLifecycle: (() => void) | null = null;
+
+  const stopWakeLockListener = deps.wakeLock.subscribe(() => refresh());
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Snapshot
+  // -------------------------------------------------------------------------------------------------------------
+
+  const emit = () => {
+    for (const listener of [...listeners]) listener();
+  };
+
+  const currentSignal = (now: number): RunTrackerSnapshot["signal"] => {
+    const config = run?.config ?? prepared?.config ?? null;
+    if (!config || config.mode === "treadmill" || phase === "idle" || phase === "finishing" || phase === "finished") return IDLE_SIGNAL;
+    const engine = signalEngine();
+    const computed = engine ? engine.signal(now) : { signal: "searching" as GpsSignal, accuracyM: null, lastFixAt: null };
+    if (gpsError) return { ...computed, signal: gpsError };
+    return computed;
+  };
+
+  const currentError = (config: RunConfig | null): RunTrackerSnapshot["error"] => {
+    const gps = config && config.mode !== "treadmill" && phase !== "idle" && phase !== "finished" ? gpsError : null;
+    if (gps === "denied") return "gps_denied";
+    if (gps === "unsupported") return "gps_unsupported";
+    if (storageState !== "ok" && run) return "storage";
+    if (gps === "unavailable") return "gps_unavailable";
+    return null;
+  };
+
+  const signalEngine = (): RunEngine | null => (run && (run.engine.lastFix() || !preview) ? run.engine : preview);
+
+  const lastPositionOf = (fix: RawFix | null): RunTrackerSnapshot["lastPosition"] =>
+    fix ? { lat: fix.lat, lon: fix.lon, accuracy: fix.accuracy } : null;
+
+  /** Recomputes the snapshot; emits only when something changed. */
+  function refresh(options: { announce?: boolean } = {}) {
+    const now = clock.now();
+    const config = run?.config ?? prepared?.config ?? null;
+    let summary: RunSummary | null = null;
+    let intervals: IntervalProgress | null = null;
+    let goal: RunTrackerSnapshot["goal"] = null;
+    let cadenceSpm: number | null = null;
+    let steps: RunTrackerSnapshot["steps"] = { state: preStartSteps, source: "none" };
+
+    if (run) {
+      summary = phase === "finished" && lastSummary ? lastSummary : run.engine.summary(run.finishAt ?? now);
+      lastSummary = summary;
+      goal = goalProgress(run.config.goal, summary);
+      if (run.phases.length > 0) {
+        const position = { activeMs: summary.activeMs, distanceM: summary.distanceM };
+        intervals = intervalProgress(run.phases, run.engine.track(), position, run.forced);
+      }
+      const provider = deps.steps;
+      if (run.stepsRunning && provider) {
+        if (provider.hasData()) run.stepsState = "active";
+        cadenceSpm = run.stepsState === "active" ? provider.cadenceSpm(now) : null;
+      }
+      steps = { state: run.stepsState, source: run.stepsRunning && run.stepsState === "active" && provider ? provider.source : "none" };
+      if (options.announce && isOpen(phase)) checkAnnouncements(run, summary, goal, intervals);
+    }
+
+    const engine = signalEngine();
+    const next: RunTrackerSnapshot = {
+      phase,
+      sessionId: run?.id ?? null,
+      ownerId: run?.ownerId ?? prepared?.ownerId ?? null,
+      config,
+      summary,
+      signal: currentSignal(now),
+      acquisition,
+      lastPosition: engine && config?.mode !== "treadmill" ? lastPositionOf(engine.lastFix()) : null,
+      trackVersion: run ? run.engine.track().length : 0,
+      steps,
+      storage: { state: storageState, lastSavedAt, pendingRecords: run?.pending.length ?? 0 },
+      wakeLock: deps.wakeLock.state(),
+      intervals,
+      goal,
+      cadenceSpm,
+      error: currentError(config),
+    };
+    // The summary is a new object at every computation: compare everything else by value, the summary by content
+    const key = JSON.stringify(next);
+    if (key === snapshotKey) return;
+    snapshotKey = key;
+    snapshot = next;
+    emit();
+  }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Timers
+  // -------------------------------------------------------------------------------------------------------------
+
+  const every = (ms: number, task: () => void) => {
+    let handle: unknown = null;
+    let stopped = false;
+    const schedule = () => {
+      handle = clock.setTimeout(() => {
+        if (stopped) return;
+        task();
+        schedule();
+      }, ms);
+    };
+    schedule();
+    return () => {
+      stopped = true;
+      if (handle !== null) clock.clearTimeout(handle);
+    };
+  };
+
+  const startTick = () => {
+    if (!stopTick) stopTick = every(UI_REFRESH_MS, () => refresh({ announce: true }));
+  };
+
+  const startRunTimers = () => {
+    startTick();
+    if (!stopFlushTimer) {
+      stopFlushTimer = every(RECORD_FLUSH_MS, () => {
+        if (run && (run.pending.length > 0 || run.headerDirty)) void flush();
+      });
+    }
+    if (!stopStepTimer) {
+      stopStepTimer = every(STEP_SAMPLE_MS, () => {
+        if (run && phase === "recording") sampleSteps(run);
+      });
+    }
+    if (!stopLifecycle) stopLifecycle = deps.lifecycle.subscribe(onLifecycle);
+  };
+
+  const stopAllTimers = () => {
+    for (const stop of [stopTick, stopFlushTimer, stopStepTimer, stopLifecycle]) stop?.();
+    stopTick = null;
+    stopFlushTimer = null;
+    stopStepTimer = null;
+    stopLifecycle = null;
+  };
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Records
+  // -------------------------------------------------------------------------------------------------------------
+
+  /** Applies a record to the engine (and remembers the position of manual phase changes). */
+  const applyRecord = (target: ActiveRun, record: RunRecord) => {
+    target.engine.apply(record);
+    if (record.kind === "event" && record.type === "phase") {
+      const at = target.engine.summary(record.at);
+      target.forced.push({
+        activeMs: at.activeMs,
+        distanceM: at.distanceM,
+        ...(typeof record.data?.phaseIndex === "number" ? { phaseIndex: record.data.phaseIndex } : {}),
+      });
+    }
+  };
+
+  type NewRecord = Omit<RunEventRecord, "seq"> | Omit<RunFixRecord, "seq"> | Omit<RunStepRecord, "seq">;
+
+  const push = (target: ActiveRun, record: NewRecord): RunRecord => {
+    const full = { ...record, seq: target.nextSeq++ } as RunRecord;
+    target.pending.push(full);
+    applyRecord(target, full);
+    return full;
+  };
+
+  const pushEvent = (target: ActiveRun, type: RunEventType, at: number, data?: RunEventData) => {
+    const event: Omit<RunEventRecord, "seq"> = data ? { kind: "event", type, at, data } : { kind: "event", type, at };
+    return push(target, event);
+  };
+
+  const syncPhase = (target: ActiveRun) => {
+    if (target.finishRequested) {
+      phase = target.finishStored ? "finished" : "finishing";
+      return;
+    }
+    const status = target.engine.status();
+    phase = status === "paused" ? "paused" : "recording";
+  };
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Writing
+  // -------------------------------------------------------------------------------------------------------------
+
+  const headerPatch = (target: ActiveRun, batch: readonly RunRecord[], now: number): Partial<RunSessionHeader> => {
+    const finishing = target.finishStored || batch.some(isFinishRecord);
+    const engineStatus = target.engine.status();
+    let status: RunStatus;
+    if (finishing) status = "finished";
+    else if (engineStatus === "finished") status = "finishing";
+    else status = engineStatus === "paused" ? "paused" : "recording";
+    const summary = target.engine.summary(finishing && target.finishAt !== null ? target.finishAt : now);
+    return { status, summary, updatedAt: now, config: target.config };
+  };
+
+  const ensureHeader = async (target: ActiveRun) => {
+    if (target.headerStored) return;
+    try {
+      await repository.createSession(target.initialHeader);
+    } catch (error) {
+      // createSession refuses an existing id: a previous attempt may have succeeded before failing to answer
+      const existing = await repository.getSession(target.id).catch(() => null);
+      if (!existing) throw error;
+    }
+    target.headerStored = true;
+  };
+
+  const scheduleRetry = (target: ActiveRun) => {
+    if (retryTimer !== null) return;
+    const delay = WRITE_RETRY_MS[Math.min(writeFailures, WRITE_RETRY_MS.length) - 1] ?? WRITE_RETRY_MS[0];
+    retryTimer = clock.setTimeout(() => {
+      retryTimer = null;
+      if (run === target && !target.discarded) void flush();
+    }, delay);
+  };
+
+  const completeFinish = (target: ActiveRun) => {
+    if (run !== target || phase === "finished") return;
+    phase = "finished";
+    lastSummary = target.engine.summary(target.finishAt ?? clock.now());
+    stopAllTimers();
+    target.lock?.release();
+    target.lock = null;
+    refresh();
+    deps.onFinished?.(target.id, target.ownerId);
+    deps.onRunsChanged?.();
+  };
+
+  const writePending = async (target: ActiveRun): Promise<boolean> => {
+    if (target.discarded) return true;
+    if (target.pending.length === 0 && target.headerStored && !target.headerDirty) return true;
+    const batch = target.pending.slice();
+    const now = clock.now();
+    try {
+      await ensureHeader(target);
+      await repository.appendRecords(target.id, batch, headerPatch(target, batch, now));
+    } catch (error) {
+      if (target.discarded) return false;
+      writeFailures++;
+      const code = error && typeof error === "object" && "code" in error ? (error as { code?: unknown }).code : null;
+      storageState = code === "quota" ? "quota" : "error";
+      scheduleRetry(target);
+      refresh();
+      return false;
+    }
+    // Records only ever join the end of the buffer, and writes are serialized: the batch is its head
+    target.pending.splice(0, batch.length);
+    target.headerDirty = false;
+    if (batch.some(isFinishRecord)) target.finishStored = true;
+    writeFailures = 0;
+    storageState = "ok";
+    lastSavedAt = now;
+    if (retryTimer !== null) {
+      clock.clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    if (target.finishStored && target.finishRequested) completeFinish(target);
+    else refresh();
+    return true;
+  };
+
+  /** Serialized writes: each call writes what is buffered when its turn comes. */
+  function flush(): Promise<boolean> {
+    const target = run;
+    if (!target) return Promise.resolve(true);
+    const result = writeChain.then(() => writePending(target));
+    writeChain = result.catch(() => false);
+    return result;
+  }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Sensors
+  // -------------------------------------------------------------------------------------------------------------
+
+  const locationListener: LocationListener = {
+    onFix: (fix) => onFix(fix),
+    onError: (error) => onLocationError(error),
+  };
+
+  const startLocation = (config: RunConfig) => {
+    if (config.mode === "treadmill") return;
+    const support = location.support();
+    if (!support.supported) {
+      gpsError = "unsupported";
+      return;
+    }
+    if (gpsError === "unsupported") gpsError = null;
+    location.start(locationListener);
+  };
+
+  const stopLocation = () => {
+    if (location.isActive()) location.stop();
+  };
+
+  function onLocationError(error: LocationError) {
+    if (error.code === "denied") gpsError = "denied";
+    else if (error.code === "unavailable") gpsError = "unavailable";
+    // A timeout alone is not an error to show: the signal becomes "searching" or "stale" by itself
+    refresh();
+  }
+
+  function onFix(fix: RawFix) {
+    if (gpsError === "denied" || gpsError === "unavailable") gpsError = null;
+    const target = run;
+    if (target && isOpen(phase) && !target.finishRequested) {
+      if (target.config.mode === "treadmill") return;
+      const record = push(target, { kind: "fix", ...fix }) as RunFixRecord;
+      if (preview && target.engine.lastFix()) preview = null;
+      if (target.config.settings.autoPause) handleAutoPause(target, record);
+      if (target.pending.length >= RECORD_FLUSH_MAX) void flush();
+      return;
+    }
+    if (phase === "acquiring" && preview) {
+      const status = preview.apply({ kind: "fix", seq: previewSeq++, ...fix });
+      if (status === "paused") {
+        const precise = fix.accuracy !== null && fix.accuracy <= engineConfig.acquisitionAccuracyM;
+        const stableFixes = precise ? acquisition.stableFixes + 1 : 0;
+        acquisition = { stableFixes, ready: stableFixes >= engineConfig.acquisitionFixes };
+      }
+    }
+  }
+
+  /** Engine-like time of a fix (device clock offset corrected), in the clock of the events. */
+  const fixTime = (target: ActiveRun, fix: RunFixRecord) => {
+    const shifted = fix.timestamp + target.deviceClock.observe(fix.timestamp, fix.receivedAt);
+    return shifted > fix.receivedAt + engineConfig.futureToleranceMs ? fix.receivedAt : shifted;
+  };
+
+  function handleAutoPause(target: ActiveRun, fix: RunFixRecord) {
+    const status = target.engine.status();
+    const provider = deps.steps;
+    // With a running step source, "no cadence" means "not stepping" (0); without one it stays unknown
+    const cadenceSpm = target.stepsRunning && target.stepsState === "active" && provider ? (provider.cadenceSpm(clock.now()) ?? 0) : null;
+    const decision: AutoPauseDecision = target.autoPause.update(
+      { t: fixTime(target, fix), lat: fix.lat, lon: fix.lon, accuracy: fix.accuracy, speed: fix.speed, cadenceSpm },
+      { recording: status === "recording", pausedAutomatically: status === "paused" && target.engine.pauseKind() === "auto" },
+    );
+    if (!decision) return;
+    const now = clock.now();
+    if (decision.action === "pause" && status === "recording") {
+      sampleSteps(target);
+      pushEvent(target, "auto_pause", now, { since: decision.since });
+      syncPhase(target);
+      announce(target, [{ kind: "auto_pause" }]);
+    } else if (decision.action === "resume" && status === "paused" && target.engine.pauseKind() === "auto") {
+      pushEvent(target, "auto_resume", now, { since: decision.since });
+      syncPhase(target);
+      restartStepReference(target);
+      sampleSteps(target);
+      announce(target, [{ kind: "auto_resume" }]);
+    } else {
+      return;
+    }
+    refresh();
+    void flush();
+  }
+
+  const startSteps = (target: ActiveRun, permission: MotionPermission | undefined) => {
+    const provider = deps.steps;
+    target.stepsRunning = false;
+    if (!target.config.settings.countSteps) {
+      target.stepsState = "off";
+      return;
+    }
+    const support = provider?.support();
+    if (!provider || !support?.supported) {
+      target.stepsState = "unavailable";
+      return;
+    }
+    if (permission === "denied" || permission === "unsupported") {
+      target.stepsState = permission === "denied" ? "denied" : "unavailable";
+      return;
+    }
+    if (support.needsPermission && permission !== "granted") {
+      target.stepsState = "needs_permission";
+      return;
+    }
+    target.stepTotal = 0;
+    target.stepOrigin = clock.now();
+    target.stepSilent = false;
+    provider.start((total) => {
+      if (Number.isFinite(total) && total >= 0) target.stepTotal = total;
+    });
+    target.stepsRunning = true;
+    target.stepsState = "active";
+    if (target.stepDataTimer !== null) clock.clearTimeout(target.stepDataTimer);
+    target.stepDataTimer = clock.setTimeout(() => {
+      target.stepDataTimer = null;
+      if (run === target && target.stepsRunning && !provider.hasData()) {
+        target.stepsState = "unavailable";
+        refresh();
+      }
+    }, STEP_DATA_TIMEOUT_MS);
+  };
+
+  const stopSteps = (target: ActiveRun) => {
+    if (target.stepDataTimer !== null) clock.clearTimeout(target.stepDataTimer);
+    target.stepDataTimer = null;
+    if (target.stepsRunning) deps.steps?.stop();
+    target.stepsRunning = false;
+    if (target.stepsState === "active") target.stepsState = "off";
+  };
+
+  /**
+   * After a resume the engine has no step reference (dropped at the pause), and steps may have been counted during
+   * the pause: the next sample must be a baseline with the current total, never the origin of the provider.
+   */
+  const restartStepReference = (target: ActiveRun) => {
+    if (target.stepOrigin !== null && deps.steps?.hasData()) {
+      target.stepOrigin = null;
+      target.stepSilent = true;
+    }
+  };
+
+  /** Writes a step sample when motion data flows (see the file header for the baseline rules). Only while recording. */
+  function sampleSteps(target: ActiveRun) {
+    const provider = deps.steps;
+    if (!target.stepsRunning || !provider || target.finishRequested || target.engine.status() !== "recording") return;
+    const now = clock.now();
+    if (!provider.hasData()) {
+      // No motion event yet: no step can have been counted, the origin simply moves forward
+      if (target.stepOrigin !== null) target.stepOrigin = now;
+      return;
+    }
+    const lastData = provider.lastDataAt();
+    if (lastData === null || now - lastData > STEP_SILENCE_MS) {
+      target.stepSilent = true;
+      return;
+    }
+    const source = provider.source;
+    if (target.stepOrigin !== null) {
+      push(target, { kind: "steps", at: target.stepOrigin, total: 0, source, baseline: true });
+      target.stepOrigin = null;
+      target.stepSilent = false;
+    } else if (target.stepSilent) {
+      push(target, { kind: "steps", at: now, total: target.stepTotal, source, baseline: true });
+      target.stepSilent = false;
+      return;
+    }
+    push(target, { kind: "steps", at: now, total: target.stepTotal, source });
+  }
+
+  const stopSensors = (target: ActiveRun) => {
+    stopLocation();
+    stopSteps(target);
+    void deps.wakeLock.disable();
+  };
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Announcements
+  // -------------------------------------------------------------------------------------------------------------
+
+  function announce(target: ActiveRun, events: AnnouncementEvent[]) {
+    const { voice, vibrate } = target.config.settings;
+    if (events.length === 0 || (!voice && !vibrate)) return;
+    const texts: string[] = [];
+    for (const event of events) {
+      try {
+        const text = formatter?.(event) ?? null;
+        if (text && text.trim()) texts.push(text.trim());
+      } catch {
+        // A formatter error must never break the run
+      }
+    }
+    try {
+      announcer.announce(texts.length > 0 ? texts.join(" ") : null, { voice, vibrate });
+    } catch {
+      // ignore
+    }
+  }
+
+  function checkAnnouncements(
+    target: ActiveRun,
+    summary: RunSummary,
+    goal: RunTrackerSnapshot["goal"],
+    intervals: IntervalProgress | null,
+  ) {
+    const events: AnnouncementEvent[] = [];
+    if (intervals) {
+      for (const item of announcementsToMake(target.announcedPhase, intervals)) {
+        events.push(item.kind === "done" ? { kind: "intervals_done" } : { kind: "phase", phase: item.phase, phaseIndex: item.phaseIndex });
+      }
+      target.announcedPhase = Math.max(target.announcedPhase ?? -1, intervals.phaseIndex);
+    }
+    if (goal) {
+      const marks = goalMilestones(target.goalRatio, goal.ratio);
+      target.goalRatio = goal.ratio;
+      if (goal.reached && !target.goalReached) {
+        target.goalReached = true;
+        pushEvent(target, "goal_reached", clock.now());
+        void flush();
+        events.push({ kind: "goal_reached" });
+      } else if (marks.length > 0 && marks[marks.length - 1] < 100) {
+        events.push({ kind: "goal", milestone: marks[marks.length - 1] });
+      }
+    }
+    const laps = summary.laps.filter((lap) => lap.kind !== "final");
+    if (laps.length > target.announcedLaps) {
+      target.announcedLaps = laps.length;
+      // Only the last lap: after a suspension the runner hears where they are, not a list
+      events.push({ kind: "lap", lap: laps[laps.length - 1] });
+    }
+    announce(target, events);
+  }
+
+  /** Markers set to the current state without speaking (start of a restore). */
+  const silenceAnnouncements = (target: ActiveRun, now: number) => {
+    const summary = target.engine.summary(now);
+    target.announcedLaps = summary.laps.filter((lap) => lap.kind !== "final").length;
+    const goal = goalProgress(target.config.goal, summary);
+    target.goalRatio = goal ? goal.ratio : null;
+    target.goalReached = goal?.reached ?? false;
+    if (target.phases.length > 0) {
+      const progress = intervalProgress(target.phases, target.engine.track(), summary, target.forced);
+      target.announcedPhase = progress.phaseIndex;
+    }
+  };
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Page lifecycle
+  // -------------------------------------------------------------------------------------------------------------
+
+  function onLifecycle(event: LifecycleEvent) {
+    const target = run;
+    if (!target || target.finishRequested || !isOpen(phase)) {
+      if (event !== "visible" && target && target.pending.length > 0) void flush();
+      return;
+    }
+    const now = clock.now();
+    if (event === "visible") {
+      if (!target.hidden) return;
+      target.hidden = false;
+      pushEvent(target, "visible", now);
+      // Some browsers end the watch in the background: start() is idempotent and restarts it if needed
+      startLocation(target.config);
+      refresh({ announce: false });
+      void flush();
+      return;
+    }
+    if (!target.hidden) {
+      target.hidden = true;
+      sampleSteps(target);
+      pushEvent(target, "hidden", now);
+    }
+    void flush();
+  }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Run creation
+  // -------------------------------------------------------------------------------------------------------------
+
+  const newActiveRun = (header: RunSessionHeader, engine: RunEngine, stored: boolean, nextSeq: number): ActiveRun => ({
+    id: header.id,
+    ownerId: header.ownerId,
+    config: header.config,
+    engine,
+    initialHeader: header,
+    headerStored: stored,
+    headerDirty: false,
+    nextSeq,
+    pending: [],
+    finishRequested: false,
+    finishStored: false,
+    finishAt: null,
+    discarded: false,
+    lock: null,
+    phases: header.config.mode === "intervals" && header.config.intervals ? expandPlan(header.config.intervals) : [],
+    forced: [],
+    hidden: false,
+    autoPause: createAutoPauseDetector(engineConfig),
+    deviceClock: createClockOffsetEstimator(),
+    stepsRunning: false,
+    stepsState: "off",
+    stepTotal: 0,
+    stepOrigin: null,
+    stepSilent: false,
+    stepDataTimer: null,
+    announcedLaps: 0,
+    goalRatio: 0,
+    goalReached: false,
+    announcedPhase: null,
+  });
+
+  const preStartStepsState = (config: RunConfig): StepsState => {
+    if (!config.settings.countSteps) return "off";
+    const support = deps.steps?.support();
+    if (!support?.supported) return "unavailable";
+    return support.needsPermission ? "needs_permission" : "off";
+  };
+
+  const validateConfig = (config: RunConfig) => {
+    if (!runConfigSchema.safeParse(config).success) throw new RunTrackerError("invalid_config");
+  };
+
+  const guardOperation = async <T>(task: () => Promise<T>): Promise<T> => {
+    if (operation) throw new RunTrackerError("busy");
+    operation = true;
+    try {
+      return await task();
+    } finally {
+      operation = false;
+    }
+  };
+
+  const markStorageFailure = (error: unknown) => {
+    const code = error && typeof error === "object" && "code" in error ? (error as { code?: unknown }).code : null;
+    storageState = code === "quota" ? "quota" : "error";
+  };
+
+  // -------------------------------------------------------------------------------------------------------------
+  // API
+  // -------------------------------------------------------------------------------------------------------------
+
+  const tracker: RunTrackerInstance = {
+    getSnapshot: () => snapshot,
+
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+
+    async prepare(config, ownerId) {
+      if (isBusyPhase(phase)) throw new RunTrackerError("run_active");
+      if (operation) throw new RunTrackerError("busy");
+      validateConfig(config);
+      const next = cloneConfig(config);
+      prepared = { config: next, ownerId };
+      run = null;
+      lastSummary = null;
+      storageState = "ok";
+      preStartSteps = preStartStepsState(next);
+      if (next.mode === "treadmill") {
+        stopLocation();
+        preview = null;
+        gpsError = null;
+        acquisition = { stableFixes: 0, ready: false };
+        phase = "preparing";
+      } else {
+        if (phase !== "acquiring" || !preview) {
+          preview = createRunEngine(next, { engineConfig });
+          previewSeq = 0;
+          acquisition = { stableFixes: 0, ready: false };
+        }
+        phase = "acquiring";
+        startLocation(next);
+      }
+      startTick();
+      refresh();
+      if (next.mode !== "treadmill" && gpsError !== "unsupported") {
+        const permission = await location.permission();
+        if (phase === "acquiring") {
+          // Re-enabled in the settings since the last attempt: the error goes away before the first position
+          if (permission === "denied") gpsError = "denied";
+          else if (permission === "granted" && gpsError === "denied") gpsError = null;
+          refresh();
+        }
+      }
+    },
+
+    cancelPreparation() {
+      if (isBusyPhase(phase) || operation) return;
+      stopLocation();
+      stopAllTimers();
+      prepared = null;
+      preview = null;
+      run = null;
+      lastSummary = null;
+      gpsError = null;
+      acquisition = { stableFixes: 0, ready: false };
+      preStartSteps = "off";
+      phase = "idle";
+      refresh();
+    },
+
+    start(options = {}) {
+      if (isBusyPhase(phase)) return Promise.reject(new RunTrackerError("run_active"));
+      if ((phase !== "acquiring" && phase !== "preparing") || !prepared) return Promise.reject(new RunTrackerError("not_prepared"));
+      // Synchronously, inside the user gesture: browsers only allow sound after one
+      announcer.unlock();
+      return guardOperation(async () => {
+        const setup = prepared;
+        if (!setup) throw new RunTrackerError("not_prepared");
+        const id = deps.newId();
+        const lock = await deps.locks.acquire(id);
+        const now = clock.now();
+        const config = setup.config;
+        const header: RunSessionHeader = {
+          id,
+          ownerId: setup.ownerId,
+          status: "recording",
+          config,
+          createdAt: now,
+          updatedAt: now,
+          summary: null,
+          manualDistanceM: null,
+          title: null,
+          note: null,
+          feeling: null,
+          revision: 1,
+          syncedRevision: 0,
+          syncState: "local",
+          syncError: null,
+          nextSeq: 0,
+          lastRecordAt: now,
+        };
+        const target = newActiveRun(header, createRunEngine(config, { engineConfig }), false, 0);
+        target.lock = lock;
+        run = target;
+        storageState = "ok";
+        writeFailures = 0;
+        pushEvent(target, "start", now);
+        syncPhase(target);
+        startLocation(config);
+        startSteps(target, options.motionPermission);
+        if (config.settings.keepScreenOn) void deps.wakeLock.enable();
+        startRunTimers();
+        refresh();
+        if (!persistenceRequested) {
+          persistenceRequested = true;
+          void repository.requestPersistence().catch(() => false);
+        }
+        await flush();
+        deps.onRunsChanged?.();
+      });
+    },
+
+    async pause() {
+      const target = run;
+      if (!target || phase !== "recording" || target.finishRequested) return;
+      sampleSteps(target);
+      pushEvent(target, "pause", clock.now());
+      syncPhase(target);
+      refresh();
+      await flush();
+    },
+
+    async resume() {
+      const target = run;
+      if (!target || phase !== "paused" || target.finishRequested) return;
+      pushEvent(target, "resume", clock.now());
+      syncPhase(target);
+      target.autoPause.reset();
+      restartStepReference(target);
+      sampleSteps(target);
+      refresh();
+      await flush();
+    },
+
+    async lap() {
+      const target = run;
+      if (!target || !isOpen(phase) || target.finishRequested) return;
+      pushEvent(target, "lap", clock.now());
+      refresh({ announce: true });
+      await flush();
+    },
+
+    async nextPhase() {
+      const target = run;
+      if (!target || !isOpen(phase) || target.finishRequested || target.phases.length === 0) return;
+      const now = clock.now();
+      const summary = target.engine.summary(now);
+      const progress = intervalProgress(target.phases, target.engine.track(), summary, target.forced);
+      if (progress.done) return;
+      pushEvent(target, "phase", now, { phaseIndex: progress.phaseIndex + 1 });
+      refresh({ announce: true });
+      await flush();
+    },
+
+    async finish() {
+      const target = run;
+      if (!target) throw new RunTrackerError("not_prepared");
+      if (phase === "finished") return target.id;
+      if (!isBusyPhase(phase)) throw new RunTrackerError("not_prepared");
+      if (!target.finishRequested) {
+        // Sensors first: no position may follow the finish event
+        sampleSteps(target);
+        stopSensors(target);
+        const now = clock.now();
+        pushEvent(target, "finish", now);
+        target.finishRequested = true;
+        target.finishAt = now;
+        syncPhase(target);
+        refresh();
+      }
+      const stored = await flush();
+      if (!stored && !target.finishStored) {
+        throw new RunTrackerError("storage", "The end of the run could not be saved yet; it is retried");
+      }
+      return target.id;
+    },
+
+    restore(sessionId, options = {}) {
+      if (run && run.id === sessionId && isBusyPhase(phase)) return Promise.resolve();
+      if (isBusyPhase(phase)) return Promise.reject(new RunTrackerError("run_active"));
+      return guardOperation(async () => {
+        const lock = await deps.locks.acquire(sessionId);
+        if (!lock) throw new RunTrackerError("run_active_elsewhere");
+        let adopted = false;
+        try {
+          const header = await repository.getSession(sessionId);
+          if (!header) throw new RunTrackerError("not_found");
+          if (header.status === "finished") throw new RunTrackerError("already_finished");
+          const records = orderRecords(await repository.getRecords(sessionId));
+          const engine = createRunEngine(header.config, { engineConfig, manualDistanceM: header.manualDistanceM });
+          const maxSeq = records.reduce((max, record) => Math.max(max, record.seq), -1);
+          const target = newActiveRun(header, engine, true, Math.max(header.nextSeq, maxSeq + 1));
+          for (const record of records) applyRecord(target, record);
+          const status = engine.status();
+          if (status === "preparing") throw new RunTrackerError("not_started");
+          if (status === "finished") {
+            // The finish is in the log already: only the header was behind
+            await repository.updateSession(sessionId, {
+              status: "finished",
+              summary: engine.summary(engine.lastRecordAt() ?? header.lastRecordAt),
+            });
+            deps.onFinished?.(sessionId, header.ownerId);
+            deps.onRunsChanged?.();
+            throw new RunTrackerError("already_finished");
+          }
+
+          const now = clock.now();
+          const lastSeenAt = engine.lastRecordAt() ?? header.lastRecordAt;
+          stopLocation();
+          target.lock = lock;
+          adopted = true;
+          run = target;
+          prepared = { config: header.config, ownerId: header.ownerId };
+          preview = null;
+          lastSummary = null;
+          storageState = "ok";
+          writeFailures = 0;
+          gpsError = null;
+          pushEvent(target, "restore", now, { lastSeenAt });
+          silenceAnnouncements(target, now);
+          syncPhase(target);
+          startLocation(header.config);
+          startSteps(target, options.motionPermission);
+          if (header.config.settings.keepScreenOn) void deps.wakeLock.enable();
+          startRunTimers();
+          refresh();
+          await flush();
+          deps.onRunsChanged?.();
+        } finally {
+          if (!adopted) lock.release();
+        }
+      });
+    },
+
+    finishRecovered(sessionId) {
+      if (run && run.id === sessionId && isBusyPhase(phase)) return tracker.finish().then(() => undefined);
+      return guardOperation(async () => {
+        const lock = await deps.locks.acquire(sessionId);
+        if (!lock) throw new RunTrackerError("run_active_elsewhere");
+        try {
+          const header = await repository.getSession(sessionId);
+          if (!header) throw new RunTrackerError("not_found");
+          if (header.status === "finished") return;
+          const records = orderRecords(await repository.getRecords(sessionId));
+          const engine = createRunEngine(header.config, { engineConfig, manualDistanceM: header.manualDistanceM });
+          for (const record of records) engine.apply(record);
+          const status = engine.status();
+          if (status === "preparing") {
+            // The start itself was never stored: there is nothing to keep
+            await repository.deleteSession(sessionId);
+          } else if (status === "finished") {
+            await repository.updateSession(sessionId, {
+              status: "finished",
+              summary: engine.summary(engine.lastRecordAt() ?? header.lastRecordAt),
+            });
+            deps.onFinished?.(sessionId, header.ownerId);
+          } else {
+            const at = engine.lastRecordAt() ?? header.lastRecordAt;
+            const maxSeq = records.reduce((max, record) => Math.max(max, record.seq), -1);
+            const finishEvent: RunEventRecord = {
+              kind: "event",
+              seq: Math.max(header.nextSeq, maxSeq + 1),
+              type: "finish",
+              at,
+              data: { recovered: true },
+            };
+            engine.apply(finishEvent);
+            await repository.appendRecords(sessionId, [finishEvent], {
+              status: "finished",
+              summary: engine.summary(at),
+              updatedAt: clock.now(),
+              lastRecordAt: at,
+            });
+            deps.onFinished?.(sessionId, header.ownerId);
+          }
+          deps.onRunsChanged?.();
+        } finally {
+          lock.release();
+        }
+      });
+    },
+
+    discard(sessionId) {
+      return guardOperation(async () => {
+        const own = run && run.id === sessionId && phase !== "finished" ? run : null;
+        let lock: RunSessionLock | null = null;
+        if (own) {
+          own.discarded = true;
+          stopSensors(own);
+          stopAllTimers();
+          if (retryTimer !== null) clock.clearTimeout(retryTimer);
+          retryTimer = null;
+          lock = own.lock;
+          own.lock = null;
+          run = null;
+          prepared = null;
+          lastSummary = null;
+          storageState = "ok";
+          phase = "idle";
+          refresh();
+        } else {
+          lock = await deps.locks.acquire(sessionId);
+          if (!lock) throw new RunTrackerError("run_active_elsewhere");
+        }
+        try {
+          const header = await repository.getSession(sessionId);
+          if (header?.status === "finished") throw new RunTrackerError("already_finished");
+          await repository.deleteSession(sessionId);
+          deps.onRunsChanged?.();
+        } catch (error) {
+          if (error instanceof RunTrackerError) throw error;
+          markStorageFailure(error);
+          throw new RunTrackerError("storage", "The run could not be deleted", { cause: error });
+        } finally {
+          lock?.release();
+        }
+      });
+    },
+
+    track() {
+      return run ? run.engine.track() : EMPTY_TRACK;
+    },
+
+    updateSettings(patch) {
+      const target = run && isBusyPhase(phase) ? run : null;
+      if (target) {
+        const settings: RunSettings = { ...target.config.settings };
+        let changed = false;
+        for (const key of LIVE_SETTINGS) {
+          const value = patch[key];
+          if (typeof value === "boolean" && settings[key] !== value) {
+            settings[key] = value;
+            changed = true;
+          }
+        }
+        if (!changed) return;
+        const previous = target.config.settings;
+        target.config = { ...target.config, settings };
+        target.headerDirty = true;
+        if (previous.keepScreenOn !== settings.keepScreenOn && !target.finishRequested) {
+          void (settings.keepScreenOn ? deps.wakeLock.enable() : deps.wakeLock.disable());
+        }
+        if (previous.autoPause !== settings.autoPause) target.autoPause.reset();
+        if (!settings.voice) announcer.cancel();
+        refresh();
+        return;
+      }
+      if (!prepared) return;
+      const settings = { ...prepared.config.settings, ...patch };
+      const config = { ...prepared.config, settings };
+      if (!runConfigSchema.safeParse(config).success) return;
+      prepared = { ...prepared, config };
+      preStartSteps = preStartStepsState(config);
+      refresh();
+    },
+
+    setAnnouncementFormatter(next) {
+      formatter = next;
+    },
+
+    flush,
+
+    dispose() {
+      stopAllTimers();
+      stopWakeLockListener();
+      if (retryTimer !== null) clock.clearTimeout(retryTimer);
+      retryTimer = null;
+      if (run) {
+        if (run.stepDataTimer !== null) clock.clearTimeout(run.stepDataTimer);
+        run.discarded = true;
+        if (run.stepsRunning) deps.steps?.stop();
+        run.lock?.release();
+      }
+      stopLocation();
+      listeners.clear();
+    },
+  };
+
+  return tracker;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Browser wiring
+// ---------------------------------------------------------------------------------------------------------------
+
+const browserClock: TrackerClock = {
+  now: () => Date.now(),
+  setTimeout: (callback, ms) => globalThis.setTimeout(callback, ms),
+  clearTimeout: (handle) => globalThis.clearTimeout(handle as ReturnType<typeof setTimeout>),
+};
+
+const documentLifecycle: TrackerLifecycle = {
+  subscribe(listener) {
+    if (typeof document === "undefined" || typeof window === "undefined") return () => undefined;
+    const onVisibility = () => listener(document.visibilityState === "hidden" ? "hidden" : "visible");
+    const onPageHide = () => listener("pagehide");
+    document.addEventListener("visibilitychange", onVisibility);
+    // "freeze": Chrome may freeze a background page without a pagehide
+    document.addEventListener("freeze", onPageHide);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("freeze", onPageHide);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  },
+};
+
+/** UUID v4; crypto.getRandomValues fallback for browsers without randomUUID (Safari < 15.4). */
+export function newRunId(): string {
+  const cryptoApi = typeof crypto === "undefined" ? undefined : crypto;
+  if (cryptoApi && typeof cryptoApi.randomUUID === "function") return cryptoApi.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (cryptoApi && typeof cryptoApi.getRandomValues === "function") cryptoApi.getRandomValues(bytes);
+  else throw new Error("No secure random source for the run id");
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+const GLOBAL_KEY = "__sahafitRunTracker";
+
+/** The page's tracker. Kept on globalThis so that a hot reload in development never creates a second GPS watch. */
+export function getRunTracker(): RunTracker {
+  const holder = globalThis as typeof globalThis & { [GLOBAL_KEY]?: RunTrackerInstance };
+  let tracker = holder[GLOBAL_KEY];
+  if (!tracker) {
+    tracker = createRunTracker({
+      repository: getRunRepository(),
+      location: getLocationProvider(),
+      steps: getStepProvider(),
+      wakeLock: createWakeLock(),
+      announcer: createAnnouncer(),
+      locks: getRunSessionLocks(),
+      clock: browserClock,
+      lifecycle: documentLifecycle,
+      newId: newRunId,
+      onFinished: (sessionId, ownerId) => {
+        if (ownerId) void queueRunUpload(sessionId).finally(() => requestRunSync());
+      },
+      onRunsChanged: notifyRunDataChanged,
+    });
+    holder[GLOBAL_KEY] = tracker;
+  }
+  return tracker;
+}

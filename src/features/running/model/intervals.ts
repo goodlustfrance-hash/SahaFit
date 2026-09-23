@@ -5,7 +5,9 @@ import type { IntervalPlan, IntervalTarget } from "./types";
  *
  * Progress is derived from the run timeline (active time and counted distance), never from a timer of its own: after
  * a pause, a reload or a suspension the phase shown is the one the runner is really in. A phase ends when its target
- * is reached on active time (time phase) or on counted distance (distance phase). Without GPS distance (treadmill,
+ * is reached on active time (time phase) or on counted distance (distance phase). The timeline is the engine track,
+ * whose last points carry the live distance (counted distance plus the metres run since the last committed chord),
+ * so a distance phase ends when the runner reaches its distance, standing still there included. Without GPS distance (treadmill,
  * signal lost) a distance phase never ends by itself: the UI offers "phase suivante", the service writes a "phase"
  * event and passes it here as a forced change.
  */
@@ -58,6 +60,9 @@ export interface IntervalProgress {
 export type IntervalAnnouncement =
   | { kind: "phase"; phaseIndex: number; phase: IntervalPhase; skipped: number }
   | { kind: "done"; skipped: number };
+
+/** Distances are measured to the centimetre: a phase ending at 400 m is reached at 399.999… m (rounding). */
+export const DISTANCE_EPSILON_M = 0.01;
 
 /** Guard against absurd plans (a typo such as 1000 repeats). */
 export const MAX_INTERVAL_REPEATS = 100;
@@ -154,7 +159,7 @@ function buildKnots(timeline: readonly IntervalTimelinePoint[], now: RunPosition
 
 /** Active time at which the cumulative distance first reached `distanceM`. */
 function activeAtDistance(knots: readonly Knot[], distanceM: number): number {
-  const k = knots.findIndex((knot) => knot.d >= distanceM);
+  const k = knots.findIndex((knot) => knot.d >= distanceM - DISTANCE_EPSILON_M);
   if (k <= 0) return k === 0 ? knots[0].a : knots[knots.length - 1].a;
   const before = knots[k - 1];
   const after = knots[k];
@@ -205,7 +210,9 @@ export function intervalProgress(
       if (endActive <= position.activeMs) naturalEnd = { activeMs: endActive, distanceM: distanceAtActive(knots, endActive) };
     } else {
       const endDistance = start.distanceM + target.meters;
-      if (endDistance <= position.distanceM) naturalEnd = { activeMs: activeAtDistance(knots, endDistance), distanceM: endDistance };
+      if (endDistance <= position.distanceM + DISTANCE_EPSILON_M) {
+        naturalEnd = { activeMs: activeAtDistance(knots, endDistance), distanceM: Math.min(endDistance, position.distanceM) };
+      }
     }
 
     // Forced changes made before the natural end apply first; stale ones (target phase already reached) are dropped

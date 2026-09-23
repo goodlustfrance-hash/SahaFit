@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { LogIn, UserPlus, LogOut, User, Activity, Trophy } from "lucide-react";
-import { useI18n } from "locales/client";
+import { LogIn, UserPlus, LogOut, User, Activity, Trophy, Footprints, Share2 } from "lucide-react";
+import { useCurrentLocale, useI18n } from "locales/client";
 import Logo from "@public/sahafit-icon.png";
 
 import { LanguageSelector } from "@/widgets/language-selector/language-selector";
 import { ThemeToggle } from "@/features/theme/ThemeToggle";
+import { runningHistoryHref } from "@/features/running/ui/running-paths";
 import { ReleaseNotesDialog } from "@/features/release-notes";
 import { useLogout } from "@/features/auth/model/useLogout";
 import { useSession } from "@/features/auth/lib/auth-client";
@@ -20,6 +21,7 @@ export const Header = () => {
   useEffect(() => setMounted(true), []);
   const logout = useLogout();
   const t = useI18n();
+  const locale = useCurrentLocale();
 
   // Get user initials for avatar
   const userAvatar = session.data?.user?.email?.substring(0, 2).toUpperCase() || "";
@@ -67,6 +69,17 @@ export const Header = () => {
           <ThemeToggle />
           <LanguageSelector />
 
+          {/* Share moved from the bottom bar (which now holds the running tab) */}
+          <div className="tooltip tooltip-bottom" data-tip={t("bottom_navigation_share.tooltip")}>
+            <Link
+              aria-label={t("bottom_navigation_share.label")}
+              className="flex h-12 w-12 items-center justify-center rounded-full text-amber-500 !no-underline transition-colors hover:bg-slate-200 dark:text-amber-400 dark:hover:bg-gray-800"
+              href={`/${locale}/share`}
+            >
+              <Share2 className="h-5 w-5" />
+            </Link>
+          </div>
+
           <div className="dropdown dropdown-end ml-1">
             <div className="tooltip tooltip-bottom" data-tip={t("commons.profile")}>
               <div className="btn btn-ghost btn-circle avatar relative" role="button" tabIndex={0}>
@@ -88,6 +101,12 @@ export const Header = () => {
                 </Link>
               </li>
               <li>
+                <Link className="!no-underline" href={runningHistoryHref(locale)} size="base" variant="nav">
+                  <Footprints className="w-4 h-4 text-gray-700 dark:text-gray-300" />
+                  {t("running.nav.my_runs")}
+                </Link>
+              </li>
+              <li>
                 <Link className="!no-underline" href="/statistics" size="base" variant="nav">
                   <Activity className="w-4 h-4 text-gray-700 dark:text-gray-300" />
                   {t("bottom_navigation.statistics")}
@@ -97,6 +116,12 @@ export const Header = () => {
                 <Link className="!no-underline" href="/leaderboard" size="base" variant="nav">
                   <Trophy className="w-4 h-4 text-gray-700 dark:text-gray-300" />
                   {t("bottom_navigation.leaderboard")}
+                </Link>
+              </li>
+              <li>
+                <Link className="!no-underline" href={`/${locale}/share`} size="base" variant="nav">
+                  <Share2 className="w-4 h-4 text-gray-700 dark:text-gray-300" />
+                  {t("bottom_navigation_share.label")}
                 </Link>
               </li>
 

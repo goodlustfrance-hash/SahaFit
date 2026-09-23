@@ -150,6 +150,15 @@ describe("buildSyncPayload", () => {
     expect(() => buildSyncPayload(makeHeader(), [])).toThrow(RunSyncBuildError);
   });
 
+  it("removes from the title and note the characters PostgreSQL cannot store (a pasted U+0000, half an emoji)", () => {
+    const header = makeHeader({ title: "Sortie\u0000 \ud83c\udfc3", note: "\u0000genou \ud83c", feeling: 3 });
+    const payload = buildSyncPayload(header, []);
+    expect(payload.title).toBe("Sortie \ud83c\udfc3");
+    expect(payload.note).toBe("genou \ufffd");
+    expect(buildSyncPayload(makeHeader({ title: " \u0000 " }), []).title).toBeNull();
+    expect(runSessionPayloadSchema.safeParse(payload).success).toBe(true);
+  });
+
   it("passes the manual distance of a treadmill run to the engine", () => {
     const header = makeHeader({ manualDistanceM: 5_000, config: { ...makeHeader().config, mode: "treadmill" } });
     const payload = buildSyncPayload(header, []);

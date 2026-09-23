@@ -1,3 +1,6 @@
+import { runningHistoryZhCn } from "@/features/running/i18n/running-history.zh-CN";
+import { runningZhCn } from "@/features/running/i18n/running.zh-CN";
+
 export default {
   leaderboard: {
     title: "排行榜",
@@ -1774,4 +1777,6 @@ export default {
     label: "TRX / 悬挂带",
     hint: "固定在高处的悬挂带，加上自重",
   },
+  running: runningZhCn,
+  running_history: runningHistoryZhCn,
 } as const;

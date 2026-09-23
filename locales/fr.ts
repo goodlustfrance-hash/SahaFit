@@ -1,3 +1,6 @@
+import { runningHistoryFr } from "@/features/running/i18n/running-history.fr";
+import { runningFr } from "@/features/running/i18n/running.fr";
+
 export default {
   leaderboard: {
     title: "Classification",
@@ -1882,4 +1885,6 @@ export default {
     label: "TRX / sangles",
     hint: "Sangles de suspension fixées en hauteur, plus le poids du corps",
   },
+  running: runningFr,
+  running_history: runningHistoryFr,
 } as const;

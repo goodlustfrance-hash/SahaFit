@@ -20,6 +20,8 @@ import type {
  *
  * Validation is strict on everything that becomes a column or a coordinate (finite numbers, ranges, lengths);
  * the rest of the config and summary objects is kept as JSON (unknown keys pass through, nothing is dropped).
+ * No string anywhere (columns or JSON, keys included) may hold text PostgreSQL refuses to store (U+0000, unpaired
+ * surrogates): such a run could never be written, so it is rejected as invalid instead of failing the request.
  */
 
 export const RUN_SYNC_LIMITS = {
@@ -37,6 +39,9 @@ export const RUN_SYNC_LIMITS = {
   /** Fixes per stored chunk row on the server. */
   fixesPerChunk: 1_000,
 } as const;
+
+/** Request header naming the account the client sends as: the server answers 409 when its session is another one. */
+export const RUN_SYNC_OWNER_HEADER = "X-Run-Owner";
 
 /** Largest value of a Postgres INTEGER column (ms durations are stored there: about 24.8 days). */
 export const INT32_MAX = 2_147_483_647;
@@ -85,6 +90,96 @@ const DISTANCE_SOURCES = ["gps", "manual", "steps_estimate", "none"] as const;
 const _distanceSources: Exhaustive<RunSummary["distanceSource"], typeof DISTANCE_SOURCES> = DISTANCE_SOURCES;
 const CALORIE_STATUSES = ["estimated", "partial", "unavailable"] as const;
 const _calorieStatuses: Exhaustive<CalorieEstimate["status"], typeof CALORIE_STATUSES> = CALORIE_STATUSES;
+
+// ---------------------------------------------------------------------------------------------------------------
+// Text PostgreSQL cannot store
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Fast pre-check for surrogates (no lookbehind: older Safari versions cannot parse it). */
+const SURROGATES = /[\ud800-\udfff]/;
+
+/**
+ * True when PostgreSQL cannot store the string: U+0000 is refused in TEXT columns (22021) and in jsonb (22P05),
+ * and jsonb refuses an unpaired UTF-16 surrogate (e.g. an emoji cut in half by a length limit).
+ */
+export function hasUnstorableText(value: string): boolean {
+  if (!value.includes("\u0000") && !SURROGATES.test(value)) return false;
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index);
+    if (code === 0) return true;
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+      index++;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Removes U+0000 and replaces an unpaired surrogate by U+FFFD, so that the text can be stored. */
+export function toStorableText(value: string): string {
+  if (!hasUnstorableText(value)) return value;
+  let result = "";
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index);
+    if (code === 0) continue;
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        result += value[index] + value[index + 1];
+        index++;
+      } else {
+        result += "\ufffd";
+      }
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      result += "\ufffd";
+    } else {
+      result += value[index];
+    }
+  }
+  return result;
+}
+
+/**
+ * Path (relative to `value`) of the first string or object key PostgreSQL cannot store, or null. Iterative, so
+ * that a deeply nested JSON value from a request cannot exhaust the stack.
+ */
+export function findUnstorableText(value: unknown): Array<string | number> | null {
+  interface Node {
+    value: unknown;
+    parent: Node | null;
+    key: string | number;
+  }
+  // Paths are rebuilt only for the value found (copying them at each level would be quadratic in the depth)
+  const pathOf = (node: Node) => {
+    const path: Array<string | number> = [];
+    for (let current: Node | null = node; current?.parent; current = current.parent) path.push(current.key);
+    return path.reverse();
+  };
+  const stack: Node[] = [{ value, parent: null, key: "" }];
+  while (stack.length > 0) {
+    const node = stack.pop() as Node;
+    const current = node.value;
+    if (typeof current === "string") {
+      if (hasUnstorableText(current)) return pathOf(node);
+    } else if (Array.isArray(current)) {
+      current.forEach((item, index) => stack.push({ value: item, parent: node, key: index }));
+    } else if (current !== null && typeof current === "object") {
+      for (const [key, item] of Object.entries(current)) {
+        if (hasUnstorableText(key)) return pathOf(node);
+        stack.push({ value: item, parent: node, key });
+      }
+    }
+  }
+  return null;
+}
+
+const UNSTORABLE_TEXT_MESSAGE = "Contains text that cannot be stored (U+0000 or an unpaired surrogate)";
+
+/** The string schema, refined to text PostgreSQL can store. */
+const storable = (schema: z.ZodString) => schema.refine((value) => !hasUnstorableText(value), { message: UNSTORABLE_TEXT_MESSAGE });
 
 // ---------------------------------------------------------------------------------------------------------------
 // Building blocks
@@ -151,7 +246,7 @@ export const runConfigSchema = z
  */
 export const runSummarySchema = z
   .object({
-    algorithmVersion: z.string().min(1).max(64),
+    algorithmVersion: storable(z.string().min(1).max(64)),
     status: z.literal("finished"),
     startedAt: epochMs(),
     endedAt: epochMs().nullable(),
@@ -213,7 +308,7 @@ export const runFixTupleSchema = z.tuple([
 /** [seq, at, total, source, baseline] */
 export const runStepTupleSchema = z.tuple([seqSchema, epochMs(), nonNegative(), z.enum(STEP_SOURCES), z.boolean()]);
 
-const nullableText = (max: number) => z.string().max(max).nullable();
+const nullableText = (max: number) => storable(z.string().max(max)).nullable();
 
 export const runSessionPayloadSchema = z
   .object({
@@ -227,7 +322,7 @@ export const runSessionPayloadSchema = z
     config: runConfigSchema,
     summary: runSummarySchema,
     manualDistanceM: nonNegative().nullable(),
-    algorithmVersion: z.string().min(1).max(64),
+    algorithmVersion: storable(z.string().min(1).max(64)),
     clientCreatedAt: epochMs(),
     clientUpdatedAt: epochMs(),
     events: z.array(runEventPayloadSchema).max(RUN_SYNC_LIMITS.maxEvents),
@@ -237,6 +332,16 @@ export const runSessionPayloadSchema = z
   .superRefine((payload, ctx) => {
     if (payload.config.mode !== payload.mode) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["config", "mode"], message: "Must equal mode" });
+    }
+    // The JSON kept as it came (unknown keys of config and summary, event data) is stored in jsonb columns
+    const jsonParts: Array<{ value: unknown; path: Array<string | number> }> = [
+      { value: payload.config, path: ["config"] },
+      { value: payload.summary, path: ["summary"] },
+      ...payload.events.map((event, index) => ({ value: event.data, path: ["events", index, "data"] })),
+    ];
+    for (const part of jsonParts) {
+      const found = findUnstorableText(part.value);
+      if (found) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [...part.path, ...found], message: UNSTORABLE_TEXT_MESSAGE });
     }
     // One seq numbering is shared by every record kind of a run
     const seen = new Set<number>();

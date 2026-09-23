@@ -15,6 +15,8 @@ export const RUN_API_ERRORS = {
   unauthorized: { error: "UNAUTHORIZED" },
   invalidInput: { error: "INVALID_INPUT" },
   notFound: { error: "NOT_FOUND" },
+  /** The request names another account than the session's (X-Run-Owner): nothing was written. */
+  accountMismatch: { error: "ACCOUNT_MISMATCH" },
   internal: { error: "INTERNAL_SERVER_ERROR" },
 } as const;
 

@@ -1,3 +1,5 @@
+import { createWallClock } from "./engine/wall-clock";
+import { createClockOffsetEstimator, isValidFix } from "./engine/fix-input";
 import { DEFAULT_ENGINE_CONFIG } from "./config";
 
 import type { FixStatus, Lap, RawFix, RunMode, RunSummary } from "./types";
@@ -7,8 +9,10 @@ import type { FixStatus, Lap, RawFix, RunMode, RunSummary } from "./types";
  *
  * GPX: the accepted fixes only, with their raw coordinates, one <trkseg> per engine segment. Segments are never
  * joined: what happened between them (pause, signal lost, relocation) was not observed and must not become a
- * straight line in another application. Statuses and segments come in as plain data (from the engine, or from the
- * stored fixes), so this file does not depend on the engine implementation.
+ * straight line in another application. Statuses, segments and times come in as plain data (from the engine track,
+ * or from the stored fixes), so this file does not depend on the engine implementation. The <time> of a point is
+ * its engine time (TrackPoint.t: device clock offset and clock set-backs corrected), never earlier than the previous
+ * point.
  *
  * CSV: a summary section (label, value) then a laps table, RFC 4180 (comma, CRLF, double quotes), dot decimal,
  * UTF-8 BOM so that spreadsheets detect the encoding. Labels are localized by the caller, values stay machine
@@ -62,6 +66,13 @@ export interface GpxRun {
   statuses: Iterable<readonly [number, FixStatus]>;
   /** Segment per accepted fix seq, e.g. `track.map((p) => [p.seq, p.segment])`. */
   segments: Iterable<readonly [number, number]>;
+  /**
+   * Engine time per accepted fix seq, e.g. `track.map((p) => [p.seq, p.t])`: the device timestamp corrected for the
+   * device clock offset and for a set-back of the system clock during the run. Without it, the times are computed
+   * from the fixes with the same corrections as the engine (engineFixTimes), which only misses a set-back first
+   * revealed by an event (by at most one GPS interval).
+   */
+  times?: Iterable<readonly [number, number]>;
 }
 
 export interface GpxOptions {
@@ -69,9 +80,24 @@ export interface GpxOptions {
   futureToleranceMs?: number;
 }
 
-/** Time of a fix as the engine uses it (track-engine rule 3). */
-function fixTime(fix: RawFix, futureToleranceMs: number): number {
-  return fix.timestamp > fix.receivedAt + futureToleranceMs ? fix.receivedAt : fix.timestamp;
+/**
+ * Engine time of every valid fix, recomputed from the fixes alone in seq order: device clock offset (robust estimator
+ * over the valid fixes) and set-backs of the system clock seen on the reception times (engine/wall-clock.ts), like the
+ * engine does (track-engine rules 2 and 3).
+ */
+export function engineFixTimes(fixes: ReadonlyArray<RawFix & { seq: number }>, futureToleranceMs: number): Map<number, number> {
+  const clock = createWallClock();
+  const device = createClockOffsetEstimator();
+  const times = new Map<number, number>();
+  for (const fix of [...fixes].sort((a, b) => a.seq - b.seq)) {
+    const stamp = Number.isFinite(fix.receivedAt) ? clock.stamp(fix.receivedAt, "fix") : null;
+    if (stamp?.setBack) device.reset();
+    if (!stamp || !isValidFix({ kind: "fix", ...fix })) continue;
+    const shifted = fix.timestamp + device.observe(fix.timestamp, fix.receivedAt);
+    const t = shifted > fix.receivedAt + futureToleranceMs ? fix.receivedAt : shifted;
+    times.set(fix.seq, t + clock.offset());
+  }
+  return times;
 }
 
 const validCoordinate = (fix: RawFix) =>
@@ -81,6 +107,7 @@ export function toGpx(run: GpxRun, options: GpxOptions = {}): string {
   const futureToleranceMs = options.futureToleranceMs ?? DEFAULT_ENGINE_CONFIG.futureToleranceMs;
   const statuses = new Map(run.statuses);
   const segmentOf = new Map(run.segments);
+  const timeOf = run.times ? new Map(run.times) : engineFixTimes(run.fixes, futureToleranceMs);
 
   // Accepted fixes with a known segment, grouped by segment. A fix without a segment cannot be placed without
   // guessing, so it is left out rather than attached to a neighbour.
@@ -112,6 +139,8 @@ export function toGpx(run: GpxRun, options: GpxOptions = {}): string {
   if (name) lines.push(`    <name>${name}</name>`);
   lines.push("    <type>running</type>");
 
+  // Times never go backwards in the file (importers reject it): a time earlier than the previous one is raised to it
+  let previousTime = Number.NEGATIVE_INFINITY;
   for (const segment of [...bySegment.keys()].sort((a, b) => a - b)) {
     const fixes = (bySegment.get(segment) ?? []).slice().sort((a, b) => a.seq - b.seq);
     lines.push("    <trkseg>");
@@ -119,8 +148,12 @@ export function toGpx(run: GpxRun, options: GpxOptions = {}): string {
       lines.push(`      <trkpt lat="${decimal(fix.lat)}" lon="${decimal(fix.lon)}">`);
       // Altitude as reported by the device (the Geolocation API defines it above the WGS84 ellipsoid)
       if (typeof fix.altitude === "number" && Number.isFinite(fix.altitude)) lines.push(`        <ele>${decimal(fix.altitude, 3)}</ele>`);
-      const time = isoTime(fixTime(fix, futureToleranceMs));
-      if (time) lines.push(`        <time>${time}</time>`);
+      const t = timeOf.get(fix.seq);
+      const time = typeof t === "number" && Number.isFinite(t) ? isoTime(Math.max(t, previousTime)) : null;
+      if (time && typeof t === "number") {
+        previousTime = Math.max(t, previousTime);
+        lines.push(`        <time>${time}</time>`);
+      }
       lines.push("      </trkpt>");
     }
     lines.push("    </trkseg>");

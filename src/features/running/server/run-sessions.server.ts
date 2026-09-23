@@ -12,6 +12,7 @@ import {
   tombstoneColumns,
   tombstoneRevision,
 } from "./run-session-rules";
+import { logRunApiError } from "./run-api";
 
 import type { PrismaClient } from "@prisma/client";
 import type {
@@ -34,6 +35,8 @@ export type { DeleteDecision, ExistingRunSession, UpsertDecision } from "./run-s
  *
  * Writes of one session are atomic (one transaction). Concurrent uploads of the same run are resolved with a
  * conditional update on the revision read before (optimistic concurrency) and a new decision when it changed.
+ * A run whose values the database refuses is answered "invalid" on its own (see isRejectedByDatabase); other
+ * failures (connection, timeout) fail the whole request, which the client retries (every write is idempotent).
  */
 
 export type RunSessionsDb = Pick<PrismaClient, "$transaction" | "runSession" | "runSessionEvent" | "runTrackChunk">;
@@ -52,6 +55,45 @@ class ConcurrentChangeError extends Error {
 }
 
 const isUniqueViolation = (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+
+/** Prisma codes of values a column refuses (too long, out of range, wrong type...): the same data always fails. */
+const REJECTED_VALUE_CODES = new Set([
+  "P2000",
+  "P2005",
+  "P2006",
+  "P2007",
+  "P2009",
+  "P2011",
+  "P2012",
+  "P2019",
+  "P2020",
+  "P2023",
+  "P2033",
+]);
+/** SQLSTATE quoted in the message of an error Prisma has no code for, e.g. `code: "22021"`. */
+const SQLSTATE_PATTERN = /\bcode: "([0-9A-Z]{5})"/;
+/** PostgreSQL messages of the data exceptions a run can hit (NUL in TEXT, \u0000 or a lone surrogate in jsonb). */
+const DATA_EXCEPTION_MESSAGES = [
+  /invalid byte sequence for encoding/i,
+  /unsupported Unicode escape sequence/i,
+  /Unicode (low|high) surrogate/i,
+];
+
+/**
+ * True when the database refused the VALUES of a run (always the same answer for the same data), as opposed to a
+ * failure of the database itself (connection, timeout), which is worth retrying. PostgreSQL data exceptions
+ * (SQLSTATE class 22) arrive as PrismaClientUnknownRequestError, without a Prisma code.
+ */
+export function isRejectedByDatabase(error: unknown): boolean {
+  if (error instanceof Prisma.PrismaClientValidationError) return true;
+  if (error instanceof Prisma.PrismaClientKnownRequestError) return REJECTED_VALUE_CODES.has(error.code);
+  if (error instanceof Prisma.PrismaClientUnknownRequestError) {
+    const sqlState = SQLSTATE_PATTERN.exec(error.message)?.[1];
+    if (sqlState) return sqlState.startsWith("22");
+    return DATA_EXCEPTION_MESSAGES.some((pattern) => pattern.test(error.message));
+  }
+  return false;
+}
 
 async function writeLog(tx: RunSessionsTx, sessionId: string, payload: ParsedRunSessionPayload) {
   const events = eventRows(sessionId, payload.events);
@@ -144,9 +186,14 @@ export async function deleteRunSession(db: RunSessionsDb, userId: string, deleti
   throw new ConcurrentChangeError();
 }
 
+/** Issue reported for a run the database refused (no path: the database does not say which value). */
+export const REJECTED_BY_DATABASE_ISSUE = { path: "", code: "rejected_by_database" } as const;
+
 /**
  * Applies a sync request: each session is validated on its own (an invalid one gets "invalid" with the paths
- * of its issues, never their values), then sessions are written before deletions, one at a time.
+ * of its issues, never their values), then sessions are written before deletions, one at a time. A run the
+ * database refuses also gets "invalid" (logged by error name and code only) and never fails the other runs: a
+ * 500 would make the client resend the whole batch, and that run would fail it again at every retry.
  */
 export async function applySyncRequest(
   db: RunSessionsDb,
@@ -161,10 +208,22 @@ export async function applySyncRequest(
       results.push({ id: raw.id, kind: "session", status: "invalid", revision: raw.revision, issues: describeIssues(parsed.error) });
       continue;
     }
-    results.push(await upsertRunSession(db, userId, parsed.data));
+    try {
+      results.push(await upsertRunSession(db, userId, parsed.data));
+    } catch (error) {
+      if (!isRejectedByDatabase(error)) throw error;
+      logRunApiError("sync session", error);
+      results.push({ id: raw.id, kind: "session", status: "invalid", revision: raw.revision, issues: [REJECTED_BY_DATABASE_ISSUE] });
+    }
   }
   for (const deletion of envelope.deletions) {
-    results.push(await deleteRunSession(db, userId, deletion, now));
+    try {
+      results.push(await deleteRunSession(db, userId, deletion, now));
+    } catch (error) {
+      if (!isRejectedByDatabase(error)) throw error;
+      logRunApiError("sync deletion", error);
+      results.push({ id: deletion.id, kind: "deletion", status: "invalid", revision: deletion.revision, issues: [REJECTED_BY_DATABASE_ISSUE] });
+    }
   }
   return results;
 }

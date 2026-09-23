@@ -1,0 +1,320 @@
+import { vi } from "vitest";
+import { IDBFactory } from "fake-indexeddb";
+
+import { createRunTracker } from "../run-tracker";
+import { createRunRepository, RunStorageError } from "../../storage/run-repository";
+import { fromLocal } from "../../model/geo";
+import { DEFAULT_RUN_SETTINGS } from "../../model/config";
+
+import type { WakeLockController, WakeLockState } from "../wake-lock";
+import type { StepProvider } from "../step-provider";
+import type { LifecycleEvent, RunTrackerInstance, TrackerClock, TrackerLifecycle } from "../run-tracker";
+import type { RunSessionLocks } from "../run-session-lock";
+import type { LocationError, LocationListener, LocationProvider } from "../location-provider";
+import type { Announcer } from "../announcer";
+import type { RunRepository } from "../../storage/run-repository";
+import type { RawFix, RunConfig, RunRecord, RunSettings } from "../../model/types";
+
+/** Test doubles of the browser services used by the run tracker (deterministic, synthetic data, no real person). */
+
+export const T0 = Date.UTC(2026, 8, 20, 7, 0, 0);
+export const USER = "user-a";
+const ORIGIN = { lat: 48.8556, lon: 2.2986 };
+
+export type FakeClock = TrackerClock & { advance(ms: number): Promise<void> };
+
+const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+/** Manual clock: time only moves with advance(), which fires the due timers in order. */
+export function createFakeClock(start = T0): FakeClock {
+  let current = start;
+  let counter = 0;
+  const timers = new Map<number, { at: number; callback: () => void }>();
+  return {
+    now: () => current,
+    setTimeout(callback, ms) {
+      const id = ++counter;
+      timers.set(id, { at: current + Math.max(0, ms), callback });
+      return id;
+    },
+    clearTimeout(handle) {
+      timers.delete(handle as number);
+    },
+    async advance(ms) {
+      const end = current + ms;
+      for (;;) {
+        let nextId: number | null = null;
+        for (const [id, timer] of timers) {
+          if (timer.at > end) continue;
+          if (nextId === null || timer.at < (timers.get(nextId)?.at ?? Infinity)) nextId = id;
+        }
+        if (nextId === null) break;
+        const timer = timers.get(nextId);
+        timers.delete(nextId);
+        if (!timer) break;
+        current = timer.at;
+        timer.callback();
+        await settle();
+      }
+      current = end;
+      await settle();
+    },
+  };
+}
+
+export interface FakeLocation extends LocationProvider {
+  /** Watches created (a start while already active does not create one). */
+  watchesCreated: number;
+  /** The last listener given, kept even after stop() (to simulate a late browser callback). */
+  lastListener: LocationListener | null;
+  emit(fix: RawFix): void;
+  fail(code: LocationError["code"]): void;
+}
+
+export function createFakeLocation(): FakeLocation {
+  let active = false;
+  let listener: LocationListener | null = null;
+  const fake: FakeLocation = {
+    kind: "web",
+    watchesCreated: 0,
+    lastListener: null,
+    support: () => ({ supported: true, reason: null }),
+    permission: async () => "granted",
+    start(next) {
+      listener = next;
+      fake.lastListener = next;
+      if (!active) {
+        active = true;
+        fake.watchesCreated++;
+      }
+    },
+    stop() {
+      active = false;
+      listener = null;
+    },
+    isActive: () => active,
+    emit(fix) {
+      listener?.onFix(fix);
+    },
+    fail(code) {
+      listener?.onError({ code });
+    },
+  };
+  return fake;
+}
+
+export interface FakeSteps extends StepProvider {
+  starts: number;
+  running: boolean;
+  /** Motion data only (no step). */
+  motion(at: number): void;
+  step(count: number, at: number): void;
+}
+
+export function createFakeSteps(options: { needsPermission?: boolean } = {}): FakeSteps {
+  let callback: ((total: number, at: number) => void) | null = null;
+  let total = 0;
+  let dataAt: number | null = null;
+  const fake: FakeSteps = {
+    source: "motion",
+    starts: 0,
+    running: false,
+    support: () => ({ supported: true, needsPermission: options.needsPermission ?? false }),
+    requestPermission: async () => "granted",
+    start(onSteps) {
+      callback = onSteps;
+      total = 0;
+      dataAt = null;
+      fake.running = true;
+      fake.starts++;
+    },
+    stop() {
+      callback = null;
+      fake.running = false;
+    },
+    hasData: () => dataAt !== null,
+    lastDataAt: () => dataAt,
+    cadenceSpm: () => null,
+    motion(at) {
+      if (fake.running) dataAt = at;
+    },
+    step(count, at) {
+      if (!fake.running) return;
+      dataAt = at;
+      total += count;
+      callback?.(total, at);
+    },
+  };
+  return fake;
+}
+
+export function createFakeWakeLock() {
+  let current: WakeLockState = "inactive";
+  const controller = {
+    enable: vi.fn(async () => {
+      current = "active";
+      return current;
+    }),
+    disable: vi.fn(async () => {
+      current = "inactive";
+    }),
+    state: () => current,
+    subscribe: () => () => undefined,
+  } satisfies WakeLockController;
+  return controller;
+}
+
+export function createFakeLocks(): RunSessionLocks & { heldIds: Set<string> } {
+  const heldIds = new Set<string>();
+  return {
+    heldIds,
+    async acquire(sessionId) {
+      if (heldIds.has(sessionId)) return null;
+      heldIds.add(sessionId);
+      return { release: () => heldIds.delete(sessionId) };
+    },
+    async held() {
+      return new Set(heldIds);
+    },
+  };
+}
+
+export function createFakeLifecycle(): TrackerLifecycle & { emit(event: LifecycleEvent): void; listenerCount(): number } {
+  const listeners = new Set<(event: LifecycleEvent) => void>();
+  return {
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    emit(event) {
+      for (const listener of [...listeners]) listener(event);
+    },
+    listenerCount: () => listeners.size,
+  };
+}
+
+export function createFakeAnnouncer() {
+  return {
+    unlock: vi.fn(),
+    available: () => true,
+    announce: vi.fn(),
+    cancel: vi.fn(),
+  } satisfies Announcer;
+}
+
+export function runConfig(overrides: Partial<RunConfig> = {}, settings: Partial<RunSettings> = {}): RunConfig {
+  return {
+    mode: "free",
+    goal: null,
+    intervals: null,
+    settings: { ...DEFAULT_RUN_SETTINGS, countSteps: false, ...settings },
+    weightKg: 70,
+    weightSource: "profile",
+    stepLengthM: null,
+    stepLengthSource: null,
+    ...overrides,
+  };
+}
+
+/** A position `y` metres north of a fixed synthetic origin, reported with 5 m accuracy. */
+export function fixAt(now: number, y: number, speed: number | null): RawFix {
+  const position = fromLocal(ORIGIN, 0, y);
+  const { lat, lon } = position;
+  return { timestamp: now, receivedAt: now, lat, lon, accuracy: 5, altitude: null, altitudeAccuracy: null, speed, heading: null };
+}
+
+/** A runner going north, one fix per second. */
+export function createRunner(clock: FakeClock, location: FakeLocation, startY = 0) {
+  let y = startY;
+  return {
+    get y() {
+      return y;
+    },
+    async move(seconds: number, speedMps: number) {
+      for (let i = 0; i < seconds; i++) {
+        await clock.advance(1_000);
+        y += speedMps;
+        location.emit(fixAt(clock.now(), y, speedMps));
+      }
+    },
+    async stand(seconds: number) {
+      for (let i = 0; i < seconds; i++) {
+        await clock.advance(1_000);
+        location.emit(fixAt(clock.now(), y, 0));
+      }
+    },
+  };
+}
+
+/** Repository whose appendRecords can be made to fail (quota), to test that nothing is lost. */
+export function createFailingRepository(inner: RunRepository) {
+  const control = {
+    failures: 0,
+    failWhen: null as ((records: RunRecord[]) => boolean) | null,
+    appendCalls: 0,
+  };
+  const repository: RunRepository = {
+    ...inner,
+    async appendRecords(sessionId, records, patch) {
+      control.appendCalls++;
+      if (control.failures > 0 || control.failWhen?.(records)) {
+        if (control.failures > 0) control.failures--;
+        throw new RunStorageError("quota", "appendRecords: storage quota exceeded");
+      }
+      return inner.appendRecords(sessionId, records, patch);
+    },
+  };
+  return { repository, control };
+}
+
+export interface TrackerEnv {
+  tracker: RunTrackerInstance;
+  repository: RunRepository;
+  factory: IDBFactory;
+  clock: FakeClock;
+  location: FakeLocation;
+  steps: FakeSteps;
+  wakeLock: ReturnType<typeof createFakeWakeLock>;
+  announcer: ReturnType<typeof createFakeAnnouncer>;
+  locks: ReturnType<typeof createFakeLocks>;
+  lifecycle: ReturnType<typeof createFakeLifecycle>;
+  onFinished: ReturnType<typeof vi.fn>;
+}
+
+/** A tracker on fake services. Pass the same factory, clock and locks to simulate a reload of the page. */
+export interface TrackerEnvOptions {
+  factory?: IDBFactory;
+  clock?: FakeClock;
+  locks?: ReturnType<typeof createFakeLocks>;
+  /** Wraps the IndexedDB repository (e.g. createFailingRepository). */
+  repository?: (inner: RunRepository) => RunRepository;
+}
+
+export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
+  const factory = options.factory ?? new IDBFactory();
+  const inner = createRunRepository(factory);
+  const repository = options.repository ? options.repository(inner) : inner;
+  const clock = options.clock ?? createFakeClock();
+  const location = createFakeLocation();
+  const steps = createFakeSteps();
+  const wakeLock = createFakeWakeLock();
+  const announcer = createFakeAnnouncer();
+  const locks = options.locks ?? createFakeLocks();
+  const lifecycle = createFakeLifecycle();
+  const onFinished = vi.fn();
+  const tracker = createRunTracker({
+    repository,
+    location,
+    steps,
+    wakeLock,
+    announcer,
+    locks,
+    clock,
+    lifecycle,
+    newId: () => crypto.randomUUID(),
+    onFinished,
+  });
+  return { tracker, repository, factory, clock, location, steps, wakeLock, announcer, locks, lifecycle, onFinished };
+}

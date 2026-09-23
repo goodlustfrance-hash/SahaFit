@@ -1,3 +1,6 @@
+import { runningHistoryEn } from "@/features/running/i18n/running-history.en";
+import { runningEn } from "@/features/running/i18n/running.en";
+
 export default {
   leaderboard: {
     title: "Leaderboard",
@@ -1857,4 +1860,6 @@ export default {
     label: "TRX / straps",
     hint: "Suspension straps anchored overhead, plus bodyweight",
   },
+  running: runningEn,
+  running_history: runningHistoryEn,
 } as const;
