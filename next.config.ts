@@ -4,6 +4,13 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Hide the floating Next.js badge: it covers the bottom navigation on phones
   devIndicators: false,
+  // The peptide calculator was removed: old links and bookmarks land on the tools page
+  async redirects() {
+    return [
+      { source: "/:locale(fr|en|es|pt|ru|zh-CN|ar)/tools/peptide-calculator", destination: "/:locale/tools", permanent: true },
+      { source: "/tools/peptide-calculator", destination: "/tools", permanent: true },
+    ];
+  },
   // Lets phones and other devices on the local network use the dev server (http://<PC address>:3000)
   allowedDevOrigins: ["192.168.1.22", "192.168.*.*", "10.*.*.*", "*.local"],
   images: {
