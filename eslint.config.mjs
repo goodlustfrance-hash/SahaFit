@@ -40,9 +40,19 @@ const config = [
       "src/utils/inapp.js",
       "src/utils/externalLinkOpener.js",
       "src/utils/browserEscape.js",
+      // Git worktrees of local agents: copies of the repository, never linted twice
+      ".claude/**",
     ],
   },
   js.configs.recommended,
+  // Node scripts written as ES modules (scripts/*.mjs): the main block below only covers js, jsx, ts and tsx files
+  {
+    files: ["**/*.mjs"],
+    languageOptions: {
+      globals: globals.node,
+      sourceType: "module",
+    },
+  },
   ...tsConfigs.recommended,
   ...fixupConfigRules(
     compat.extends(

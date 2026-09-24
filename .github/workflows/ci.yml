@@ -15,12 +15,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
+      # pnpm 10 like Vercel: pnpm-workspace.yaml only holds build settings, which pnpm 9 refuses ("packages field missing")
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
 
       - name: Get pnpm store directory
         shell: bash
@@ -44,6 +45,9 @@ jobs:
       - name: Run linting
         run: pnpm lint
 
+      - name: Run tests
+        run: pnpm test
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -52,12 +56,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
+      # pnpm 10 like Vercel: pnpm-workspace.yaml only holds build settings, which pnpm 9 refuses ("packages field missing")
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
 
       - name: Get pnpm store directory
         shell: bash
