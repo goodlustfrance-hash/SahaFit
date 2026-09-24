@@ -42,22 +42,26 @@ export const Header = () => {
       <div className="navbar bg-base-100 dark:bg-black dark:text-gray-200 px-2 sm:px-4 rounded-tl-lg rounded-tr-lg">
         {/* Logo and Title */}
         <div className="navbar-start w-auto flex-1 min-w-0">
+          {/* Home. On a phone only the logo and the name: the icons on the right need the room (nothing may overlap) */}
           <Link
-            className="group flex min-w-0 items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400/10 to-yellow-400/10 px-2 py-1.5 transition-all duration-200 hover:from-amber-400/20 hover:to-yellow-400/20 sm:gap-3 sm:px-4 dark:bg-amber-900/20"
+            aria-label="SahaFit"
+            className="group flex min-w-0 items-center gap-2 rounded-2xl px-1 py-1 !no-underline transition-colors hover:bg-amber-400/10 sm:gap-3 sm:px-2"
             href="/"
           >
             <Image
-              alt="SahaFit logo"
-              className="h-12 w-12 flex-none rounded-lg transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11"
-              height={48}
+              alt=""
+              className="h-10 w-10 flex-none rounded-xl shadow-sm ring-1 ring-amber-400/40 transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11"
+              height={44}
               priority
               src={Logo}
-              width={48}
+              width={44}
             />
-            <span className="flex min-w-0 flex-col leading-tight">
-              <span className="text-lg font-extrabold tracking-tight text-amber-600 dark:text-amber-300">SahaFit</span>
-              <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-xs dark:text-amber-100/70">
-                Premium Fitness App
+            <span className="flex min-w-0 flex-col leading-none">
+              <span className="truncate bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 bg-clip-text text-xl font-black tracking-tight text-transparent">
+                SahaFit
+              </span>
+              <span className="mt-1 hidden truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500 sm:block dark:text-amber-100/60">
+                Premium Fitness
               </span>
             </span>
           </Link>
@@ -69,8 +73,8 @@ export const Header = () => {
           <ThemeToggle />
           <LanguageSelector />
 
-          {/* Share moved from the bottom bar (which now holds the running tab) */}
-          <div className="tooltip tooltip-bottom" data-tip={t("bottom_navigation_share.tooltip")}>
+          {/* Share moved from the bottom bar (which now holds the running tab); on a phone it is in the profile menu */}
+          <div className="tooltip tooltip-bottom hidden sm:block" data-tip={t("bottom_navigation_share.tooltip")}>
             <Link
               aria-label={t("bottom_navigation_share.label")}
               className="flex h-12 w-12 items-center justify-center rounded-full text-amber-500 !no-underline transition-colors hover:bg-slate-200 dark:text-amber-400 dark:hover:bg-gray-800"

@@ -17,7 +17,6 @@ import { FavoriteExercisesSynchronizer } from "@/features/workout-builder/model/
 import { ThemeSynchronizer } from "@/features/theme/ui/ThemeSynchronizer";
 import { RunBackgroundServices } from "@/features/running/service/run-background-services";
 import { env } from "@/env";
-import { Version } from "@/components/version";
 import { TailwindIndicator } from "@/components/utils/TailwindIndicator";
 import { NextTopLoader } from "@/components/ui/next-top-loader";
 import { SplashScreen } from "@/components/pwa/SplashScreen";
@@ -324,7 +323,6 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
                 <div className="min-w-0 sm:min-w-auto w-full sm:w-auto">{children}</div>
               </div>
             </div>
-            <Version />
 
             <TailwindIndicator />
           </Providers>
