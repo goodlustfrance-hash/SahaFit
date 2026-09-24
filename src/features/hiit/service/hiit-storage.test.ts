@@ -197,6 +197,69 @@ describe("history", () => {
     expect(history[0].id).toBe("hiit-run-100");
     expect(history.length).toBeLessThan(20);
   });
+
+  it("updateHistory(id, { ratingPending: true }) then { ratingPending: false } removes the flag", () => {
+    const memory = memoryStorage();
+    const storage = createHiitStorage(() => memory);
+    storage.pushHistory(finishedEntry(1));
+    expect(storage.updateHistory("hiit-run-1", { rating: 4, ratingPending: true })).toBe(true);
+    expect(storage.findHistory("hiit-run-1")).toMatchObject({ rating: 4, ratingPending: true });
+    expect(storage.updateHistory("hiit-run-1", { ratingPending: false })).toBe(true);
+    const entry = storage.findHistory("hiit-run-1");
+    expect(entry?.rating).toBe(4);
+    expect(entry).not.toHaveProperty("ratingPending");
+    expect(memory.data.get(HIIT_HISTORY_KEY)).not.toContain("ratingPending");
+  });
+
+  it("removeHistory removes one entry and keeps the others in order", () => {
+    const memory = memoryStorage();
+    const storage = createHiitStorage(() => memory);
+    for (let i = 1; i <= 3; i++) storage.pushHistory(finishedEntry(i, { rating: i }));
+    expect(storage.removeHistory("hiit-run-2")).toBe(true);
+    expect(storage.readHistory().map((entry) => [entry.id, entry.rating])).toEqual([
+      ["hiit-run-3", 3],
+      ["hiit-run-1", 1],
+    ]);
+    expect(storage.findHistory("hiit-run-2")).toBeNull();
+  });
+
+  it("removeHistory of an unknown id returns true without writing", () => {
+    const memory = memoryStorage();
+    const writes: string[] = [];
+    const storage = createHiitStorage(() => ({
+      getItem: memory.getItem,
+      removeItem: memory.removeItem,
+      setItem(key, value) {
+        writes.push(key);
+        memory.setItem(key, value);
+      },
+    }));
+    storage.pushHistory(finishedEntry(1));
+    writes.length = 0;
+    expect(storage.removeHistory("hiit-unknown")).toBe(true);
+    expect(writes).toEqual([]);
+    expect(storage.readHistory()).toHaveLength(1);
+  });
+
+  it("removeHistory returns false when the write throws", () => {
+    const memory = memoryStorage();
+    let full = false;
+    const storage = createHiitStorage(() => ({
+      getItem: memory.getItem,
+      removeItem: memory.removeItem,
+      setItem(key, value) {
+        if (full) throw new Error("QuotaExceededError");
+        memory.setItem(key, value);
+      },
+    }));
+    storage.pushHistory(finishedEntry(1));
+    storage.pushHistory(finishedEntry(2));
+    full = true;
+    expect(storage.removeHistory("hiit-run-1")).toBe(false);
+    // Still stored: the caller can tell it was not removed
+    expect(storage.findHistory("hiit-run-1")).not.toBeNull();
+    expect(storage.readHistory()).toHaveLength(2);
+  });
 });
 
 describe("unavailable or failing storage", () => {
@@ -261,5 +324,16 @@ describe("sanitizers", () => {
     expect(cleaned?.format).toBe("tabata");
     expect(cleaned?.saveStatus).toBe("failed");
     expect(cleaned).not.toHaveProperty("extra");
+  });
+
+  it("keeps ratingPending only when true", () => {
+    const entry = finishedEntry(1, { rating: 3 });
+    expect(sanitizeHistoryEntry({ ...entry, ratingPending: true })?.ratingPending).toBe(true);
+    for (const value of ["yes", "true", 1, false, null, {}]) {
+      const cleaned = sanitizeHistoryEntry({ ...entry, ratingPending: value });
+      expect(cleaned?.rating).toBe(3);
+      expect(cleaned).not.toHaveProperty("ratingPending");
+    }
+    expect(sanitizeHistoryEntry(entry)).not.toHaveProperty("ratingPending");
   });
 });

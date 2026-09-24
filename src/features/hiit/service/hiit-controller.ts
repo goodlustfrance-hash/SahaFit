@@ -694,8 +694,10 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
       events.emit({ type: "finished", entry: done });
       return done;
     }
-    // The finished run first: if the page dies during the steps below, restore() completes it again
-    persist();
+    // The finished run first: if the page dies during the steps below, restore() completes it again. Never over the
+    // session another tab stored meanwhile (a failed save is still retried from the history entry).
+    const stored = storage.readActive();
+    if (!stored || stored.id === finished.id) persist();
 
     const endedAt = finished.endedAt ?? now;
     const summary = summarizeRun(finished, finishedPlan, endedAt);
@@ -943,7 +945,14 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
         }
       }
     } catch {
-      // A broken storage never breaks the page: nothing is taken back
+      // A broken storage never breaks the page: nothing is taken back, and the lock goes back unless the run was taken
+      if (runLock !== granted) {
+        try {
+          granted?.release();
+        } catch {
+          // ignore: the lock goes away with the page anyway
+        }
+      }
     }
     publish(clock.now());
   }
