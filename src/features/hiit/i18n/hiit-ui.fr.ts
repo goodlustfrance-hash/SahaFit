@@ -210,6 +210,30 @@ export const hiitUiFr = {
     not_found: "Cette séance n'est pas sur cet appareil.",
     not_found_hint: "Le résumé détaillé reste sur l'appareil de la séance. Si elle a été enregistrée, elle figure dans ton historique.",
   },
+  demo: {
+    open: "Voir comment faire : {name}",
+    watch_video: "Voir la vidéo : {name}",
+    video_title: "Vidéo : {name}",
+    video_button: "Voir la vidéo",
+    photos_hint: "Position de départ, puis d'arrivée, en boucle",
+    none: "Pas encore de démonstration pour ce mouvement.",
+    close: "Fermer",
+    timer_runs: "Le chrono continue pendant la vidéo (son coupé).",
+  },
+  explainer: {
+    title: "C'est quoi le HIIT ?",
+    tabs_label: "Format à découvrir",
+    hiit_text: "Tu alternes des efforts intenses et des récupérations, plusieurs fois de suite. Ton cœur monte, redescend, remonte : tu travailles fort en peu de temps.",
+    hiit_example: "Exemple : {work} s d'effort, {rest} s de repos, {rounds} fois ({total} min)",
+    tabata_text: "Le format star du HIIT, issu d'une étude du Pr Izumi Tabata : 20 secondes à fond, 10 secondes de repos, 8 fois de suite.",
+    tabata_example: "{work} s à fond · {rest} s de repos · {rounds} tours = {total} min",
+    timeline_label: "Déroulé : {rounds} fois {work} s d'effort et {rest} s de repos",
+    work: "Effort",
+    rest: "Repos",
+    moves_title: "Les mouvements en images",
+    moves_hint: "Touche un mouvement pour voir comment le faire.",
+    video_link: "Voir des séances {format} en vidéo, avec un coach",
+  },
   videos: {
     title: "Séances vidéo perte de poids",
     subtitle:
@@ -235,6 +259,7 @@ export const hiitUiFr = {
     language_none: "Musique, sans paroles",
     no_jumps: "Sans sauts",
     open_youtube: "Ouvrir sur YouTube",
+    subtitled: "Sous-titres activés",
     timer_title: "Minuteur HIIT / Tabata",
     timer_hint: "Tes propres intervalles, guidés par des bips et la voix.",
     source_note:

@@ -14,6 +14,8 @@ import { hiitMovesEn } from "../i18n/hiit-moves.en";
 
 import type { HiitCatalogEntry } from "../model/types";
 
+import { youtubeCaptionParams } from "@/shared/lib/youtube";
+
 export interface HiitMoveMedia {
   key: string;
   /** Exercise row id; null when the move is not in the database (then it is not saved as an exercise). */
@@ -135,4 +137,43 @@ export function catalogSnapshot(moves: readonly string[], media: HiitMediaMap): 
     };
   }
   return snapshot;
+}
+
+/** What can show how a move is done. */
+export interface MoveDemo {
+  /** The dataset model's start and end photos (they alternate), or the single frame of the move's video; empty without either. */
+  frames: string[];
+  /** True for the model's two photos (animated), false for a video frame or nothing. */
+  animated: boolean;
+  /** YouTube id of the move's video, if it has one. */
+  videoId: string | null;
+}
+
+const DATASET_START_FRAME = "/0.jpg";
+
+/** The demonstration of a move from its page data: the dataset stores the start photo ".../0.jpg" next to the end one ".../1.jpg". */
+export function moveDemo(media: Pick<HiitMoveMedia, "imageUrl" | "videoUrl"> | null | undefined): MoveDemo {
+  const imageUrl = media?.imageUrl ?? null;
+  const videoId = youtubeVideoId(media?.videoUrl);
+  if (imageUrl && imageUrl.endsWith(DATASET_START_FRAME)) {
+    return { frames: [imageUrl, `${imageUrl.slice(0, -DATASET_START_FRAME.length)}/1.jpg`], animated: true, videoId };
+  }
+  return { frames: imageUrl ? [imageUrl] : [], animated: false, videoId };
+}
+
+/**
+ * Player of a move's video, loaded only after a tap: privacy-enhanced domain, subtitles in the page language from the
+ * start (translated by YouTube when the coach speaks another language). Muted during a session: the timer speaks.
+ */
+export function moveVideoEmbedUrl(videoId: string, options: { locale: string; muted?: boolean }): string {
+  const params = new URLSearchParams({
+    autoplay: "1",
+    playsinline: "1",
+    rel: "0",
+    modestbranding: "1",
+    iv_load_policy: "3",
+    ...youtubeCaptionParams(options.locale),
+  });
+  if (options.muted) params.set("mute", "1");
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params}`;
 }

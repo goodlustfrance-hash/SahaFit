@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   VIDEO_ROUTINES,
   VIDEO_ROUTINE_CATEGORIES,
+  needsCaptions,
   routineEmbedUrl,
   routineThumbnailUrl,
   routineWatchUrl,
@@ -57,6 +58,21 @@ describe("video routines", () => {
     expect(embed.searchParams.get("autoplay")).toBe("1");
     expect(embed.searchParams.get("rel")).toBe("0");
     expect(embed.searchParams.has("mute")).toBe(false);
+    expect(embed.searchParams.has("cc_load_policy")).toBe(false);
     expect(routineWatchUrl("-4aTf4TlQnI")).toBe("https://www.youtube.com/watch?v=-4aTf4TlQnI");
+  });
+
+  it("turns the subtitles on in the user's language when the coach speaks another one", () => {
+    const french = new URL(routineEmbedUrl("-4aTf4TlQnI", "fr"));
+    expect(french.searchParams.get("cc_load_policy")).toBe("1");
+    expect(french.searchParams.get("cc_lang_pref")).toBe("fr");
+    expect(french.searchParams.get("hl")).toBe("fr");
+    expect(new URL(routineEmbedUrl("-4aTf4TlQnI", "zh-CN")).searchParams.get("cc_lang_pref")).toBe("zh-Hans");
+
+    expect(needsCaptions({ language: "en" }, "fr")).toBe(true);
+    expect(needsCaptions({ language: "fr" }, "es")).toBe(true);
+    expect(needsCaptions({ language: "fr" }, "fr")).toBe(false);
+    expect(needsCaptions({ language: "en" }, "en")).toBe(false);
+    expect(needsCaptions({ language: "none" }, "ar")).toBe(false);
   });
 });

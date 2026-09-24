@@ -48,7 +48,8 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
   const introduction = locale === "fr" ? exercise.introduction : exercise.introductionEn || exercise.introduction;
   const description = locale === "fr" ? exercise.description : exercise.descriptionEn || exercise.description;
   const videoUrl = exercise.fullVideoUrl;
-  const youTubeEmbedUrl = getYouTubeEmbedUrl(videoUrl ?? "");
+  // The player starts muted: subtitles in the user's language carry the coach's explanations
+  const youTubeEmbedUrl = getYouTubeEmbedUrl(videoUrl ?? "", { captionLocale: locale });
   // Without a video, fall back to the animated demonstration photos (start and end positions)
   const demoImage = exercise.fullVideoImageUrl;
 

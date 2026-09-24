@@ -26,6 +26,7 @@ import {
 } from "./setup-model";
 import { OptionsSection } from "./options-section";
 import { MovesSection } from "./moves-section";
+import { HiitExplainer } from "./hiit-explainer";
 import { FormatSection } from "./format-section";
 import { HiitWebNotice } from "../web-notice";
 import { useOnline } from "../use-online";
@@ -124,6 +125,8 @@ export function HiitSetup({ preset, weight }: HiitSetupProps) {
           <ChevronRight aria-hidden className="h-4 w-4 rtl:rotate-180" />
         </Link>
       </header>
+
+      <HiitExplainer setupFormat={settings.format} />
 
       <FormatSection
         onFormat={(format) => update((current, seed, memory) => changeFormat(current, format, memory, seed))}

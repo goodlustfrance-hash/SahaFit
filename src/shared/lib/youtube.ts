@@ -2,6 +2,8 @@
 
 interface YouTubeEmbedOptions {
   autoplay?: boolean;
+  /** Shows the captions in this app locale (auto-translated by YouTube when the video has none in it). */
+  captionLocale?: string;
   // Add other embed options if needed (e.g., controls, loop, start)
   // controls?: boolean;
   // loop?: boolean;
@@ -85,6 +87,7 @@ export function getYouTubeEmbedUrl(url: string, options: YouTubeEmbedOptions = {
   queryParams.set("disablekb", "1"); // Disable keyboard controls
   queryParams.set("playsinline", "1"); // Mobile optimization
   queryParams.set("origin", typeof window !== "undefined" ? window.location.origin : "");
+  for (const [key, value] of Object.entries(youtubeCaptionParams(options.captionLocale))) queryParams.set(key, value);
 
   // Prioritize playlist embed if playlistId is found
   if (playlistId) {
@@ -103,4 +106,16 @@ export function getYouTubeEmbedUrl(url: string, options: YouTubeEmbedOptions = {
 
   // If neither videoId nor playlistId could be extracted
   return null;
+}
+
+/**
+ * Player parameters that turn the captions on in the app locale: the track in that language when the video has one,
+ * else YouTube's automatic translation of the original track (a French video gets e.g. Spanish subtitles, an English
+ * one French subtitles). The player's own menus follow the same locale. Empty without a locale.
+ */
+export function youtubeCaptionParams(locale: string | null | undefined): Record<string, string> {
+  if (!locale) return {};
+  // YouTube names the Simplified Chinese track "zh-Hans"; other locales are matched by their language
+  const language = locale === "zh-CN" ? "zh-Hans" : locale.split("-")[0];
+  return { cc_load_policy: "1", cc_lang_pref: language, hl: locale };
 }

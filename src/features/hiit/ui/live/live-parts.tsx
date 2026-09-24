@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo } from "react";
 import { Save, SunDim, Volume2, VolumeX } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
@@ -15,6 +15,8 @@ import {
   selectTotalRemainingSeconds,
 } from "./live-state";
 import { moveCue, moveName } from "./cue-texts";
+import { moveDemo } from "../move-media";
+import { MoveDemoPhotos, PlayBadge } from "../move-demo";
 
 import type { CSSProperties, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -243,21 +245,9 @@ export function PlanBar({ plan, index, label, valueText }: { plan: CompiledPlan;
 // Move and guidance
 // ---------------------------------------------------------------------------------------------------------------
 
-/** Exercise photo or video thumbnail; hidden when it fails to load (offline: other origins are never cached). */
-function MoveThumb({ src, className }: { src: string | null | undefined; className?: string }) {
-  const [failed, setFailed] = useState<string | null>(null);
-  if (!src || failed === src) return null;
-  return (
-    <img
-      alt=""
-      className={cn("flex-none rounded-2xl bg-white/10 object-cover shadow-lg ring-1 ring-white/20", className)}
-      decoding="async"
-      onError={() => setFailed(src)}
-      referrerPolicy="no-referrer"
-      src={src}
-    />
-  );
-}
+const LANDSCAPE_SHORT_ROW = "[@media(orientation:landscape)_and_(max-height:540px)]:flex-row [@media(orientation:landscape)_and_(max-height:540px)]:items-center";
+const LANDSCAPE_SHORT_DEMO =
+  "[@media(orientation:landscape)_and_(max-height:540px)]:h-16 [@media(orientation:landscape)_and_(max-height:540px)]:w-24 [@media(orientation:landscape)_and_(max-height:540px)]:flex-none";
 
 interface MovePanelProps {
   move: string | null;
@@ -266,22 +256,50 @@ interface MovePanelProps {
   /** Small line above the name ("Ensuite"), for the move coming after a rest. */
   eyebrow?: string;
   badge?: string | null;
+  /** Getting ready or resting: the demonstration of the coming move is shown large, above its name. */
+  large?: boolean;
+  /** Opens the move's video (only given while online); without it the demonstration is not a button. */
+  onWatch?(videoId: string, name: string): void;
 }
 
-/** The move of the interval (or the next one during a rest): thumbnail, name in the page language, one coaching cue. */
-export function MovePanel({ move, catalog, media, eyebrow, badge }: MovePanelProps) {
+/**
+ * The move of the interval (or the next one during a rest): the model doing it (animated photos, or its video frame),
+ * its name in the page language and one coaching cue. A move with a video gets a play badge: a tap opens the video.
+ */
+export function MovePanel({ move, catalog, media, eyebrow, badge, large = false, onWatch }: MovePanelProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const name = moveName(t, locale, move, catalog) ?? NO_VALUE;
   const cue = moveCue(t, move);
-  const imageUrl = move && media && Object.prototype.hasOwnProperty.call(media, move) ? media[move]?.imageUrl : null;
+  const demo = moveDemo(move && media && Object.prototype.hasOwnProperty.call(media, move) ? media[move] : null);
+  const watch = demo.videoId && onWatch ? () => onWatch(demo.videoId as string, name) : null;
+
+  const box = cn(
+    "relative flex-none overflow-hidden rounded-2xl shadow-lg ring-1 ring-white/25",
+    large ? "h-[clamp(5.5rem,22svh,10rem)] w-full" : "h-20 w-28",
+    LANDSCAPE_SHORT_DEMO,
+  );
+  const photos = <MoveDemoPhotos className="h-full w-full" demo={demo} />;
+  let visual: ReactNode = null;
+  if (watch) {
+    visual = (
+      <button
+        aria-label={String(t("hiit.demo.watch_video", { name }))}
+        className={cn(box, "bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white")}
+        onClick={watch}
+        type="button"
+      >
+        {photos}
+        <PlayBadge className={cn("absolute bottom-1.5 end-1.5", large ? "h-11 w-11" : "h-8 w-8")} />
+      </button>
+    );
+  } else if (demo.frames.length > 0) {
+    visual = <MoveDemoPhotos className={box} demo={demo} />;
+  }
 
   return (
-    <div className="flex w-full min-w-0 items-center gap-3">
-      <MoveThumb
-        className="h-16 w-16 [@media(orientation:landscape)_and_(max-height:540px)]:h-12 [@media(orientation:landscape)_and_(max-height:540px)]:w-12"
-        src={imageUrl}
-      />
+    <div className={cn("flex w-full min-w-0 gap-3", large ? "flex-col" : "flex-row items-center", LANDSCAPE_SHORT_ROW)}>
+      {visual}
       <div className="min-w-0 flex-1">
         {(eyebrow || badge) && (
           <p className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-widest text-white/70">

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { HIIT_MOVE_KEYS, hiitMoveSlugEn } from "../model/hiit-moves";
-import { buildHiitMedia, catalogSnapshot, hiitMoveSlugs, youtubeVideoId } from "./move-media";
+import { buildHiitMedia, catalogSnapshot, hiitMoveSlugs, moveDemo, moveVideoEmbedUrl, youtubeVideoId } from "./move-media";
 
 import type { ExerciseMediaRow } from "./move-media";
 
@@ -80,5 +80,33 @@ describe("catalogSnapshot", () => {
     expect(catalogSnapshot(["squat"], {})).toEqual({ squat: { exerciseId: null, nameFr: "Squat", nameEn: "Squat" } });
     // Not an own key of the dictionaries: never an inherited property as a name
     expect(catalogSnapshot(["constructor"], {})).toEqual({ constructor: { exerciseId: null, nameFr: "constructor", nameEn: "constructor" } });
+  });
+});
+
+describe("moveDemo", () => {
+  const photo = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Squat/0.jpg";
+
+  it("animates the dataset model's start and end photos", () => {
+    expect(moveDemo({ imageUrl: photo, videoUrl: "https://www.youtube.com/embed/abcdefghijk" })).toEqual({
+      frames: [photo, "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Squat/1.jpg"],
+      animated: true,
+      videoId: "abcdefghijk",
+    });
+  });
+
+  it("shows the video frame alone, or nothing", () => {
+    const frame = "https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg";
+    expect(moveDemo({ imageUrl: frame, videoUrl: "https://youtu.be/abcdefghijk" })).toEqual({ frames: [frame], animated: false, videoId: "abcdefghijk" });
+    expect(moveDemo(null)).toEqual({ frames: [], animated: false, videoId: null });
+    expect(moveDemo({ imageUrl: null, videoUrl: "javascript:alert(1)" })).toEqual({ frames: [], animated: false, videoId: null });
+  });
+
+  it("plays the video with subtitles in the page language, muted during a session", () => {
+    const url = new URL(moveVideoEmbedUrl("abcdefghijk", { locale: "fr", muted: true }));
+    expect(url.origin + url.pathname).toBe("https://www.youtube-nocookie.com/embed/abcdefghijk");
+    expect(url.searchParams.get("cc_load_policy")).toBe("1");
+    expect(url.searchParams.get("cc_lang_pref")).toBe("fr");
+    expect(url.searchParams.get("mute")).toBe("1");
+    expect(new URL(moveVideoEmbedUrl("abcdefghijk", { locale: "pt" })).searchParams.has("mute")).toBe(false);
   });
 });

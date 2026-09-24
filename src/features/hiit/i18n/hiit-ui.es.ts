@@ -212,6 +212,30 @@ export const hiitUiEs = {
     not_found: "Esta sesión no está en este dispositivo.",
     not_found_hint: "El resumen detallado se queda en el dispositivo de la sesión. Si se guardó, está en tu historial.",
   },
+  demo: {
+    open: "Ver cómo se hace: {name}",
+    watch_video: "Ver el vídeo: {name}",
+    video_title: "Vídeo: {name}",
+    video_button: "Ver el vídeo",
+    photos_hint: "Posición inicial y luego final, en bucle",
+    none: "Todavía no hay demostración de este ejercicio.",
+    close: "Cerrar",
+    timer_runs: "El cronómetro sigue durante el vídeo (sin sonido).",
+  },
+  explainer: {
+    title: "¿Qué es el HIIT?",
+    tabs_label: "Formato para descubrir",
+    hiit_text: "Alternas esfuerzos intensos y recuperaciones, varias veces seguidas. Tu corazón sube, baja y vuelve a subir: mucho trabajo en poco tiempo.",
+    hiit_example: "Ejemplo: {work} s de esfuerzo, {rest} s de descanso, {rounds} veces ({total} min)",
+    tabata_text: "El formato estrella del HIIT, nacido de un estudio del Prof. Izumi Tabata: 20 segundos a tope, 10 segundos de descanso, 8 veces seguidas.",
+    tabata_example: "{work} s a tope · {rest} s de descanso · {rounds} rondas = {total} min",
+    timeline_label: "Desarrollo: {rounds} veces {work} s de esfuerzo y {rest} s de descanso",
+    work: "Esfuerzo",
+    rest: "Descanso",
+    moves_title: "Los ejercicios en imágenes",
+    moves_hint: "Toca un ejercicio para ver cómo se hace.",
+    video_link: "Ver sesiones de {format} en vídeo, con un entrenador",
+  },
   videos: {
     title: "Sesiones en vídeo para perder peso",
     subtitle:
@@ -237,6 +261,7 @@ export const hiitUiEs = {
     language_none: "Solo música",
     no_jumps: "Sin saltos",
     open_youtube: "Abrir en YouTube",
+    subtitled: "Subtítulos activados",
     timer_title: "Temporizador HIIT / Tabata",
     timer_hint: "Tus propios intervalos, guiados por pitidos y voz.",
     source_note:

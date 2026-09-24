@@ -7,6 +7,7 @@ import { useI18n } from "locales/client";
 import { ToggleRow } from "./toggle-row";
 import { moveSlot } from "./setup-model";
 import { chipClass, hintClass, iconButtonClass, legendClass, secondaryButtonClass, sectionClass } from "../styles";
+import { MoveDemoButton } from "../move-demo-dialog";
 import { isFocusLost } from "../live/focus-trap";
 import { useHiitMoveMedia, useMoveText } from "../hiit-media-context";
 import { EXERCISE_MODES, HIIT_EQUIPMENT, HIIT_LEVELS } from "../../model/settings";
@@ -90,7 +91,7 @@ function MoveItem({
   return (
     <li className="py-3">
       <div className="flex items-center gap-3">
-        <MoveThumb className="h-14 w-14" moveKey={moveKey} />
+        <MoveDemoButton className="h-16 w-16" moveKey={moveKey} name={text.name} />
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">{slotLabel(moveSlot(settings, index))}</p>
           <p className="font-bold leading-snug text-slate-900 dark:text-white">{text.name}</p>

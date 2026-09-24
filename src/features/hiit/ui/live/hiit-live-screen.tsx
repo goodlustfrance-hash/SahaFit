@@ -41,6 +41,7 @@ import {
 import { FOCUSABLE_SELECTOR, trapTabTarget } from "./focus-trap";
 import { intervalScreenReaderText, moveName, phaseLabel } from "./cue-texts";
 import { useOnline } from "../use-online";
+import { MoveVideo } from "../move-demo";
 import { useFormatLabel } from "../labels";
 import { useHiitMedia } from "../hiit-media-context";
 
@@ -152,9 +153,11 @@ interface IntervalContentProps {
   plan: CompiledPlan;
   run: HiitRun;
   media: HiitMediaMap | null;
+  /** Opens a move's video over the screen (only given while online). */
+  onWatch?(videoId: string, name: string): void;
 }
 
-function IntervalContent({ interval, plan, run, media }: IntervalContentProps) {
+function IntervalContent({ interval, plan, run, media, onWatch }: IntervalContentProps) {
   const t = useI18n();
   if (!interval) return <p className="text-center text-xl font-black">{t("hiit.live.phase.done")}</p>;
   const next = plan.intervals[interval.index + 1] ?? null;
@@ -162,7 +165,13 @@ function IntervalContent({ interval, plan, run, media }: IntervalContentProps) {
   if (interval.kind === "work") {
     return (
       <>
-        <MovePanel badge={interval.lastWork ? t("hiit.live.last_round") : null} catalog={run.catalog} media={media} move={interval.move} />
+        <MovePanel
+          badge={interval.lastWork ? t("hiit.live.last_round") : null}
+          catalog={run.catalog}
+          media={media}
+          move={interval.move}
+          onWatch={onWatch}
+        />
         <NextLine next={next} run={run} />
       </>
     );
@@ -183,8 +192,10 @@ function IntervalContent({ interval, plan, run, media }: IntervalContentProps) {
         badge={upcoming?.lastWork ? t("hiit.live.last_round") : null}
         catalog={run.catalog}
         eyebrow={t("hiit.live.next_label")}
+        large
         media={media}
         move={interval.nextMove}
+        onWatch={onWatch}
       />
     );
   }
@@ -217,6 +228,7 @@ export function HiitLiveScreen({ media: mediaProp = null }: HiitLiveScreenProps)
   const persistFailed = useHiitStore((state) => state.persistFailed);
   const online = useOnline();
   const [infoOpen, setInfoOpen] = useState(false);
+  const [video, setVideo] = useState<{ videoId: string; name: string } | null>(null);
   const [srText, setSrText] = useState("");
   const mainButton = useRef<HTMLButtonElement>(null);
   const view = useRef<HTMLDivElement>(null);
@@ -385,7 +397,13 @@ export function HiitLiveScreen({ media: mediaProp = null }: HiitLiveScreenProps)
           )}
         >
           <div className="flex min-h-[4.5rem] flex-col justify-center gap-1.5">
-            <IntervalContent interval={interval} media={media} plan={plan} run={run} />
+            <IntervalContent
+              interval={interval}
+              media={media}
+              onWatch={online ? (videoId, name) => setVideo({ videoId, name }) : undefined}
+              plan={plan}
+              run={run}
+            />
           </div>
 
           <PlanBar
@@ -469,9 +487,62 @@ export function HiitLiveScreen({ media: mediaProp = null }: HiitLiveScreenProps)
         </div>
       </div>
 
+      {video && online && (
+        <MoveVideoSheet
+          name={video.name}
+          onClose={() => {
+            setVideo(null);
+            mainButton.current?.focus({ preventScroll: true });
+          }}
+          videoId={video.videoId}
+        />
+      )}
+
       <p aria-live="polite" className="sr-only">
         {srText}
       </p>
+    </div>
+  );
+}
+
+/**
+ * A move's video over the live screen, muted (the timer keeps speaking) with subtitles in the page language. The session
+ * goes on behind it; the close button gets the focus, Escape closes it too.
+ */
+function MoveVideoSheet({ videoId, name, onClose }: { videoId: string; name: string; onClose(): void }) {
+  const t = useI18n();
+  const close = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    close.current?.focus({ preventScroll: true });
+  }, []);
+
+  return (
+    <div
+      aria-label={String(t("hiit.demo.video_title", { name }))}
+      className="absolute inset-x-3 top-[calc(max(0.5rem,env(safe-area-inset-top))+3.5rem)] z-20 mx-auto max-w-xl rounded-3xl bg-slate-950/95 p-3 shadow-2xl ring-1 ring-white/15"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.stopPropagation();
+          onClose();
+        }
+      }}
+      role="group"
+    >
+      <div className="mb-2 flex items-center gap-2">
+        <p className="min-w-0 flex-1 truncate ps-1 font-black">{name}</p>
+        <button
+          aria-label={t("hiit.demo.close")}
+          className="flex h-12 w-12 flex-none items-center justify-center rounded-full hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          onClick={onClose}
+          ref={close}
+          type="button"
+        >
+          <X aria-hidden className="h-5 w-5" />
+        </button>
+      </div>
+      <MoveVideo muted title={name} videoId={videoId} />
+      <p className="mt-2 px-1 text-xs leading-snug text-white/75">{t("hiit.demo.timer_runs")}</p>
     </div>
   );
 }

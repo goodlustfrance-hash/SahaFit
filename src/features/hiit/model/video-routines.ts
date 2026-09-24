@@ -4,10 +4,14 @@
  *
  * Every video was found by web search on 2026-09-24 and accepted by at least 2 of 3 independent reviewers (one complete
  * follow-along session of its category, established fitness channel, no misleading weight-loss promise, regular video),
- * and its id was confirmed in search results. Titles are the published ones, shortened (emojis, channel names and weight
- * promises left out). The videos are not validated by a coach and nobody watched them in full; `pnpm run videos:check`
- * also checks them (private, deleted, blocked in France or not embeddable: remove them here then).
+ * and its id was confirmed in search results. The French sessions added next (the app shows French first; the others
+ * play with subtitles in the page language) were proposed by one search and confirmed by a second, independent one.
+ * Titles are the published ones, shortened (emojis, channel names and weight promises left out). The videos are not
+ * validated by a coach and nobody watched them in full; `pnpm run videos:check` also checks them (private, deleted,
+ * blocked in France or not embeddable: remove them here then).
  */
+
+import { youtubeCaptionParams } from "@/shared/lib/youtube";
 
 export const VIDEO_ROUTINE_CATEGORIES = ["hiit", "tabata", "low_impact", "walking", "full_body", "express"] as const;
 export type VideoRoutineCategory = (typeof VIDEO_ROUTINE_CATEGORIES)[number];
@@ -43,11 +47,21 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
     noJumps: false,
   },
   {
-    videoId: "rptzuCHxY20",
+    videoId: "H5TD8_PKL1c",
     category: "hiit",
-    title: "20 Minute BEGINNERS CARDIO WORKOUT",
-    channel: "The Body Coach TV (Joe Wicks)",
-    language: "en",
+    title: "20 minutes cardio brûle-graisse intensif ! (sans matériel à la maison)",
+    channel: "Tibo InShape",
+    language: "fr",
+    minutes: 20,
+    level: "intermediate",
+    noJumps: false,
+  },
+  {
+    videoId: "mxhw3-x4xL4",
+    category: "hiit",
+    title: "HIIT BRULE GRAISSE INTENSE 20 MIN - DEBUTANT",
+    channel: "FlashFitHome",
+    language: "fr",
     minutes: 20,
     level: "beginner",
     noJumps: false,
@@ -84,6 +98,16 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
     noJumps: false,
   },
   {
+    videoId: "1jiATS9Ztvc",
+    category: "tabata",
+    title: "20 MIN HIIT BRULE GRAISSE INTENSE TABATA FULL BODY",
+    channel: "FlashFitHome",
+    language: "fr",
+    minutes: 20,
+    level: "intermediate",
+    noJumps: false,
+  },
+  {
     videoId: "9XbDfaZKb8k",
     category: "tabata",
     title: "10 MIN BEGINNER EXPRESS TABATA WORKOUT",
@@ -100,16 +124,6 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
     channel: "The Body Coach TV (Joe Wicks)",
     language: "en",
     minutes: 15,
-    level: "intermediate",
-    noJumps: false,
-  },
-  {
-    videoId: "NDsleBT9NsE",
-    category: "tabata",
-    title: "20 Minute TABATA Workout",
-    channel: "The Body Coach TV (Joe Wicks)",
-    language: "en",
-    minutes: 20,
     level: "intermediate",
     noJumps: false,
   },
@@ -176,22 +190,22 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
     noJumps: true,
   },
   {
+    videoId: "7BP8jroBYo0",
+    category: "walking",
+    title: "20 MIN Marche rapide à la maison",
+    channel: "Incifit",
+    language: "fr",
+    minutes: 20,
+    level: "beginner",
+    noJumps: true,
+  },
+  {
     videoId: "NlVndT8-B5U",
     category: "walking",
     title: "FAST walking in 15 Minutes | Lunch Break Workout",
     channel: "growwithjo",
     language: "en",
     minutes: 15,
-    level: "beginner",
-    noJumps: true,
-  },
-  {
-    videoId: "m3v3PN5bvZo",
-    category: "walking",
-    title: "30-Minute Power Walking Workout",
-    channel: "Walk at Home",
-    language: "en",
-    minutes: 30,
     level: "beginner",
     noJumps: true,
   },
@@ -214,6 +228,16 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
     language: "fr",
     minutes: 30,
     level: "beginner",
+    noJumps: false,
+  },
+  {
+    videoId: "UumdlbN_gug",
+    category: "full_body",
+    title: "25 MIN HIIT BRULE GRAISSE COMPLET CARDIO RENFO SANS MATERIEL",
+    channel: "FlashFitHome",
+    language: "fr",
+    minutes: 25,
+    level: "intermediate",
     noJumps: false,
   },
   {
@@ -268,16 +292,6 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
     noJumps: true,
   },
   {
-    videoId: "v1M9Lhtys8c",
-    category: "express",
-    title: "10 min NO JUMPING CARDIO FAT BURN (Apartment Friendly, Low Impact, No Equipment)",
-    channel: "MadFit",
-    language: "en",
-    minutes: 10,
-    level: "beginner",
-    noJumps: true,
-  },
-  {
     videoId: "gFeEUq2624Q",
     category: "express",
     title: "10 MIN SILENT CARDIO / No Jumping - neighbor friendly / No Equipment",
@@ -304,11 +318,27 @@ export function routineThumbnailUrl(videoId: string): string {
 
 /**
  * Player of a routine, loaded only after the tap (no YouTube request before): privacy-enhanced domain, sound on (the
- * coach speaks), fullscreen allowed, no suggestions from other channels at the end.
+ * coach speaks), fullscreen allowed, no suggestions from other channels at the end. With `captionLocale`, subtitles in
+ * that locale are on from the start (see `needsCaptions`).
  */
-export function routineEmbedUrl(videoId: string): string {
-  const params = new URLSearchParams({ autoplay: "1", rel: "0", playsinline: "1", modestbranding: "1" });
+export function routineEmbedUrl(videoId: string, captionLocale?: string): string {
+  const params = new URLSearchParams({
+    autoplay: "1",
+    rel: "0",
+    playsinline: "1",
+    modestbranding: "1",
+    ...youtubeCaptionParams(captionLocale),
+  });
   return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params}`;
+}
+
+/**
+ * Whether a routine is spoken in another language than the user's: its player then starts with subtitles in the
+ * user's language (e.g. French subtitles on an English coach, Spanish ones on a French coach). Music-only videos and
+ * videos in the user's own language play without.
+ */
+export function needsCaptions(routine: Pick<VideoRoutine, "language">, locale: string): boolean {
+  return routine.language !== "none" && routine.language !== locale.split("-")[0];
 }
 
 /** The video on YouTube itself (when the player cannot load, e.g. embedding disabled later by its author). */

@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ExternalLink, Play } from "lucide-react";
-import { useI18n } from "locales/client";
+import { Captions, ExternalLink, Play } from "lucide-react";
+import { useCurrentLocale, useI18n } from "locales/client";
 
-import { routineEmbedUrl, routineThumbnailUrl, routineWatchUrl } from "../../model/video-routines";
+import { needsCaptions, routineEmbedUrl, routineThumbnailUrl, routineWatchUrl } from "../../model/video-routines";
 import { useActiveVideo } from "./active-video";
 
 import type { VideoRoutine } from "../../model/video-routines";
@@ -21,7 +21,10 @@ const badgeClass = "rounded-full px-2.5 py-0.5 text-xs font-semibold";
  */
 export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
   const t = useI18n();
+  const locale = useCurrentLocale();
   const [playing, play] = useActiveVideo(routine.videoId);
+  // A coach speaking another language than the page: the player starts with subtitles in the page language
+  const captions = needsCaptions(routine, locale);
   const frame = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
@@ -45,7 +48,7 @@ export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
             className="absolute inset-0 h-full w-full"
             ref={frame}
             referrerPolicy="strict-origin-when-cross-origin"
-            src={routineEmbedUrl(routine.videoId)}
+            src={routineEmbedUrl(routine.videoId, captions ? locale : undefined)}
             title={routine.title}
           />
         ) : (
@@ -77,6 +80,12 @@ export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
             {routine.level === "beginner" ? t("hiit.level.beginner") : t("hiit.level.intermediate")}
           </li>
           <li className={cn(badgeClass, "bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-100")}>{language}</li>
+          {captions && (
+            <li className={cn(badgeClass, "inline-flex items-center gap-1 bg-violet-100 text-violet-900 dark:bg-violet-500/20 dark:text-violet-100")}>
+              <Captions aria-hidden className="h-3.5 w-3.5" />
+              {t("hiit.videos.subtitled")}
+            </li>
+          )}
           {routine.noJumps && (
             <li className={cn(badgeClass, "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-100")}>
               {t("hiit.videos.no_jumps")}
