@@ -73,13 +73,15 @@ export const isMoveAllowed = (move: HiitMove, filter: MoveFilter): boolean =>
 export const eligibleMoves = (filter: MoveFilter): HiitMove[] => HIIT_MOVES.filter((move) => isMoveAllowed(move, filter));
 
 /**
- * How many moves the exercise mode reads: one per block (single), two per block (alternate), or the circuit repeated in every
- * block: min(rounds, 6), never more than the rounds so every move is done at least once per block.
+ * How many moves the exercise mode reads: one per block (single), two per block (alternate; one with a single round per
+ * block, since nothing alternates then), or the circuit: min(rounds, 6), never more than the rounds so every move is done
+ * at least once per block.
  */
 export const moveCountFor = (settings: MoveCountSettings): number => {
   const mode = modeOf(settings);
   const blocks = countOf(settings.blocks);
-  const count = mode === "single" ? blocks : mode === "alternate" ? 2 * blocks : Math.min(countOf(settings.rounds), CIRCUIT_MAX_MOVES);
+  const rounds = countOf(settings.rounds);
+  const count = mode === "single" ? blocks : mode === "alternate" ? Math.min(2, rounds) * blocks : Math.min(rounds, CIRCUIT_MAX_MOVES);
   return Math.min(count, MAX_MOVES);
 };
 

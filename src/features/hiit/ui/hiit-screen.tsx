@@ -150,7 +150,8 @@ function HiitScreenContent() {
   // A stored session whose end was reached while the page was closed is completed once its lock is granted, after
   // restore() returned: followed like one completed at once, so its summary opens
   useEffect(() => {
-    if (!followRestore.current || restoring) return;
+    // The live store value: the render that ran the mount effect still holds restoring=false from before restore()
+    if (!followRestore.current || getHiitController().store.getState().restoring) return;
     followRestore.current = false;
     if (runId && runStatus === "finished") setFollowedId(runId);
   }, [restoring, runId, runStatus]);

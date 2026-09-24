@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ExternalLink, Play } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { routineEmbedUrl, routineThumbnailUrl, routineWatchUrl } from "../../model/video-routines";
+import { useActiveVideo } from "./active-video";
 
 import type { VideoRoutine } from "../../model/video-routines";
 
@@ -15,11 +16,17 @@ const badgeClass = "rounded-full px-2.5 py-0.5 text-xs font-semibold";
 
 /**
  * One follow-along session: its YouTube thumbnail with a play button, then the player after the tap. Nothing is loaded
- * from YouTube but the thumbnail before the tap (the player itself uses the privacy-enhanced domain).
+ * from YouTube but the thumbnail before the tap (the player itself uses the privacy-enhanced domain). Starting another
+ * session stops this one (ActiveVideoProvider); the keyboard focus follows the tap into the player.
  */
 export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
   const t = useI18n();
-  const [playing, setPlaying] = useState(false);
+  const [playing, play] = useActiveVideo(routine.videoId);
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    if (playing) frame.current?.focus();
+  }, [playing]);
 
   const language =
     routine.language === "fr"
@@ -36,6 +43,7 @@ export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
             className="absolute inset-0 h-full w-full"
+            ref={frame}
             referrerPolicy="strict-origin-when-cross-origin"
             src={routineEmbedUrl(routine.videoId)}
             title={routine.title}
@@ -44,13 +52,14 @@ export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
           <button
             aria-label={t("hiit.videos.play", { title: routine.title })}
             className="group absolute inset-0 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-amber-500"
-            onClick={() => setPlaying(true)}
+            onClick={play}
             type="button"
           >
             <Image alt="" className="object-cover" fill sizes="(max-width: 640px) 100vw, 336px" src={routineThumbnailUrl(routine.videoId)} />
             <span className="absolute inset-0 bg-black/15 transition-colors group-hover:bg-black/30" />
             <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-amber-500 text-amber-950 shadow-lg transition-transform group-hover:scale-105">
-              <Play aria-hidden className="h-7 w-7 translate-x-0.5 fill-current rtl:-translate-x-0.5 rtl:-scale-x-100" />
+              {/* "Play" points right in every language, Arabic included (a mirrored triangle reads as "back") */}
+              <Play aria-hidden className="h-7 w-7 translate-x-0.5 fill-current" />
             </span>
             <span className="absolute bottom-2 end-2 rounded-full bg-black/75 px-2 py-0.5 text-xs font-bold text-white">
               {t("hiit.units.minutes", { n: routine.minutes })}

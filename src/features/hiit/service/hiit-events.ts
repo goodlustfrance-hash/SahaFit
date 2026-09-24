@@ -8,7 +8,9 @@
  * - saved: a workout session was written to the local history (at the finish, again for the feeling, or at a retry of
  *   a save that failed): the UI calls the workout sync (useSyncWorkoutSessions().syncSessions) so a signed-in user's
  *   server history gets it;
- * - save_failed: the browser refused the write (storage full or blocked).
+ * - save_failed: the browser refused the write (storage full or blocked);
+ * - history: a history entry changed outside the finish (a pending feeling marked, or acknowledged by the server): a
+ *   summary shown from the history reads it again.
  */
 import type { PlanInterval } from "../model/types";
 import type { HiitHistoryEntry } from "./hiit-storage";
@@ -17,7 +19,8 @@ export type HiitEvent =
   | { type: "phase"; index: number; interval: PlanInterval }
   | { type: "finished"; entry: HiitHistoryEntry }
   | { type: "saved"; sessionId: string; reason: "finish" | "rating" | "retry" }
-  | { type: "save_failed"; sessionId: string };
+  | { type: "save_failed"; sessionId: string }
+  | { type: "history"; sessionId: string };
 
 export type HiitEventListener = (event: HiitEvent) => void;
 

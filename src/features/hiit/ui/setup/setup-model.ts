@@ -141,8 +141,11 @@ export function changeOption(
 /** Where a move of the list is used, for its label. */
 export type MoveSlot = { kind: "block"; block: number } | { kind: "block_slot"; block: number; slot: 1 | 2 } | { kind: "circuit"; position: number };
 
-export function moveSlot(settings: Pick<HiitSettings, "exerciseMode">, index: number): MoveSlot {
-  if (settings.exerciseMode === "single") return { kind: "block", block: index + 1 };
+export function moveSlot(settings: Pick<HiitSettings, "exerciseMode" | "rounds">, index: number): MoveSlot {
+  // Alternate with one round per block reads one move per block (moveFor): labelled like single
+  if (settings.exerciseMode === "single" || (settings.exerciseMode === "alternate" && settings.rounds <= 1)) {
+    return { kind: "block", block: index + 1 };
+  }
   if (settings.exerciseMode === "alternate") return { kind: "block_slot", block: Math.floor(index / 2) + 1, slot: index % 2 === 0 ? 1 : 2 };
   return { kind: "circuit", position: index + 1 };
 }

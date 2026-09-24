@@ -16,21 +16,27 @@ const wrap = (index: number, length: number) => ((index % length) + length) % le
 /**
  * Move of work interval (block, round), both 1-based, following the exercise mode:
  * - single: one move per block (block b → moves[b-1]);
- * - alternate: two moves alternating inside a block (block b, round r → moves[2(b-1) + (r-1) % 2]);
- * - circuit: the same circuit in every block (round r → moves[(r-1) % n]).
+ * - alternate: two moves alternating inside a block (block b, round r → moves[2(b-1) + (r-1) % 2]); with one round per
+ *   block there is nothing to alternate: one move per block, like single (moveCountFor lists no move that never runs);
+ * - circuit: the circuit goes on from one block to the next (work k of the session → moves[k % n]), so two works in a row
+ *   are always neighbours in the list, which the generator keeps different (a circuit started again at every block put
+ *   the same move twice in a row when rounds % n = 1, e.g. 7 rounds of 6 moves).
  * Always modulo the number of moves; null when there is no move or the position is not valid.
  */
-export function moveFor(settings: Pick<HiitSettings, "exerciseMode" | "moves">, block: number, round: number): string | null {
+export function moveFor(settings: Pick<HiitSettings, "exerciseMode" | "moves" | "rounds">, block: number, round: number): string | null {
   const moves = settings.moves;
   if (!Array.isArray(moves) || moves.length === 0) return null;
   if (!Number.isInteger(block) || !Number.isInteger(round) || block < 1 || round < 1) return null;
+  const rounds = Number.isInteger(settings.rounds) && settings.rounds > 0 ? settings.rounds : 1;
   let index: number;
   switch (settings.exerciseMode) {
-    case "alternate":
-      index = 2 * (block - 1) + ((round - 1) % 2);
+    case "alternate": {
+      const stride = Math.min(2, rounds);
+      index = stride * (block - 1) + ((round - 1) % stride);
       break;
+    }
     case "circuit":
-      index = round - 1;
+      index = (block - 1) * rounds + (round - 1);
       break;
     default:
       index = block - 1;

@@ -198,6 +198,31 @@ describe("history", () => {
     expect(history.length).toBeLessThan(20);
   });
 
+  it("keeps the entries a retry or a pending feeling still needs when the storage is nearly full", () => {
+    const memory = memoryStorage();
+    let limit = Infinity;
+    const tight: KeyValueStorage = {
+      getItem: memory.getItem,
+      removeItem: memory.removeItem,
+      setItem(key, value) {
+        if (value.length > limit) throw new Error("QuotaExceededError");
+        memory.setItem(key, value);
+      },
+    };
+    const storage = createHiitStorage(() => tight);
+    for (let i = 0; i < 20; i++) {
+      const extra = i === 2 ? { saveStatus: "failed" as const } : i === 3 ? { rating: 4, ratingPending: true as const } : {};
+      storage.pushHistory(finishedEntry(i, extra));
+    }
+    limit = (memory.data.get(HIIT_HISTORY_KEY) ?? "").length / 2;
+    expect(storage.pushHistory(finishedEntry(100))).toBe(true);
+    const ids = storage.readHistory().map((entry) => entry.id);
+    expect(ids[0]).toBe("hiit-run-100");
+    expect(ids).toContain("hiit-run-2");
+    expect(ids).toContain("hiit-run-3");
+    expect(ids.length).toBeLessThan(20);
+  });
+
   it("updateHistory(id, { ratingPending: true }) then { ratingPending: false } removes the flag", () => {
     const memory = memoryStorage();
     const storage = createHiitStorage(() => memory);

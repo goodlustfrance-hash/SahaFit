@@ -134,33 +134,48 @@ describe("moveFor", () => {
   const moves = ["a", "b", "c"];
 
   it("single: one move per block, modulo the number of moves", () => {
-    const settings = { exerciseMode: "single" as const, moves };
+    const settings = { exerciseMode: "single" as const, moves, rounds: 8 };
     expect([1, 2, 3, 4, 5].map((block) => moveFor(settings, block, 1))).toEqual(["a", "b", "c", "a", "b"]);
     expect(moveFor(settings, 2, 7)).toBe("b");
   });
 
   it("alternate: two moves alternating inside a block", () => {
-    const settings = { exerciseMode: "alternate" as const, moves: ["a", "b", "c", "d"] };
+    const settings = { exerciseMode: "alternate" as const, moves: ["a", "b", "c", "d"], rounds: 4 };
     expect([1, 2, 3, 4].map((round) => moveFor(settings, 1, round))).toEqual(["a", "b", "a", "b"]);
     expect([1, 2, 3].map((round) => moveFor(settings, 2, round))).toEqual(["c", "d", "c"]);
     // Block 3 wraps around a list of 4 moves
     expect([1, 2].map((round) => moveFor(settings, 3, round))).toEqual(["a", "b"]);
     // Robust to a list that became shorter after an edit
-    expect([1, 2].map((round) => moveFor({ exerciseMode: "alternate", moves: ["a", "b", "c"] }, 2, round))).toEqual(["c", "a"]);
+    expect([1, 2].map((round) => moveFor({ exerciseMode: "alternate", moves: ["a", "b", "c"], rounds: 4 }, 2, round))).toEqual(["c", "a"]);
   });
 
-  it("circuit: the moves cycle over the rounds, the same circuit in every block", () => {
-    const settings = { exerciseMode: "circuit" as const, moves };
-    expect([1, 2, 3, 4, 5].map((round) => moveFor(settings, 1, round))).toEqual(["a", "b", "c", "a", "b"]);
-    expect([1, 2, 3, 4, 5].map((round) => moveFor(settings, 4, round))).toEqual(["a", "b", "c", "a", "b"]);
+  it("alternate with one round per block: one move per block, nothing left unused", () => {
+    const settings = { exerciseMode: "alternate" as const, moves: ["a", "b", "c"], rounds: 1 };
+    expect([1, 2, 3].map((block) => moveFor(settings, block, 1))).toEqual(["a", "b", "c"]);
+  });
+
+  it("circuit: the moves cycle over the rounds and go on from one block to the next", () => {
+    const settings = { exerciseMode: "circuit" as const, moves, rounds: 3 };
+    expect([1, 2, 3].map((round) => moveFor(settings, 1, round))).toEqual(["a", "b", "c"]);
+    expect([1, 2, 3].map((round) => moveFor(settings, 4, round))).toEqual(["a", "b", "c"]);
+    const five = { ...settings, rounds: 5 };
+    expect([1, 2, 3, 4, 5].map((round) => moveFor(five, 1, round))).toEqual(["a", "b", "c", "a", "b"]);
+    expect(moveFor(five, 2, 1)).toBe("c");
+  });
+
+  it("circuit: never the same move twice in a row across blocks (7 rounds of a 6-move circuit)", () => {
+    const settings = settingsOf({ format: "hiit", exerciseMode: "circuit", rounds: 7, blocks: 3, blockRestS: 0, moves: ["a", "b", "c", "d", "e", "f"] });
+    const works = compilePlan(settings).intervals.filter((interval) => interval.kind === "work");
+    expect(works).toHaveLength(21);
+    for (let i = 1; i < works.length; i++) expect(works[i].move).not.toBe(works[i - 1].move);
   });
 
   it("returns null without moves or for an invalid position", () => {
-    expect(moveFor({ exerciseMode: "single", moves: [] }, 1, 1)).toBeNull();
-    expect(moveFor({ exerciseMode: "single", moves }, 0, 1)).toBeNull();
-    expect(moveFor({ exerciseMode: "circuit", moves }, 1, 0)).toBeNull();
-    expect(moveFor({ exerciseMode: "circuit", moves }, 1.5, 1)).toBeNull();
-    expect(moveFor({ exerciseMode: "circuit", moves }, Number.NaN, 1)).toBeNull();
+    expect(moveFor({ exerciseMode: "single", moves: [], rounds: 8 }, 1, 1)).toBeNull();
+    expect(moveFor({ exerciseMode: "single", moves, rounds: 8 }, 0, 1)).toBeNull();
+    expect(moveFor({ exerciseMode: "circuit", moves, rounds: 8 }, 1, 0)).toBeNull();
+    expect(moveFor({ exerciseMode: "circuit", moves, rounds: 8 }, 1.5, 1)).toBeNull();
+    expect(moveFor({ exerciseMode: "circuit", moves, rounds: 8 }, Number.NaN, 1)).toBeNull();
   });
 
   it("is what the compiled plan uses for every work", () => {

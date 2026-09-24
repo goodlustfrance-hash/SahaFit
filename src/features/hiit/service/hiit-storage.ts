@@ -309,9 +309,15 @@ export function createHiitStorage(storage: () => KeyValueStorage | null = browse
   const writeHistory = (entries: HiitHistoryEntry[], mustKeep: string): boolean => {
     const sorted = sortHistory(entries);
     if (writeJson(HIIT_HISTORY_KEY, sorted)) return true;
-    // Storage full: keep the entry being written and the most recent ones rather than failing the whole write
-    const kept = sorted.filter((entry, index) => entry.id === mustKeep || index < 5);
-    return writeJson(HIIT_HISTORY_KEY, kept);
+    // Storage full: keep the entry being written, the most recent ones, and the entries that still carry data not on the
+    // server (a failed save is retried from its entry only; a pending feeling is sent from it) rather than failing the write
+    const unsynced = (entry: HiitHistoryEntry) => entry.saveStatus === "failed" || entry.ratingPending === true;
+    const kept = sorted.filter((entry, index) => entry.id === mustKeep || index < 5 || unsynced(entry));
+    if (writeJson(HIIT_HISTORY_KEY, kept)) return true;
+    return writeJson(
+      HIIT_HISTORY_KEY,
+      sorted.filter((entry, index) => entry.id === mustKeep || index < 5),
+    );
   };
 
   return {

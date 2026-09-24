@@ -70,7 +70,8 @@ export function HiitElsewhereCard({ elsewhere }: { elsewhere: HiitElsewhere }) {
       </div>
       <div className="space-y-3 p-4">
         <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{t("hiit.elsewhere.text")}</p>
-        <button className={cn(secondaryButtonClass, "w-full")} disabled={checking} onClick={checkAgain} type="button">
+        {/* aria-disabled, not disabled: a disabled button drops the keyboard focus to the page while it checks */}
+        <button aria-disabled={checking} className={cn(secondaryButtonClass, "w-full")} onClick={checkAgain} type="button">
           {checking ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <RotateCw aria-hidden className="h-5 w-5" />}
           {t("hiit.elsewhere.check_again")}
         </button>

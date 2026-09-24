@@ -91,6 +91,8 @@ describe("moveCountFor", () => {
     expect(moveCountFor({ exerciseMode: "single", blocks: 4, rounds: 8 })).toBe(4);
     expect(moveCountFor({ exerciseMode: "alternate", blocks: 3, rounds: 8 })).toBe(6);
     expect(moveCountFor({ exerciseMode: "alternate", blocks: 10, rounds: 8 })).toBe(20);
+    // One round per block: nothing to alternate, one move per block
+    expect(moveCountFor({ exerciseMode: "alternate", blocks: 3, rounds: 1 })).toBe(3);
     expect(moveCountFor({ exerciseMode: "circuit", blocks: 3, rounds: 8 })).toBe(6);
     expect(moveCountFor({ exerciseMode: "circuit", blocks: 3, rounds: 4 })).toBe(4);
     expect(moveCountFor({ exerciseMode: "circuit", blocks: 3, rounds: 2 })).toBe(2);

@@ -52,7 +52,8 @@ export function useSyncWorkoutSessions() {
             const { data } = result.data;
 
             if (data) {
-              workoutSessionLocal.markSynced(localSession.id, data.id);
+              // Only if unchanged since this upload (a feeling given meanwhile is sent by the next pass)
+              workoutSessionLocal.markSynced(localSession.id, data.id, localSession);
             }
           }
         } catch (error) {

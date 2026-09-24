@@ -1488,6 +1488,31 @@ describe("completed elsewhere", () => {
     expect(env.storedRun()).toEqual(other);
   });
 
+  it("a feeling changed from the history after a failed save is the one the retry saves, not the stored copy's", async () => {
+    const memory = memoryStorage();
+    const sessions = createFakeSessions();
+    const first = setup({ memory, sessions });
+    const run = first.controller.start(SETTINGS, CATALOG);
+    first.clock.advance(60_000);
+    sessions.failWrites = true;
+    expect(first.controller.finish()?.saveStatus).toBe("failed");
+    expect(first.controller.setRating(2)).toBe(true);
+    // Later, from another page (the run is no longer in memory), the feeling is changed through the history
+    const second = setup({ memory, sessions, idPrefix: "s", start: T0 + 600_000 });
+    expect(second.controller.setRating(5, run.id)).toBe(true);
+    // A reload while the storage is still full: the retry fails again and the stored copy (feeling 2) is completed again
+    const third = setup({ memory, sessions, idPrefix: "t", start: T0 + 1_200_000 });
+    third.controller.restore();
+    await flushMicrotasks();
+    expect(third.controller.historyEntry(run.id)).toMatchObject({ rating: 5, saveStatus: "failed" });
+    sessions.failWrites = false;
+    const fourth = setup({ memory, sessions, idPrefix: "f", start: T0 + 3_600_000 });
+    fourth.controller.restore();
+    await flushMicrotasks();
+    expect(sessions.stored.get(run.id)?.rating).toBe(5);
+    expect(fourth.controller.historyEntry(run.id)?.rating).toBe(5);
+  });
+
   it("rating a session whose save failed keeps the session another tab stored meanwhile; the retry carries the feeling", () => {
     const memory = memoryStorage();
     const sessions = createFakeSessions();
@@ -1511,6 +1536,18 @@ describe("completed elsewhere", () => {
 });
 
 describe("pending feelings", () => {
+  it("a pending feeling and its acknowledgement are announced, so a summary opened from the history reads them", async () => {
+    const { env, run } = syncedSession();
+    const remote = createDeferredRater();
+    env.controller.setRemoteRater(remote.rater);
+    env.events.length = 0;
+    env.controller.setRating(3);
+    expect(eventsOf(env.events, "history")).toEqual([{ type: "history", sessionId: run.id }]);
+    remote.calls[0].answer("ok");
+    await flushMicrotasks();
+    expect(eventsOf(env.events, "history")).toHaveLength(2);
+  });
+
   it("not_found clears pending and keeps the feeling local", async () => {
     const { env, run } = syncedSession();
     const remote = createDeferredRater();

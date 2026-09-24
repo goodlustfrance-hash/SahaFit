@@ -177,12 +177,12 @@ export function HiitSummary({ entry, isNew, weight, signedIn, ownerKnown, reques
 
   return (
     <article className="space-y-4">
-      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#78350f] via-[#b45309] to-[#d97706] p-5 text-white shadow-lg rtl:bg-gradient-to-bl">
+      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#78350f] via-[#92400e] to-[#b45309] p-5 text-white shadow-lg rtl:bg-gradient-to-bl">
         <Trophy aria-hidden className="absolute -bottom-5 -end-3 h-28 w-28 -rotate-12 text-white/15" />
         <h1 className="text-2xl font-black tracking-tight outline-none" ref={headingRef} tabIndex={-1}>
           {summary.completedPlan ? t("hiit.summary.title_complete") : t("hiit.summary.title_partial")}
         </h1>
-        <p className="mt-1 text-sm text-white/90">{when}</p>
+        <p className="mt-1 text-sm text-white">{when}</p>
       </header>
 
       <section className={sectionClass}>

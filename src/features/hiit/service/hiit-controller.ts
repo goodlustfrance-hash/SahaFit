@@ -680,8 +680,12 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
    * The finish procedure, once per run: store the finished run, save the session, push the history, clear the key.
    * Guarded by the run id before any side effect, so a listener that calls finish() while it runs cannot start it again.
    */
-  function complete(finished: HiitRun, now: number): HiitHistoryEntry | null {
-    if (completedId === finished.id) return result?.id === finished.id ? result : null;
+  function complete(ended: HiitRun, now: number): HiitHistoryEntry | null {
+    if (completedId === ended.id) return result?.id === ended.id ? result : null;
+    // A feeling changed from the history while an earlier save of this run had failed is the latest one: the retry
+    // saves it, never the older feeling of the copy kept in the active key
+    const failedBefore = storage.findHistory(ended.id);
+    const finished = failedBefore?.saveStatus === "failed" && failedBefore.rating !== ended.rating ? rateRun(ended, failedBefore.rating) : ended;
     completedId = finished.id;
     const finishedPlan = plan ?? compilePlan(finished.settings);
     stopLoop();
@@ -826,6 +830,7 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
             result = storage.findHistory(id) ?? result;
             publish(clock.now());
           }
+          events.emit({ type: "history", sessionId: id });
         });
     }
   };
@@ -1182,6 +1187,8 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
         ok = storage.updateHistory(id, { rating: value, ratingPending: remote }) && ok;
         if (result?.id === id) result = storage.findHistory(id) ?? { ...result, rating: value };
         if (remote) {
+          // A summary reopened from its URL is not the in-memory result: it re-reads its entry on this event
+          events.emit({ type: "history", sessionId: id });
           sendPendingRatings();
         } else if (entry.saveStatus === "saved") {
           const saved = rateLocalCopy(id, value);

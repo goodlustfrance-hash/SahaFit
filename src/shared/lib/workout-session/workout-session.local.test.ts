@@ -140,6 +140,33 @@ describe("workoutSessionLocal", () => {
     expect(ids(workoutSessionLocal.getAll())).toEqual(["c1"]);
   });
 
+  it("when still full, drops the oldest completed sessions rather than refusing a new workout (never the active one)", () => {
+    workoutSessionLocal.add(session("c1", "completed"));
+    workoutSessionLocal.add(session("a1", "active"));
+    workoutSessionLocal.add(session("c2", "completed"));
+    const three = storage.values.get(STORAGE_KEY) as string;
+    // Room for three sessions only, none of them synced (a guest): the fourth pushes the oldest completed one out
+    const full = createFakeStorage(three.length);
+    full.values.set(STORAGE_KEY, three);
+    vi.stubGlobal("localStorage", full);
+    expect(workoutSessionLocal.add(session("c3", "completed"))).toBe(true);
+    expect(ids(workoutSessionLocal.getAll())).toEqual(["a1", "c2", "c3"]);
+  });
+
+  it("marks a session synced only when it did not change while it was uploaded", () => {
+    workoutSessionLocal.add(session("c1", "completed"));
+    workoutSessionLocal.add(session("c2", "completed"));
+    const [sent1, sent2] = workoutSessionLocal.getAll();
+    // A feeling given on c2 while both uploads run
+    workoutSessionLocal.update("c2", { rating: 4 });
+    workoutSessionLocal.markSynced("c1", "server-1", sent1);
+    workoutSessionLocal.markSynced("c2", "server-2", sent2);
+    expect(workoutSessionLocal.getById("c1")).toMatchObject({ status: "synced", serverId: "server-1" });
+    expect(workoutSessionLocal.getById("c2")).toMatchObject({ status: "completed", serverId: "server-2", rating: 4 });
+    workoutSessionLocal.purgeSynced();
+    expect(ids(workoutSessionLocal.getAll())).toEqual(["c2"]);
+  });
+
   it("reports a failed save instead of throwing when even the unsynced sessions do not fit", () => {
     vi.stubGlobal("localStorage", createFakeStorage(10));
     expect(workoutSessionLocal.add(session("c1", "completed"))).toBe(false);

@@ -4,6 +4,7 @@ import { getI18n } from "locales/server";
 import { routinesByCategory } from "../../model/video-routines";
 import { hiitHref } from "../../hiit-paths";
 import { RoutineVideoCard } from "./routine-video-card";
+import { ActiveVideoProvider } from "./active-video";
 
 import type { VideoRoutineCategory } from "../../model/video-routines";
 
@@ -28,9 +29,10 @@ export async function VideoRoutinesPage({ locale }: { locale: string }) {
 
   return (
     <div className="space-y-6">
-      <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#b45309] via-[#f59e0b] to-[#fbbf24] p-5 text-white sm:p-6">
+      {/* Same dark amber as the HIIT setup header: white text keeps an AA contrast over the whole gradient */}
+      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#78350f] via-[#92400e] to-[#b45309] p-5 text-white shadow-lg rtl:bg-gradient-to-bl sm:p-6">
         <h1 className="text-2xl font-black tracking-tight sm:text-3xl">{t("hiit.videos.title")}</h1>
-        <p className="mt-2 max-w-lg leading-relaxed text-white/90">{t("hiit.videos.subtitle")}</p>
+        <p className="mt-2 max-w-lg leading-relaxed text-white">{t("hiit.videos.subtitle")}</p>
       </header>
 
       <nav aria-label={t("hiit.videos.categories_label")}>
@@ -56,21 +58,23 @@ export async function VideoRoutinesPage({ locale }: { locale: string }) {
         {t("hiit.videos.safety")}
       </p>
 
-      {groups.map(([category, routines]) => (
-        <section aria-labelledby={`${category}-title`} className="scroll-mt-24 space-y-3" id={category} key={category}>
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white" id={`${category}-title`}>
-              {categoryText[category].title}
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300">{categoryText[category].hint}</p>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {routines.map((routine) => (
-              <RoutineVideoCard key={routine.videoId} routine={routine} />
-            ))}
-          </div>
-        </section>
-      ))}
+      <ActiveVideoProvider>
+        {groups.map(([category, routines]) => (
+          <section aria-labelledby={`${category}-title`} className="scroll-mt-24 space-y-3" id={category} key={category}>
+            <div>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white" id={`${category}-title`}>
+                {categoryText[category].title}
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-300">{categoryText[category].hint}</p>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {routines.map((routine) => (
+                <RoutineVideoCard key={routine.videoId} routine={routine} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </ActiveVideoProvider>
 
       <Link
         className="group flex items-center gap-4 rounded-2xl border-2 border-amber-500/60 bg-amber-500/10 p-4 !no-underline transition-colors hover:bg-amber-500/20"

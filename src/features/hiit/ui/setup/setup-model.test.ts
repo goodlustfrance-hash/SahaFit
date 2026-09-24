@@ -155,9 +155,10 @@ describe("moves", () => {
   });
 
   it("labels each move with where the session uses it", () => {
-    expect(moveSlot({ exerciseMode: "single" }, 2)).toEqual({ kind: "block", block: 3 });
-    expect(moveSlot({ exerciseMode: "alternate" }, 3)).toEqual({ kind: "block_slot", block: 2, slot: 2 });
-    expect(moveSlot({ exerciseMode: "circuit" }, 0)).toEqual({ kind: "circuit", position: 1 });
+    expect(moveSlot({ exerciseMode: "single", rounds: 8 }, 2)).toEqual({ kind: "block", block: 3 });
+    expect(moveSlot({ exerciseMode: "alternate", rounds: 8 }, 3)).toEqual({ kind: "block_slot", block: 2, slot: 2 });
+    expect(moveSlot({ exerciseMode: "alternate", rounds: 1 }, 2)).toEqual({ kind: "block", block: 3 });
+    expect(moveSlot({ exerciseMode: "circuit", rounds: 8 }, 0)).toEqual({ kind: "circuit", position: 1 });
   });
 
   it("keeps the moves when only an option changes", () => {
