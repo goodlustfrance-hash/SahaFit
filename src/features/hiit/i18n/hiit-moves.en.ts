@@ -1,0 +1,38 @@
+/**
+ * "hiit.moves" dictionary, English (defines the key types of every locale): display name and one short coaching cue per move of
+ * src/features/hiit/model/hiit-moves.ts (same keys). Cues are written by SahaFit's development team, not yet validated by a coach.
+ */
+export const hiitMovesEn = {
+  squat: { name: "Squat", cue: "Hips back, heels down, back straight." },
+  lunge: { name: "Alternating lunges", cue: "Front knee over the foot. Do them in place if space is short." },
+  jump_squat: { name: "Jump squats", cue: "Land softly and flow straight into the next squat." },
+  split_jump: { name: "Split jumps", cue: "Switch legs in the air, land with the front knee bent." },
+  tuck_jump: { name: "Tuck jumps", cue: "Knees to chest, land softly on the balls of your feet." },
+  skater: { name: "Skaters", cue: "Bound from one foot to the other and cushion every landing." },
+  high_knees: { name: "High knees", cue: "Knees to hip height, stay on the balls of your feet." },
+  butt_kicks: { name: "Butt kicks", cue: "Heels to glutes, chest up, arms in rhythm." },
+  knee_drive: { name: "Standing knee drive", cue: "Hands down to the rising knee, no jumping, core tight." },
+  mountain_climber: { name: "Mountain climbers", cue: "Hips low, shoulders over hands, controlled pace." },
+  plank: { name: "Plank", cue: "Body straight from head to heels, breathe calmly." },
+  plank_jack: { name: "Plank jacks", cue: "Jump your feet apart and together, hips steady." },
+  bicycle_crunch: { name: "Bicycle crunch", cue: "Elbow to the opposite knee, lower back on the floor." },
+  russian_twist: { name: "Russian twist", cue: "Lean back, back straight, rotate from the waist." },
+  spider_crawl: { name: "Spider crawl", cue: "Knee to the elbow on the same side, hips low." },
+  pushup: { name: "Push-ups", cue: "Body braced, chest close to the floor, elbows at 45°." },
+  incline_pushup: { name: "Incline push-ups", cue: "Hands on something stable (table, counter), body straight." },
+  plyo_pushup: { name: "Plyo push-ups", cue: "Push hard so your hands leave the floor, land with bent elbows." },
+  shadow_boxing: { name: "Shadow boxing", cue: "Hands up, chin down, bring the hand back after every punch." },
+  jumping_jack: { name: "Jumping jacks", cue: "Land softly on the balls of your feet, knees soft." },
+  step_jack: { name: "Step jacks", cue: "Step one foot out, then the other, arms overhead, no jumping." },
+  star_jump: { name: "Star jumps", cue: "Start in a half squat, open arms and legs in the air, land softly." },
+  burpee: { name: "Burpees", cue: "Straight plank, then jump with your arms overhead." },
+  squat_thrust: { name: "Squat thrusts", cue: "Feet back, bring them in and stand up. No push-up." },
+  step_back_burpee: { name: "Step-back burpees", cue: "Step back one foot at a time, step in and stand up." },
+  sprawl: { name: "Sprawls", cue: "Kick your legs back, hips to the floor, get up fast." },
+  jump_rope: { name: "Jump rope", cue: "Small hops on the balls of your feet, turn from the wrists." },
+  kb_swing: { name: "Kettlebell swing", cue: "Drive with the hips, back flat, bell up to chest height." },
+  kb_one_arm_swing: { name: "One-arm kettlebell swing", cue: "Back flat, shoulder down, switch hands halfway." },
+  goblet_squat: { name: "Goblet squat", cue: "Bell against your chest, elbows inside the knees." },
+  kb_thruster: { name: "Kettlebell thruster", cue: "Squat, then drive the bell overhead in one motion." },
+  kb_high_pull: { name: "Sumo high pull", cue: "Wide stance, pull with the hips, then lift the elbows high." },
+} as const;

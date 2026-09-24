@@ -17,4 +17,6 @@ export interface WorkoutSession {
   isActive?: boolean;
   serverId?: string; // If synced
   muscles: ExerciseAttributeValueEnum[];
+  /** Feeling 1–5 given after the session (e.g. the HIIT summary); sent as is by the sync, which accepts null. */
+  rating?: number | null;
 }

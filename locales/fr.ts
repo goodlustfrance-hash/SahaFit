@@ -1,5 +1,6 @@
-import { runningHistoryFr } from "@/features/running/i18n/running-history.fr";
 import { runningFr } from "@/features/running/i18n/running.fr";
+import { runningHistoryFr } from "@/features/running/i18n/running-history.fr";
+import { hiitFr } from "@/features/hiit/i18n/hiit.fr";
 
 export default {
   leaderboard: {
@@ -1887,4 +1888,5 @@ export default {
   },
   running: runningFr,
   running_history: runningHistoryFr,
+  hiit: hiitFr,
 } as const;

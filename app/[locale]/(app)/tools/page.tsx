@@ -2,9 +2,10 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
-import { CalculatorIcon, ScaleIcon, HeartIcon, DumbbellIcon, RepeatIcon, SyringeIcon } from "lucide-react";
+import { CalculatorIcon, ScaleIcon, HeartIcon, DumbbellIcon, RepeatIcon, SyringeIcon, ZapIcon } from "lucide-react";
 import { getI18n } from "locales/server";
 
+import { hiitHref } from "@/features/hiit/hiit-paths";
 
 interface FitnessTool {
   id: string;
@@ -79,8 +80,25 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function ToolsPage() {
+/** The HIIT timer, first card: a module of its own (/hiit), its texts live in the "hiit" namespace. */
+function hiitTool(locale: string): FitnessTool {
+  return {
+    id: "hiit",
+    icon: <ZapIcon className="w-8 h-8" />,
+    emoji: "SahaFitExhausted.png",
+    gradientFrom: "from-[#b45309]",
+    gradientTo: "to-[#fbbf24]",
+    href: hiitHref(locale),
+  };
+}
+
+export default async function ToolsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   const t = await getI18n();
+  const tools = [hiitTool(locale), ...fitnessTools];
+  const toolTitle = (tool: FitnessTool) => (tool.id === "hiit" ? t("hiit.card_title") : t(`tools.${tool.id}.title` as keyof typeof t));
+  const toolDescription = (tool: FitnessTool) =>
+    tool.id === "hiit" ? t("hiit.card_description") : t(`tools.${tool.id}.description` as keyof typeof t);
 
   return (
     <div className="light:bg-white dark:bg-base-200">
@@ -93,7 +111,7 @@ export default async function ToolsPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {fitnessTools.map((tool) => {
+          {tools.map((tool) => {
             const sharedClassName = `group relative overflow-hidden rounded-2xl border backdrop-blur-sm transition-all duration-300 ${
               tool.coming_soon
                 ? "border-base-content/20 bg-base-200/30 cursor-not-allowed opacity-60 dark:border-base-content/10 dark:bg-base-200/20"
@@ -134,10 +152,10 @@ export default async function ToolsPage() {
                     </div>
 
                     <h3 className={`text-xl sm:text-2xl font-bold mb-2 ${tool.coming_soon ? "text-base-content/50" : "text-base-content"}`}>
-                      {tool.id === "bag-rounds" ? t("bag_rounds.card_title") : t(`tools.${tool.id}.title` as keyof typeof t)}
+                      {toolTitle(tool)}
                     </h3>
                     <p className={`text-sm sm:text-base ${tool.coming_soon ? "text-base-content/40" : "text-base-content/70"}`}>
-                      {tool.id === "bag-rounds" ? t("bag_rounds.card_description") : t(`tools.${tool.id}.description` as keyof typeof t)}
+                      {toolDescription(tool)}
                     </p>
 
                     {tool.coming_soon && (
@@ -197,10 +215,10 @@ export default async function ToolsPage() {
                   </div>
 
                   <h3 className={`text-xl sm:text-2xl font-bold mb-2 ${tool.coming_soon ? "text-base-content/50" : "text-base-content"}`}>
-                    {tool.id === "bag-rounds" ? t("bag_rounds.card_title") : t(`tools.${tool.id}.title` as keyof typeof t)}
+                    {toolTitle(tool)}
                   </h3>
                   <p className={`text-sm sm:text-base ${tool.coming_soon ? "text-base-content/40" : "text-base-content/70"}`}>
-                    {tool.id === "bag-rounds" ? t("bag_rounds.card_description") : t(`tools.${tool.id}.description` as keyof typeof t)}
+                    {toolDescription(tool)}
                   </p>
 
                   {tool.coming_soon && (

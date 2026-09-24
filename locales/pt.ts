@@ -1,6 +1,7 @@
 /* eslint-disable quotes */
-import { runningHistoryPt } from "@/features/running/i18n/running-history.pt";
 import { runningPt } from "@/features/running/i18n/running.pt";
+import { runningHistoryPt } from "@/features/running/i18n/running-history.pt";
+import { hiitPt } from "@/features/hiit/i18n/hiit.pt";
 
 export default {
   leaderboard: {
@@ -1841,4 +1842,5 @@ export default {
   },
   running: runningPt,
   running_history: runningHistoryPt,
+  hiit: hiitPt,
 } as const;

@@ -7,6 +7,8 @@ import { useWorkoutSessionService } from "@/shared/lib/workout-session/use-worko
 import { useWorkoutFeedback } from "@/shared/hooks/use-workout-feedback";
 import { useWorkoutSessions } from "@/features/workout-session/model/use-workout-sessions";
 import { useWorkoutBuilderStore } from "@/features/workout-builder/model/workout-builder.store";
+import { formatDuration, NO_VALUE } from "@/features/running/model/format";
+import { hiitRepeatHref } from "@/features/hiit/hiit-paths";
 import { getExerciseAttributesValueOf, getPrimaryMuscle, getAttributeValue } from "@/entities/exercise/shared/muscles";
 import { Link } from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
@@ -19,6 +21,16 @@ const BADGE_COLORS = [
   "bg-orange-100 text-orange-700 border-orange-300 dark:bg-orange-900 dark:text-orange-100 dark:border-orange-800",
   "bg-pink-100 text-pink-700 border-pink-300 dark:bg-pink-900 dark:text-pink-100 dark:border-pink-800",
 ];
+
+// The HIIT timer saves its sessions with a "hiit-" id, kept as the primary key by the server, so the prefix survives the sync
+const isHiitSession = (id: string) => id.startsWith("hiit-");
+
+/** Active time saved by the HIIT timer ("12:30"), null when the session holds no usable duration. */
+function hiitDurationLabel(durationSeconds: number | undefined): string | null {
+  if (typeof durationSeconds !== "number" || !(durationSeconds > 0)) return null;
+  const label = formatDuration(durationSeconds * 1000);
+  return label === NO_VALUE ? null : label;
+}
 
 export function WorkoutSessionList() {
   const locale = useCurrentLocale();
@@ -50,6 +62,13 @@ export function WorkoutSessionList() {
     feedback.onNextExercise();
     const sessionToCopy = sessions.find((s) => s.id === id);
     if (!sessionToCopy) return;
+
+    // A HIIT session is a timer protocol, not a strength workout: the builder would get an empty or meaningless plan.
+    // The HIIT setup opens with that session's settings when this device still has them, else with the last ones
+    if (isHiitSession(sessionToCopy.id)) {
+      router.push(hiitRepeatHref(locale, sessionToCopy.id));
+      return;
+    }
 
     const allEquipment = Array.from(
       new Set(
@@ -106,6 +125,8 @@ export function WorkoutSessionList() {
       <ul className="divide-y divide-slate-200 dark:divide-slate-700/50">
         {sessions.map((session) => {
           const isActive = session.status === "active";
+          const isHiit = isHiitSession(session.id);
+          const hiitDuration = isHiit ? hiitDurationLabel(session.duration) : null;
           return (
             <li
               className="px-2 flex flex-col sm:flex-row items-start sm:items-center justify-between py-4 gap-2 sm:gap-0 hover:bg-slate-50 dark:hover:bg-slate-800/70 rounded-lg space-x-4"
@@ -125,6 +146,20 @@ export function WorkoutSessionList() {
                     {t("workout_builder.session.end") || "end"}
                     {" : "}
                     {new Date(session.endedAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                )}
+                {isHiit && (
+                  // "HIIT" is the same word in every language; the duration is digits only, so no translation is needed
+                  <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-amber-600 bg-amber-500 px-2 py-0.5 text-xs font-bold text-amber-950 dark:border-amber-400 dark:bg-amber-400">
+                    HIIT
+                    {hiitDuration && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums" dir="ltr">
+                          {hiitDuration}
+                        </span>
+                      </>
+                    )}
                   </span>
                 )}
                 {session.muscles && session.muscles.length > 0 && (
@@ -154,7 +189,8 @@ export function WorkoutSessionList() {
                   return (
                     <span
                       className={`inline-block border rounded-full px-1 text-xs font-semibold ${BADGE_COLORS[idx % BADGE_COLORS.length]}`}
-                      key={ex.id}
+                      // The same exercise can appear twice in one session: the index keeps the keys unique
+                      key={`${ex.id}-${idx}`}
                     >
                       {exerciseName?.toUpperCase() || t("workout_builder.session.exercise")}
                     </span>
@@ -173,13 +209,16 @@ export function WorkoutSessionList() {
                   <div
                     className="tooltip tooltip-left"
                     data-tip={
-                      activeSession ? t("workout_builder.session.already_have_a_active_session") : t("workout_builder.session.repeat")
+                      activeSession && !isHiit
+                        ? t("workout_builder.session.already_have_a_active_session")
+                        : t("workout_builder.session.repeat")
                     }
                   >
                     <Button
                       aria-label={t("workout_builder.session.repeat")}
                       className="w-12 h-12"
-                      disabled={!!activeSession}
+                      // Repeating a HIIT session opens the timer and leaves the builder's active session untouched
+                      disabled={!isHiit && !!activeSession}
                       onClick={() => handleRepeat(session.id)}
                       size="icon"
                       variant="ghost"

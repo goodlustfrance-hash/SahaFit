@@ -8,6 +8,7 @@ import { useCurrentLocale, useI18n } from "locales/client";
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
 import { isRunningPath, runningHref } from "@/features/running/ui/running-paths";
+import { isHiitPath } from "@/features/hiit/hiit-paths";
 
 export function BottomNavigation() {
   const pathname = usePathname();
@@ -67,7 +68,8 @@ export function BottomNavigation() {
       href: `/${locale}/tools`,
       icon: Hammer,
       description: t("bottom_navigation.tools_tooltip"),
-      isActive: pathname.includes("/tools") && !isBagRounds,
+      // The HIIT timer is entered from the Tools page: its tab stays lit there (one tab per module, no sixth tab)
+      isActive: (pathname.includes("/tools") && !isBagRounds) || isHiitPath(pathname),
     },
   ];
 

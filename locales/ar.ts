@@ -1,6 +1,7 @@
 // Arabic (Modern Standard Arabic), machine-assisted translation of fr.ts: to be reviewed by a native speaker.
-import { runningHistoryAr } from "@/features/running/i18n/running-history.ar";
 import { runningAr } from "@/features/running/i18n/running.ar";
+import { runningHistoryAr } from "@/features/running/i18n/running-history.ar";
+import { hiitAr } from "@/features/hiit/i18n/hiit.ar";
 
 export default {
   leaderboard: {
@@ -1810,4 +1811,5 @@ export default {
   },
   running: runningAr,
   running_history: runningHistoryAr,
+  hiit: hiitAr,
 } as const;

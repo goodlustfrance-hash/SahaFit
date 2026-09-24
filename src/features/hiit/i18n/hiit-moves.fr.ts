@@ -1,0 +1,38 @@
+/**
+ * "hiit.moves" dictionary, French (main language of SahaFit users): display name and one short coaching cue per move of
+ * src/features/hiit/model/hiit-moves.ts (same keys). Cues are written by SahaFit's development team, not yet validated by a coach.
+ */
+export const hiitMovesFr = {
+  squat: { name: "Squat", cue: "Hanches en arrière, talons au sol, dos bien droit." },
+  lunge: { name: "Fentes alternées", cue: "Genou avant au-dessus du pied. Sur place si tu manques d'espace." },
+  jump_squat: { name: "Squat sauté", cue: "Atterris en souplesse et enchaîne aussitôt le squat suivant." },
+  split_jump: { name: "Fentes sautées", cue: "Change de jambe en l'air, atterris genou avant fléchi." },
+  tuck_jump: { name: "Saut genoux-poitrine", cue: "Genoux vers la poitrine, réception souple sur l'avant des pieds." },
+  skater: { name: "Patineur", cue: "Bondis d'un pied sur l'autre et amortis chaque réception." },
+  high_knees: { name: "Montées de genoux", cue: "Genoux à hauteur des hanches, reste sur l'avant des pieds." },
+  butt_kicks: { name: "Talons-fesses", cue: "Talons vers les fessiers, buste droit, bras en rythme." },
+  knee_drive: { name: "Genou-poitrine debout", cue: "Mains vers le genou qui monte, sans sauter, abdos serrés." },
+  mountain_climber: { name: "Mountain climbers", cue: "Hanches basses, épaules au-dessus des mains, rythme contrôlé." },
+  plank: { name: "Gainage", cue: "Corps aligné de la tête aux talons, respire calmement." },
+  plank_jack: { name: "Plank jacks", cue: "Écarte et rapproche les pieds en sautant, hanches stables." },
+  bicycle_crunch: { name: "Crunch vélo", cue: "Coude vers le genou opposé, bas du dos collé au sol." },
+  russian_twist: { name: "Russian twist", cue: "Buste incliné, dos droit, tourne depuis la taille." },
+  spider_crawl: { name: "Planche spiderman", cue: "Genou vers le coude du même côté, hanches basses." },
+  pushup: { name: "Pompes", cue: "Corps gainé, poitrine près du sol, coudes à 45°." },
+  incline_pushup: { name: "Pompes inclinées", cue: "Mains sur un support stable (table, plan de travail), corps droit." },
+  plyo_pushup: { name: "Pompes sautées", cue: "Pousse fort pour décoller les mains, amortis coudes fléchis." },
+  shadow_boxing: { name: "Shadow boxing", cue: "Mains hautes, menton rentré, ramène la main après chaque coup." },
+  jumping_jack: { name: "Jumping jacks", cue: "Atterris en souplesse sur l'avant des pieds, genoux fléchis." },
+  step_jack: { name: "Jumping jacks sans saut", cue: "Un pied sur le côté puis l'autre, bras en l'air, sans sauter." },
+  star_jump: { name: "Saut étoile", cue: "Pars en demi-squat, ouvre bras et jambes en l'air, amortis." },
+  burpee: { name: "Burpees", cue: "Planche bien alignée, puis saute bras au-dessus de la tête." },
+  squat_thrust: { name: "Squat thrust", cue: "Pieds en arrière, ramène-les et redresse-toi. Pas de pompe." },
+  step_back_burpee: { name: "Burpee sans saut", cue: "Recule un pied puis l'autre, reviens et redresse-toi." },
+  sprawl: { name: "Sprawl", cue: "Jette les jambes en arrière, hanches au sol, remonte vite." },
+  jump_rope: { name: "Corde à sauter", cue: "Petits sauts sur l'avant des pieds, fais tourner avec les poignets." },
+  kb_swing: { name: "Swing kettlebell", cue: "Pousse avec les hanches, dos plat, la kettlebell monte à la poitrine." },
+  kb_one_arm_swing: { name: "Swing kettlebell à un bras", cue: "Dos plat, épaule basse, change de main à mi-temps." },
+  goblet_squat: { name: "Squat goblet", cue: "Kettlebell contre la poitrine, coudes entre les genoux." },
+  kb_thruster: { name: "Thruster kettlebell", cue: "Squat puis pousse la kettlebell au-dessus de la tête d'un seul élan." },
+  kb_high_pull: { name: "Tirage haut sumo", cue: "Pieds écartés, tire avec les hanches puis monte les coudes." },
+} as const;

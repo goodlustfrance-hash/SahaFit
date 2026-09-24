@@ -36,6 +36,16 @@ function mondayOf(date: Date): Date {
   return monday;
 }
 
+/**
+ * Training minutes of one session. The saved duration (seconds, pauses excluded, e.g. a HIIT timer) is the truth when
+ * present; otherwise the wall span start → end is the only information (the builder never sets a duration).
+ * NaN when neither is usable, which the caller skips.
+ */
+function sessionMinutes(durationSeconds: number | undefined, started: Date, ended: Date): number {
+  if (typeof durationSeconds === "number" && Number.isFinite(durationSeconds) && durationSeconds > 0) return durationSeconds / 60;
+  return (ended.getTime() - started.getTime()) / 60000;
+}
+
 /** Summary of every finished session: totals, weekly regularity and most trained exercises. */
 export function computeOverview(sessions: WorkoutSession[], now: Date = new Date(), weekCount = 8): StatisticsOverviewData {
   const finished = sessions.filter((session) => Boolean(session.endedAt));
@@ -57,7 +67,7 @@ export function computeOverview(sessions: WorkoutSession[], now: Date = new Date
   for (const session of finished) {
     const started = new Date(session.startedAt);
     const ended = new Date(session.endedAt as string);
-    const minutes = (ended.getTime() - started.getTime()) / 60000;
+    const minutes = sessionMinutes(session.duration, started, ended);
     if (minutes > 0) totalMinutes += Math.min(minutes, MAX_SESSION_MINUTES);
 
     const monday = mondayOf(ended).getTime();

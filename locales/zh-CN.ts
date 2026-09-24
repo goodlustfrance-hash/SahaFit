@@ -1,5 +1,6 @@
-import { runningHistoryZhCn } from "@/features/running/i18n/running-history.zh-CN";
 import { runningZhCn } from "@/features/running/i18n/running.zh-CN";
+import { runningHistoryZhCn } from "@/features/running/i18n/running-history.zh-CN";
+import { hiitZhCn } from "@/features/hiit/i18n/hiit.zh-CN";
 
 export default {
   leaderboard: {
@@ -1779,4 +1780,5 @@ export default {
   },
   running: runningZhCn,
   running_history: runningHistoryZhCn,
+  hiit: hiitZhCn,
 } as const;

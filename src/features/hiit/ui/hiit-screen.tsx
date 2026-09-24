@@ -1,0 +1,210 @@
+"use client";
+
+import { Suspense, useEffect, useMemo, useReducer, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { CheckCircle2, ChevronRight, Loader2, SearchX } from "lucide-react";
+import { useCurrentLocale, useI18n } from "locales/client";
+
+import { useHiitWorkoutSync } from "./use-hiit-workout-sync";
+import { metForMove } from "./summary/summary-model";
+import { HiitSummary } from "./summary/hiit-summary";
+import { secondaryButtonClass } from "./styles";
+import { HiitSetup } from "./setup/hiit-setup";
+import { HiitRecoveryCard } from "./recovery/hiit-recovery-card";
+import { HiitLiveScreen } from "./live/hiit-live-screen";
+import { getHiitController, useHiitStore } from "../service/hiit-controller";
+import { estimateHiitCalories } from "../model/calories";
+import { hiitHref, hiitRepeatFromSearch, hiitSessionFromSearch, hiitSessionHref, showOnHiitPage } from "../hiit-paths";
+import { HiitMediaProvider } from "./hiit-media-context";
+
+import type { HiitMediaMap } from "./move-media";
+
+import { cn } from "@/shared/lib/utils";
+import { useProfileWeight, useSessionOwner } from "@/features/running/ui/setup/use-setup-data";
+
+function Placeholder() {
+  const t = useI18n();
+  return (
+    <div aria-busy className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400">
+      <Loader2 aria-hidden className="h-8 w-8 animate-spin text-amber-500" />
+      <p className="text-sm">{t("hiit.loading")}</p>
+    </div>
+  );
+}
+
+/**
+ * The service worker caches the /hiit page shell only on a document navigation; a page reached through an in-app link
+ * (Tools card, nav) never was, so it would not open offline. It is asked to fetch and keep it (public/sw.js,
+ * "cache-page"). Best effort: nothing happens without a controlling worker or a network.
+ */
+function useOfflineShell() {
+  useEffect(() => {
+    try {
+      const worker = navigator.serviceWorker?.controller;
+      if (!worker || navigator.onLine === false) return;
+      const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+      // Loaded by a document navigation to this page: the worker already stored it
+      if (navigation && new URL(navigation.name).pathname === window.location.pathname) return;
+      worker.postMessage({ type: "cache-page", path: window.location.pathname });
+    } catch {
+      // Caching is an extra: the page works without it
+    }
+  }, []);
+}
+
+/** A finished session whose summary did not open in place (it ended while the user was on another page). */
+function LastResultBanner({ id }: { id: string }) {
+  const t = useI18n();
+  const locale = useCurrentLocale();
+  return (
+    <button
+      className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-emerald-400/60 bg-emerald-50 px-4 py-2 text-start transition hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20"
+      onClick={() => showOnHiitPage(hiitSessionHref(locale, id), "push")}
+      type="button"
+    >
+      <CheckCircle2 aria-hidden className="h-6 w-6 flex-none text-emerald-500" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-bold text-slate-900 dark:text-white">{t("hiit.last_result.title")}</span>
+        <span className="block text-sm text-slate-600 dark:text-slate-300">{t("hiit.last_result.open")}</span>
+      </span>
+      <ChevronRight aria-hidden className="h-5 w-5 flex-none text-emerald-600 rtl:rotate-180 dark:text-emerald-400" />
+    </button>
+  );
+}
+
+function SessionNotFound() {
+  const t = useI18n();
+  const locale = useCurrentLocale();
+  return (
+    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center" role="status">
+      <SearchX aria-hidden className="h-12 w-12 text-slate-400" />
+      <p className="text-lg font-bold text-slate-900 dark:text-white">{t("hiit.summary.not_found")}</p>
+      <p className="max-w-sm text-sm text-slate-500 dark:text-slate-400">{t("hiit.summary.not_found_hint")}</p>
+      <button className={cn(secondaryButtonClass, "mt-2")} onClick={() => showOnHiitPage(hiitHref(locale), "push")} type="button">
+        {t("hiit.summary.new_session")}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * /hiit: a session summary when the query asks for one (?session=<id>); the recovery card for a session found
+ * interrupted after a reload; the live screen while a session runs or is paused; otherwise the setup (prefilled from a
+ * past session with ?repeat=<id>). After the finish, the summary opens in place (?session=<id>&new=1, no server request,
+ * so offline too). The session itself lives in the controller singleton: leaving the page does not stop it.
+ */
+function HiitScreenContent() {
+  const t = useI18n();
+  const locale = useCurrentLocale();
+  const search = useSearchParams();
+  const run = useHiitStore((state) => state.run);
+  const plan = useHiitStore((state) => state.plan);
+  const recovered = useHiitStore((state) => state.recovered);
+  const result = useHiitStore((state) => state.result);
+  const owner = useSessionOwner();
+  const weight = useProfileWeight(owner);
+  const requestSync = useHiitWorkoutSync();
+  const [mounted, setMounted] = useState(false);
+  /** The run this screen showed in progress (or completed at restore): its end opens its summary. */
+  const [followedId, setFollowedId] = useState<string | null>(null);
+  const [openedFor, setOpenedFor] = useState<string | null>(null);
+  /** Bumped on controller events, so an entry re-read from the history shows its feeling and calories. */
+  const [historyVersion, bumpHistory] = useReducer((value: number) => value + 1, 0);
+  useOfflineShell();
+
+  useEffect(() => {
+    const controller = getHiitController();
+    // A run already in memory was finished in this page earlier (its summary was shown or is offered by the banner)
+    const inMemory = controller.store.getState().run !== null;
+    // Brings back an interrupted session (paused at its last heartbeat) or completes one found finished after a reload
+    const restored = controller.restore();
+    if (!inMemory && restored?.status === "finished") setFollowedId(restored.id);
+    setMounted(true);
+    // Phase events fire at every interval and change no history entry: only the others trigger a re-read
+    return controller.subscribe((event) => {
+      if (event.type !== "phase") bumpHistory();
+    });
+  }, []);
+
+  const runId = run?.id ?? null;
+  const runStatus = run?.status ?? null;
+  useEffect(() => {
+    if (runId && runStatus !== "finished") setFollowedId(runId);
+  }, [runId, runStatus]);
+
+  // Calories at the finish, only with the real profile weight (the estimate is stored, never the weight)
+  const weightKg = (weight.status === "ready" || weight.status === "cached") && weight.weightKg !== null ? weight.weightKg : null;
+  useEffect(() => {
+    const controller = getHiitController();
+    if (weightKg === null) {
+      controller.setCalorieEstimator(null);
+      return;
+    }
+    controller.setCalorieEstimator((summary) => estimateHiitCalories(summary, metForMove, weightKg));
+    return () => controller.setCalorieEstimator(null);
+  }, [weightKg]);
+
+  const justFinished = runId !== null && runStatus === "finished" && result?.id === runId && runId === followedId && openedFor !== runId;
+  useEffect(() => {
+    if (!justFinished || !runId) return;
+    setOpenedFor(runId);
+    // In place, without a server request: the summary opens offline too (it is read from this device)
+    showOnHiitPage(hiitSessionHref(locale, runId, true), "replace");
+  }, [justFinished, runId, locale]);
+
+  const requested = hiitSessionFromSearch(search);
+  const repeatId = hiitRepeatFromSearch(search);
+  const requestedId = requested?.id ?? null;
+  const entry = useMemo(
+    () => (mounted && requestedId ? getHiitController().historyEntry(requestedId) : null),
+    // The entry is re-read when the controller reports a change (feeling, calories, finish)
+    [mounted, requestedId, result, historyVersion],
+  );
+  const repeatPreset = useMemo(
+    () => (mounted && repeatId ? (getHiitController().historyEntry(repeatId)?.settings ?? null) : null),
+    [mounted, repeatId],
+  );
+
+  // The server and the first client render agree on a neutral placeholder (the session only exists in the browser)
+  if (!mounted) return <Placeholder />;
+
+  if (requested) {
+    if (!entry) return <SessionNotFound />;
+    const signedIn = owner.known && owner.ownerId !== null;
+    return (
+      <HiitSummary entry={entry} isNew={requested.isNew} key={entry.id} requestSync={requestSync} signedIn={signedIn} weight={weight} />
+    );
+  }
+
+  if (justFinished) {
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center" role="status">
+        <CheckCircle2 aria-hidden className="h-12 w-12 text-emerald-500" />
+        <p className="text-lg font-bold text-slate-900 dark:text-white">{t("hiit.summary.title_partial")}</p>
+      </div>
+    );
+  }
+
+  if (run && plan && run.status !== "finished") {
+    if (recovered && run.status === "paused") return <HiitRecoveryCard plan={plan} run={run} />;
+    return <HiitLiveScreen />;
+  }
+
+  return (
+    <div className="space-y-4">
+      {result && <LastResultBanner id={result.id} />}
+      <HiitSetup key={repeatId ?? "last"} preset={repeatPreset} weight={weight} />
+    </div>
+  );
+}
+
+/** useSearchParams needs a Suspense boundary (the page is prerendered without its query). */
+export function HiitScreen({ media }: { media: HiitMediaMap }) {
+  return (
+    <HiitMediaProvider media={media}>
+      <Suspense fallback={<Placeholder />}>
+        <HiitScreenContent />
+      </Suspense>
+    </HiitMediaProvider>
+  );
+}

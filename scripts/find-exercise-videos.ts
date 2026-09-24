@@ -23,6 +23,7 @@ import fs from "fs";
 
 import { allExerciseRefs } from "../src/features/program-generator/model/generator-templates";
 import { ALL_DRILLS } from "./technique-drills";
+import { HIIT_DRILLS } from "./hiit-drills";
 
 // Load environment files like Next.js does (.env.local first, then .env). Variables already set are kept.
 for (const file of [".env.local", ".env"]) {
@@ -85,7 +86,8 @@ async function main() {
   const programRefs = new Set(allExerciseRefs());
   const targets: Target[] = [
     // English and French names together keep the search in the right sport ("cross" alone means many things)
-    ...ALL_DRILLS.map((d) => ({ id: d.slug, name: d.name, query: `${d.nameEn} ${shortName(d.name)} tutoriel` })),
+    // The HIIT drills have no video yet: searched first
+    ...[...HIIT_DRILLS, ...ALL_DRILLS].map((d) => ({ id: d.slug, name: d.name, query: `${d.nameEn} ${shortName(d.name)} tutoriel` })),
     ...[...translations]
       .sort((a, b) => Number(programRefs.has(b.id)) - Number(programRefs.has(a.id)))
       .map((t) => ({ id: t.id, name: t.name_fr, query: `${t.name_fr} exercice musculation exécution` })),

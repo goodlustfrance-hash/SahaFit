@@ -59,6 +59,26 @@ describe("computeOverview", () => {
     expect(overview.topExercises[0]).toMatchObject({ id: "squat", sets: 2 });
   });
 
+  it("uses the saved duration (pauses excluded) when present, else the start to end span, capped", () => {
+    const withDuration = (duration: number | undefined, startedAt: string, endedAt: string) =>
+      ({ ...session(startedAt, endedAt, [[60, 8, true]]), duration }) as WorkoutSession;
+    const overview = (sessions: WorkoutSession[]) => computeOverview(sessions, now).totalMinutes;
+
+    // 25 min of a HIIT run inside a 60 min wall span (long pause)
+    expect(overview([withDuration(1500, "2026-09-22T18:00:00", "2026-09-22T19:00:00")])).toBe(25);
+    // Builder sessions: duration missing or reset to 0 → wall span
+    expect(overview([withDuration(0, "2026-09-22T18:00:00", "2026-09-22T18:45:00")])).toBe(45);
+    expect(overview([withDuration(undefined, "2026-09-22T18:00:00", "2026-09-22T18:30:00")])).toBe(30);
+    // Invalid durations never reach the total
+    expect(overview([withDuration(Number.NaN, "2026-09-22T18:00:00", "2026-09-22T18:10:00")])).toBe(10);
+    expect(overview([withDuration(-60, "2026-09-22T18:00:00", "2026-09-22T18:10:00")])).toBe(10);
+    expect(overview([withDuration(Infinity, "2026-09-22T18:00:00", "2026-09-22T18:10:00")])).toBe(10);
+    // The cap still applies to a saved duration
+    expect(overview([withDuration(6 * 3600, "2026-09-22T12:00:00", "2026-09-22T18:00:00")])).toBe(240);
+    // Nothing usable → 0, never NaN
+    expect(overview([withDuration(undefined, "not a date", "2026-09-22T18:10:00")])).toBe(0);
+  });
+
   it("counts consecutive weeks, tolerating an empty current week", () => {
     const overview = computeOverview(
       [session("2026-09-15T18:00:00", "2026-09-15T19:00:00", [[60, 8, true]]), session("2026-09-08T18:00:00", "2026-09-08T19:00:00", [[60, 8, true]])],

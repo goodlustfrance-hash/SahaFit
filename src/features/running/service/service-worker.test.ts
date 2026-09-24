@@ -46,7 +46,7 @@ const html = (body: string) => basic(new Response(`<html>${body}</html>`, { stat
 const ORIGIN = "https://saha-fit.com";
 const RUN_ID = "3f2b8c1e-8a4e-4c1b-9b7e-0d6a3c2f1e5a";
 
-function loadServiceWorker() {
+function loadServiceWorker({ hostname = "saha-fit.com" }: { hostname?: string } = {}) {
   const network = { online: true, requests: [] as string[] };
   const handlers: Record<string, Handler> = {};
   const stores = new Map<string, FakeCache>();
@@ -74,7 +74,7 @@ function loadServiceWorker() {
     return url.includes("/_next/static/") ? basic(new Response("js", { status: 200 })) : html(url);
   };
   const self = {
-    location: { hostname: "saha-fit.com" },
+    location: { hostname, origin: `https://${hostname}` },
     addEventListener: (type: string, handler: Handler) => {
       handlers[type] = handler;
     },
@@ -103,7 +103,19 @@ function loadServiceWorker() {
     await settle();
     return response;
   };
-  return { network, dispatch, store };
+  /** A message from a page (postMessage to the worker); resolves once the work it started is done. */
+  const message = async (data: unknown) => {
+    const waits: Array<Promise<unknown>> = [];
+    handlers.message({
+      data,
+      waitUntil(promise: Promise<unknown>) {
+        waits.push(promise.catch(() => undefined));
+      },
+    });
+    await Promise.all(waits);
+    await settle();
+  };
+  return { network, dispatch, message, store };
 }
 
 describe("service worker: static cache keeps the files still in use (LRU)", () => {
@@ -197,5 +209,66 @@ describe("service worker: running pages offline", () => {
     await visitOnline(sw, "/fr/running");
     const response = await sw.dispatch(`${ORIGIN}/fr/running/${RUN_ID}?new=1`, "navigate");
     expect(await response?.text()).toBe(`<html>${ORIGIN}/fr/running/${RUN_ID}?new=1</html>`);
+  });
+});
+
+describe("service worker: HIIT pages offline", () => {
+  const SESSION_ID = `hiit-${RUN_ID}`;
+
+  it("keeps the /{locale}/hiit shell and serves it for a session summary offline (query ignored)", async () => {
+    const sw = loadServiceWorker();
+    await sw.dispatch(`${ORIGIN}/fr/hiit`, "navigate");
+    sw.network.online = false;
+    const summary = await sw.dispatch(`${ORIGIN}/fr/hiit?session=${SESSION_ID}&new=1`, "navigate");
+    expect(await summary?.text()).toBe(`<html>${ORIGIN}/fr/hiit</html>`);
+    const repeat = await sw.dispatch(`${ORIGIN}/fr/hiit?repeat=${SESSION_ID}`, "navigate");
+    expect(await repeat?.text()).toBe(`<html>${ORIGIN}/fr/hiit</html>`);
+  });
+
+  it("uses the network first, and fails as before when nothing is cached", async () => {
+    const sw = loadServiceWorker();
+    await sw.dispatch(`${ORIGIN}/en/hiit`, "navigate");
+    const online = await sw.dispatch(`${ORIGIN}/en/hiit?session=${SESSION_ID}`, "navigate");
+    expect(await online?.text()).toBe(`<html>${ORIGIN}/en/hiit?session=${SESSION_ID}</html>`);
+    // Not a HIIT page: pass-through, never cached
+    await sw.dispatch(`${ORIGIN}/fr/hiitclub`, "navigate");
+    expect([...sw.store("sahafit-pages-v1").entries.keys()]).toEqual([`${ORIGIN}/en/hiit`]);
+    sw.network.online = false;
+    await expect(sw.dispatch(`${ORIGIN}/ar/hiit`, "navigate")).rejects.toThrow("Failed to fetch");
+  });
+
+  it("fetches and keeps the shell when a page reached by an in-app link asks for it", async () => {
+    const sw = loadServiceWorker();
+    await sw.message({ type: "cache-page", path: "/fr/hiit" });
+    expect(sw.network.requests).toEqual([`${ORIGIN}/fr/hiit`]);
+    expect(sw.store("sahafit-pages-v1").entries.has(`${ORIGIN}/fr/hiit`)).toBe(true);
+    sw.network.online = false;
+    const response = await sw.dispatch(`${ORIGIN}/fr/hiit?session=${SESSION_ID}&new=1`, "navigate");
+    expect(await response?.text()).toBe(`<html>${ORIGIN}/fr/hiit</html>`);
+  });
+
+  it("only fetches same-origin HIIT paths on request, never a URL chosen freely by a page", async () => {
+    const sw = loadServiceWorker();
+    for (const data of [
+      { type: "cache-page", path: "/fr/tools" },
+      { type: "cache-page", path: "/fr/running" },
+      { type: "cache-page", path: "//evil.example/fr/hiit" },
+      { type: "cache-page", path: "https://evil.example/fr/hiit" },
+      { type: "cache-page", path: `/fr/hiit/${"a".repeat(300)}` },
+      { type: "cache-page", path: 42 },
+      { type: "other", path: "/fr/hiit" },
+      null,
+      "cache-page",
+    ]) {
+      await sw.message(data);
+    }
+    expect(sw.network.requests).toEqual([]);
+    expect(sw.store("sahafit-pages-v1").entries.size).toBe(0);
+  });
+
+  it("never caches on a development host", async () => {
+    const sw = loadServiceWorker({ hostname: "localhost" });
+    await sw.message({ type: "cache-page", path: "/fr/hiit" });
+    expect(sw.network.requests).toEqual([]);
   });
 });

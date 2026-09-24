@@ -6,6 +6,7 @@ import { RunningMiniBar } from "@/features/running/ui/running-mini-bar";
 import { Header } from "@/features/layout/Header";
 import { Footer } from "@/features/layout/Footer";
 import { BottomNavigation } from "@/features/layout/BottomNavigation";
+import { HiitMiniBar } from "@/features/hiit/ui/hiit-mini-bar";
 
 interface RootLayoutProps {
   params: Promise<{ locale: string }>;
@@ -20,6 +21,10 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           Suspense: the bar reads the query (a run summary open on /running), which static pages only know in the browser. */}
       <Suspense fallback={null}>
         <RunningMiniBar />
+      </Suspense>
+      {/* HIIT session running or paused while the user is on another page (same place, same rules as the running bar) */}
+      <Suspense fallback={null}>
+        <HiitMiniBar />
       </Suspense>
       {/* Clears the docked BottomNavigation (fixed at every width), including its home indicator inset on iPhone. */}
       <div className="flex-1 flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))]">{children}</div>

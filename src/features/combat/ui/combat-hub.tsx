@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ChevronRight, Sparkles, Timer } from "lucide-react";
+import { ChevronRight, Sparkles, Timer, Zap } from "lucide-react";
 import { getI18n } from "locales/server";
 
 import { CombatTechniqueList } from "./combat-technique-list";
@@ -9,6 +9,7 @@ import type { Locale } from "locales/types";
 
 import { prisma } from "@/shared/lib/prisma";
 import { drillRefsForDiscipline } from "@/features/program-generator/model/generator-templates";
+import { hiitHref } from "@/features/hiit/hiit-paths";
 import { Link } from "@/components/ui/link";
 
 const DISCIPLINES = ["boxing", "muay_thai", "mma", "grappling"] as const;
@@ -63,8 +64,22 @@ export async function CombatHub({ locale }: { locale: Locale }) {
             </span>
             <ChevronRight className="h-5 w-5 flex-none text-amber-600 dark:text-amber-400" />
           </Link>
+          {/* Conditioning: Tabata and intervals, the cardio side of combat training */}
           <Link
-            className="group flex items-center gap-4 rounded-2xl border-2 border-slate-300 p-4 !no-underline transition-colors hover:border-amber-400 dark:border-slate-600"
+            className="group flex items-center gap-4 rounded-2xl border-2 border-amber-500/60 bg-amber-500/10 p-4 !no-underline transition-colors hover:bg-amber-500/20"
+            href={hiitHref(locale)}
+          >
+            <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-amber-500 text-amber-950">
+              <Zap aria-hidden className="h-6 w-6" />
+            </span>
+            <span className="flex-1">
+              <span className="block font-bold text-slate-900 dark:text-white">{t("hiit.combat_card_title")}</span>
+              <span className="block text-sm text-slate-600 dark:text-slate-300">{t("hiit.combat_card_hint")}</span>
+            </span>
+            <ChevronRight aria-hidden className="h-5 w-5 flex-none text-amber-600 rtl:rotate-180 dark:text-amber-400" />
+          </Link>
+          <Link
+            className="group flex items-center gap-4 rounded-2xl border-2 border-slate-300 p-4 !no-underline transition-colors hover:border-amber-400 dark:border-slate-600 sm:col-span-2"
             href="/programs/generate"
           >
             <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-slate-800 text-amber-400 dark:bg-slate-700">

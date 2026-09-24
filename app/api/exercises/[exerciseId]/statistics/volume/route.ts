@@ -5,6 +5,7 @@ import { VolumeResponse, StatisticsErrorResponse } from "@/shared/types/statisti
 import { prisma } from "@/shared/lib/prisma";
 import { STATISTICS_TIMEFRAMES, DEFAULT_TIMEFRAME, TIMEFRAME_DAYS } from "@/shared/constants/statistics";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { timeSetSeconds } from "@/features/statistics/lib/time-set-seconds";
 
 const timeframeSchema = z.enum([
   STATISTICS_TIMEFRAMES.FOUR_WEEKS,
@@ -125,7 +126,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         // Calculate volume based on set type
         const weightIndex = set.types.indexOf("WEIGHT");
         const repsIndex = set.types.indexOf("REPS");
-        const timeIndex = set.types.indexOf("TIME");
 
         if (weightIndex !== -1 && repsIndex !== -1 && set.valuesInt && set.valuesInt[weightIndex] && set.valuesInt[repsIndex]) {
           // Weight-based exercise: reps × weight
@@ -133,9 +133,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         } else if (repsIndex !== -1 && set.valuesInt && set.valuesInt[repsIndex]) {
           // Bodyweight exercise: count reps as volume
           volume = set.valuesInt[repsIndex];
-        } else if (timeIndex !== -1 && set.valuesSec && set.valuesSec[0]) {
-          // Time-based exercise: use seconds as volume
-          volume = set.valuesSec[0];
+        } else {
+          // Time-based exercise: seconds of the TIME column (minutes + seconds) as volume, 0 without one
+          volume = timeSetSeconds(set);
         }
 
         if (volume > 0) {

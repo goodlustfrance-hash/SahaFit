@@ -9,6 +9,11 @@
 //     from PAGES_CACHE, so that the run screen still opens with a weak or no network (the run itself is stored in
 //     IndexedDB by the page, never here). The cache key is the path without the query: the summary of a run opens as
 //     /{locale}/running?run=<id>(&new=1) under the cached /{locale}/running shell, which reads the id on the client.
+//   * navigations to /hiit(/...) and /{locale}/hiit(/...) (HIIT / Tabata timer): the same network-first strategy, so the
+//     timer opens offline after a visit (the session itself lives in localStorage, never here). A session summary is
+//     /{locale}/hiit?session=<id>(&new=1) under the cached /{locale}/hiit shell. A page reached through an in-app link
+//     is fetched by the client router, not navigated: the page then asks this worker to fetch and keep its shell
+//     (message {type: "cache-page", path}), for the pages listed in CACHE_ON_REQUEST only.
 //   * a run detail /{locale}/running/<uuid> that is neither reachable nor cached (e.g. its id is brand new: a run
 //     finished offline, or opened from the history offline): a tiny inline page (no external file, no text) that
 //     moves the browser to /{locale}/running?run=<uuid>(&new=1) with location.replace. The cached shell of
@@ -42,6 +47,10 @@ const urlsToCache = [
 ];
 
 const RUNNING_PAGE = /^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?running(?:\/|$)/;
+const HIIT_PAGE = /^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?hiit(?:\/|$)/;
+/** Page shells a page may ask to keep (see the "message" listener): only paths matching one of these. */
+const CACHE_ON_REQUEST = [HIIT_PAGE];
+const MAX_REQUESTED_PATH_LENGTH = 200;
 /** /{locale}/running/<uuid> (locale optional): the detail of one run. */
 const RUN_DETAIL_PAGE = /^\/(?:([a-z]{2}(?:-[A-Z]{2})?)\/)?running\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\/?$/;
 const DEV_HOST = /^(?:localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|.+\.local)$/;
@@ -172,12 +181,36 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(event));
     return;
   }
-  if (cacheable && request.mode === "navigate" && RUNNING_PAGE.test(url.pathname)) {
+  if (cacheable && request.mode === "navigate" && (RUNNING_PAGE.test(url.pathname) || HIIT_PAGE.test(url.pathname))) {
     event.respondWith(networkFirstPage(event, url));
     return;
   }
 
   event.respondWith(fetch(request));
+});
+
+/**
+ * A page reached through an in-app link asks for its shell to be kept ({type: "cache-page", path}). Only same-origin
+ * paths listed in CACHE_ON_REQUEST are fetched (never a URL chosen freely by a page), and only an HTML answer is stored.
+ */
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (!data || data.type !== "cache-page" || typeof data.path !== "string") return;
+  if (data.path.length > MAX_REQUESTED_PATH_LENGTH || !data.path.startsWith("/") || data.path.startsWith("//")) return;
+  let url;
+  try {
+    url = new URL(data.path, self.location.origin);
+  } catch {
+    return;
+  }
+  if (url.origin !== self.location.origin || DEV_HOST.test(url.hostname)) return;
+  if (!CACHE_ON_REQUEST.some((pattern) => pattern.test(url.pathname))) return;
+  const key = pageKey(url);
+  event.waitUntil(
+    fetch(new Request(url.origin + url.pathname, { credentials: "same-origin", headers: { Accept: "text/html" } }))
+      .then((response) => storePage(key, response))
+      .catch(() => undefined),
+  );
 });
 
 // Activate event - clean up old caches (the static and pages caches are kept across versions)
