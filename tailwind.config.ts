@@ -145,6 +145,14 @@ const config: Config = {
         sm: "0 1px 2px 0 rgba(113,116,152,0.1)",
       },
       keyframes: {
+        sweep: {
+          "0%": { left: "0%" },
+          "100%": { left: "calc(100% - 0.25rem)" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0) rotate(-2deg)" },
+          "50%": { transform: "translateY(-6px) rotate(2deg)" },
+        },
         shine: {
           "0%": {
             "background-position": "0% 0%",
@@ -201,6 +209,8 @@ const config: Config = {
       },
       animation: {
         shine: "shine var(--duration) infinite linear",
+        float: "float 4s ease-in-out infinite",
+        sweep: "sweep 6s linear infinite",
         "accordion-down": "accordion-down 0.3s ease-out",
         "accordion-up": "accordion-up 0.3s ease-out",
         "caret-blink": "caret-blink 1.25s ease-out infinite",

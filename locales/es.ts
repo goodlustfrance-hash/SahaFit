@@ -1,5 +1,6 @@
 import { runningEs } from "@/features/running/i18n/running.es";
 import { runningHistoryEs } from "@/features/running/i18n/running-history.es";
+import { homeEs } from "@/features/home/i18n/home.es";
 import { hiitEs } from "@/features/hiit/i18n/hiit.es";
 
 export default {
@@ -118,6 +119,8 @@ export default {
     home: "Inicio",
   },
   bottom_navigation: {
+    home: "Inicio",
+    home_tooltip: "Todos los servicios de SahaFit",
     statistics: "Estadísticas",
     statistics_tooltip: "Ver tus estadísticas",
     programs: "Programas",
@@ -1844,4 +1847,5 @@ export default {
   running: runningEs,
   running_history: runningHistoryEs,
   hiit: hiitEs,
+  home: homeEs,
 } as const;

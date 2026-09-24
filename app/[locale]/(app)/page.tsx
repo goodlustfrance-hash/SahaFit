@@ -1,55 +1,18 @@
+import { getI18n } from "locales/server";
+
 import type { Metadata } from "next";
 
-import { getServerUrl } from "@/shared/lib/server-url";
-import { SiteConfig } from "@/shared/config/site-config";
-import { WorkoutStepper } from "@/features/workout-builder";
+import { HomePage } from "@/features/home/ui/home-page";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
+/** The challenge of the day changes at midnight UTC: the page is rendered again every hour. */
+export const revalidate = 3600;
 
-  const isEnglish = locale === "en";
-  const title = isEnglish ? "Build Your Perfect Workout" : "Créez Votre Entraînement Parfait";
-  const description = isEnglish
-    ? "Create free workout routines with our comprehensive exercise database. Track your progress and achieve your fitness goals. 🏋️"
-    : "Créez des routines d'entraînement gratuites avec notre base de données d'exercices complète. Suivez vos progrès et atteignez vos objectifs fitness. 🏋️";
-
-  return {
-    title,
-    description,
-    keywords: isEnglish
-      ? ["workout builder", "exercise planner", "fitness routine", "personalized training", "muscle targeting", "free workout"]
-      : [
-          "créateur d'entraînement",
-          "planificateur d'exercices",
-          "routine fitness",
-          "entraînement personnalisé",
-          "ciblage musculaire",
-          "entraînement gratuit",
-        ],
-    openGraph: {
-      title: `${title} | ${SiteConfig.title}`,
-      description,
-      images: [
-        {
-          url: `${getServerUrl()}/images/default-og-image_${locale}.jpg`,
-          width: SiteConfig.seo.ogImage.width,
-          height: SiteConfig.seo.ogImage.height,
-          alt: title,
-        },
-      ],
-    },
-    twitter: {
-      title: `${title} | ${SiteConfig.title}`,
-      description,
-      images: [`${getServerUrl()}/images/default-og-image_${locale}.jpg`],
-    },
-  };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getI18n();
+  return { title: t("home.meta_title"), description: t("home.meta_description") };
 }
 
-export default async function HomePage() {
-  return (
-    <div className="bg-background text-foreground relative flex flex-col h-full">
-      <WorkoutStepper />
-    </div>
-  );
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return <HomePage locale={locale} />;
 }

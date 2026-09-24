@@ -1,5 +1,6 @@
 import { runningFr } from "@/features/running/i18n/running.fr";
 import { runningHistoryFr } from "@/features/running/i18n/running-history.fr";
+import { homeFr } from "@/features/home/i18n/home.fr";
 import { hiitFr } from "@/features/hiit/i18n/hiit.fr";
 
 export default {
@@ -120,6 +121,8 @@ export default {
     home: "Accueil",
   },
   bottom_navigation: {
+    home: "Accueil",
+    home_tooltip: "Tous les services SahaFit",
     statistics: "Statistiques",
     statistics_tooltip: "Voir vos statistiques",
     programs: "Programmes",
@@ -1890,4 +1893,5 @@ export default {
   running: runningFr,
   running_history: runningHistoryFr,
   hiit: hiitFr,
+  home: homeFr,
 } as const;

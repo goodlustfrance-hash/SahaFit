@@ -2,13 +2,15 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Dumbbell, Footprints, Grid, Hammer, Swords } from "lucide-react";
+import { Footprints, Grid, Hammer, Home, Swords } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
 import { isRunningPath, runningHref } from "@/features/running/ui/running-paths";
 import { isHiitPath } from "@/features/hiit/hiit-paths";
+
+const isWorkoutBuilderPath = (pathname: string) => /^(\/[a-z]{2}(-[A-Z]{2})?)?\/workout\/?$/.test(pathname);
 
 export function BottomNavigation() {
   const pathname = usePathname();
@@ -19,15 +21,16 @@ export function BottomNavigation() {
 
   const tabs = [
     {
-      id: "workout-builder",
-      label: t("bottom_navigation.workouts"),
-      shortLabel: t("bottom_navigation.workouts"),
-      mobileLabel: t("bottom_navigation.workouts"),
-      href: paths.root,
-      icon: Dumbbell,
+      // The home page presents every service; the workout builder (/workout) is its first card and stays under this tab
+      id: "home",
+      label: t("bottom_navigation.home"),
+      shortLabel: t("bottom_navigation.home"),
+      mobileLabel: t("bottom_navigation.home"),
+      href: `/${locale}`,
+      icon: Home,
       emoji: "SahaFitHappy.png",
-      description: t("bottom_navigation.workouts_tooltip"),
-      isActive: pathname === paths.root || pathname === `/${locale}`,
+      description: t("bottom_navigation.home_tooltip"),
+      isActive: pathname === paths.root || pathname === `/${locale}` || isWorkoutBuilderPath(pathname),
     },
     {
       id: "programs",

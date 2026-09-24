@@ -5,6 +5,7 @@ import { ExerciseAttributeNameEnum } from "@prisma/client";
 
 import { useWorkoutSessionService } from "@/shared/lib/workout-session/use-workout-session.service";
 import { useWorkoutFeedback } from "@/shared/hooks/use-workout-feedback";
+import { paths } from "@/shared/constants/paths";
 import { useWorkoutSessions } from "@/features/workout-session/model/use-workout-sessions";
 import { useWorkoutBuilderStore } from "@/features/workout-builder/model/workout-builder.store";
 import { formatDuration, NO_VALUE } from "@/features/running/model/format";
@@ -116,7 +117,7 @@ export function WorkoutSessionList() {
       exercisesByMuscle,
       exercisesOrder,
     });
-    router.push("/?fromSession=1");
+    router.push(`${paths.workout}?fromSession=1`);
   };
 
   return (
@@ -202,7 +203,7 @@ export function WorkoutSessionList() {
               </div>
               <div className="flex gap-2 items-center mt-2 sm:mt-0">
                 {isActive && (
-                  <Link className="w-auto flex items-center gap-2 flex-col" href="/" variant="nav">
+                  <Link className="w-auto flex items-center gap-2 flex-col" href={paths.workout} variant="nav">
                     <Play className="w-7 h-7 text-amber-500 dark:text-amber-400" />
                     <span className="sr-only">{t("workout_builder.session.back_to_workout")}</span>
                     <span>{t("workout_builder.session.back_to_workout")}</span>

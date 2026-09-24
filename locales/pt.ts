@@ -1,6 +1,7 @@
 /* eslint-disable quotes */
 import { runningPt } from "@/features/running/i18n/running.pt";
 import { runningHistoryPt } from "@/features/running/i18n/running-history.pt";
+import { homePt } from "@/features/home/i18n/home.pt";
 import { hiitPt } from "@/features/hiit/i18n/hiit.pt";
 
 export default {
@@ -119,6 +120,8 @@ export default {
     home: "Início",
   },
   bottom_navigation: {
+    home: "Início",
+    home_tooltip: "Todos os serviços SahaFit",
     statistics: "Estatísticas",
     statistics_tooltip: "Ver as suas estatísticas",
     programs: "Programas",
@@ -1844,4 +1847,5 @@ export default {
   running: runningPt,
   running_history: runningHistoryPt,
   hiit: hiitPt,
+  home: homePt,
 } as const;

@@ -9,6 +9,7 @@ import { computeOverview } from "../lib/compute-overview";
 import { useChartTheme } from "../hooks/use-chart-theme";
 
 import { formatDate } from "@/shared/lib/date";
+import { paths } from "@/shared/constants/paths";
 import { useWorkoutSessions } from "@/features/workout-session/model/use-workout-sessions";
 import { Link } from "@/components/ui/link";
 
@@ -31,7 +32,7 @@ export function StatisticsOverview() {
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">{t("statistics_overview.empty_title")}</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-slate-600 dark:text-slate-300">{t("statistics_overview.empty_description")}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <Link className="rounded-full bg-amber-500 px-5 py-2 font-semibold text-amber-950 !no-underline hover:bg-amber-400" href="/">
+          <Link className="rounded-full bg-amber-500 px-5 py-2 font-semibold text-amber-950 !no-underline hover:bg-amber-400" href={paths.workout}>
             {t("statistics_overview.start_session")}
           </Link>
           <Link

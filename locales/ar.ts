@@ -1,6 +1,7 @@
 // Arabic (Modern Standard Arabic), machine-assisted translation of fr.ts: to be reviewed by a native speaker.
 import { runningAr } from "@/features/running/i18n/running.ar";
 import { runningHistoryAr } from "@/features/running/i18n/running-history.ar";
+import { homeAr } from "@/features/home/i18n/home.ar";
 import { hiitAr } from "@/features/hiit/i18n/hiit.ar";
 
 export default {
@@ -119,6 +120,8 @@ export default {
     home: "الرئيسية",
   },
   bottom_navigation: {
+    home: "الرئيسية",
+    home_tooltip: "جميع خدمات SahaFit",
     statistics: "الإحصائيات",
     statistics_tooltip: "عرض إحصائياتكم",
     programs: "البرامج",
@@ -1813,4 +1816,5 @@ export default {
   running: runningAr,
   running_history: runningHistoryAr,
   hiit: hiitAr,
+  home: homeAr,
 } as const;

@@ -3,6 +3,7 @@ import { type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "locales/client";
 
+import { paths } from "@/shared/constants/paths";
 import { WorkoutSessionList } from "@/features/workout-session/ui/workout-session-list";
 import { WorkoutSessionHeatmap } from "@/features/workout-session/ui/workout-session-heatmap";
 import { useWorkoutSessions } from "@/features/workout-session/model/use-workout-sessions";
@@ -53,7 +54,7 @@ export function ProfilePageClient({ coachTools }: ProfilePageClientProps) {
       <ProfileRunsSection />
       <WorkoutSessionList />
       <div className="mt-8 flex justify-center">
-        <Button onClick={() => router.push("/")} size="large">
+        <Button onClick={() => router.push(paths.workout)} size="large">
           {t("profile.new_workout")}
         </Button>
       </div>

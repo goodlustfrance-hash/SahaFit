@@ -1,5 +1,6 @@
 import { runningRu } from "@/features/running/i18n/running.ru";
 import { runningHistoryRu } from "@/features/running/i18n/running-history.ru";
+import { homeRu } from "@/features/home/i18n/home.ru";
 import { hiitRu } from "@/features/hiit/i18n/hiit.ru";
 
 export default {
@@ -116,6 +117,8 @@ export default {
     },
   },
   bottom_navigation: {
+    home: "Главная",
+    home_tooltip: "Все сервисы SahaFit",
     statistics: "Статистика",
     statistics_tooltip: "Просмотр статистики",
     programs: "Программы",
@@ -1844,4 +1847,5 @@ export default {
   running: runningRu,
   running_history: runningHistoryRu,
   hiit: hiitRu,
+  home: homeRu,
 } as const;

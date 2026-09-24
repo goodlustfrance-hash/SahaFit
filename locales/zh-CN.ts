@@ -1,5 +1,6 @@
 import { runningZhCn } from "@/features/running/i18n/running.zh-CN";
 import { runningHistoryZhCn } from "@/features/running/i18n/running-history.zh-CN";
+import { homeZhCn } from "@/features/home/i18n/home.zh-CN";
 import { hiitZhCn } from "@/features/hiit/i18n/hiit.zh-CN";
 
 export default {
@@ -118,6 +119,8 @@ export default {
     home: "首页",
   },
   bottom_navigation: {
+    home: "首页",
+    home_tooltip: "SahaFit 的全部服务",
     statistics: "统计",
     statistics_tooltip: "查看您的统计",
     programs: "课程",
@@ -1782,4 +1785,5 @@ export default {
   running: runningZhCn,
   running_history: runningHistoryZhCn,
   hiit: hiitZhCn,
+  home: homeZhCn,
 } as const;
