@@ -99,7 +99,6 @@ export async function HomePage({ locale }: { locale: string }) {
               <HomeGreeting />
             </h1>
             <p className="mt-1 text-lg font-bold text-amber-200">{t("home.hero_title")}</p>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/85">{t("home.hero_subtitle")}</p>
           </div>
           <Image
             alt=""
@@ -110,6 +109,8 @@ export async function HomePage({ locale }: { locale: string }) {
             width={128}
           />
         </div>
+        {/* Full width under the greeting and the mascot: the presentation for members and coaches is several sentences long */}
+        <p className="relative mt-3 max-w-2xl text-sm leading-relaxed text-white/85">{t("home.hero_subtitle")}</p>
         <div className="relative mt-5 flex flex-wrap gap-2">
           <Link
             className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] px-5 text-base font-black text-amber-950 !no-underline shadow-lg shadow-amber-500/30 transition active:scale-[0.98] rtl:bg-gradient-to-l"
