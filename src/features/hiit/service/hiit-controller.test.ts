@@ -1487,6 +1487,27 @@ describe("completed elsewhere", () => {
     expect(env.sessions.stored.has(run.id)).toBe(true);
     expect(env.storedRun()).toEqual(other);
   });
+
+  it("rating a session whose save failed keeps the session another tab stored meanwhile; the retry carries the feeling", () => {
+    const memory = memoryStorage();
+    const sessions = createFakeSessions();
+    const env = setup({ memory, sessions });
+    const run = env.controller.start(SETTINGS, CATALOG);
+    env.clock.advance(60_000);
+    sessions.failWrites = true;
+    expect(env.controller.finish()?.saveStatus).toBe("failed");
+    const other = startRun(SETTINGS, CATALOG, T0 + 30_000, "c-1");
+    createHiitStorage(() => memory).writeActive(other);
+    expect(env.controller.setRating(4)).toBe(true);
+    expect(env.storedRun()).toEqual(other);
+    expect(env.controller.historyEntry(run.id)?.rating).toBe(4);
+    // The failed save is retried from the history entry, with the feeling
+    sessions.failWrites = false;
+    const next = setup({ memory, sessions, idPrefix: "n", start: T0 + 3_600_000 });
+    next.controller.restore();
+    expect(sessions.stored.get(run.id)?.rating).toBe(4);
+    expect(next.storedRun()?.id).toBe(other.id);
+  });
 });
 
 describe("pending feelings", () => {

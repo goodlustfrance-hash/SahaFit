@@ -398,6 +398,13 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
     persistFailed = !storage.writeActive(run);
   };
 
+  /** Writes the run, unless the active key holds the session another tab stored meanwhile: never overwritten from here. */
+  const persistOverOwn = () => {
+    if (!run) return;
+    const stored = storage.readActive();
+    if (!stored || stored.id === run.id) persist();
+  };
+
   /** Clears the active key only when it holds this run: never the session another tab stored meanwhile. */
   const clearActiveOf = (id: string) => {
     const stored = storage.readActive();
@@ -696,8 +703,7 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
     }
     // The finished run first: if the page dies during the steps below, restore() completes it again. Never over the
     // session another tab stored meanwhile (a failed save is still retried from the history entry).
-    const stored = storage.readActive();
-    if (!stored || stored.id === finished.id) persist();
+    persistOverOwn();
 
     const endedAt = finished.endedAt ?? now;
     const summary = summarizeRun(finished, finishedPlan, endedAt);
@@ -1165,8 +1171,9 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
       if (ownRun) {
         run = rateRun(ownRun, value);
         ok = true;
-        // Still in the active key after a failed save: the retry at the next restore() carries the feeling too
-        if (entry?.saveStatus === "failed") persist();
+        // Still in the active key after a failed save: the retry at the next restore() carries the feeling too (the history
+        // entry carries it anyway, so the session another tab stored meanwhile is never overwritten for it)
+        if (entry?.saveStatus === "failed") persistOverOwn();
       }
       if (entry) {
         // Saved, but the local copy is gone (uploaded and removed by the sync, or deleted by the user): never saved
