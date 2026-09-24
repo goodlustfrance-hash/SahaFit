@@ -14,7 +14,7 @@ import { hiitMovesEn } from "../i18n/hiit-moves.en";
 
 import type { HiitCatalogEntry } from "../model/types";
 
-import { youtubeCaptionParams } from "@/shared/lib/youtube";
+import { youtubePlayerUrl } from "@/shared/lib/youtube";
 
 export interface HiitMoveMedia {
   key: string;
@@ -161,19 +161,7 @@ export function moveDemo(media: Pick<HiitMoveMedia, "imageUrl" | "videoUrl"> | n
   return { frames: imageUrl ? [imageUrl] : [], animated: false, videoId };
 }
 
-/**
- * Player of a move's video, loaded only after a tap: privacy-enhanced domain, subtitles in the page language from the
- * start (translated by YouTube when the coach speaks another language). Muted during a session: the timer speaks.
- */
+/** Player of a move's video (see youtubePlayerUrl): muted during a session, where the timer speaks. */
 export function moveVideoEmbedUrl(videoId: string, options: { locale: string; muted?: boolean }): string {
-  const params = new URLSearchParams({
-    autoplay: "1",
-    playsinline: "1",
-    rel: "0",
-    modestbranding: "1",
-    iv_load_policy: "3",
-    ...youtubeCaptionParams(options.locale),
-  });
-  if (options.muted) params.set("mute", "1");
-  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params}`;
+  return youtubePlayerUrl(videoId, options);
 }

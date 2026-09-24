@@ -109,13 +109,30 @@ export function getYouTubeEmbedUrl(url: string, options: YouTubeEmbedOptions = {
 }
 
 /**
- * Player parameters that turn the captions on in the app locale: the track in that language when the video has one,
- * else YouTube's automatic translation of the original track (a French video gets e.g. Spanish subtitles, an English
- * one French subtitles). The player's own menus follow the same locale. Empty without a locale.
+ * Player parameters that turn the captions on in the app locale: YouTube shows the track in that language when the
+ * video has one, else the track it picks; the viewer can still choose an automatic translation in the player's menu,
+ * which follows the same locale. Empty without a locale.
  */
 export function youtubeCaptionParams(locale: string | null | undefined): Record<string, string> {
   if (!locale) return {};
   // YouTube names the Simplified Chinese track "zh-Hans"; other locales are matched by their language
   const language = locale === "zh-CN" ? "zh-Hans" : locale.split("-")[0];
   return { cc_load_policy: "1", cc_lang_pref: language, hl: locale };
+}
+
+/**
+ * Player of one video, loaded only after a tap: privacy-enhanced domain, playing at once, no suggestions from other
+ * channels, subtitles in the page language from the start. `muted` while something else speaks (a timer, a coach).
+ */
+export function youtubePlayerUrl(videoId: string, options: { locale: string; muted?: boolean }): string {
+  const params = new URLSearchParams({
+    autoplay: "1",
+    playsinline: "1",
+    rel: "0",
+    modestbranding: "1",
+    iv_load_policy: "3",
+    ...youtubeCaptionParams(options.locale),
+  });
+  if (options.muted) params.set("mute", "1");
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params}`;
 }

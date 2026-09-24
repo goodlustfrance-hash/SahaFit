@@ -7,7 +7,7 @@ export type BagDiscipline = (typeof BAG_DISCIPLINES)[number];
 export const BAG_LEVELS = ["beginner", "intermediate", "advanced"] as const;
 export type BagLevel = (typeof BAG_LEVELS)[number];
 
-type Token =
+export type Token =
   | "1"
   | "2"
   | "3"
@@ -41,7 +41,7 @@ interface TokenText {
   speakEn: string;
 }
 
-const TOKENS: Record<Token, TokenText> = {
+export const TOKENS: Record<Token, TokenText> = {
   "1": { fr: "Jab", en: "Jab", speakFr: "un", speakEn: "one" },
   "2": { fr: "Direct", en: "Cross", speakFr: "deux", speakEn: "two" },
   "3": { fr: "Crochet avant", en: "Lead hook", speakFr: "trois", speakEn: "three" },
@@ -162,6 +162,10 @@ export const COMBOS: Record<BagDiscipline, Record<BagLevel, Combo[]>> = { boxing
 
 /** Seconds between two calls */
 export const CALL_INTERVAL: Record<BagLevel, number> = { beginner: 9, intermediate: 6, advanced: 4 };
+
+/** The techniques of a combo, in order ("1-2b-3" → ["1", "2b", "3"]); unknown codes are left out. */
+export const comboTokens = (code: string): Token[] =>
+  code.split("-").filter((token): token is Token => Object.prototype.hasOwnProperty.call(TOKENS, token));
 
 export const comboLabel = (code: string, lang: "fr" | "en") =>
   code

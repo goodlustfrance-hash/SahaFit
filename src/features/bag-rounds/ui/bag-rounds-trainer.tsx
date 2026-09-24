@@ -4,17 +4,23 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
+import { TECHNIQUES, techniquesOf } from "../model/techniques";
 import {
   BAG_DISCIPLINES,
   BAG_LEVELS,
   CALL_INTERVAL,
   COMBOS,
+  TOKENS,
   comboLabel,
   comboSpeech,
+  comboTokens,
   nextCombo,
   type BagDiscipline,
   type BagLevel,
+  type Token,
 } from "../model/combos";
+import { SideDot, TechniqueDialog, TechniqueGrid } from "./technique-pictures";
+import { FighterFigure } from "./fighter-figure";
 
 import type { WorkoutSession } from "@/shared/lib/workout-session/types/workout-session";
 
@@ -62,7 +68,12 @@ function beep(ctx: AudioContext | null, frequency: number, ms: number) {
   osc.stop(ctx.currentTime + ms / 1000);
 }
 
-export function BagRoundsTrainer() {
+interface BagRoundsTrainerProps {
+  /** YouTube id of each technique's video (resolved on the server from the drill videos). */
+  videoIds: Partial<Record<Token, string>>;
+}
+
+export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const lang = locale === "fr" ? "fr" : "en";
@@ -74,6 +85,10 @@ export function BagRoundsTrainer() {
   const [paused, setPaused] = useState(false);
   const [combo, setCombo] = useState<string | null>(null);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  /** Technique shown in the dialog (its animation and video). */
+  const [technique, setTechnique] = useState<Token | null>(null);
+  /** Technique of the combo the fighter is throwing (-1: back in guard). */
+  const [step, setStep] = useState(-1);
 
   const audio = useRef<AudioContext | null>(null);
   const wakeLock = useRef<{ release: () => Promise<void> } | null>(null);
@@ -287,6 +302,7 @@ export function BagRoundsTrainer() {
             {t("bag_rounds.level_hint", { seconds: CALL_INTERVAL[settings.level] })}
           </p>
         </div>
+        <TechniqueGrid lang={lang} onOpen={setTechnique} tokens={techniquesOf(settings.discipline, settings.level)} />
         <div className={section}>
           <p className={legend}>{t("bag_rounds.rounds")}</p>
           <div className="flex flex-wrap gap-2">
@@ -334,6 +350,7 @@ export function BagRoundsTrainer() {
           {t("bag_rounds.start")}
         </button>
         <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t("bag_rounds.legend")}</p>
+        <TechniqueDialog lang={lang} onClose={() => setTechnique(null)} token={technique} videoIds={videoIds} />
       </div>
     );
   }
@@ -393,16 +410,42 @@ export function BagRoundsTrainer() {
         <p className="mt-2 font-mono text-7xl font-black tabular-nums sm:text-8xl">{format(remaining)}</p>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center py-6">
+      <div className="flex flex-1 flex-col items-center justify-center py-4">
+        {/* The fighter throws the called combo in a loop (blue = lead side, red = rear side); in guard otherwise */}
+        <FighterFigure
+          className={cn("text-white", isRound ? "h-48 w-48 sm:h-64 sm:w-64" : "h-40 w-40 sm:h-52 sm:w-52")}
+          code={isRound ? combo : null}
+          label={isRound && combo ? String(t("bag_rounds.demo_label", { combo: comboLabel(combo, lang) })) : t("bag_rounds.guard_hint")}
+          onStep={setStep}
+        />
         {isRound && combo && (
-          <>
-            <p className="text-6xl font-black tracking-wider sm:text-7xl">{combo.replace(/-/g, " ")}</p>
-            <p className="mt-3 text-lg font-medium opacity-90">{comboLabel(combo, lang)}</p>
-          </>
+          <ol aria-label={comboLabel(combo, lang)} className="mt-2 flex flex-wrap justify-center gap-2">
+            {comboTokens(combo).map((token, index) => (
+              <li key={`${combo}-${index}`}>
+                <button
+                  aria-label={String(t("bag_rounds.show_technique", { name: TOKENS[token][lang] }))}
+                  className={cn(
+                    "flex min-w-[3.75rem] flex-col items-center rounded-2xl border-2 border-white/40 bg-black/15 px-2.5 py-1.5 transition",
+                    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none",
+                    index === step && "scale-110 border-white bg-white text-amber-900 shadow-lg",
+                  )}
+                  onClick={() => setTechnique(token)}
+                  type="button"
+                >
+                  <span className="flex items-center gap-1.5 text-3xl font-black leading-none">
+                    <SideDot side={TECHNIQUES[token].side} />
+                    {token}
+                  </span>
+                  <span className="mt-1 max-w-[7rem] text-[11px] font-semibold leading-tight">{TOKENS[token][lang]}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
         )}
-        {isRound && !combo && <p className="text-2xl font-bold opacity-80">{t("bag_rounds.fight")}</p>}
+        {isRound && !combo && <p className="mt-2 text-2xl font-bold opacity-80">{t("bag_rounds.fight")}</p>}
         {isRound && remaining <= 10 && <p className="mt-4 animate-pulse text-xl font-bold">{t("bag_rounds.finish_strong")}</p>}
-        {phase === "rest" && <p className="text-xl opacity-90">{t("bag_rounds.next_round", { n: round + 1 })}</p>}
+        {phase === "prepare" && <p className="mt-2 max-w-xs text-sm font-medium opacity-90">{t("bag_rounds.guard_hint")}</p>}
+        {phase === "rest" && <p className="mt-2 text-xl opacity-90">{t("bag_rounds.next_round", { n: round + 1 })}</p>}
       </div>
 
       <div className="flex w-full gap-3">
@@ -419,6 +462,7 @@ export function BagRoundsTrainer() {
           {t("bag_rounds.stop")}
         </button>
       </div>
+      <TechniqueDialog inRound lang={lang} onClose={() => setTechnique(null)} token={technique} videoIds={videoIds} />
     </div>
   );
 }
