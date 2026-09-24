@@ -5,7 +5,7 @@ import { VolumeResponse, StatisticsErrorResponse } from "@/shared/types/statisti
 import { prisma } from "@/shared/lib/prisma";
 import { STATISTICS_TIMEFRAMES, DEFAULT_TIMEFRAME, TIMEFRAME_DAYS } from "@/shared/constants/statistics";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
-import { timeSetSeconds } from "@/features/statistics/lib/time-set-seconds";
+import { hasRepSets, setVolume } from "@/features/statistics/lib/set-volume";
 
 const timeframeSchema = z.enum([
   STATISTICS_TIMEFRAMES.FOUR_WEEKS,
@@ -116,27 +116,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     // Calculate weekly volume
     const weeklyVolume = new Map<string, { weekStart: Date; totalVolume: number; setCount: number }>();
 
+    // Seconds count only for an exercise with no rep sets in the period: reps and seconds are never summed into one number
+    // (the HIIT timer saves TIME sets on rep exercises such as push-ups or squats)
+    const countSeconds = !hasRepSets(workoutSessionExercises.flatMap((sessionExercise) => sessionExercise.sets));
+
     workoutSessionExercises.forEach((sessionExercise) => {
       const weekKey = getWeekNumber(sessionExercise.workoutSession.startedAt);
       const weekStart = getWeekStartDate(sessionExercise.workoutSession.startedAt);
 
       sessionExercise.sets.forEach((set) => {
-        let volume = 0;
-
-        // Calculate volume based on set type
-        const weightIndex = set.types.indexOf("WEIGHT");
-        const repsIndex = set.types.indexOf("REPS");
-
-        if (weightIndex !== -1 && repsIndex !== -1 && set.valuesInt && set.valuesInt[weightIndex] && set.valuesInt[repsIndex]) {
-          // Weight-based exercise: reps × weight
-          volume = set.valuesInt[repsIndex] * set.valuesInt[weightIndex];
-        } else if (repsIndex !== -1 && set.valuesInt && set.valuesInt[repsIndex]) {
-          // Bodyweight exercise: count reps as volume
-          volume = set.valuesInt[repsIndex];
-        } else {
-          // Time-based exercise: seconds of the TIME column (minutes + seconds) as volume, 0 without one
-          volume = timeSetSeconds(set);
-        }
+        // reps × weight, else reps, else seconds of the TIME column when countSeconds, 0 otherwise
+        const volume = setVolume(set, countSeconds);
 
         if (volume > 0) {
           const currentWeek = weeklyVolume.get(weekKey) || { weekStart, totalVolume: 0, setCount: 0 };
@@ -164,7 +154,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       timeframe,
       data: volumeProgression,
       count: volumeProgression.length,
-      calculationNote: "Volume = sets × reps × weight (or reps for bodyweight, or seconds for time-based)",
+      calculationNote: "Volume = sets × reps × weight (or reps for bodyweight, or seconds for time-based exercises with no rep sets)",
     };
 
     // Add cache headers - 1 hour cache (disabled for debugging)

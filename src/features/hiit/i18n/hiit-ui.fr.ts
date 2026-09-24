@@ -10,6 +10,7 @@ export const hiitUiFr = {
   meta_title: "Cardio HIIT et Tabata",
   meta_description: "Minuteur HIIT et Tabata guidé : intervalles, mouvements au poids du corps, bips, voix et résumé de séance.",
   loading: "Chargement…",
+  repeat_missing: "Les réglages de cette séance ne sont pas sur cet appareil : tes réglages habituels sont affichés.",
   web_notice:
     "Pour un suivi fiable dans cette version web, garde SahaFit visible et l'écran allumé. Le verrouillage du téléphone ou le passage à une autre application peut couper les bips et la voix. Le chronomètre, lui, reste exact.",
   card_title: "Cardio HIIT / Tabata",
@@ -86,6 +87,10 @@ export const hiitUiFr = {
     circuit_slot: "Mouvement {n}",
     not_saved: "Pas encore dans la bibliothèque : chronométré, mais pas ajouté à ton historique.",
     empty: "Aucun mouvement ne correspond à ces réglages : change le niveau ou le matériel.",
+    library_unavailable:
+      "Bibliothèque d'exercices injoignable : la séance sera chronométrée, mais ses mouvements ne seront pas ajoutés à ton historique.",
+    library_loading: "Connexion à la bibliothèque d'exercices…",
+    library_retry: "Réessayer",
   },
   options: {
     legend: "Options",
@@ -178,9 +183,12 @@ export const hiitUiFr = {
     save_account: "Enregistrée dans ton historique.",
     save_offline: "Enregistrée sur cet appareil : elle sera envoyée à ton compte au retour du réseau.",
     save_guest: "Enregistrée sur cet appareil. Connecte-toi pour la retrouver sur ton profil.",
+    save_device: "Enregistrée sur cet appareil.",
     save_nothing: "Moins d'une seconde d'effort : rien à enregistrer.",
     save_failed: "L'enregistrement a échoué (stockage du navigateur plein ou bloqué). Il sera retenté au prochain chargement de la page.",
     moves_not_saved: "Certains mouvements ne sont pas encore dans la bibliothèque : leur temps compte dans la durée, pas dans les exercices.",
+    moves_not_linked:
+      "Certains mouvements n'ont pas pu être reliés à la bibliothèque d'exercices : leur temps compte dans la durée, pas dans les exercices.",
     rating_legend: "Ton ressenti",
     rating_hint: "Facultatif : de 1 (pénible) à 5 (excellente).",
     "rating_star#one": "{count} étoile sur 5",

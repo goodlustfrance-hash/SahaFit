@@ -77,25 +77,40 @@ export function calorieView(summary: HiitSummary, stored: HiitCalorieEstimate | 
   };
 }
 
-export type SaveMessage = "save_account" | "save_offline" | "save_guest" | "save_nothing" | "save_failed";
+export type SaveMessage = "save_account" | "save_offline" | "save_guest" | "save_device" | "save_nothing" | "save_failed";
 
-/** The sentence about where the session is kept. */
-export function saveMessage(status: HiitSaveStatus, context: { signedIn: boolean; online: boolean }): SaveMessage {
+/**
+ * The sentence about where the session is kept. While the account is not known yet (the auth session is still loading),
+ * only what is sure is said ("kept on this device"): never "sign in" to a user who may be signed in.
+ */
+export function saveMessage(status: HiitSaveStatus, context: { signedIn: boolean; online: boolean; ownerKnown?: boolean }): SaveMessage {
   if (status === "failed") return "save_failed";
   if (status === "nothing_to_save") return "save_nothing";
+  if (context.ownerKnown === false) return "save_device";
   if (!context.signedIn) return "save_guest";
   return context.online ? "save_account" : "save_offline";
 }
 
 /**
- * Moves done (at least one saved set) that are not saved as exercises, because they are not in the exercise library yet:
- * their time counts in the session duration only.
+ * Moves done (at least one saved set) that are not saved as exercises (no exercise id in the catalog snapshot of the
+ * session): their time counts in the session duration only.
  */
 export function movesNotSaved(summary: HiitSummary, catalog: Record<string, HiitCatalogEntry>): string[] {
   return summary.perMove
     .filter((move) => move.sets.some((set) => set.doneMs >= MIN_SAVED_EFFORT_MS))
     .filter((move) => !(hasOwn(catalog, move.move) && catalog[move.move].exerciseId))
     .map((move) => move.move);
+}
+
+/**
+ * Why the moves of movesNotSaved were left out. "missing" only when the exercise library, read now, confirms that none
+ * of them has an exercise row. Otherwise the cause is not known for sure ("not_linked"): the library could not be read
+ * (now, and maybe at the start too), or a move has a row today (the lookup failed at the start, or the row was added
+ * since). Never claims a move is missing from a library that could not be read.
+ */
+export function notSavedReason(moves: readonly string[], library: Readonly<Record<string, { exerciseId: string | null }>> | null): "missing" | "not_linked" {
+  if (!library) return "not_linked";
+  return moves.every((move) => hasOwn(library, move) && library[move].exerciseId === null) ? "missing" : "not_linked";
 }
 
 /** Planned rounds shown as "done / planned", "—" when a number is not showable. */

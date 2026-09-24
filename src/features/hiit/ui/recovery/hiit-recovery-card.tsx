@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AlertTriangle, Flag, Play, Trash2 } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
@@ -24,6 +24,18 @@ export function HiitRecoveryCard({ run, plan }: { run: HiitRun; plan: CompiledPl
   const locale = useCurrentLocale();
   const formatLabel = useFormatLabel();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const confirmTextId = useId();
+  const confirmText = useRef<HTMLParagraphElement>(null);
+  const discardButton = useRef<HTMLButtonElement>(null);
+  const wasConfirming = useRef(false);
+
+  // The confirmation replaces the "discard" button that had the focus: the focus moves to its question, and back to that
+  // button when "cancel" closes it (only if the focus was lost with the closed confirmation)
+  useEffect(() => {
+    if (confirmDiscard) confirmText.current?.focus();
+    else if (wasConfirming.current && (document.activeElement === null || document.activeElement === document.body)) discardButton.current?.focus();
+    wasConfirming.current = confirmDiscard;
+  }, [confirmDiscard]);
 
   // A paused run does not move: its summary at the pause is what "finish" would save
   const summary = summarizeRun(run, plan, run.lastAliveAt);
@@ -78,8 +90,14 @@ export function HiitRecoveryCard({ run, plan }: { run: HiitRun; plan: CompiledPl
         </button>
 
         {confirmDiscard ? (
-          <div className="rounded-2xl border border-rose-300 bg-rose-50 p-3 dark:border-rose-500/40 dark:bg-rose-500/10" role="alertdialog">
-            <p className="text-sm font-semibold text-rose-900 dark:text-rose-100">{t("hiit.recovery.discard_confirm")}</p>
+          <div
+            aria-labelledby={confirmTextId}
+            className="rounded-2xl border border-rose-300 bg-rose-50 p-3 dark:border-rose-500/40 dark:bg-rose-500/10"
+            role="alertdialog"
+          >
+            <p className="text-sm font-semibold text-rose-900 outline-none dark:text-rose-100" id={confirmTextId} ref={confirmText} tabIndex={-1}>
+              {t("hiit.recovery.discard_confirm")}
+            </p>
             <div className="mt-3 flex gap-2">
               <button className={cn(secondaryButtonClass, "flex-1")} onClick={() => setConfirmDiscard(false)} type="button">
                 {t("hiit.recovery.cancel")}
@@ -98,6 +116,7 @@ export function HiitRecoveryCard({ run, plan }: { run: HiitRun; plan: CompiledPl
           <button
             className="flex min-h-12 w-full items-center justify-center gap-2 text-sm font-semibold text-rose-600 dark:text-rose-400"
             onClick={() => setConfirmDiscard(true)}
+            ref={discardButton}
             type="button"
           >
             <Trash2 aria-hidden className="h-4 w-4" />

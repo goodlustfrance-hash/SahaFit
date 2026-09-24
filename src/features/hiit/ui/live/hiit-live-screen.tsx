@@ -27,6 +27,8 @@ import { selectIndex } from "./live-state";
 import { intervalScreenReaderText, moveName, phaseLabel } from "./cue-texts";
 import { useFormatLabel } from "../labels";
 import { useHiitMedia } from "../hiit-media-context";
+import { useOnline } from "../use-online";
+import { FOCUSABLE_SELECTOR, trapTabTarget } from "./focus-trap";
 import {
   CueToggle,
   GuidePanel,
@@ -42,7 +44,7 @@ import {
   useScreenStateText,
 } from "./live-parts";
 
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { HiitMediaMap } from "../move-media";
 import type { CompiledPlan, HiitRun, PlanInterval } from "../../model/types";
 
@@ -59,6 +61,30 @@ export interface HiitLiveScreenProps {
 
 const noopSubscribe = () => () => undefined;
 const vibrationSupported = () => typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+
+/**
+ * The view is modal (it covers the header, the bottom navigation and the footer): Tab and Shift+Tab stay inside it, and a
+ * focus found behind it comes back in. Listens on the document, so a focus left on the page body is caught too.
+ */
+function useFocusTrap(active: boolean, root: RefObject<HTMLDivElement | null>): void {
+  useEffect(() => {
+    if (!active) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const view = root.current;
+      if (event.key !== "Tab" || !view) return;
+      const focusables = Array.from(view.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (element) => element.tabIndex >= 0 && element.getClientRects().length > 0,
+      );
+      const current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const target = trapTabTarget(focusables, current, current !== null && view.contains(current), event.shiftKey);
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [active, root]);
+}
 
 /** iOS has no Vibration API: the toggle is only offered where it can do something. */
 function useCanVibrate(): boolean {
@@ -189,13 +215,16 @@ export function HiitLiveScreen({ media: mediaProp = null }: HiitLiveScreenProps)
   const screenState = useScreenStateText();
   const attention = useLiveAttention();
   const persistFailed = useHiitStore((state) => state.persistFailed);
+  const online = useOnline();
   const [infoOpen, setInfoOpen] = useState(false);
   const [srText, setSrText] = useState("");
   const mainButton = useRef<HTMLButtonElement>(null);
+  const view = useRef<HTMLDivElement>(null);
   const infoId = useId();
   const live = run !== null && plan !== null && run.status !== "finished";
   useHiitCueFormatter();
   useScrollLock(live);
+  useFocusTrap(live, view);
 
   const interval = live && index >= 0 ? (plan.intervals[index] ?? null) : null;
 
@@ -242,20 +271,38 @@ export function HiitLiveScreen({ media: mediaProp = null }: HiitLiveScreenProps)
         "fixed inset-0 z-[60] flex flex-col overflow-hidden text-white",
         "pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))]",
       )}
+      ref={view}
       role="dialog"
     >
       <PhaseBackdrop paused={paused} tone={tone} />
 
       {/* Top bar: minimize (the session goes on, the mini bar leads back), format and block, time left, information */}
       <div className="relative flex items-center gap-2">
-        <Link
-          aria-label={t("hiit.live.controls.minimize")}
-          className="flex h-12 w-12 flex-none items-center justify-center rounded-full text-white/90 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-          href={`/${locale}`}
-          title={t("hiit.live.controls.minimize")}
-        >
-          <ChevronDown aria-hidden className="h-6 w-6" />
-        </Link>
+        {online ? (
+          <Link
+            aria-label={t("hiit.live.controls.minimize")}
+            className="flex h-12 w-12 flex-none items-center justify-center rounded-full text-white/90 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            href={`/${locale}`}
+            title={t("hiit.live.controls.minimize")}
+          >
+            <ChevronDown aria-hidden className="h-6 w-6" />
+          </Link>
+        ) : (
+          // Offline, another page needs a server request that fails: the browser would reload it and stop the session.
+          // The control stays in place and says why in the information panel.
+          <button
+            aria-controls={infoId}
+            aria-disabled="true"
+            aria-expanded={infoOpen}
+            aria-label={t("hiit.live.controls.minimize")}
+            className="flex h-12 w-12 flex-none items-center justify-center rounded-full text-white/40 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            onClick={() => setInfoOpen(true)}
+            title={t("hiit.live.minimize_offline")}
+            type="button"
+          >
+            <ChevronDown aria-hidden className="h-6 w-6" />
+          </button>
+        )}
         <div className="min-w-0 flex-1 text-center">
           <p className="truncate text-xs font-black uppercase tracking-[0.25em] text-white/75">
             {formatLabel(run.settings.format)}
@@ -300,6 +347,7 @@ export function HiitLiveScreen({ media: mediaProp = null }: HiitLiveScreenProps)
               <X aria-hidden className="h-5 w-5" />
             </button>
           </div>
+          {!online && <p className="mt-2 text-amber-200">{t("hiit.live.minimize_offline")}</p>}
           {screenState && <p className="mt-2 text-amber-200">{screenState}</p>}
           {persistFailed && <p className="mt-2 text-amber-200">{t("hiit.live.alerts.persist_failed")}</p>}
         </div>
@@ -348,14 +396,15 @@ export function HiitLiveScreen({ media: mediaProp = null }: HiitLiveScreenProps)
             valueText={t("hiit.live.plan_progress_value", { n: Math.min(index + 1, plan.intervals.length), total: plan.intervals.length })}
           />
 
-          <div className="flex items-center justify-center gap-4">
+          {/* Narrower gaps under 380 px: the pill keeps room for its longest label ("ПРОДОЛЖИТЬ") on a 360 px phone */}
+          <div className="flex items-center justify-center gap-2 min-[380px]:gap-4">
             <RoundButton disabled={done} label={t("hiit.live.controls.previous")} onClick={() => controller.previous()}>
               <SkipBack aria-hidden className="h-6 w-6 rtl:rotate-180" fill="currentColor" />
             </RoundButton>
             {/* A pill that grows with its label ("Reprendre", "Продолжить"), never a circle the text overflows */}
             <button
               className={cn(
-                "flex h-16 min-w-0 max-w-[13rem] flex-1 items-center justify-center gap-2 rounded-full px-5 text-amber-950",
+                "flex h-16 min-w-0 max-w-[13rem] flex-1 items-center justify-center gap-2 rounded-full px-4 text-amber-950",
                 "bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] shadow-xl shadow-black/30 ring-4 ring-white/25 transition active:scale-[0.97] rtl:bg-gradient-to-bl",
                 "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white",
                 "[@media(orientation:landscape)_and_(max-height:540px)]:h-14",
@@ -411,8 +460,11 @@ export function HiitLiveScreen({ media: mediaProp = null }: HiitLiveScreenProps)
               onConfirm={() => controller.finish()}
             >
               <Square aria-hidden className="h-4 w-4 flex-none" fill="currentColor" />
-              <span className="truncate">{t("hiit.live.controls.finish")}</span>
-              <span className="truncate text-[11px] font-semibold opacity-70">({t("hiit.live.controls.finish_hint")})</span>
+              {/* Label over its hint: the width is the longest line, not both side by side (fits 360 px in every locale) */}
+              <span className="flex min-w-0 flex-col items-start leading-tight">
+                <span className="max-w-full truncate">{t("hiit.live.controls.finish")}</span>
+                <span className="max-w-full truncate text-[11px] font-semibold opacity-70">({t("hiit.live.controls.finish_hint")})</span>
+              </span>
             </HoldButton>
           </div>
         </div>

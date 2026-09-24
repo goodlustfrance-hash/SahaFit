@@ -23,6 +23,7 @@ import useBoolean from "@/shared/hooks/useBoolean";
 import { WorkoutSessionSets } from "@/features/workout-session/ui/workout-session-sets";
 import { WorkoutSessionHeader } from "@/features/workout-session/ui/workout-session-header";
 import { WorkoutBuilderFooter } from "@/features/workout-builder/ui/workout-stepper-footer";
+import { brandedToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 
 export function WorkoutStepper() {
@@ -135,7 +136,10 @@ export function WorkoutStepper() {
 
   const handleStartWorkout = () => {
     if (orderedExercises.length > 0) {
-      startWorkout(orderedExercises, selectedEquipment, selectedMuscles);
+      // The session could not be stored on the device: the workout did not start, since nothing of it would be kept
+      if (!startWorkout(orderedExercises, selectedEquipment, selectedMuscles)) {
+        brandedToast({ title: t("workout_builder.session.storage_full"), variant: "error" });
+      }
     } else {
       console.log("🚀 [WORKOUT-STEPPER] No exercises to start workout with!");
     }

@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useReducer, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, ChevronRight, Loader2, SearchX } from "lucide-react";
+import { CheckCircle2, ChevronRight, Info, Loader2, SearchX } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { useHiitWorkoutSync } from "./use-hiit-workout-sync";
@@ -22,11 +22,17 @@ import type { HiitMediaMap } from "./move-media";
 import { cn } from "@/shared/lib/utils";
 import { useProfileWeight, useSessionOwner } from "@/features/running/ui/setup/use-setup-data";
 
+/**
+ * Server render and first client render (the session only exists in the browser). It carries the page heading and its
+ * description, so the server HTML is not a bare spinner; the setup, summary or recovery card replace it with their own.
+ */
 function Placeholder() {
   const t = useI18n();
   return (
-    <div aria-busy className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400">
-      <Loader2 aria-hidden className="h-8 w-8 animate-spin text-amber-500" />
+    <div aria-busy className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center text-slate-500 dark:text-slate-400">
+      <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">{t("hiit.title")}</h1>
+      <p className="max-w-md text-sm leading-relaxed">{t("hiit.subtitle")}</p>
+      <Loader2 aria-hidden className="mt-2 h-8 w-8 animate-spin text-amber-500" />
       <p className="text-sm">{t("hiit.loading")}</p>
     </div>
   );
@@ -172,7 +178,15 @@ function HiitScreenContent() {
     if (!entry) return <SessionNotFound />;
     const signedIn = owner.known && owner.ownerId !== null;
     return (
-      <HiitSummary entry={entry} isNew={requested.isNew} key={entry.id} requestSync={requestSync} signedIn={signedIn} weight={weight} />
+      <HiitSummary
+        entry={entry}
+        isNew={requested.isNew}
+        key={entry.id}
+        ownerKnown={owner.known}
+        requestSync={requestSync}
+        signedIn={signedIn}
+        weight={weight}
+      />
     );
   }
 
@@ -190,18 +204,36 @@ function HiitScreenContent() {
     return <HiitLiveScreen />;
   }
 
+  // "Repeat" of a session this device does not keep (done on another device, or older than the local history)
+  const repeatMissing = repeatId !== null && repeatPreset === null;
   return (
     <div className="space-y-4">
       {result && <LastResultBanner id={result.id} />}
+      {repeatMissing && (
+        <p
+          className="flex items-start gap-2 rounded-2xl border border-amber-400/60 bg-amber-50 p-3 text-sm font-semibold leading-relaxed text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100"
+          role="status"
+        >
+          <Info aria-hidden className="mt-0.5 h-5 w-5 flex-none text-amber-600 dark:text-amber-400" />
+          {t("hiit.repeat_missing")}
+        </p>
+      )}
       <HiitSetup key={repeatId ?? "last"} preset={repeatPreset} weight={weight} />
     </div>
   );
 }
 
+interface HiitScreenProps {
+  /** Move data read by the page render; null when the exercise library could not be read. */
+  media: HiitMediaMap | null;
+  /** Reads the library again from the browser (server action), when the render could not. */
+  reloadMedia?: () => Promise<HiitMediaMap | null>;
+}
+
 /** useSearchParams needs a Suspense boundary (the page is prerendered without its query). */
-export function HiitScreen({ media }: { media: HiitMediaMap }) {
+export function HiitScreen({ media, reloadMedia }: HiitScreenProps) {
   return (
-    <HiitMediaProvider media={media}>
+    <HiitMediaProvider media={media} reload={reloadMedia}>
       <Suspense fallback={<Placeholder />}>
         <HiitScreenContent />
       </Suspense>

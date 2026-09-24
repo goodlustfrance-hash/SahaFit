@@ -39,7 +39,8 @@ describe("buildWorkoutSession", () => {
       duration: 230,
       muscles: [],
     });
-    expect(session.rating).toBeUndefined();
+    // Always present: null (not a missing field) is what clears a feeling stored on the server
+    expect(session).toHaveProperty("rating", null);
     expect(session.exercises.map((exercise) => [exercise.id, exercise.order, exercise.name, exercise.nameEn])).toEqual([
       ["ex-squat", 0, "Squat", "Squat"],
       ["ex-pushup", 1, "Pompes", "Push-ups"],
@@ -135,6 +136,10 @@ describe("buildWorkoutSession", () => {
     const plan = compilePlan(settings);
     const run = rateRun(tickRun(startRun(settings, CATALOG, T0, "hiit-1"), plan, at(240_000)), 4);
     expect(build(run, plan, at(240_000))!.rating).toBe(4);
+    // A cleared feeling is sent as null, so the server update clears it too (undefined would leave the old value)
+    const cleared = build(rateRun(run, null), plan, at(240_000))!;
+    expect(cleared).toHaveProperty("rating", null);
+    expect(JSON.parse(JSON.stringify(cleared)).rating).toBeNull();
   });
 
   it("returns null for unusable times instead of throwing", () => {

@@ -8,6 +8,7 @@ import { hiitMovesEn } from "../i18n/hiit-moves.en";
 import { ALL_DRILLS } from "../../../../scripts/technique-drills";
 import { HIIT_DRILLS } from "../../../../scripts/hiit-drills";
 import { allHiitRefs, getHiitMove, HIIT_MET_BY_MOVE, HIIT_MOVE_KEYS, HIIT_MOVES, hiitMoveSlugEn, isHiitMoveKey } from "./hiit-moves";
+import { eligibleMoves } from "./circuit";
 
 const LEVELS = ["beginner", "intermediate", "advanced"];
 
@@ -94,6 +95,19 @@ describe("HIIT move catalog", () => {
       expect(alternative?.impact).toBe("low");
       expect(alternative?.equipment).toBe("bodyweight");
       for (const level of move.levels) expect(alternative?.levels).toContain(level);
+    }
+  });
+
+  it("treats mountain climbers as a jump (plyometric in the dataset): never proposed with no jumps", () => {
+    const climber = getHiitMove("mountain_climber");
+    expect(climber?.impact).toBe("high");
+    expect(climber?.lowImpactAlt).toBe("knee_drive");
+    // The "gentler" option never swaps a move for this one (it would also raise the MET: 7.5 → 11.0)
+    expect(HIIT_MOVES.filter((move) => move.lowImpactAlt === "mountain_climber")).toEqual([]);
+    expect(getHiitMove("plank_jack")?.lowImpactAlt).toBe("spider_crawl");
+    for (const level of ["beginner", "intermediate", "advanced"] as const) {
+      const keys = eligibleMoves({ level, equipment: [], lowImpact: true }).map((move) => move.key);
+      expect(keys).not.toContain("mountain_climber");
     }
   });
 

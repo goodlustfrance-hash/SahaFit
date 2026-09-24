@@ -27,6 +27,7 @@ export const hiitLiveRu = {
   plan_progress_value: "Интервал {n} из {total}",
   paused: "Пауза",
   recovered: "Тренировка продолжена после перерыва: время с тех пор не учитывается.",
+  minimize_offline: "Нет сети: если уйти с этого экрана, тренировка прервётся. Оставайся здесь, пока не появится сеть.",
   controls: {
     pause: "Пауза",
     resume: "Продолжить",
@@ -71,6 +72,7 @@ export const hiitLiveRu = {
     open: "Вернуться к тренировке",
     pause: "Поставить тренировку на паузу",
     resume: "Продолжить тренировку",
+    offline_hint: "Нет сети: при возврате страница перезагрузится, а тренировка встанет на паузу.",
   },
   /** Screen reader region, updated only when a new interval starts. */
   sr: {

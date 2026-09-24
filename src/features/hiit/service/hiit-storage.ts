@@ -73,9 +73,17 @@ export interface HiitHistoryEntry {
   /** Feeling 1–5. */
   rating: number | null;
   saveStatus: HiitSaveStatus;
+  /**
+   * The feeling still has to reach the server copy: it was given after the local copy was gone (uploaded and removed by
+   * the sync, or deleted). Absent otherwise.
+   */
+  ratingPending?: true;
 }
 
-export type HiitHistoryPatch = Partial<Pick<HiitHistoryEntry, "kcal" | "rating" | "saveStatus">>;
+export type HiitHistoryPatch = Partial<Pick<HiitHistoryEntry, "kcal" | "rating" | "saveStatus">> & {
+  /** false (or absent in the entry) once the feeling reached the server copy. */
+  ratingPending?: boolean;
+};
 
 export interface HiitStorage {
   /** Last settings, sanitized (moves filtered by `isKnownMove` when given); null when none or unreadable. */
@@ -93,6 +101,8 @@ export interface HiitStorage {
   pushHistory(entry: HiitHistoryEntry): boolean;
   /** Updates the feeling, the calories or the save status of an entry. False when absent or not written. */
   updateHistory(id: string, patch: HiitHistoryPatch): boolean;
+  /** Removes the entry (its workout session was deleted). True when it is not stored any more. */
+  removeHistory(id: string): boolean;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -234,6 +244,7 @@ export function sanitizeHistoryEntry(raw: unknown): HiitHistoryEntry | null {
     saveStatus: typeof raw.saveStatus === "string" && (SAVE_STATUSES as readonly string[]).includes(raw.saveStatus)
       ? (raw.saveStatus as HiitSaveStatus)
       : "failed",
+    ...(raw.ratingPending === true ? { ratingPending: true as const } : {}),
   };
 }
 
@@ -354,6 +365,13 @@ export function createHiitStorage(storage: () => KeyValueStorage | null = browse
       if (!merged) return false;
       entries[index] = merged;
       return writeHistory(entries, id);
+    },
+
+    removeHistory(id) {
+      const entries = readHistory();
+      const kept = entries.filter((entry) => entry.id !== id);
+      if (kept.length === entries.length) return true;
+      return writeJson(HIIT_HISTORY_KEY, kept);
     },
   };
 }

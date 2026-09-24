@@ -10,6 +10,7 @@ export const hiitUiEs = {
   meta_title: "Cardio HIIT y Tabata",
   meta_description: "Temporizador HIIT y Tabata guiado: intervalos, ejercicios con peso corporal, pitidos, voz y resumen de la sesión.",
   loading: "Cargando…",
+  repeat_missing: "Los ajustes de esta sesión no están en este dispositivo: se muestran tus ajustes habituales.",
   web_notice:
     "Para un seguimiento fiable en esta versión web, mantén SahaFit visible y la pantalla encendida. Bloquear el teléfono o cambiar a otra aplicación puede cortar los pitidos y la voz. El cronómetro, en cambio, sigue siendo exacto.",
   card_title: "Cardio HIIT / Tabata",
@@ -86,6 +87,10 @@ export const hiitUiEs = {
     circuit_slot: "Ejercicio {n}",
     not_saved: "Aún no está en la biblioteca: se cronometra, pero no se añade a tu historial.",
     empty: "Ningún ejercicio encaja con estos ajustes: cambia el nivel o el material.",
+    library_unavailable:
+      "No se puede acceder a la biblioteca de ejercicios: la sesión se cronometrará, pero sus ejercicios no se añadirán a tu historial.",
+    library_loading: "Conectando con la biblioteca de ejercicios…",
+    library_retry: "Reintentar",
   },
   options: {
     legend: "Opciones",
@@ -178,11 +183,14 @@ export const hiitUiEs = {
     save_account: "Guardada en tu historial.",
     save_offline: "Guardada en este dispositivo: se enviará a tu cuenta cuando vuelva la conexión.",
     save_guest: "Guardada en este dispositivo. Inicia sesión para encontrarla en tu perfil.",
+    save_device: "Guardada en este dispositivo.",
     save_nothing: "Menos de un segundo de esfuerzo: nada que guardar.",
     save_failed:
       "No se ha podido guardar (almacenamiento del navegador lleno o bloqueado). Se volverá a intentar la próxima vez que se cargue esta página.",
     moves_not_saved:
       "Algunos ejercicios aún no están en la biblioteca: su tiempo cuenta en la duración, pero no aparecen en la lista de ejercicios.",
+    moves_not_linked:
+      "Algunos ejercicios no se han podido vincular a la biblioteca: su tiempo cuenta en la duración, pero no aparecen en la lista de ejercicios.",
     rating_legend: "¿Cómo te has sentido?",
     rating_hint: "Opcional: de 1 (muy duro) a 5 (excelente).",
     "rating_star#one": "{count} estrella de 5",

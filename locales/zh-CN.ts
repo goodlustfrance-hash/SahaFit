@@ -421,6 +421,7 @@ export default {
       complete: "完成",
       active: "进行中",
       already_have_a_active_session: "您已有一个进行中的回合。在完成或退出锻炼前无法重复。",
+      storage_full: "无法开始训练：浏览器存储已满或被阻止，训练将无法保存。",
       no_exercise_selected: "未选择练习",
       quit_workout_title: "退出锻炼？",
       progress: "进度",

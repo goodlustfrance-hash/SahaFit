@@ -27,6 +27,7 @@ export const hiitLiveEn = {
   plan_progress_value: "Interval {n} of {total}",
   paused: "Paused",
   recovered: "Session resumed after an interruption: the time since then is not counted.",
+  minimize_offline: "Offline: leaving this screen would stop the session. Stay here until the network is back.",
   controls: {
     pause: "Pause",
     resume: "Resume",
@@ -71,6 +72,7 @@ export const hiitLiveEn = {
     open: "Back to the session",
     pause: "Pause the session",
     resume: "Resume the session",
+    offline_hint: "Offline: reopening the session reloads the page and pauses it.",
   },
   /** Screen reader region, updated only when a new interval starts. */
   sr: {

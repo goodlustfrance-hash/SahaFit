@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { calorieView, completedSets, metForMove, movesNotSaved, roundsParts, saveMessage } from "./summary-model";
+import { calorieView, completedSets, metForMove, movesNotSaved, notSavedReason, roundsParts, saveMessage } from "./summary-model";
 
 import type { HiitCalorieEstimate, HiitSummary } from "../../model/types";
 
@@ -79,6 +79,18 @@ describe("saveMessage", () => {
     expect(saveMessage("nothing_to_save", { signedIn: true, online: true })).toBe("save_nothing");
     expect(saveMessage("failed", { signedIn: false, online: false })).toBe("save_failed");
   });
+
+  it("never asks to sign in while the account is still loading: only 'kept on this device'", () => {
+    // The auth session is not answered yet: signedIn is false only because it is not known
+    expect(saveMessage("saved", { signedIn: false, online: true, ownerKnown: false })).toBe("save_device");
+    expect(saveMessage("saved", { signedIn: false, online: false, ownerKnown: false })).toBe("save_device");
+    // Once known, the usual sentences
+    expect(saveMessage("saved", { signedIn: false, online: true, ownerKnown: true })).toBe("save_guest");
+    expect(saveMessage("saved", { signedIn: true, online: true, ownerKnown: true })).toBe("save_account");
+    // Failures and empty sessions do not depend on the account
+    expect(saveMessage("failed", { signedIn: false, online: true, ownerKnown: false })).toBe("save_failed");
+    expect(saveMessage("nothing_to_save", { signedIn: false, online: true, ownerKnown: false })).toBe("save_nothing");
+  });
 });
 
 describe("moves and rounds", () => {
@@ -96,6 +108,24 @@ describe("moves and rounds", () => {
     };
     // The squat pass was under 1 s: not a saved set, so not listed either
     expect(movesNotSaved(withTwo, catalog)).toEqual(["jumping_jack"]);
+  });
+
+  it("says a move is not in the library only when the library, read now, confirms it", () => {
+    const library = {
+      burpee: { exerciseId: "ex-1" },
+      jumping_jack: { exerciseId: null },
+      skater: { exerciseId: null },
+    };
+    expect(notSavedReason(["jumping_jack", "skater"], library)).toBe("missing");
+    // Library unreachable (render failed, offline): the cause is unknown, never "not in the library"
+    expect(notSavedReason(["jumping_jack"], null)).toBe("not_linked");
+    expect(notSavedReason(["burpee", "squat"], {})).toBe("not_linked");
+    // Burpee has a row today: its id was missing at the start (lookup failed, or the row was added since)
+    expect(notSavedReason(["burpee"], library)).toBe("not_linked");
+    expect(notSavedReason(["jumping_jack", "burpee"], library)).toBe("not_linked");
+    // A move the catalog no longer knows: not confirmed missing either
+    expect(notSavedReason(["old_move"], library)).toBe("not_linked");
+    expect(notSavedReason(["constructor"], library)).toBe("not_linked");
   });
 
   it("counts full sets and shows the rounds", () => {

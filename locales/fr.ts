@@ -1391,6 +1391,7 @@ export default {
       complete: "Terminé",
       active: "Actif",
       already_have_a_active_session: "Vous avez déjà une séance active. Impossible de répéter sans terminer ou quitter l'entraînement.",
+      storage_full: "Impossible de démarrer la séance : le stockage du navigateur est plein ou bloqué, rien ne serait enregistré.",
       no_exercise_selected: "Aucun exercice sélectionné",
       quit_workout_title: "Quitter l'entraînement ?",
       progress: "Progression",

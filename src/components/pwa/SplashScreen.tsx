@@ -14,12 +14,19 @@ const FADE_MS = 500;
  */
 const RUNNING_PATH = /^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?running(?:\/|$)/;
 
+/**
+ * /hiit and /{locale}/hiit(/...): a reload, a restore after the system killed the tab, the offline copy or the manifest
+ * shortcut must show the recovery card and the timer at once. Same pattern as HIIT_PAGE in public/sw.js; kept local so
+ * components/ does not import from features/.
+ */
+const HIIT_PATH = /^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?hiit(?:\/|$)/;
+
 export function isSplashFreePath(pathname: string | null): boolean {
-  return pathname !== null && RUNNING_PATH.test(pathname);
+  return pathname !== null && (RUNNING_PATH.test(pathname) || HIIT_PATH.test(pathname));
 }
 
 /**
- * Full-screen brand splash shown on every full page load, then faded out (except on the running pages).
+ * Full-screen brand splash shown on every full page load, then faded out (except on the running and HIIT pages).
  * Rendered on the server too, so it is visible from the very first paint.
  */
 export function SplashScreen() {

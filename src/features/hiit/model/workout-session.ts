@@ -19,10 +19,11 @@ import type { CompiledPlan, HiitRun, HiitSummary, MoveSetSummary } from "./types
 export const MIN_SAVED_EFFORT_MS = 1000;
 
 /**
- * The saved session: a WorkoutSession whose feeling, when given, is an integer 1–5 (the sync sends the local object as
- * is, so `rating` reaches the server).
+ * The saved session: a WorkoutSession whose feeling is an integer 1–5, or null when there is none. The field is always
+ * written: the sync sends the local object as is, and the server update only clears a stored feeling when it receives
+ * null (a missing field leaves the old value in place).
  */
-export type HiitWorkoutSession = WorkoutSession & { rating?: number };
+export type HiitWorkoutSession = WorkoutSession & { rating: number | null };
 
 /**
  * The exercise fields the history list, the statistics and the sync read. The other fields of ExerciseWithAttributes
@@ -94,7 +95,7 @@ export function buildWorkoutSession(run: HiitRun, _plan: CompiledPlan, summary: 
     // No muscle data offline (the catalog snapshot has none): an empty list, never a guess
     muscles: [],
     exercises: [...byExercise.values()] as unknown as WorkoutSessionExercise[],
+    rating: run.rating !== null && Number.isInteger(run.rating) && run.rating >= 1 && run.rating <= 5 ? run.rating : null,
   };
-  if (run.rating !== null && Number.isInteger(run.rating) && run.rating >= 1 && run.rating <= 5) session.rating = run.rating;
   return session;
 }

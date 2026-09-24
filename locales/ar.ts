@@ -1332,6 +1332,7 @@ export default {
       complete: "مكتمل",
       active: "نشط",
       already_have_a_active_session: "لديكم بالفعل حصة نشطة. لا يمكن تكرارها دون إنهاء التمرين أو الخروج منه.",
+      storage_full: "تعذّر بدء الحصة: تخزين المتصفح ممتلئ أو محظور، فلن يُحفظ أي شيء.",
       no_exercise_selected: "لم يتم اختيار أي تمرين",
       quit_workout_title: "الخروج من التمرين؟",
       progress: "التقدم",

@@ -158,15 +158,17 @@ export const HIIT_MOVES: readonly HiitMove[] = [
     area: "core",
     met: MET.hiitModerate,
   },
-  // No jump and no landing: kept in the low-impact list (the cue asks for a controlled pace without bouncing)
+  // Plyometric in the dataset (category "plyometrics", "explosively reverse the positions of your legs"): the feet leave
+  // the floor at every switch, so it is high impact and replaced by knee drives when the user asks for no jumps
   {
     key: "mountain_climber",
     ref: "Mountain_Climbers",
     equipment: "bodyweight",
-    impact: "low",
+    impact: "high",
     levels: ALL,
     area: "core",
     met: MET.hiitVigorous,
+    lowImpactAlt: "knee_drive",
   },
   { key: "plank", ref: "Plank", equipment: "bodyweight", impact: "low", levels: ALL, area: "core", met: MET.calisthenicsLight },
   {
@@ -177,7 +179,7 @@ export const HIIT_MOVES: readonly HiitMove[] = [
     levels: NOT_BEGINNER,
     area: "core",
     met: MET.calisthenicsVigorous,
-    lowImpactAlt: "mountain_climber",
+    lowImpactAlt: "spider_crawl",
   },
   // Air_Bike of the dataset is the bicycle crunch
   { key: "bicycle_crunch", ref: "Air_Bike", equipment: "bodyweight", impact: "low", levels: ALL, area: "core", met: MET.bodyweightHigh },

@@ -142,7 +142,11 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
         };
       });
 
-      startWorkout(exercisesWithSets, equipment, muscles);
+      // The session could not be stored on the device: the workout did not start, since nothing of it would be kept
+      if (!startWorkout(exercisesWithSets, equipment, muscles)) {
+        alert(t("workout_builder.session.storage_full"));
+        return;
+      }
       setHasStartedWorkout(true);
     } catch (error) {
       console.error("Failed to start session:", error);

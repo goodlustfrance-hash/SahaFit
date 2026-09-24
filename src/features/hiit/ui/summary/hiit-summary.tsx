@@ -6,13 +6,13 @@ import { ChevronLeft, CircleAlert, CircleCheck, CloudOff, History, Info, Plus, R
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { MoveThumb } from "../setup/moves-section";
-import { calorieView, completedSets, movesNotSaved, roundsParts, saveMessage } from "./summary-model";
+import { calorieView, completedSets, movesNotSaved, notSavedReason, roundsParts, saveMessage } from "./summary-model";
 import { RatingStars } from "./rating-stars";
 import { useOnline } from "../use-online";
 import { primaryButtonClass, secondaryButtonClass, sectionClass, legendClass, hintClass } from "../styles";
 import { catalogSnapshot } from "../move-media";
 import { useFormatLabel } from "../labels";
-import { useHiitMedia, useMoveText } from "../hiit-media-context";
+import { useHiitMedia, useHiitMediaStatus, useMoveText } from "../hiit-media-context";
 import { getHiitController, useHiitStore } from "../../service/hiit-controller";
 import { isStartable, sanitizeSettings } from "../../model/settings";
 import { isHiitMoveKey } from "../../model/hiit-moves";
@@ -39,6 +39,8 @@ interface HiitSummaryProps {
   isNew: boolean;
   weight: ProfileWeight;
   signedIn: boolean;
+  /** False while the auth session is still loading: whether the user is signed in is not known yet. */
+  ownerKnown: boolean;
   /** Asks the workout sync (serialized, see use-hiit-workout-sync.ts). */
   requestSync(): void;
 }
@@ -62,6 +64,7 @@ const SAVE_ICONS: Record<SaveMessage, typeof CircleCheck> = {
   save_account: CircleCheck,
   save_offline: CloudOff,
   save_guest: Smartphone,
+  save_device: Smartphone,
   save_nothing: Info,
   save_failed: CircleAlert,
 };
@@ -71,11 +74,12 @@ const SAVE_ICONS: Record<SaveMessage, typeof CircleCheck> = {
  * summary (only what was really lived), calories only with a real weight, and the optional feeling is saved with the
  * workout session. Also reopened later from ?session=<id> on this device.
  */
-export function HiitSummary({ entry, isNew, weight, signedIn, requestSync }: HiitSummaryProps) {
+export function HiitSummary({ entry, isNew, weight, signedIn, ownerKnown, requestSync }: HiitSummaryProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const online = useOnline();
   const media = useHiitMedia();
+  const library = useHiitMediaStatus();
   const moveText = useMoveText();
   const formatLabel = useFormatLabel();
   const tracker = useRunTracker();
@@ -90,7 +94,9 @@ export function HiitSummary({ entry, isNew, weight, signedIn, requestSync }: Hii
   const calories = calorieView(summary, entry.kcal, weight);
   const rounds = roundsParts(summary);
   const notSaved = entry.saveStatus === "saved" ? movesNotSaved(summary, entry.catalog) : [];
-  const message = saveMessage(entry.saveStatus, { signedIn, online });
+  // "Not in the library yet" only when the library read now confirms it; otherwise a sentence that claims no cause
+  const notSavedKey = notSavedReason(notSaved, library.status === "ok" ? media : null) === "missing" ? "moves_not_saved" : "moves_not_linked";
+  const message = saveMessage(entry.saveStatus, { signedIn, online, ownerKnown });
   const SaveIcon = SAVE_ICONS[message];
   const started = new Date(entry.startedAt);
   const when = t("hiit.summary.when", {
@@ -125,10 +131,11 @@ export function HiitSummary({ entry, isNew, weight, signedIn, requestSync }: Hii
 
   const repeatInSetup = () => showOnHiitPage(hiitRepeatHref(locale, entry.id), "push");
 
-  // Same settings, started inside this tap; the setup opens instead when a run is recording (it warns first)
+  // Same settings, started inside this tap; the setup opens instead when a run is recording or the exercise library
+  // could not be read (it warns first: the moves would not be saved as exercises)
   const repeat = () => {
     const settings = sanitizeSettings(entry.settings, { isKnownMove: isHiitMoveKey });
-    if (RUN_IN_PROGRESS.has(tracker.phase) || !isStartable(settings)) {
+    if (RUN_IN_PROGRESS.has(tracker.phase) || !isStartable(settings) || library.status !== "ok") {
       repeatInSetup();
       return;
     }
@@ -245,8 +252,8 @@ export function HiitSummary({ entry, isNew, weight, signedIn, requestSync }: Hii
           />
           {t(`hiit.summary.${message}`)}
         </p>
-        {notSaved.length > 0 && <p className={hintClass}>{t("hiit.summary.moves_not_saved")}</p>}
-        {!signedIn && entry.saveStatus === "saved" && (
+        {notSaved.length > 0 && <p className={hintClass}>{t(`hiit.summary.${notSavedKey}`)}</p>}
+        {ownerKnown && !signedIn && entry.saveStatus === "saved" && (
           <Link className="inline-flex min-h-12 items-center text-sm font-bold text-amber-700 !no-underline dark:text-amber-400" href={`/${locale}/auth/signin`}>
             {t("hiit.weight.sign_in")}
           </Link>

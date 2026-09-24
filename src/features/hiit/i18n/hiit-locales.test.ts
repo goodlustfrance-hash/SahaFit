@@ -91,12 +91,31 @@ describe.each(Object.entries(OTHERS))("hiit namespace in %s", (locale, messages)
   });
 });
 
-describe.each(Object.entries({ en: hiitEn, ...OTHERS }))("hiit moves in %s", (_locale, messages) => {
+// The live screen shows a cue on two lines (line-clamp-2, text-sm) next to the move thumbnail: at 360 px that holds about
+// 72 Latin, Cyrillic or Arabic characters, and half as many full-width Chinese ones. A longer cue loses its end, often the
+// landing instruction (measured in headless Chrome, with the app fonts, during the module review).
+const MAX_CUE_LENGTH: Record<string, number> = { "zh-CN": 36 };
+
+describe.each(Object.entries({ en: hiitEn, ...OTHERS }))("hiit moves in %s", (locale, messages) => {
   it("names every catalog move with a name and a cue, and nothing else", () => {
     expect(Object.keys(messages.moves).sort()).toEqual([...HIIT_MOVE_KEYS].sort());
     for (const [key, text] of Object.entries(messages.moves)) {
       expect({ key, fields: Object.keys(text).sort() }).toEqual({ key, fields: ["cue", "name"] });
       expect({ key, name: text.name.trim() !== "", cue: text.cue.trim() !== "" }).toEqual({ key, name: true, cue: true });
     }
+  });
+
+  it("keeps every cue short enough to show whole on a 360 px phone", () => {
+    const max = MAX_CUE_LENGTH[locale] ?? 72;
+    for (const [key, text] of Object.entries(messages.moves)) {
+      expect({ key, length: [...text.cue].length }).toEqual({ key, length: Math.min([...text.cue].length, max) });
+    }
+  });
+});
+
+describe("hiit namespace in Portuguese", () => {
+  it("addresses the user formally, like the rest of the Portuguese app (o seu perfil, mantenha)", () => {
+    const informal = flatEntries(hiitPt).filter(([, text]) => /(tu|teu|tua|teus|tuas)|\w-te/i.test(text));
+    expect(informal).toEqual([]);
   });
 });

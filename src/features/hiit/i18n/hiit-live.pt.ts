@@ -1,12 +1,12 @@
 /**
- * "hiit.live" dictionary, Portuguese ("pt" translation, European Portuguese, informal "tu"): the live session screen, the mini
- * bar of the other pages and the spoken cues. Short texts: they are read in the middle of an effort.
+ * "hiit.live" dictionary, Portuguese ("pt" translation, European Portuguese, formal register like the rest of the Portuguese
+ * app): the live session screen, the mini bar of the other pages and the spoken cues. Short texts: they are read in the middle of an effort.
  * The warm-up and cool-down guidance steps are written by SahaFit's development team and are not yet validated by a coach.
  */
 export const hiitLivePt = {
   screen_label: "Sessão HIIT em curso",
   phase: {
-    prepare: "Prepara-te",
+    prepare: "Prepare-se",
     warmup: "Aquecimento",
     work: "Esforço",
     rest: "Descanso",
@@ -27,15 +27,16 @@ export const hiitLivePt = {
   plan_progress_value: "Intervalo {n} de {total}",
   paused: "Em pausa",
   recovered: "Sessão retomada após uma interrupção: o tempo desde então não é contado.",
+  minimize_offline: "Sem rede: sair deste ecrã interromperia a sessão. Fique aqui até a rede voltar.",
   controls: {
     pause: "Pausa",
     resume: "Retomar",
     previous: "Intervalo anterior",
     next: "Intervalo seguinte",
     finish: "Terminar",
-    // Kept as short as the French "Maintiens": it shares one row with the cue toggles on a 360 px screen
-    finish_hint: "Mantém",
-    finish_hold: "Terminar a sessão: mantém o botão premido",
+    // Short: it sits under "Terminar" on the finish button, in the row of the cue toggles on a 360 px screen
+    finish_hint: "Mantenha",
+    finish_hold: "Terminar a sessão: mantenha o botão premido",
     minimize: "Minimizar: a sessão continua",
     info: "Sobre o acompanhamento",
     close: "Fechar",
@@ -47,12 +48,12 @@ export const hiitLivePt = {
   },
   alerts: {
     screen_not_kept: "Ecrã não mantido ligado",
-    screen_denied: "O navegador recusou manter o ecrã ligado: toca no ecrã de vez em quando.",
-    screen_unsupported: "Este navegador não consegue manter o ecrã ligado: toca no ecrã de vez em quando.",
-    audio_blocked: "Som em pausa: toca para o reativar",
+    screen_denied: "O navegador recusou manter o ecrã ligado: toque no ecrã de vez em quando.",
+    screen_unsupported: "Este navegador não consegue manter o ecrã ligado: toque no ecrã de vez em quando.",
+    audio_blocked: "Som em pausa: toque para o reativar",
     audio_unavailable: "Sem som neste navegador",
     persist_short: "Gravação local bloqueada",
-    persist_failed: "A gravação local está bloqueada: não feches esta página antes do fim.",
+    persist_failed: "A gravação local está bloqueada: não feche esta página antes do fim.",
   },
   guide: {
     warmup_title: "Aquecimento guiado",
@@ -62,16 +63,17 @@ export const hiitLivePt = {
     warmup_3: "Rotações das ancas e do tronco",
     warmup_4: "Elevações de joelhos suaves",
     warmup_5: "Agachamentos lentos, cada vez um pouco mais fundo",
-    cooldown_1: "Caminha devagar e respira fundo",
-    cooldown_2: "Alonga a parte da frente das coxas, uma perna de cada vez",
-    cooldown_3: "Alonga a parte de trás das coxas, com as pernas esticadas",
-    cooldown_4: "Alonga os gémeos, com as mãos contra uma parede",
-    cooldown_5: "Alonga os ombros e o peito, respira devagar",
+    cooldown_1: "Caminhe devagar e respire fundo",
+    cooldown_2: "Alongue a parte da frente das coxas, uma perna de cada vez",
+    cooldown_3: "Alongue a parte de trás das coxas, com as pernas esticadas",
+    cooldown_4: "Alongue os gémeos, com as mãos contra uma parede",
+    cooldown_5: "Alongue os ombros e o peito, respire devagar",
   },
   mini_bar: {
     open: "Voltar à sessão",
     pause: "Pôr a sessão em pausa",
     resume: "Retomar a sessão",
+    offline_hint: "Sem rede: voltar à sessão recarrega a página e põe-na em pausa.",
   },
   /** Screen reader region, updated only when a new interval starts. */
   sr: {
@@ -84,8 +86,8 @@ export const hiitLivePt = {
   },
   /** Spoken cues (voice), in the page language. */
   announce: {
-    prepare: "Prepara-te. Primeiro exercício: {move}.",
-    prepare_no_move: "Prepara-te.",
+    prepare: "Prepare-se. Primeiro exercício: {move}.",
+    prepare_no_move: "Prepare-se.",
     warmup: "Aquecimento, {duration}.",
     work: "{move}!",
     work_last: "Última ronda! {move}!",
@@ -93,9 +95,9 @@ export const hiitLivePt = {
     rest: "Descanso. A seguir: {move}.",
     rest_last: "Descanso. Última ronda: {move}.",
     rest_no_move: "Descanso.",
-    block_rest: "Fim do bloco {block}. Recupera durante {duration}. A seguir: {move}.",
-    block_rest_no_move: "Fim do bloco {block}. Recupera durante {duration}.",
-    cooldown: "Retorno à calma, {duration}. Respira.",
+    block_rest: "Fim do bloco {block}. Recupere durante {duration}. A seguir: {move}.",
+    block_rest_no_move: "Fim do bloco {block}. Recupere durante {duration}.",
+    cooldown: "Retorno à calma, {duration}. Respire.",
     finished: "Terminado! Muito bem.",
     finished_early: "Sessão terminada.",
     minutes_seconds: "{minutes} e {seconds}",

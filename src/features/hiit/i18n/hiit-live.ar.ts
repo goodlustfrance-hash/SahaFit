@@ -29,6 +29,7 @@ export const hiitLiveAr = {
   plan_progress_value: "الفترة {n} من {total}",
   paused: "متوقف مؤقتًا",
   recovered: "استُؤنفت الحصة بعد انقطاع: لا يُحتسب الوقت المنقضي منذ ذلك الحين.",
+  minimize_offline: "لا يوجد اتصال: مغادرة هذه الشاشة ستقطع الحصة. ابقَ هنا حتى يعود الاتصال بالشبكة.",
   controls: {
     pause: "إيقاف مؤقت",
     resume: "استئناف",
@@ -73,6 +74,7 @@ export const hiitLiveAr = {
     open: "العودة إلى الحصة",
     pause: "إيقاف الحصة مؤقتًا",
     resume: "استئناف الحصة",
+    offline_hint: "لا يوجد اتصال: العودة إلى الحصة تعيد تحميل الصفحة وتوقفها مؤقتًا.",
   },
   /** Screen reader region, updated only when a new interval starts. */
   sr: {

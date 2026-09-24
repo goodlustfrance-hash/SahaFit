@@ -1,10 +1,10 @@
 import { Metadata } from "next";
 import { getI18n } from "locales/server";
 
-import type { HiitMediaMap } from "@/features/hiit/ui/move-media";
+import { loadHiitMoveMedia } from "./load-move-media.action";
 
-import { prisma } from "@/shared/lib/prisma";
-import { buildHiitMedia, hiitMoveSlugs } from "@/features/hiit/ui/move-media";
+import { getServerUrl } from "@/shared/lib/server-url";
+import { SiteConfig } from "@/shared/config/site-config";
 import { HiitScreen } from "@/features/hiit/ui/hiit-screen";
 
 /**
@@ -13,36 +13,60 @@ import { HiitScreen } from "@/features/hiit/ui/hiit-screen";
  */
 export const revalidate = 3600;
 
-export async function generateMetadata(): Promise<Metadata> {
+/** Locales listed in the sitemap, with their hreflang codes (same list as the site's other alternates). */
+const HREFLANG: ReadonlyArray<[string, string]> = [
+  ["fr-FR", "fr"],
+  ["en-US", "en"],
+  ["es-ES", "es"],
+  ["pt-PT", "pt"],
+  ["ru-RU", "ru"],
+  ["zh-CN", "zh-CN"],
+];
+
+/** Share images that exist (public/images/default-og-image_<name>.jpg); Arabic has none and uses the English one. */
+const OG_IMAGE: Record<string, string> = { fr: "fr", en: "en", es: "es", pt: "pt", ru: "ru", "zh-CN": "zh" };
+
+/**
+ * Its own canonical, alternates and share card: without them the page inherits the home page's (canonical, hreflang,
+ * og:url and title), and reads as a duplicate of it. Nested metadata objects replace the parent's whole: every share field
+ * is set here.
+ */
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getI18n();
-  return { title: t("hiit.meta_title"), description: t("hiit.meta_description") };
+  const base = getServerUrl();
+  const title = t("hiit.meta_title");
+  const description = t("hiit.meta_description");
+  const canonical = `${base}/${locale}/hiit`;
+  const image = {
+    url: `${base}/images/default-og-image_${OG_IMAGE[locale] ?? "en"}.jpg`,
+    width: SiteConfig.seo.ogImage.width,
+    height: SiteConfig.seo.ogImage.height,
+    alt: title,
+  };
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+      languages: { ...Object.fromEntries(HREFLANG.map(([code, path]) => [code, `${base}/${path}/hiit`])), "x-default": `${base}/fr/hiit` },
+    },
+    openGraph: { title, description, url: canonical, siteName: SiteConfig.title, type: "website", images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
 }
 
 /**
- * Exercise rows of the catalog moves (ids for the saved sessions, thumbnails, database names). A failing query must not
- * break the page: the timer works without it (no thumbnails, and the moves are not saved as exercises; the summary says
- * so after the session).
+ * Cardio HIIT / Tabata: setup, recovery of an interrupted session, live timer and summary (client side, one controller).
+ * A failing exercise query must not break the page: the timer works without it. The screens then say the library could
+ * not be reached (never that a move is missing from it) and read it again from the browser. The data-hiit-media marker
+ * lets the service worker tell such a render from a complete one.
  */
-async function loadMoveMedia(): Promise<HiitMediaMap> {
-  try {
-    const rows = await prisma.exercise.findMany({
-      where: { slugEn: { in: hiitMoveSlugs() } },
-      select: { id: true, name: true, nameEn: true, slugEn: true, fullVideoUrl: true, fullVideoImageUrl: true },
-    });
-    return buildHiitMedia(rows);
-  } catch (error) {
-    console.error("HIIT page: exercise media unavailable:", error instanceof Error ? error.name : "unknown");
-    // Empty: the screens show names without thumbnails, and do not claim a move is missing from the library
-    return {};
-  }
-}
-
-/** Cardio HIIT / Tabata: setup, recovery of an interrupted session, live timer and summary (client side, one controller). */
 export default async function HiitPage() {
-  const media = await loadMoveMedia();
+  const media = await loadHiitMoveMedia();
   return (
-    <main className="mx-auto w-full max-w-2xl px-3 pb-4 pt-3 sm:px-6">
-      <HiitScreen media={media} />
+    <main className="mx-auto w-full max-w-2xl px-3 pb-4 pt-3 sm:px-6" data-hiit-media={media ? "ok" : "unavailable"}>
+      <HiitScreen media={media} reloadMedia={loadHiitMoveMedia} />
     </main>
   );
 }

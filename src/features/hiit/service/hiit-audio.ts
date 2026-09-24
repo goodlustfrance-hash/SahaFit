@@ -8,6 +8,10 @@
  *   crosses the same cue can never double a beep.
  * - `cancelScheduled()` (pause, seek, finish) stops and disconnects the oscillators that have not started yet; the ones
  *   already started stay recorded, so the tick does not play them again.
+ * - A context created or resumed inside the tap only turns "running" a moment later (WebKit, Firefox): a beep asked for
+ *   meanwhile (the first work tone of a session without prepare, the interval jumped to while paused) is kept and played
+ *   as soon as the resume settles, if that is within CUE_GRACE_MS; otherwise, or with a context that stays blocked, it is
+ *   dropped rather than played late.
  * - When the audio clock stops (iOS suspends or "interrupts" the context when the screen locks, a call comes in...) the
  *   pending beeps would play late: `outOfSync()` tells the controller to cancel and schedule again.
  * - The shared `ensureAudioContext` only resumes a "suspended" context; WebKit also has an "interrupted" state, so the
@@ -19,6 +23,8 @@
  * Every browser call is wrapped in try/catch: a missing or broken audio stack never breaks the timer.
  */
 import type { Announcer } from "@/features/running/service/announcer";
+
+import { CUE_GRACE_MS } from "../model/cues";
 
 import { getAudioContext, vibrate as vibrateDevice } from "@/shared/lib/audio-feedback";
 import { createAnnouncer } from "@/features/running/service/announcer";
@@ -101,7 +107,11 @@ export interface HiitAudioDeps {
   createContext?: () => AudioContextLike | null;
   announcer?: Announcer;
   vibrate?: (pattern: number | number[]) => void;
+  /** Monotonic ms, for the age of a beep waiting for the context to resume (performance.now() by default). */
+  now?: () => number;
 }
+
+const monotonicNow = () => (typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now());
 
 /** A beep scheduled closer than this is left to the tick (a start time already in the past would play at once, late). */
 export const MIN_LEAD_MS = 50;
@@ -161,9 +171,14 @@ export function createHiitAudio(deps: HiitAudioDeps = {}): HiitAudio {
   const createContext = deps.createContext ?? defaultContext;
   const announcer = deps.announcer ?? createAnnouncer();
   const vibrateFn = deps.vibrate ?? vibrateDevice;
+  const now = deps.now ?? monotonicNow;
 
   let context: AudioContextLike | null = null;
   let unavailable = false;
+  /** resume() calls not settled yet: the context may turn "running" in a moment. */
+  let resuming = 0;
+  /** The latest beep asked for while the context was resuming: played when it settles "running", if still fresh. */
+  let pendingPlay: { key: string; tone: HiitTone; at: number } | null = null;
   const entries = new Map<string, Entry>();
   /** currentTime − wall seconds when the pending beeps were scheduled (null: nothing pending). */
   let anchor: number | null = null;
@@ -206,7 +221,13 @@ export function createHiitAudio(deps: HiitAudioDeps = {}): HiitAudio {
     try {
       // "interrupted" is WebKit's state after a call, Siri or a locked screen: resume() applies to it too
       if (target.state === "suspended" || target.state === "interrupted") {
-        void Promise.resolve(target.resume()).then(notify, notify);
+        resuming++;
+        const settled = () => {
+          resuming = Math.max(0, resuming - 1);
+          notify();
+          playPending();
+        };
+        void Promise.resolve(target.resume()).then(settled, settled);
       }
     } catch {
       // the browser refused: state() stays "blocked" and the UI offers a tap
@@ -268,6 +289,33 @@ export function createHiitAudio(deps: HiitAudioDeps = {}): HiitAudio {
     }
   };
 
+  /** Starts `tone` now under `key` (never twice for a key). */
+  const playNow = (current: AudioContextLike, key: string, tone: HiitTone): boolean => {
+    if (entries.has(key)) return false;
+    try {
+      prune(current);
+      // Started at currentTime: never "pending", so a cancel right after (a manual finish) does not cut it
+      const startS = current.currentTime;
+      const voices = synth(current, tone, startS);
+      if (!voices) return false;
+      entries.set(key, { voices, startS, endS: startS + toneLength(tone) });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  /** After a resume settled: the beep asked for meanwhile, when the context runs and the cue is still fresh. */
+  function playPending() {
+    const pending = pendingPlay;
+    if (!pending) return;
+    const current = runningContext();
+    // Another resume may still bring the context up: the beep waits for it
+    if (!current && resuming > 0) return;
+    pendingPlay = null;
+    if (current && now() - pending.at <= CUE_GRACE_MS) playNow(current, pending.key, pending.tone);
+  }
+
   const cancelScheduled = () => {
     const current = context;
     for (const [key, entry] of entries) {
@@ -282,6 +330,8 @@ export function createHiitAudio(deps: HiitAudioDeps = {}): HiitAudio {
       entries.delete(key);
     }
     anchor = null;
+    // Pause, seek or finish: a beep waiting for the resume belongs to the old timeline
+    pendingPlay = null;
   };
 
   const speaks = () => {
@@ -361,18 +411,10 @@ export function createHiitAudio(deps: HiitAudioDeps = {}): HiitAudio {
 
     play(key, tone) {
       const current = runningContext();
-      if (!current || entries.has(key)) return false;
-      try {
-        prune(current);
-        // Started at currentTime: never "pending", so a cancel right after (a manual finish) does not cut it
-        const startS = current.currentTime;
-        const voices = synth(current, tone, startS);
-        if (!voices) return false;
-        entries.set(key, { voices, startS, endS: startS + toneLength(tone) });
-        return true;
-      } catch {
-        return false;
-      }
+      if (current) return playNow(current, key, tone);
+      // Created or resumed inside the tap, not running yet: played once the resume settles (the latest beep wins)
+      if (context && resuming > 0 && !entries.has(key)) pendingPlay = { key, tone, at: now() };
+      return false;
     },
 
     has: (key) => entries.has(key),

@@ -6,6 +6,7 @@ import type { KeyValueStorage } from "../hiit-storage";
 import type { HiitClock, HiitLifecycle, HiitLifecycleEvent, HiitSessionSink } from "../hiit-controller";
 import type { AudioContextLike, GainLike, OscillatorLike } from "../hiit-audio";
 import type { HiitWorkoutSession } from "../../model/workout-session";
+import type { HiitRunLock, HiitRunLocks } from "../hiit-run-lock";
 
 /** Test doubles of the browser services used by the HIIT services (deterministic, synthetic data, no real person). */
 
@@ -281,6 +282,49 @@ export function createFakeSessions(): FakeSessions {
     },
   };
   return sessions;
+}
+
+export interface FakeLockManager {
+  /** Names held by any tab. */
+  held: Set<string>;
+  /** The locks of one tab (one page): close() releases them all, like a closed or reloaded tab. */
+  tab(): HiitRunLocks & { close(): void };
+}
+
+/**
+ * The browser's lock manager shared by the tabs of a test. Like navigator.locks.request(), a request is registered
+ * synchronously when acquire() is called, and its answer comes on a microtask.
+ */
+export function createFakeLockManager(): FakeLockManager {
+  const held = new Set<string>();
+  return {
+    held,
+    tab() {
+      const mine = new Set<string>();
+      return {
+        acquire(runId) {
+          if (held.has(runId)) return Promise.resolve().then(() => null);
+          held.add(runId);
+          mine.add(runId);
+          let released = false;
+          const lock: HiitRunLock = {
+            release() {
+              if (released) return;
+              released = true;
+              // Already dropped when the tab closed: the name may belong to another tab by now
+              if (mine.delete(runId)) held.delete(runId);
+            },
+          };
+          return Promise.resolve().then(() => lock);
+        },
+        held: () => Promise.resolve(new Set(held)),
+        close() {
+          for (const name of mine) held.delete(name);
+          mine.clear();
+        },
+      };
+    },
+  };
 }
 
 /** Lets pending promise callbacks (audio resume, wake lock) run. */

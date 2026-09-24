@@ -214,7 +214,8 @@ export function BagRoundsTrainer() {
           },
         ],
       } as unknown as WorkoutSession;
-      workoutSessionLocal.add(session);
+      // add() returns false when the browser refused the write (storage full or blocked): nothing was saved
+      if (!workoutSessionLocal.add(session)) throw new Error("storage");
       setSaved("saved");
     } catch {
       setSaved("error");

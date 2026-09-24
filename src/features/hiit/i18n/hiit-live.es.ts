@@ -28,6 +28,7 @@ export const hiitLiveEs = {
   plan_progress_value: "Intervalo {n} de {total}",
   paused: "En pausa",
   recovered: "Sesión reanudada tras una interrupción: el tiempo transcurrido desde entonces no se cuenta.",
+  minimize_offline: "Sin conexión: salir de esta pantalla interrumpiría la sesión. Quédate aquí hasta que vuelva la conexión.",
   controls: {
     pause: "Pausar",
     resume: "Reanudar",
@@ -72,6 +73,7 @@ export const hiitLiveEs = {
     open: "Volver a la sesión",
     pause: "Pausar la sesión",
     resume: "Reanudar la sesión",
+    offline_hint: "Sin conexión: volver a la sesión recarga la página y la pone en pausa.",
   },
   /** Screen reader region, updated only when a new interval starts. */
   sr: {

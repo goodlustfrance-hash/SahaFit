@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight, Pause, Play, Zap } from "lucide-react";
+import { ChevronRight, Pause, Play, WifiOff, Zap } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { getHiitController, useHiitStore } from "../service/hiit-controller";
@@ -12,8 +12,9 @@ import { useHiitWorkoutSync } from "./use-hiit-workout-sync";
 import { useHiitCueFormatter } from "./live/use-cue-formatter";
 import { selectCountdownSeconds, selectIndex } from "./live/live-state";
 import { moveName, phaseLabel } from "./live/cue-texts";
-import { hiitHref, isHiitLiveView } from "../hiit-paths";
+import { hiitHref, isHiitLiveView, isHiitPagePath, showOnHiitPage } from "../hiit-paths";
 import { useFormatLabel } from "./labels";
+import { useOnline } from "./use-online";
 
 import type { HiitRun } from "../model/types";
 
@@ -57,10 +58,15 @@ function HiitSaveSync() {
   return null;
 }
 
-/** "Tabata · Effort", "0:14 · Burpees" (or "Ensuite : Burpees" during a rest), and the pause / resume button. */
-function LiveBar({ run }: { run: HiitRun }) {
+/**
+ * "Tabata · Effort", "0:14 · Burpees" (or "Ensuite : Burpees" during a rest), and the pause / resume button.
+ * `onHiitPage`: a summary is open on /hiit, where the live view shows again without a server request (so offline too).
+ * Elsewhere the bar is a link to /hiit; offline, that link reloads the page, which pauses the session: the bar says so.
+ */
+function LiveBar({ run, onHiitPage }: { run: HiitRun; onHiitPage: boolean }) {
   const t = useI18n();
   const locale = useCurrentLocale();
+  const online = useOnline();
   const formatLabel = useFormatLabel();
   const plan = useHiitStore((state) => state.plan);
   const index = useHiitStore(selectIndex);
@@ -75,6 +81,35 @@ function LiveBar({ run }: { run: HiitRun }) {
   const move = moveName(t, locale, working ? interval.move : (interval?.nextMove ?? null), run.catalog);
   const moveText = move ? (working ? move : t("hiit.live.next", { what: move })) : null;
   const controller = getHiitController();
+  const offlineReload = !online && !onHiitPage;
+  const openClass = "flex min-h-12 min-w-0 flex-1 items-center gap-3 py-2 pe-2 ps-4 text-start !no-underline transition active:bg-black/5";
+  const openContent = (
+    <>
+      <span className={cn("relative flex h-8 w-8 flex-none items-center justify-center rounded-full", paused ? "bg-white/10" : "bg-black/15")}>
+        <Zap aria-hidden className="h-4 w-4" />
+        {!paused && <span aria-hidden className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full bg-rose-600" />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[11px] font-black uppercase tracking-widest opacity-80">
+          {format} · {state}
+        </span>
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span className="flex-none font-mono text-base font-black tabular-nums" dir="ltr">
+            {interval ? formatCountdown(seconds * 1000) : formatCountdown(0)}
+          </span>
+          {moveText && <span className={cn("truncate text-sm font-semibold", paused && "text-white/90")}>{moveText}</span>}
+        </span>
+        {offlineReload && (
+          <span className={cn("mt-0.5 flex items-start gap-1 text-[11px] font-semibold leading-snug", paused ? "text-white/80" : "text-amber-950/80")}>
+            <WifiOff aria-hidden className="mt-px h-3 w-3 flex-none" />
+            {t("hiit.live.mini_bar.offline_hint")}
+          </span>
+        )}
+      </span>
+      <span className="sr-only">{t("hiit.live.mini_bar.open")}</span>
+      <ChevronRight aria-hidden className="h-5 w-5 flex-none rtl:rotate-180" />
+    </>
+  );
 
   return (
     <div className={cn("z-30 px-2 pt-2 sm:px-4", !runBar && "sticky top-[env(safe-area-inset-top)]")}>
@@ -86,28 +121,16 @@ function LiveBar({ run }: { run: HiitRun }) {
             : "bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] text-amber-950 rtl:bg-gradient-to-l",
         )}
       >
-        <Link
-          className="flex min-h-12 min-w-0 flex-1 items-center gap-3 py-2 pe-2 ps-4 !no-underline transition active:bg-black/5"
-          href={hiitHref(locale)}
-        >
-          <span className={cn("relative flex h-8 w-8 flex-none items-center justify-center rounded-full", paused ? "bg-white/10" : "bg-black/15")}>
-            <Zap aria-hidden className="h-4 w-4" />
-            {!paused && <span aria-hidden className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full bg-rose-600" />}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[11px] font-black uppercase tracking-widest opacity-80">
-              {format} · {state}
-            </span>
-            <span className="flex min-w-0 items-baseline gap-2">
-              <span className="flex-none font-mono text-base font-black tabular-nums" dir="ltr">
-                {interval ? formatCountdown(seconds * 1000) : formatCountdown(0)}
-              </span>
-              {moveText && <span className={cn("truncate text-sm font-semibold", paused && "text-white/90")}>{moveText}</span>}
-            </span>
-          </span>
-          <span className="sr-only">{t("hiit.live.mini_bar.open")}</span>
-          <ChevronRight aria-hidden className="h-5 w-5 flex-none rtl:rotate-180" />
-        </Link>
+        {onHiitPage ? (
+          // Same page: the query changes in place (no server request), like the summary's "back to the session" button
+          <button className={openClass} onClick={() => showOnHiitPage(hiitHref(locale), "push")} type="button">
+            {openContent}
+          </button>
+        ) : (
+          <Link className={openClass} href={hiitHref(locale)}>
+            {openContent}
+          </Link>
+        )}
         <button
           aria-label={paused ? t("hiit.live.mini_bar.resume") : t("hiit.live.mini_bar.pause")}
           className={cn(
@@ -141,7 +164,7 @@ function HiitMiniBarContent() {
     <>
       {run !== null && <HiitSaveSync />}
       {/* Hidden only where the live screen shows: a summary open on /hiit (?session=) keeps the way back to the session */}
-      {live && !isHiitLiveView(pathname, search) && <LiveBar run={run} />}
+      {live && !isHiitLiveView(pathname, search) && <LiveBar onHiitPage={isHiitPagePath(pathname)} run={run} />}
     </>
   );
 }

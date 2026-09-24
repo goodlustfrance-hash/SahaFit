@@ -17,6 +17,16 @@
  * - the finished run is written first, then the workout session is saved once (buildWorkoutSession →
  *   workoutSessionLocal.add; never twice, even across reloads), the summary goes to the HIIT history, the active key is
  *   cleared (kept when the save failed, so the next restore() retries it), and "finished" / "saved" events are emitted.
+ * - A run already completed (its HIIT history entry is saved), here or in another tab, is never saved again: a stale
+ *   copy can neither add a partial workout nor rewrite the history entry.
+ * Tabs and windows (hiit-run-lock.ts):
+ * - The page that runs a session holds a Web Lock on its id until the finish or the discard. restore() takes a stored
+ *   running or paused session back only once that lock is granted; while another tab holds it, the store reports
+ *   `elsewhere` and this page neither pauses, rewrites, resumes, finishes nor starts a session. The window "storage"
+ *   event keeps `elsewhere` current, and drops a copy another tab moved on from (only possible without Web Locks).
+ * Feeling after the sync: when the local copy of the session is gone (uploaded and removed by the sync, or deleted by the
+ * user), it is never rebuilt (a deleted workout would come back); the feeling is marked pending in the HIIT history and
+ * sent by the remote rater the UI installs (update only on the server).
  * Browser gestures: start(), resume() and unlockAudio() unlock audio, speech and the wake lock synchronously, before
  * anything that could wait; call them directly from the click handler.
  */
@@ -42,9 +52,10 @@ import {
 import { nextTargetMs, previousTargetMs } from "../model/position";
 import { compilePlan } from "../model/plan";
 import { cueSchedule, INITIAL_CUE_MARKER, nextCues, silentMarker } from "../model/cues";
-import { getHiitStorage, sanitizeCalories } from "./hiit-storage";
+import { getHiitStorage, HIIT_ACTIVE_KEY, sanitizeCalories } from "./hiit-storage";
 import { createHiitEvents } from "./hiit-events";
 import { createHiitAudio } from "./hiit-audio";
+import { getHiitRunLocks } from "./hiit-run-lock";
 
 import type { StoreApi } from "zustand/vanilla";
 import type { WakeLockController, WakeLockState } from "@/features/running/service/wake-lock";
@@ -53,6 +64,7 @@ import type {
   CompiledPlan,
   HiitCalorieEstimate,
   HiitCatalogEntry,
+  HiitFormat,
   HiitRun,
   HiitSettings,
   HiitSummary,
@@ -62,6 +74,7 @@ import type { Cue, CueMarker } from "../model/cues";
 import type { HiitHistoryEntry, HiitSaveStatus, HiitStorage } from "./hiit-storage";
 import type { HiitEvent } from "./hiit-events";
 import type { HiitAudio, HiitAudioState, HiitTone } from "./hiit-audio";
+import type { HiitRunLock, HiitRunLocks } from "./hiit-run-lock";
 
 import { workoutSessionLocal } from "@/shared/lib/workout-session/workout-session.local";
 import { createWakeLock } from "@/features/running/service/wake-lock";
@@ -106,6 +119,25 @@ export type HiitCueFormatter = (event: HiitSpokenEvent) => string | null;
 /** Calories of a finished run (model/calories.ts with the profile weight); null when not estimated. Never a default weight. */
 export type HiitCalorieEstimator = (summary: HiitSummary, run: HiitRun) => HiitCalorieEstimate | null;
 
+/**
+ * What the server answered to a feeling sent for a session whose local copy is gone:
+ * - ok: stored on the server copy;
+ * - not_found: no such session for this account (deleted by the user, or saved by another account): kept local only;
+ * - failed: not sent (offline, server error): sent again later.
+ */
+export type HiitRemoteRatingOutcome = "ok" | "not_found" | "failed";
+
+/** Sends a feeling (null clears it) to the server copy of a session, update only: it never creates a session. */
+export type HiitRemoteRater = (sessionId: string, rating: number | null) => Promise<HiitRemoteRatingOutcome>;
+
+/** A session of this browser running or paused in another tab or window (that page holds its lock). */
+export interface HiitElsewhere {
+  id: string;
+  format: HiitFormat;
+  /** Wall ms of its Start tap. */
+  startedAt: number;
+}
+
 export interface HiitState {
   /** The session of this page: running, paused (after a pause or a restore) or finished (summary); null otherwise. */
   run: HiitRun | null;
@@ -121,6 +153,16 @@ export interface HiitState {
   audio: HiitAudioState;
   /** The last write of the run to localStorage failed: a reload could not recover it (private browsing, storage full). */
   persistFailed: boolean;
+  /**
+   * The stored session runs in another tab or window: show it as such, with no resume, finish or discard, and no start
+   * (start() throws "run_active"). Cleared when that session ends there, or when this page can take it back.
+   */
+  elsewhere: HiitElsewhere | null;
+  /**
+   * restore() is asking whether another tab holds the stored session (a few ms after the page load): show neither the
+   * setup nor the session yet (`elsewhere`, when set, still applies).
+   */
+  restoring: boolean;
 }
 
 export type HiitControllerErrorCode = "run_active" | "not_startable";
@@ -140,7 +182,8 @@ export interface HiitController {
   /**
    * Starts a session. Call it directly from the Start tap: audio, speech and the wake lock are unlocked synchronously,
    * and the first cue is spoken inside the gesture. `catalog` is the snapshot of the moves (exercise id, fr/en names).
-   * Throws HiitControllerError("run_active") while a session is running or paused, ("not_startable") without a move.
+   * Throws HiitControllerError("run_active") while a session is running or paused (here, or in another tab, or while
+   * restore() checks the stored one), ("not_startable") without a move.
    */
   start(settings: HiitSettings, catalog: Record<string, HiitCatalogEntry>): HiitRun;
   pause(): void;
@@ -159,13 +202,27 @@ export interface HiitController {
   discard(): void;
   /**
    * Feeling 1–5 (null clears it) of the finished run of the page, or of the history entry `sessionId`. Updates the HIIT
-   * history and the saved workout session (marked "completed" again, or saved again when the sync already removed the
-   * local copy), then emits "saved" so the UI syncs. False when there is nothing to rate or the write failed.
+   * history and the local workout session (marked "completed" again, then "saved" is emitted so the UI syncs). When the
+   * local copy is gone (the sync uploaded and removed it, or the user deleted the session) it is never saved again: the
+   * feeling is marked pending and sent by the remote rater (setRemoteRater). False when there is nothing to rate or the
+   * write failed.
    */
   setRating(rating: number | null, sessionId?: string): boolean;
   /**
-   * On page load (the HIIT screen, and the app-wide mini bar): brings back the stored session (a running one paused at
-   * its last heartbeat; a finished one completed and shown as finished) and retries saves that failed. Idempotent.
+   * The server update used for pending feelings (null while signed out or offline). Setting one sends the pending
+   * feelings; restore() and every new pending feeling send them again. A "failed" answer keeps them pending.
+   */
+  setRemoteRater(rater: HiitRemoteRater | null): void;
+  /**
+   * The workout session was deleted from the history (profile): its HIIT history entry goes too, and the page no longer
+   * offers its summary, so nothing can bring it back.
+   */
+  forgetSession(sessionId: string): void;
+  /**
+   * On page load (the HIIT screen, and the app-wide mini bar): retries saves that failed and brings back the stored
+   * session. A finished one is completed at once and returned. A running or paused one is taken back (paused at its last
+   * heartbeat, `recovered`) only once its lock is granted, a few ms later, and null is returned meanwhile (`restoring`);
+   * when another tab holds it, the store reports `elsewhere` instead and the stored copy is left untouched. Idempotent.
    */
   restore(): HiitRun | null;
   /** Cue toggles during the session; also remembered in the stored settings for the next session. */
@@ -208,6 +265,11 @@ export interface HiitSessionSink {
   update(id: string, patch: { rating: number | null; status: "completed" }): boolean;
 }
 
+/** Writes of the stored session by another tab or window of this browser (the window "storage" event of the active key). */
+export interface HiitActiveChanges {
+  subscribe(listener: () => void): () => void;
+}
+
 export interface HiitControllerDeps {
   clock: HiitClock;
   lifecycle: HiitLifecycle;
@@ -216,6 +278,9 @@ export interface HiitControllerDeps {
   /** One wake lock controller per session (created at start or at the first resume after a restore). */
   createWakeLock(): WakeLockController;
   sessions: HiitSessionSink;
+  /** One owner per session across tabs (hiit-run-lock.ts). */
+  locks: HiitRunLocks;
+  activeChanges: HiitActiveChanges;
   newId(): string;
   store?: StoreApi<HiitState>;
 }
@@ -233,7 +298,12 @@ const initialState = (now: number): HiitState => ({
   wakeLock: "inactive",
   audio: "idle",
   persistFailed: false,
+  elsewhere: null,
+  restoring: false,
 });
+
+/** Granted when the lock manager fails: the same as a browser without Web Locks (no cross-tab protection). */
+const UNGUARDED_LOCK: HiitRunLock = { release: () => undefined };
 
 /** The beep of a cue; the prepare countdown starts with the tap itself, so it has none. */
 function toneFor(cue: Cue): HiitTone | null {
@@ -276,7 +346,7 @@ const validRating = (value: unknown): number | null =>
   typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
 
 export function createHiitController(deps: HiitControllerDeps): HiitController {
-  const { clock, lifecycle, storage, audio, sessions } = deps;
+  const { clock, lifecycle, storage, audio, sessions, locks } = deps;
   const store = deps.store ?? createStore<HiitState>(() => initialState(clock.now()));
   const events = createHiitEvents();
 
@@ -297,12 +367,20 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
   let completedId: string | null = null;
   let recovered = false;
   let persistFailed = false;
+  /** Lock of the run this page owns (started here, or taken back by restore()); released at the finish and the discard. */
+  let runLock: HiitRunLock | null = null;
+  /** Id of the stored run whose lock restore() is asking for. */
+  let checkingId: string | null = null;
+  let elsewhere: HiitElsewhere | null = null;
+  let remoteRater: HiitRemoteRater | null = null;
+  /** Pending feelings being sent (one request per session at a time). */
+  const ratingsInFlight = new Set<string>();
 
   audio.subscribe((state) => store.setState({ audio: state }));
   store.setState({ audio: audio.state() });
 
   const publish = (now: number) => {
-    store.setState({ run, plan, now, recovered, result, persistFailed });
+    store.setState({ run, plan, now, recovered, result, persistFailed, elsewhere, restoring: checkingId !== null });
   };
 
   // Read through a function: TypeScript keeps narrowings of `run` across calls that replace it (step, complete)
@@ -311,6 +389,39 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
   const persist = () => {
     if (!run) return;
     persistFailed = !storage.writeActive(run);
+  };
+
+  /** Clears the active key only when it holds this run: never the session another tab stored meanwhile. */
+  const clearActiveOf = (id: string) => {
+    const stored = storage.readActive();
+    if (!stored || stored.id === id) storage.clearActive();
+  };
+
+  const releaseRunLock = () => {
+    const held = runLock;
+    runLock = null;
+    try {
+      held?.release();
+    } catch {
+      // ignore: the lock goes away with the page anyway
+    }
+  };
+
+  const requestLock = (id: string): Promise<HiitRunLock | null> => {
+    try {
+      return locks.acquire(id).catch(() => UNGUARDED_LOCK);
+    } catch {
+      return Promise.resolve(UNGUARDED_LOCK);
+    }
+  };
+
+  /** The lock of a run started here. Requested inside start(), before the run is stored: no other tab can get it first. */
+  const claimRunLock = (id: string) => {
+    releaseRunLock();
+    void requestLock(id).then((granted) => {
+      if (run?.id === id && completedId !== id && !runLock) runLock = granted;
+      else granted?.release();
+    });
   };
 
   // -------------------------------------------------------------------------------------------------------------
@@ -565,6 +676,17 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
     run = finished;
     plan = finishedPlan;
     recovered = false;
+    // Completed before (here before a reload, or in another tab): a copy of it is never saved again, whatever it holds.
+    // A stale copy would otherwise add a partial workout after the full one was synced, or rewrite the history entry.
+    const done = storage.findHistory(finished.id);
+    if (done && done.saveStatus !== "failed" && result?.id !== finished.id) {
+      clearActiveOf(finished.id);
+      releaseRunLock();
+      result = done;
+      publish(now);
+      events.emit({ type: "finished", entry: done });
+      return done;
+    }
     // The finished run first: if the page dies during the steps below, restore() completes it again
     persist();
 
@@ -587,7 +709,8 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
     };
     storage.pushHistory(entry);
     // A failed save keeps the run in the active key: the next restore() tries again, nothing is lost
-    if (saveStatus !== "failed") storage.clearActive();
+    if (saveStatus !== "failed") clearActiveOf(finished.id);
+    releaseRunLock();
     result = entry;
     publish(now);
     events.emit({ type: "finished", entry });
@@ -636,16 +759,214 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
     publish(now);
   };
 
-  const rateSavedSession = (target: HiitRun, targetPlan: CompiledPlan, summary: HiitSummary, rating: number | null): boolean => {
+  /** True when the local workout history still holds the session (unknown counts as present: never sent remotely then). */
+  const hasLocalCopy = (id: string): boolean => {
     try {
-      if (sessions.has(target.id)) return sessions.update(target.id, { rating, status: "completed" });
-      // The sync already uploaded and removed the local copy: saved again, so the next sync sends the feeling
-      const session = buildWorkoutSession(target, targetPlan, summary, target.endedAt ?? clock.now());
-      return session ? sessions.add(session) : false;
+      return sessions.has(id);
+    } catch {
+      return true;
+    }
+  };
+
+  /** The feeling on the local copy, marked "completed" again so the next sync sends it. */
+  const rateLocalCopy = (id: string, rating: number | null): boolean => {
+    try {
+      return sessions.update(id, { rating, status: "completed" });
     } catch {
       return false;
     }
   };
+
+  /**
+   * Sends the pending feelings (local copy gone) through the remote rater, one request per session at a time. "ok" and
+   * "not_found" (deleted, or another account's session) end it; "failed" keeps it for the next restore() or rater.
+   */
+  const sendPendingRatings = () => {
+    const rater = remoteRater;
+    if (!rater) return;
+    for (const entry of storage.readHistory()) {
+      if (entry.ratingPending !== true || ratingsInFlight.has(entry.id)) continue;
+      const { id, rating } = entry;
+      ratingsInFlight.add(id);
+      let request: Promise<HiitRemoteRatingOutcome>;
+      try {
+        request = Promise.resolve(rater(id, rating));
+      } catch {
+        request = Promise.resolve("failed");
+      }
+      void request
+        .catch((): HiitRemoteRatingOutcome => "failed")
+        .then((outcome) => {
+          ratingsInFlight.delete(id);
+          const current = storage.findHistory(id);
+          if (current?.ratingPending !== true) return;
+          // Changed while the request ran: the newer feeling is sent now
+          if (current.rating !== rating) {
+            sendPendingRatings();
+            return;
+          }
+          if (outcome !== "ok" && outcome !== "not_found") return;
+          storage.updateHistory(id, { ratingPending: false });
+          if (result?.id === id) {
+            result = storage.findHistory(id) ?? result;
+            publish(clock.now());
+          }
+        });
+    }
+  };
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Tabs and windows
+  // -------------------------------------------------------------------------------------------------------------
+
+  let stopElsewhereWatch: (() => void) | null = null;
+
+  /** Another tab runs the stored session (null: none). While it does, a visible page checks again whether it is closed. */
+  const setElsewhere = (next: HiitElsewhere | null) => {
+    // Same session: the same object, so the store selectors stay stable
+    if (next && elsewhere?.id === next.id) return;
+    elsewhere = next;
+    if (next && !stopElsewhereWatch) {
+      stopElsewhereWatch = lifecycle.subscribe((event) => {
+        if (event !== "visible" || !elsewhere || (run && run.status !== "finished")) return;
+        try {
+          // The other tab may have been closed meanwhile: its lock went with it
+          checkStored();
+        } catch {
+          // never let a lifecycle event break the page
+        }
+      });
+    } else if (!next && stopElsewhereWatch) {
+      stopElsewhereWatch();
+      stopElsewhereWatch = null;
+    }
+  };
+
+  const elsewhereOf = (stored: HiitRun): HiitElsewhere => ({
+    id: stored.id,
+    format: stored.settings.format,
+    startedAt: stored.startedAt,
+  });
+
+  const isCompleted = (id: string): boolean => {
+    const entry = storage.findHistory(id);
+    return entry !== null && entry.saveStatus !== "failed";
+  };
+
+  /** Takes back a stored run this page now owns: completed when finished, otherwise paused at its last heartbeat. */
+  const recoverStored = (stored: HiitRun, now: number) => {
+    plan = compilePlan(stored.settings);
+    if (stored.status === "finished") {
+      // Finished but not fully completed (page killed during the save, or the save failed): completed again, once
+      complete(stored, now);
+      return;
+    }
+    const restored = recoverRun(stored, now, plan);
+    if (restored.status === "finished") {
+      complete(restored, now);
+      return;
+    }
+    run = restored;
+    recovered = true;
+    completedId = null;
+    result = null;
+    epoch++;
+    // Every cue before the position is done: nothing is replayed after a reload
+    const position = planPosition(run, plan, now);
+    cuePrev = { planMs: position, marker: silentMarker(plan, position) };
+    persist();
+    publish(now);
+  };
+
+  /**
+   * The stored session: a finished one is completed now; a running or paused one is taken back only once its lock is
+   * granted (a few ms later, takeBack), and left untouched while another tab holds it.
+   */
+  function checkStored(): HiitRun | null {
+    const now = clock.now();
+    const stored = storage.readActive();
+    if (!stored || stored.status === "finished") {
+      setElsewhere(null);
+      if (stored) recoverStored(stored, now);
+      else publish(now);
+      return run;
+    }
+    if (checkingId === stored.id) return null;
+    checkingId = stored.id;
+    publish(now);
+    const id = stored.id;
+    void requestLock(id).then((granted) => takeBack(id, granted));
+    return null;
+  }
+
+  /** The answer to checkStored()'s lock request for the stored run `id`. */
+  function takeBack(id: string, granted: HiitRunLock | null) {
+    if (checkingId !== id) {
+      granted?.release();
+      return;
+    }
+    checkingId = null;
+    try {
+      const stored = storage.readActive();
+      if (run && run.status !== "finished") {
+        granted?.release();
+      } else if (stored?.id !== id || stored.status === "finished") {
+        // Ended or replaced while the lock was asked: looked at again
+        granted?.release();
+        setElsewhere(null);
+        checkStored();
+      } else if (!granted) {
+        // Another tab or window runs it: this page leaves it untouched
+        setElsewhere(elsewhereOf(stored));
+      } else {
+        setElsewhere(null);
+        releaseRunLock();
+        runLock = granted;
+        recoverStored(stored, clock.now());
+      }
+    } catch {
+      // A broken storage never breaks the page: nothing is taken back
+    }
+    publish(clock.now());
+  }
+
+  /** A paused copy another tab moved on from (possible only without Web Locks): forgotten rather than saved later. */
+  const dropStaleCopy = () => {
+    stopLoop();
+    unsubscribeLifecycle();
+    releaseWakeLock();
+    audio.cancelScheduled();
+    audio.cancelSpeech();
+    releaseRunLock();
+    run = null;
+    plan = null;
+    recovered = false;
+    completedId = null;
+    epoch++;
+  };
+
+  /** Another tab or window wrote the stored session. Never takes a session back: only restore() does, with the lock. */
+  const onActiveChanged = () => {
+    try {
+      if (run?.status === "running") return;
+      const stored = storage.readActive();
+      if (run?.status === "paused") {
+        const copy = run;
+        const movedOn =
+          (stored?.id === copy.id && (stored.status === "finished" || stored.lastAliveAt > copy.lastAliveAt)) || isCompleted(copy.id);
+        if (!movedOn) return;
+        dropStaleCopy();
+      }
+      // No live session in this page: whether one runs in another tab (restore() decides while it asks for a lock)
+      if (!stored || stored.status === "finished") setElsewhere(null);
+      else if (checkingId === null) setElsewhere(elsewhereOf(stored));
+      publish(clock.now());
+    } catch {
+      // a storage event never breaks the page
+    }
+  };
+
+  deps.activeChanges.subscribe(onActiveChanged);
 
   /**
    * Sessions whose save failed (storage full or blocked) are saved again from their history entry, which holds all
@@ -680,6 +1001,8 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
 
     start(settings, catalog) {
       if (run && run.status !== "finished") throw new HiitControllerError("run_active");
+      // A session runs in another tab, or restore() is still asking: a start would overwrite the stored one
+      if (elsewhere || checkingId !== null) throw new HiitControllerError("run_active");
       if (!isStartable(settings)) throw new HiitControllerError("not_startable");
       const id = deps.newId();
       // Inside the tap, before anything else: sound, speech and the wake lock are only allowed from a user gesture
@@ -698,6 +1021,8 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
       result = null;
       recovered = false;
       run = startRun(settings, catalog, now, id);
+      // Asked before the run is stored: a tab reading it later can never get the lock first
+      claimRunLock(run.id);
       plan = compilePlan(run.settings);
       cuePrev = { planMs: 0, marker: INITIAL_CUE_MARKER };
       lastHeartbeatAt = now;
@@ -774,14 +1099,15 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
     },
 
     discard() {
-      const live = run !== null && run.status !== "finished";
+      const liveId = run !== null && run.status !== "finished" ? run.id : null;
       stopLoop();
       unsubscribeLifecycle();
       releaseWakeLock();
       audio.reset();
       audio.cancelSpeech();
       // A finished run is only closed; its active key is kept when its save failed (restore() retries it)
-      if (live) storage.clearActive();
+      if (liveId !== null) clearActiveOf(liveId);
+      releaseRunLock();
       run = null;
       plan = null;
       result = null;
@@ -808,13 +1134,15 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
         if (entry?.saveStatus === "failed") persist();
       }
       if (entry) {
-        ok = storage.updateHistory(id, { rating: value }) && ok;
-        if (result?.id === id) result = { ...result, rating: value };
-        if (entry.saveStatus === "saved") {
-          const rated = currentRun();
-          const own = ownRun && rated && plan ? { target: rated, targetPlan: plan } : null;
-          const target = own ? own.target : { ...runFromEntry(entry), rating: value };
-          const saved = rateSavedSession(target, own ? own.targetPlan : compilePlan(entry.settings), entry.summary, value);
+        // Saved, but the local copy is gone (uploaded and removed by the sync, or deleted by the user): never saved
+        // again here, a deleted workout would come back. The server copy gets it through the remote rater (update only).
+        const remote = entry.saveStatus === "saved" && !hasLocalCopy(id);
+        ok = storage.updateHistory(id, { rating: value, ratingPending: remote }) && ok;
+        if (result?.id === id) result = storage.findHistory(id) ?? { ...result, rating: value };
+        if (remote) {
+          sendPendingRatings();
+        } else if (entry.saveStatus === "saved") {
+          const saved = rateLocalCopy(id, value);
           if (saved) events.emit({ type: "saved", sessionId: id, reason: "rating" });
           ok = saved && ok;
         }
@@ -823,34 +1151,35 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
       return ok;
     },
 
+    setRemoteRater(rater) {
+      remoteRater = typeof rater === "function" ? rater : null;
+      sendPendingRatings();
+    },
+
+    forgetSession(sessionId) {
+      if (typeof sessionId !== "string" || sessionId === "") return;
+      storage.removeHistory(sessionId);
+      // A finished copy still in the active key (its save had failed) would be saved again by the next restore()
+      const stored = storage.readActive();
+      if (stored?.id === sessionId && stored.status === "finished") storage.clearActive();
+      let changed = false;
+      if (result?.id === sessionId) {
+        result = null;
+        changed = true;
+      }
+      if (run?.id === sessionId && run.status === "finished") {
+        run = null;
+        plan = null;
+        changed = true;
+      }
+      if (changed) publish(clock.now());
+    },
+
     restore() {
+      sendPendingRatings();
       if (run) return run;
       retryFailedSaves();
-      const stored = storage.readActive();
-      if (!stored) return null;
-      const now = clock.now();
-      plan = compilePlan(stored.settings);
-      if (stored.status === "finished") {
-        // Finished but not fully completed (page killed during the save, or the save failed): completed again, once
-        complete(stored, now);
-        return run;
-      }
-      const restored = recoverRun(stored, now, plan);
-      if (restored.status === "finished") {
-        complete(restored, now);
-        return run;
-      }
-      run = restored;
-      recovered = true;
-      completedId = null;
-      result = null;
-      epoch++;
-      // Every cue before the position is done: nothing is replayed after a reload
-      const position = planPosition(run, plan, now);
-      cuePrev = { planMs: position, marker: silentMarker(plan, position) };
-      persist();
-      publish(now);
-      return run;
+      return checkStored();
     },
 
     setCuePrefs(sound, voice, vibration) {
@@ -934,6 +1263,19 @@ const documentLifecycle: HiitLifecycle = {
   },
 };
 
+/** The "storage" event: fired in the other tabs and windows of this origin when one of them writes the active key. */
+const windowActiveChanges: HiitActiveChanges = {
+  subscribe(listener) {
+    if (typeof window === "undefined") return () => undefined;
+    const onStorage = (event: StorageEvent) => {
+      // key null: the whole storage was cleared
+      if (event.key === HIIT_ACTIVE_KEY || event.key === null) listener();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  },
+};
+
 /** The local workout history (workout-session.local.ts); the UI syncs it to the server on the "saved" event. */
 const localWorkoutSessions: HiitSessionSink = {
   has: (id) => workoutSessionLocal.getById(id) !== undefined,
@@ -978,6 +1320,8 @@ export function getHiitController(): HiitController {
       audio: createHiitAudio(),
       createWakeLock: () => createWakeLock(),
       sessions: localWorkoutSessions,
+      locks: getHiitRunLocks(),
+      activeChanges: windowActiveChanges,
       newId: newHiitId,
     });
     holder[GLOBAL_KEY] = controller;

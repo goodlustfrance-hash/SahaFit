@@ -10,7 +10,7 @@ export const hiitLiveFr = {
     warmup: "Échauffement",
     work: "Effort",
     rest: "Repos",
-    block_rest: "Pause entre blocs",
+    block_rest: "Repos entre blocs",
     cooldown: "Retour au calme",
     done: "Terminé",
   },
@@ -27,6 +27,7 @@ export const hiitLiveFr = {
   plan_progress_value: "Intervalle {n} sur {total}",
   paused: "En pause",
   recovered: "Séance reprise après une coupure : le temps écoulé depuis n'est pas compté.",
+  minimize_offline: "Hors ligne : quitter cet écran interromprait la séance. Reste ici jusqu'au retour du réseau.",
   controls: {
     pause: "Pause",
     resume: "Reprendre",
@@ -71,6 +72,7 @@ export const hiitLiveFr = {
     open: "Revenir à la séance",
     pause: "Mettre la séance en pause",
     resume: "Reprendre la séance",
+    offline_hint: "Hors ligne : rouvrir la séance recharge la page et la met en pause.",
   },
   /** Screen reader region, updated only when a new interval starts. */
   sr: {

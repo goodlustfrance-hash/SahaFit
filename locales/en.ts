@@ -1364,6 +1364,7 @@ export default {
       complete: "Complete",
       active: "Active",
       already_have_a_active_session: "You already have an active session. Impossible to repeat without finishing or quitting the workout.",
+      storage_full: "The workout cannot start: browser storage is full or blocked, so nothing would be saved.",
       no_exercise_selected: "No exercise selected",
       quit_workout_title: "Quit Workout?",
       progress: "Progress",

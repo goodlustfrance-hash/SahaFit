@@ -422,6 +422,7 @@ export default {
       complete: "Completo",
       active: "Activo",
       already_have_a_active_session: "Ya tienes una sesión activa. Imposible repetir sin terminar o abandonar el entrenamiento.",
+      storage_full: "No se puede empezar la sesión: el almacenamiento del navegador está lleno o bloqueado, no se guardaría nada.",
       no_exercise_selected: "Ningún ejercicio seleccionado",
       quit_workout_title: "¿Abandonar entrenamiento?",
       progress: "Progreso",

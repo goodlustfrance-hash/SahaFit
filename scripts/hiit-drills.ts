@@ -57,7 +57,7 @@ export const HIIT_DRILLS: Drill[] = [
     steps: [
       "En planche haute : mains sous les épaules, corps aligné de la tête aux talons, pieds joints.",
       "Sautez pour écarter les pieds, puis sautez pour les rapprocher, comme un jumping jack.",
-      "Gardez les hanches à hauteur des épaules : elles ne montent pas et ne se creusent pas.",
+      "Gardez les hanches à hauteur des épaules : elles ne montent pas et ne s'affaissent pas.",
       "Serrez les abdominaux et les fessiers pendant toute la série.",
     ],
     stepsEn: [
@@ -176,10 +176,10 @@ export const HIIT_DRILLS: Drill[] = [
     nameEn: "Two-hand kettlebell swing",
     steps: [
       "Kettlebell au sol devant vous, pieds un peu plus larges que les hanches. Saisissez la poignée à deux mains, dos plat.",
-      "Lancez la kettlebell entre les jambes en poussant les hanches vers l'arrière, genoux légèrement fléchis.",
-      "Tendez les hanches d'un coup en serrant les fessiers : la kettlebell monte jusqu'à hauteur de poitrine, bras relâchés.",
-      "Laissez-la redescendre entre les jambes et enchaînez. La force vient des hanches, pas des bras.",
-      "À la fin, ramenez-la entre les jambes et posez-la devant vous, dos toujours plat.",
+      "Lancez le kettlebell entre les jambes en poussant les hanches vers l'arrière, genoux légèrement fléchis.",
+      "Tendez les hanches d'un coup en serrant les fessiers : le kettlebell monte jusqu'à hauteur de poitrine, bras relâchés.",
+      "Laissez-le redescendre entre les jambes et enchaînez. La force vient des hanches, pas des bras.",
+      "À la fin, ramenez-le entre les jambes et posez-le devant vous, dos toujours plat.",
     ],
     stepsEn: [
       "Kettlebell on the floor in front of you, feet a little wider than your hips. Grab the handle with both hands, back flat.",

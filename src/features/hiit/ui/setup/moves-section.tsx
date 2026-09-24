@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, Dumbbell, Feather, Info, Shuffle } from "lucide-react";
 import { useI18n } from "locales/client";
 
@@ -76,13 +76,22 @@ function MoveItem({
   const text = moveText(moveKey, media?.nameFr);
   const candidates = open ? swapCandidates(settings, index) : [];
   const panelId = `hiit-swap-${index}`;
+  const swapButton = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(open);
+
+  // A swap or "cancel" closes the panel and removes the button that had the focus: it comes back to the swap button of
+  // this move. Not when a level or mode chip closed the panel (the focus is on that chip).
+  useEffect(() => {
+    if (wasOpen.current && !open && (document.activeElement === null || document.activeElement === document.body)) swapButton.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
 
   return (
     <li className="py-3">
       <div className="flex items-center gap-3">
         <MoveThumb className="h-14 w-14" moveKey={moveKey} />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">{slotLabel(moveSlot(settings, index))}</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">{slotLabel(moveSlot(settings, index))}</p>
           <p className="font-bold leading-snug text-slate-900 dark:text-white">{text.name}</p>
           {text.cue && <p className="text-xs leading-snug text-slate-500 dark:text-slate-400">{text.cue}</p>}
         </div>
@@ -92,6 +101,7 @@ function MoveItem({
           aria-label={String(t("hiit.move_list.swap", { name: text.name }))}
           className={cn(iconButtonClass, open && "border-amber-500 text-amber-600 dark:text-amber-400")}
           onClick={open ? onClose : onOpen}
+          ref={swapButton}
           type="button"
         >
           <ArrowLeftRight aria-hidden className="h-5 w-5" />
@@ -255,8 +265,9 @@ export function MovesSection({ settings, onLevel, onEquipment, onLowImpact, onMo
             {settings.moves.map((key, index) => (
               <MoveItem
                 index={index}
-                // A key per position: the same move can come back later in the list
-                key={`${index}-${key}`}
+                // A key per position (the list is positional, and the same move can come back later in it): a swap keeps
+                // the item, so its swap button keeps the keyboard position
+                key={index}
                 moveKey={key}
                 onClose={() => setOpenIndex(null)}
                 onOpen={() => setOpenIndex(index)}

@@ -29,6 +29,7 @@ export const hiitLiveZhCn = {
   plan_progress_value: "第 {n} 个阶段，共 {total} 个",
   paused: "已暂停",
   recovered: "训练在中断后恢复：中断期间的时间不计入。",
+  minimize_offline: "当前离线：离开此界面会中断训练。请留在这里，直到网络恢复。",
   controls: {
     pause: "暂停",
     resume: "继续",
@@ -73,6 +74,7 @@ export const hiitLiveZhCn = {
     open: "返回训练",
     pause: "暂停训练",
     resume: "继续训练",
+    offline_hint: "当前离线：返回训练会重新加载页面并暂停训练。",
   },
   /** Screen reader region, updated only when a new interval starts. */
   sr: {

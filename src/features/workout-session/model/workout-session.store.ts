@@ -32,7 +32,8 @@ interface WorkoutSessionState {
   progressPercent: number;
 
   // Actions
-  startWorkout: (exercises: ExerciseWithAttributes[] | WorkoutSessionExercise[], equipment: any[], muscles: any[]) => void;
+  /** Returns false, without starting, when the session could not be stored on the device (storage full or blocked). */
+  startWorkout: (exercises: ExerciseWithAttributes[] | WorkoutSessionExercise[], equipment: any[], muscles: any[]) => boolean;
   quitWorkout: () => void;
   completeWorkout: () => void;
   toggleTimer: () => void;
@@ -103,7 +104,9 @@ export const useWorkoutSessionStore = create<WorkoutSessionState>((set, get) => 
       muscles,
     };
 
-    workoutSessionLocal.add(newSession);
+    // The stored copy is the only record of the workout (history, sync): when the browser refuses the write (storage
+    // full or blocked), the workout does not start, so the caller can tell the user instead of losing it at the end
+    if (!workoutSessionLocal.add(newSession)) return false;
     workoutSessionLocal.setCurrent(newSession.id);
 
     set({
@@ -113,6 +116,7 @@ export const useWorkoutSessionStore = create<WorkoutSessionState>((set, get) => 
       isWorkoutActive: true,
       currentExercise: sessionExercises[0],
     });
+    return true;
   },
 
   quitWorkout: () => {
