@@ -1,20 +1,23 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useReducer, useState } from "react";
+import { Suspense, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, ChevronRight, Info, Loader2, SearchX } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
+import { VideoRoutinesLink } from "./videos/video-routines-link";
 import { useHiitWorkoutSync } from "./use-hiit-workout-sync";
 import { metForMove } from "./summary/summary-model";
 import { HiitSummary } from "./summary/hiit-summary";
 import { secondaryButtonClass } from "./styles";
 import { HiitSetup } from "./setup/hiit-setup";
 import { HiitRecoveryCard } from "./recovery/hiit-recovery-card";
+import { HiitElsewhereCard } from "./recovery/hiit-elsewhere-card";
 import { HiitLiveScreen } from "./live/hiit-live-screen";
 import { getHiitController, useHiitStore } from "../service/hiit-controller";
 import { estimateHiitCalories } from "../model/calories";
-import { hiitHref, hiitRepeatFromSearch, hiitSessionFromSearch, hiitSessionHref, showOnHiitPage } from "../hiit-paths";
+import { requestOfflineShell } from "./offline-shell";
+import { hiitHref, hiitRepeatFromSearch, hiitSessionFromSearch, hiitSessionHref, hiitVideosHref, showOnHiitPage } from "../hiit-paths";
 import { HiitMediaProvider } from "./hiit-media-context";
 
 import type { HiitMediaMap } from "./move-media";
@@ -51,7 +54,7 @@ function useOfflineShell() {
       const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
       // Loaded by a document navigation to this page: the worker already stored it
       if (navigation && new URL(navigation.name).pathname === window.location.pathname) return;
-      worker.postMessage({ type: "cache-page", path: window.location.pathname });
+      requestOfflineShell();
     } catch {
       // Caching is an extra: the page works without it
     }
@@ -95,8 +98,9 @@ function SessionNotFound() {
 
 /**
  * /hiit: a session summary when the query asks for one (?session=<id>); the recovery card for a session found
- * interrupted after a reload; the live screen while a session runs or is paused; otherwise the setup (prefilled from a
- * past session with ?repeat=<id>). After the finish, the summary opens in place (?session=<id>&new=1, no server request,
+ * interrupted after a reload; the live screen while a session runs or is paused; the placeholder while restore() asks
+ * whether another tab holds the stored session, and the "other tab" card when one does; otherwise the setup (prefilled
+ * from a past session with ?repeat=<id>). After the finish, the summary opens in place (?session=<id>&new=1, no server request,
  * so offline too). The session itself lives in the controller singleton: leaving the page does not stop it.
  */
 function HiitScreenContent() {
@@ -107,6 +111,8 @@ function HiitScreenContent() {
   const plan = useHiitStore((state) => state.plan);
   const recovered = useHiitStore((state) => state.recovered);
   const result = useHiitStore((state) => state.result);
+  const restoring = useHiitStore((state) => state.restoring);
+  const elsewhere = useHiitStore((state) => state.elsewhere);
   const owner = useSessionOwner();
   const weight = useProfileWeight(owner);
   const requestSync = useHiitWorkoutSync();
@@ -114,6 +120,8 @@ function HiitScreenContent() {
   /** The run this screen showed in progress (or completed at restore): its end opens its summary. */
   const [followedId, setFollowedId] = useState<string | null>(null);
   const [openedFor, setOpenedFor] = useState<string | null>(null);
+  /** restore() is taking back a stored session (lock asked): a run it completes then opens its summary too. */
+  const followRestore = useRef(false);
   /** Bumped on controller events, so an entry re-read from the history shows its feeling and calories. */
   const [historyVersion, bumpHistory] = useReducer((value: number) => value + 1, 0);
   useOfflineShell();
@@ -125,6 +133,7 @@ function HiitScreenContent() {
     // Brings back an interrupted session (paused at its last heartbeat) or completes one found finished after a reload
     const restored = controller.restore();
     if (!inMemory && restored?.status === "finished") setFollowedId(restored.id);
+    followRestore.current = !inMemory && controller.store.getState().restoring;
     setMounted(true);
     // Phase events fire at every interval and change no history entry: only the others trigger a re-read
     return controller.subscribe((event) => {
@@ -137,6 +146,14 @@ function HiitScreenContent() {
   useEffect(() => {
     if (runId && runStatus !== "finished") setFollowedId(runId);
   }, [runId, runStatus]);
+
+  // A stored session whose end was reached while the page was closed is completed once its lock is granted, after
+  // restore() returned: followed like one completed at once, so its summary opens
+  useEffect(() => {
+    if (!followRestore.current || restoring) return;
+    followRestore.current = false;
+    if (runId && runStatus === "finished") setFollowedId(runId);
+  }, [restoring, runId, runStatus]);
 
   // Calories at the finish, only with the real profile weight (the estimate is stored, never the weight)
   const weightKg = (weight.status === "ready" || weight.status === "cached") && weight.weightKg !== null ? weight.weightKg : null;
@@ -204,6 +221,18 @@ function HiitScreenContent() {
     return <HiitLiveScreen />;
   }
 
+  // A few ms after the load: whether the stored session is this page's to take back, or runs in another tab
+  if (restoring && !elsewhere) return <Placeholder />;
+  // One session at a time: the one running in another tab or window replaces the setup
+  if (elsewhere) {
+    return (
+      <div className="space-y-4">
+        <HiitElsewhereCard elsewhere={elsewhere} />
+        <VideoRoutinesLink hint={t("hiit.videos.entry_hint")} href={hiitVideosHref(locale)} title={t("hiit.videos.entry_title")} />
+      </div>
+    );
+  }
+
   // "Repeat" of a session this device does not keep (done on another device, or older than the local history)
   const repeatMissing = repeatId !== null && repeatPreset === null;
   return (
@@ -219,6 +248,7 @@ function HiitScreenContent() {
         </p>
       )}
       <HiitSetup key={repeatId ?? "last"} preset={repeatPreset} weight={weight} />
+      <VideoRoutinesLink hint={t("hiit.videos.entry_hint")} href={hiitVideosHref(locale)} title={t("hiit.videos.entry_title")} />
     </div>
   );
 }

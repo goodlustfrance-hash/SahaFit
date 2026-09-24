@@ -129,6 +129,7 @@ export const hiitUiEs = {
     button: "Empezar",
     not_startable: "Añade al menos un ejercicio para empezar.",
     run_active: "Ya hay una sesión en curso.",
+    run_active_elsewhere: "Hay una sesión en curso en otra pestaña o ventana.",
     error: "No se ha podido iniciar la sesión. Inténtalo de nuevo.",
     running_warning:
       "Se está grabando una carrera. La sesión y la carrera compartirán la voz y la pantalla: sus avisos pueden interrumpirse entre sí.",
@@ -138,6 +139,12 @@ export const hiitUiEs = {
   last_result: {
     title: "Sesión terminada",
     open: "Ver el resumen",
+  },
+  elsewhere: {
+    title: "Hay una sesión en curso en otra pestaña",
+    text:
+      "Solo puede haber una sesión en curso a la vez. Continúala en la pestaña o ventana de SahaFit donde empezó (la app instalada cuenta como una ventana). Cuando termine, podrás empezar otra aquí.",
+    check_again: "Comprobar de nuevo",
   },
   recovery: {
     title: "Sesión interrumpida",
@@ -197,11 +204,46 @@ export const hiitUiEs = {
     "rating_star#other": "{count} estrellas de 5",
     rating_clear: "Borrar",
     rating_error: "No se ha podido guardar tu valoración.",
+    rating_pending: "Tu valoración se enviará a tu cuenta en cuanto haya conexión y tengas la sesión iniciada.",
     repeat: "Repetir esta sesión",
     new_session: "Nueva sesión",
     history: "Ver mi historial",
     back_to_live: "Volver a la sesión en curso",
     not_found: "Esta sesión no está en este dispositivo.",
     not_found_hint: "El resumen detallado se queda en el dispositivo de la sesión. Si se guardó, está en tu historial.",
+  },
+  videos: {
+    title: "Sesiones en vídeo para perder peso",
+    subtitle:
+      "Sesiones completas para hacer a la vez que el entrenador: HIIT, Tabata, cardio sin saltos, caminar en casa, cuerpo completo o 10 minutos justos.",
+    meta_title: "Sesiones en vídeo para perder peso: HIIT, Tabata, cardio sin saltos",
+    meta_description:
+      "Sesiones completas para seguir en vídeo y perder peso: HIIT, Tabata, cardio sin saltos para principiantes, caminar en casa y sesiones exprés.",
+    categories_label: "Tipos de sesión",
+    categories: {
+      hiit: { title: "HIIT quemagrasas", hint: "De 15 a 20 minutos de intervalos intensos, sin material." },
+      tabata: { title: "Tabata", hint: "20 segundos de esfuerzo, 10 segundos de descanso, bloque tras bloque." },
+      low_impact: { title: "Cardio sin saltos", hint: "Para empezar, cuidar las rodillas o no molestar a los vecinos." },
+      walking: { title: "Caminar en casa", hint: "La forma más suave de volver a moverte, sin un solo salto." },
+      full_body: { title: "Circuito de cuerpo completo", hint: "Cardio y fuerza con peso corporal, 30 minutos." },
+      express: { title: "Exprés de 10 minutos", hint: "Para los días ajetreados: con 10 minutos basta para moverte." },
+    },
+    safety:
+      "Calienta, bebe agua y detente si notas dolor, mareo o una falta de aire inusual. Si tienes algún problema de salud, consulta a tu médico antes de empezar.",
+    play: "Reproducir el vídeo: {title}",
+    by_channel: "Vídeo de {channel}",
+    language_fr: "En francés",
+    language_en: "En inglés",
+    language_none: "Solo música",
+    no_jumps: "Sin saltos",
+    open_youtube: "Abrir en YouTube",
+    timer_title: "Temporizador HIIT / Tabata",
+    timer_hint: "Tus propios intervalos, guiados por pitidos y voz.",
+    source_note:
+      "Vídeos alojados en YouTube, elegidos por el equipo de SahaFit y no validados por un entrenador. Siguen siendo propiedad de sus autores.",
+    entry_title: "Sesiones para seguir en vídeo",
+    entry_hint: "HIIT, Tabata, cardio sin saltos o caminar en casa, con un entrenador en vídeo.",
+    programs_card_title: "Sesiones en vídeo para perder peso",
+    programs_card_hint: "HIIT, Tabata, cardio sin saltos, caminar en casa: sesiones completas para seguir en vídeo.",
   },
 } as const;

@@ -30,9 +30,9 @@ export const hiitMovesFr = {
   step_back_burpee: { name: "Burpee sans saut", cue: "Recule un pied puis l'autre, reviens et redresse-toi." },
   sprawl: { name: "Sprawl", cue: "Jette les jambes en arrière, hanches au sol, remonte vite." },
   jump_rope: { name: "Corde à sauter", cue: "Petits sauts sur l'avant des pieds, fais tourner avec les poignets." },
-  kb_swing: { name: "Swing kettlebell", cue: "Pousse avec les hanches, dos plat, la kettlebell monte à la poitrine." },
+  kb_swing: { name: "Swing kettlebell", cue: "Pousse avec les hanches, dos plat, le kettlebell monte à la poitrine." },
   kb_one_arm_swing: { name: "Swing kettlebell à un bras", cue: "Dos plat, épaule basse, change de main à mi-temps." },
   goblet_squat: { name: "Squat goblet", cue: "Kettlebell contre la poitrine, coudes entre les genoux." },
-  kb_thruster: { name: "Thruster kettlebell", cue: "Squat puis pousse la kettlebell au-dessus de la tête d'un seul élan." },
+  kb_thruster: { name: "Thruster kettlebell", cue: "Squat puis pousse le kettlebell au-dessus de la tête d'un seul élan." },
   kb_high_pull: { name: "Tirage haut sumo", cue: "Pieds écartés, tire avec les hanches puis monte les coudes." },
 } as const;

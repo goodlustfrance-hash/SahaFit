@@ -128,6 +128,7 @@ export const hiitUiEn = {
     button: "Start",
     not_startable: "Add at least one move to start.",
     run_active: "A session is already in progress.",
+    run_active_elsewhere: "A session is running in another tab or window.",
     error: "The session could not start. Try again.",
     running_warning:
       "A run is being recorded. The session and the run will share the voice and the screen: their announcements may cut each other off.",
@@ -137,6 +138,12 @@ export const hiitUiEn = {
   last_result: {
     title: "Session finished",
     open: "See the summary",
+  },
+  elsewhere: {
+    title: "A session is running in another tab",
+    text:
+      "Only one session can run at a time. Continue it in the SahaFit tab or window where it started (the installed app counts as a window). Once it has ended, you can start another one here.",
+    check_again: "Check again",
   },
   recovery: {
     title: "Session interrupted",
@@ -194,11 +201,44 @@ export const hiitUiEn = {
     "rating_star#other": "{count} stars out of 5",
     rating_clear: "Clear",
     rating_error: "Your rating could not be saved.",
+    rating_pending: "Your feeling will be sent to your account the next time you are online and signed in.",
     repeat: "Repeat this session",
     new_session: "New session",
     history: "See my history",
     back_to_live: "Back to the session in progress",
     not_found: "This session is not on this device.",
     not_found_hint: "The detailed summary is kept only on the device used for the session. If it was saved, it is in your history.",
+  },
+  videos: {
+    title: "Weight-loss video workouts",
+    subtitle: "Complete sessions to do along with the coach: HIIT, Tabata, no-jump cardio, indoor walking, full body or 10 minutes flat.",
+    meta_title: "Weight-loss video workouts: HIIT, Tabata, no-jump cardio",
+    meta_description:
+      "Complete follow-along workout videos for weight loss: HIIT, Tabata, beginner cardio without jumps, indoor walking and express sessions.",
+    categories_label: "Kinds of sessions",
+    categories: {
+      hiit: { title: "Fat-burning HIIT", hint: "15 to 20 minutes of hard intervals, no equipment." },
+      tabata: { title: "Tabata", hint: "20 seconds of work, 10 seconds of rest, block after block." },
+      low_impact: { title: "No-jump cardio", hint: "To get started, spare your knees or keep the neighbors happy." },
+      walking: { title: "Indoor walking", hint: "The gentlest way to get moving again, with no jumps at all." },
+      full_body: { title: "Full-body circuit", hint: "Bodyweight cardio and strength, 30 minutes." },
+      express: { title: "10-minute express", hint: "For busy days: 10 minutes are enough to get moving." },
+    },
+    safety:
+      "Warm up, drink water and stop if you feel pain, dizziness or unusual breathlessness. If you have a health condition, ask your doctor before you start.",
+    play: "Play the video: {title}",
+    by_channel: "Video by {channel}",
+    language_fr: "In French",
+    language_en: "In English",
+    language_none: "Music, no talking",
+    no_jumps: "No jumps",
+    open_youtube: "Open on YouTube",
+    timer_title: "HIIT / Tabata timer",
+    timer_hint: "Your own intervals, guided by beeps and voice.",
+    source_note: "Videos hosted by YouTube, picked by the SahaFit team and not validated by a coach. They remain the property of their authors.",
+    entry_title: "Follow-along video workouts",
+    entry_hint: "HIIT, Tabata, no-jump cardio or indoor walking with a coach on video.",
+    programs_card_title: "Weight-loss video workouts",
+    programs_card_hint: "HIIT, Tabata, no-jump cardio, indoor walking: complete sessions to follow on video.",
   },
 } as const;

@@ -3,9 +3,8 @@ import { getI18n } from "locales/server";
 
 import { loadHiitMoveMedia } from "./load-move-media.action";
 
-import { getServerUrl } from "@/shared/lib/server-url";
-import { SiteConfig } from "@/shared/config/site-config";
 import { HiitScreen } from "@/features/hiit/ui/hiit-screen";
+import { hiitPageMetadata } from "@/features/hiit/hiit-metadata";
 
 /**
  * The move data changes only when an exercise or its media is edited: an hour of caching keeps the page fast and the
@@ -13,47 +12,11 @@ import { HiitScreen } from "@/features/hiit/ui/hiit-screen";
  */
 export const revalidate = 3600;
 
-/** Locales listed in the sitemap, with their hreflang codes (same list as the site's other alternates). */
-const HREFLANG: ReadonlyArray<[string, string]> = [
-  ["fr-FR", "fr"],
-  ["en-US", "en"],
-  ["es-ES", "es"],
-  ["pt-PT", "pt"],
-  ["ru-RU", "ru"],
-  ["zh-CN", "zh-CN"],
-];
-
-/** Share images that exist (public/images/default-og-image_<name>.jpg); Arabic has none and uses the English one. */
-const OG_IMAGE: Record<string, string> = { fr: "fr", en: "en", es: "es", pt: "pt", ru: "ru", "zh-CN": "zh" };
-
-/**
- * Its own canonical, alternates and share card: without them the page inherits the home page's (canonical, hreflang,
- * og:url and title), and reads as a duplicate of it. Nested metadata objects replace the parent's whole: every share field
- * is set here.
- */
+/** Its own canonical, alternates and share card (hiitPageMetadata): otherwise the page reads as a copy of the home page. */
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getI18n();
-  const base = getServerUrl();
-  const title = t("hiit.meta_title");
-  const description = t("hiit.meta_description");
-  const canonical = `${base}/${locale}/hiit`;
-  const image = {
-    url: `${base}/images/default-og-image_${OG_IMAGE[locale] ?? "en"}.jpg`,
-    width: SiteConfig.seo.ogImage.width,
-    height: SiteConfig.seo.ogImage.height,
-    alt: title,
-  };
-  return {
-    title,
-    description,
-    alternates: {
-      canonical,
-      languages: { ...Object.fromEntries(HREFLANG.map(([code, path]) => [code, `${base}/${path}/hiit`])), "x-default": `${base}/fr/hiit` },
-    },
-    openGraph: { title, description, url: canonical, siteName: SiteConfig.title, type: "website", images: [image] },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
-  };
+  return hiitPageMetadata({ locale, path: "/hiit", title: t("hiit.meta_title"), description: t("hiit.meta_description") });
 }
 
 /**

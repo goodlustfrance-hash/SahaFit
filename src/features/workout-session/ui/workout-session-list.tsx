@@ -8,6 +8,7 @@ import { useWorkoutFeedback } from "@/shared/hooks/use-workout-feedback";
 import { useWorkoutSessions } from "@/features/workout-session/model/use-workout-sessions";
 import { useWorkoutBuilderStore } from "@/features/workout-builder/model/workout-builder.store";
 import { formatDuration, NO_VALUE } from "@/features/running/model/format";
+import { getHiitController } from "@/features/hiit/service/hiit-controller";
 import { hiitRepeatHref } from "@/features/hiit/hiit-paths";
 import { getExerciseAttributesValueOf, getPrimaryMuscle, getAttributeValue } from "@/entities/exercise/shared/muscles";
 import { Link } from "@/components/ui/link";
@@ -51,6 +52,8 @@ export function WorkoutSessionList() {
     try {
       feedback.onDelete();
       await remove(id);
+      // Its HIIT history entry goes too: the summary and "repeat" of a deleted session must not come back
+      if (isHiitSession(id)) getHiitController().forgetSession(id);
       refetch();
     } catch (error) {
       console.error("Error deleting session:", error);

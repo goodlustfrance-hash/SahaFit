@@ -21,6 +21,7 @@ import { completeProgramSession } from "@/features/programs/actions/complete-pro
 import { ProgramSessionWithExercises } from "@/entities/program-session/types/program-session.types";
 import { ProgramI18nReference } from "@/entities/program/types/program.types";
 import { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.types";
+import { brandedToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { SessionRichSnippets } from "@/components/seo/session-rich-snippets";
 
@@ -144,7 +145,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
 
       // The session could not be stored on the device: the workout did not start, since nothing of it would be kept
       if (!startWorkout(exercisesWithSets, equipment, muscles)) {
-        alert(t("workout_builder.session.storage_full"));
+        brandedToast({ title: t("workout_builder.session.storage_full"), variant: "error" });
         return;
       }
       setHasStartedWorkout(true);

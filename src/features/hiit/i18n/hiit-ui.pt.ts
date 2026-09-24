@@ -130,6 +130,7 @@ export const hiitUiPt = {
     button: "Começar",
     not_startable: "Adicione pelo menos um movimento para começar.",
     run_active: "Já há uma sessão em curso.",
+    run_active_elsewhere: "Há uma sessão em curso noutro separador ou janela.",
     error: "Não foi possível começar a sessão. Tente novamente.",
     running_warning:
       "Está a ser gravada uma corrida. A sessão e a corrida vão partilhar a voz e o ecrã: os anúncios de uma podem cortar os da outra.",
@@ -139,6 +140,12 @@ export const hiitUiPt = {
   last_result: {
     title: "Sessão terminada",
     open: "Ver o resumo",
+  },
+  elsewhere: {
+    title: "Há uma sessão em curso noutro separador",
+    text:
+      "Só pode decorrer uma sessão de cada vez. Continue-a no separador ou na janela do SahaFit onde começou (a app instalada conta como uma janela). Quando terminar, poderá iniciar outra aqui.",
+    check_again: "Verificar novamente",
   },
   recovery: {
     title: "Sessão interrompida",
@@ -197,11 +204,46 @@ export const hiitUiPt = {
     "rating_star#other": "{count} estrelas de 5",
     rating_clear: "Limpar",
     rating_error: "Não foi possível guardar a sua avaliação.",
+    rating_pending: "A sua avaliação será enviada para a sua conta assim que houver ligação e tiver sessão iniciada.",
     repeat: "Repetir esta sessão",
     new_session: "Nova sessão",
     history: "Ver o meu histórico",
     back_to_live: "Voltar à sessão em curso",
     not_found: "Esta sessão não está neste dispositivo.",
     not_found_hint: "O resumo detalhado fica no dispositivo onde a sessão foi feita. Se foi guardada, está no seu histórico.",
+  },
+  videos: {
+    title: "Treinos em vídeo para perder peso",
+    subtitle:
+      "Sessões completas para fazer ao ritmo do treinador: HIIT, Tabata, cardio sem saltos, caminhada em casa, corpo inteiro ou apenas 10 minutos.",
+    meta_title: "Treinos em vídeo para perder peso: HIIT, Tabata, cardio sem saltos",
+    meta_description:
+      "Treinos completos para acompanhar em vídeo e perder peso: HIIT, Tabata, cardio sem saltos para iniciantes, caminhada em casa e sessões rápidas.",
+    categories_label: "Tipos de sessões",
+    categories: {
+      hiit: { title: "HIIT para queimar gordura", hint: "15 a 20 minutos de intervalos intensos, sem equipamento." },
+      tabata: { title: "Tabata", hint: "20 segundos de esforço, 10 segundos de descanso, bloco após bloco." },
+      low_impact: { title: "Cardio sem saltos", hint: "Para começar, poupar os joelhos ou não incomodar os vizinhos." },
+      walking: { title: "Caminhada em casa", hint: "A opção mais suave para voltar a mexer-se, sem qualquer salto." },
+      full_body: { title: "Circuito de corpo inteiro", hint: "Cardio e reforço muscular com o peso corporal, 30 minutos." },
+      express: { title: "Treino rápido de 10 minutos", hint: "Para os dias com pouco tempo: bastam 10 minutos para se mexer." },
+    },
+    safety:
+      "Aqueça, beba água e pare se sentir dor, tonturas ou falta de ar invulgar. Se tiver algum problema de saúde, consulte o seu médico antes de começar.",
+    play: "Reproduzir o vídeo: {title}",
+    by_channel: "Vídeo de {channel}",
+    language_fr: "Em francês",
+    language_en: "Em inglês",
+    language_none: "Música, sem narração",
+    no_jumps: "Sem saltos",
+    open_youtube: "Abrir no YouTube",
+    timer_title: "Temporizador HIIT / Tabata",
+    timer_hint: "Os seus próprios intervalos, guiados por bips e pela voz.",
+    source_note:
+      "Vídeos alojados no YouTube, escolhidos pela equipa do SahaFit e não validados por um treinador. Continuam a ser propriedade dos respetivos autores.",
+    entry_title: "Treinos em vídeo para acompanhar",
+    entry_hint: "HIIT, Tabata, cardio sem saltos ou caminhada em casa, com um treinador em vídeo.",
+    programs_card_title: "Treinos em vídeo para perder peso",
+    programs_card_hint: "HIIT, Tabata, cardio sem saltos, caminhada em casa: sessões completas para acompanhar em vídeo.",
   },
 } as const;

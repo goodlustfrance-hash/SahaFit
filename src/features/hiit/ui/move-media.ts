@@ -1,8 +1,9 @@
 /**
  * What the HIIT screens know about each move beyond the static catalog: the exercise row it maps to (its id is what a
- * saved workout session references), its media, and its database names. Resolved on the server at page render (Prisma,
- * app/[locale]/(app)/hiit/page.tsx) and passed to the client as plain data, so the page shell cached by the service
- * worker carries it and the timer works offline. Pure module (no Prisma, no React): tested with vitest.
+ * saved workout session references), its media, and its database names. Resolved on the server (Prisma, the server
+ * action app/[locale]/(app)/hiit/load-move-media.action.ts, called by the page render) and passed to the client as plain
+ * data, so the page shell cached by the service worker carries it and the timer works offline. Pure module (no Prisma,
+ * no React): tested with vitest.
  *
  * A move without a database row stays usable in the timer (exerciseId null): it is simply never saved as an exercise,
  * because the server would reject the whole session for an unknown exercise id.

@@ -5,6 +5,7 @@ import { useI18n } from "locales/client";
 
 import { hiitMovesEn } from "../i18n/hiit-moves.en";
 import { useOnline } from "./use-online";
+import { requestOfflineShell } from "./offline-shell";
 
 import type { ReactNode } from "react";
 import type { HiitMediaMap, HiitMoveMedia } from "./move-media";
@@ -30,15 +31,6 @@ interface HiitMediaState {
  */
 const HiitMediaContext = createContext<HiitMediaState>({ media: {}, status: "ok", retry: () => undefined });
 
-/** Asks the service worker to store the page again: the copy it kept was rendered without the library. Best effort. */
-function refreshOfflineShell(): void {
-  try {
-    navigator.serviceWorker?.controller?.postMessage({ type: "cache-page", path: window.location.pathname });
-  } catch {
-    // The page works without it
-  }
-}
-
 interface HiitMediaProviderProps {
   /** Page data; null when the render could not read the library. */
   media: HiitMediaMap | null;
@@ -51,6 +43,13 @@ export function HiitMediaProvider({ media, reload, children }: HiitMediaProvider
   const online = useOnline();
   const [loaded, setLoaded] = useState<HiitMediaMap | null>(media);
   const [loading, setLoading] = useState(false);
+  // A new render of the page (router refresh, revalidated navigation) brings its own read of the library; a failed one
+  // never discards what the browser read meanwhile
+  const [pageMedia, setPageMedia] = useState(media);
+  if (media !== pageMedia) {
+    setPageMedia(media);
+    if (media) setLoaded(media);
+  }
   const inFlight = useRef(false);
 
   const retry = useCallback(() => {
@@ -61,7 +60,8 @@ export function HiitMediaProvider({ media, reload, children }: HiitMediaProvider
       .then((next) => {
         if (next && typeof next === "object") {
           setLoaded(next);
-          refreshOfflineShell();
+          // The copy the service worker kept was rendered without the library: stored again, complete this time
+          requestOfflineShell();
         }
       })
       // A failed request (network, a deploy that changed the action) leaves the library unavailable

@@ -1,13 +1,17 @@
 /**
- * Checks that every video of data/free-exercise-db/videos.json can still be played in the app:
- * the video exists, is public, can be embedded and is not blocked in France.
+ * Checks that every video of data/free-exercise-db/videos.json, and every follow-along routine of the /hiit/videos page
+ * (src/features/hiit/model/video-routines.ts), can still be played in the app: the video exists, is public, can be embedded
+ * and is not blocked in France.
  *
  * Usage: pnpm run videos:check
  * Cost: 1 unit of YouTube quota per 50 videos. Prints the broken ones; remove them from videos.json,
- * add them to videos-rejected.json, then run `pnpm run videos:sync`.
+ * add them to videos-rejected.json, then run `pnpm run videos:sync`. A broken routine ("routine:" prefix) is removed from
+ * video-routines.ts.
  */
 import path from "path";
 import fs from "fs";
+
+import { VIDEO_ROUTINES } from "../src/features/hiit/model/video-routines";
 
 // Load environment files like Next.js does (.env.local first, then .env). Variables already set are kept.
 for (const file of [".env.local", ".env"]) {
@@ -30,7 +34,8 @@ async function main() {
   }
 
   const videos: Record<string, string> = JSON.parse(fs.readFileSync(VIDEOS_PATH, "utf8"));
-  const entries = Object.entries(videos);
+  const routines = VIDEO_ROUTINES.map((routine): [string, string] => [`routine:${routine.category}`, routine.videoId]);
+  const entries = [...Object.entries(videos), ...routines];
   const found = new Map<string, VideoItem>();
   for (let i = 0; i < entries.length; i += 50) {
     const ids = entries.slice(i, i + 50).map(([, videoId]) => videoId);

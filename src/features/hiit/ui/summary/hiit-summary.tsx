@@ -84,6 +84,8 @@ export function HiitSummary({ entry, isNew, weight, signedIn, ownerKnown, reques
   const formatLabel = useFormatLabel();
   const tracker = useRunTracker();
   const storeRun = useHiitStore((state) => state.run);
+  /** A session runs in another tab or window: no repeat or new session from here (start() would refuse). */
+  const elsewhere = useHiitStore((state) => state.elsewhere);
   const [rating, setRating] = useState<number | null>(entry.rating);
   const [ratingFailed, setRatingFailed] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -272,6 +274,11 @@ export function HiitSummary({ entry, isNew, weight, signedIn, ownerKnown, reques
               {t("hiit.summary.rating_error")}
             </p>
           )}
+          {!ratingFailed && entry.ratingPending === true && (
+            <p className={cn(hintClass, "mt-1")} role="status">
+              {t("hiit.summary.rating_pending")}
+            </p>
+          )}
         </section>
       )}
 
@@ -281,6 +288,13 @@ export function HiitSummary({ entry, isNew, weight, signedIn, ownerKnown, reques
             <ChevronLeft aria-hidden className="h-6 w-6 rtl:rotate-180" />
             {t("hiit.summary.back_to_live")}
           </button>
+        ) : elsewhere ? (
+          <p
+            className="rounded-2xl border border-amber-400/60 bg-amber-50 p-3 text-sm font-semibold leading-relaxed text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100"
+            role="status"
+          >
+            {t("hiit.start.run_active_elsewhere")}
+          </p>
         ) : (
           <>
             <button className={primaryButtonClass} onClick={repeat} type="button">

@@ -108,10 +108,21 @@ function pageKey(url) {
   return new Request(url.origin + url.pathname);
 }
 
+/**
+ * Marker of a /hiit render made while the exercise library could not be read (app/[locale]/(app)/hiit/page.tsx): the
+ * timer works with it, but its moves carry no exercise ids, so they would not be saved as exercises.
+ */
+const HIIT_MEDIA_UNAVAILABLE = 'data-hiit-media="unavailable"';
+
 async function storePage(key, response) {
   const type = response.headers.get("content-type") || "";
   if (!response.ok || response.type !== "basic" || !type.includes("text/html")) return;
   const cache = await caches.open(PAGES_CACHE);
+  // Such a render never replaces a complete copy; it is kept only when nothing is cached yet (better than no page offline)
+  if (HIIT_PAGE.test(new URL(key.url).pathname)) {
+    const body = await response.clone().text();
+    if (body.includes(HIIT_MEDIA_UNAVAILABLE) && (await cache.match(key))) return;
+  }
   await cache.put(key, response);
   await trimCache(PAGES_CACHE, PAGES_MAX_ENTRIES);
 }

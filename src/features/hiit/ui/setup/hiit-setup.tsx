@@ -88,8 +88,10 @@ export function HiitSetup({ preset, weight }: HiitSetupProps) {
     try {
       getHiitController().start(settings, catalogSnapshot(settings.moves, media));
     } catch (reason) {
-      if (reason instanceof HiitControllerError) setError(reason.code === "run_active" ? t("hiit.start.run_active") : t("hiit.start.not_startable"));
-      else setError(t("hiit.start.error"));
+      if (!(reason instanceof HiitControllerError)) setError(t("hiit.start.error"));
+      else if (reason.code !== "run_active") setError(t("hiit.start.not_startable"));
+      // Refused because another tab runs a session: the screen then shows it (elsewhere card) instead of the setup
+      else setError(getHiitController().store.getState().elsewhere ? t("hiit.start.run_active_elsewhere") : t("hiit.start.run_active"));
     }
   };
 

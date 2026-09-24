@@ -7,6 +7,8 @@ import { getOwnedPrograms, getPublicPrograms, type PublicProgram } from "../acti
 import { ProgramCard } from "./program-card";
 
 import { DeleteProgramButton } from "@/features/program-generator/ui/delete-program-button";
+import { VideoRoutinesLink } from "@/features/hiit/ui/videos/video-routines-link";
+import { hiitVideosHref } from "@/features/hiit/hiit-paths";
 import { getReceivedPrograms } from "@/features/coach/model/get-received-programs";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 import { Link } from "@/components/ui/link";
@@ -77,6 +79,13 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
           </span>
           <ChevronRight className="h-6 w-6 flex-none text-amber-600 transition-transform group-hover:translate-x-1 dark:text-amber-400" />
         </Link>
+
+        {/* Follow-along weight-loss sessions on video (HIIT module) */}
+        <VideoRoutinesLink
+          hint={t("hiit.videos.programs_card_hint")}
+          href={hiitVideosHref(locale)}
+          title={t("hiit.videos.programs_card_title")}
+        />
 
         {receivedPrograms.length > 0 && (
           <div>

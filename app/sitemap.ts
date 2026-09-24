@@ -38,6 +38,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
+    // Follow-along weight-loss video sessions of the HIIT module
+    ...locales.map((locale) => ({
+      url: `${baseUrl}/${locale}/hiit/videos`,
+      lastModified: currentDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     // Calorie calculator hub pages for all locales
     ...locales.map((locale) => ({
       url: `${baseUrl}/${locale}/tools/calorie-calculator`,

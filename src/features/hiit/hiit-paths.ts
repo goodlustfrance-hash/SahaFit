@@ -37,6 +37,11 @@ export function hiitHref(locale: string): string {
   return `/${locale}/hiit`;
 }
 
+/** Follow-along weight-loss video sessions of the module (a page of its own, not the timer). */
+export function hiitVideosHref(locale: string): string {
+  return `${hiitHref(locale)}/videos`;
+}
+
 /** Summary of a session, on the /hiit page; `isNew` marks the summary shown right after the finish. */
 export function hiitSessionHref(locale: string, id: string, isNew = false): string {
   const query = `${HIIT_SESSION_PARAM}=${encodeURIComponent(id)}${isNew ? `&${HIIT_SESSION_NEW_PARAM}=1` : ""}`;

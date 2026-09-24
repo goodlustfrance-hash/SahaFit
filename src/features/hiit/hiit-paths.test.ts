@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   hiitHref,
+  hiitVideosHref,
   hiitRepeatFromSearch,
   hiitRepeatHref,
   hiitSessionFromSearch,
@@ -31,6 +32,7 @@ describe("hiit paths", () => {
 
   it("builds locale prefixed links (the PWA scope is /{locale}/)", () => {
     expect(hiitHref("fr")).toBe("/fr/hiit");
+    expect(hiitVideosHref("ar")).toBe("/ar/hiit/videos");
     expect(hiitSessionHref("fr", ID)).toBe(`/fr/hiit?session=${ID}`);
     expect(hiitSessionHref("en", ID, true)).toBe(`/en/hiit?session=${ID}&new=1`);
     expect(hiitRepeatHref("ar", ID)).toBe(`/ar/hiit?repeat=${ID}`);

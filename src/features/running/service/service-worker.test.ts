@@ -47,7 +47,8 @@ const ORIGIN = "https://saha-fit.com";
 const RUN_ID = "3f2b8c1e-8a4e-4c1b-9b7e-0d6a3c2f1e5a";
 
 function loadServiceWorker({ hostname = "saha-fit.com" }: { hostname?: string } = {}) {
-  const network = { online: true, requests: [] as string[] };
+  /** `pages`: HTML body answered for a URL (default: the URL itself). */
+  const network = { online: true, requests: [] as string[], pages: new Map<string, string>() };
   const handlers: Record<string, Handler> = {};
   const stores = new Map<string, FakeCache>();
   const store = (name: string) => {
@@ -71,7 +72,7 @@ function loadServiceWorker({ hostname = "saha-fit.com" }: { hostname?: string } 
     const url = typeof request === "string" ? request : (request as { url: string }).url;
     network.requests.push(url);
     if (!network.online) throw new TypeError("Failed to fetch");
-    return url.includes("/_next/static/") ? basic(new Response("js", { status: 200 })) : html(url);
+    return url.includes("/_next/static/") ? basic(new Response("js", { status: 200 })) : html(network.pages.get(url) ?? url);
   };
   const self = {
     location: { hostname, origin: `https://${hostname}` },
@@ -235,6 +236,29 @@ describe("service worker: HIIT pages offline", () => {
     expect([...sw.store("sahafit-pages-v1").entries.keys()]).toEqual([`${ORIGIN}/en/hiit`]);
     sw.network.online = false;
     await expect(sw.dispatch(`${ORIGIN}/ar/hiit`, "navigate")).rejects.toThrow("Failed to fetch");
+  });
+
+  it("never replaces a complete shell with a render made without the exercise library (kept when nothing is cached)", async () => {
+    const sw = loadServiceWorker();
+    const page = `${ORIGIN}/fr/hiit`;
+    const pages = sw.store("sahafit-pages-v1").entries;
+    sw.network.pages.set(page, "<main data-hiit-media=\"unavailable\">");
+    await sw.dispatch(page, "navigate");
+    // Nothing better cached: the incomplete render still lets the timer open offline
+    expect(await pages.get(page)?.clone().text()).toBe("<html><main data-hiit-media=\"unavailable\"></html>");
+
+    sw.network.pages.set(page, "<main data-hiit-media=\"ok\">");
+    await sw.dispatch(page, "navigate");
+    expect(await pages.get(page)?.clone().text()).toBe("<html><main data-hiit-media=\"ok\"></html>");
+
+    // The database is down again: neither a navigation nor an in-app request overwrites the complete copy
+    sw.network.pages.set(page, "<main data-hiit-media=\"unavailable\">");
+    await sw.dispatch(page, "navigate");
+    await sw.message({ type: "cache-page", path: "/fr/hiit" });
+    expect(await pages.get(page)?.clone().text()).toBe("<html><main data-hiit-media=\"ok\"></html>");
+    sw.network.online = false;
+    const offline = await sw.dispatch(`${page}?session=${SESSION_ID}`, "navigate");
+    expect(await offline?.text()).toBe("<html><main data-hiit-media=\"ok\"></html>");
   });
 
   it("fetches and keeps the shell when a page reached by an in-app link asks for it", async () => {

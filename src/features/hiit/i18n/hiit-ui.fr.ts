@@ -129,6 +129,7 @@ export const hiitUiFr = {
     button: "Démarrer",
     not_startable: "Ajoute au moins un mouvement pour démarrer.",
     run_active: "Une séance est déjà en cours.",
+    run_active_elsewhere: "Une séance est en cours dans un autre onglet ou une autre fenêtre.",
     error: "La séance n'a pas pu démarrer. Réessaie.",
     running_warning:
       "Une course est en cours d'enregistrement. La séance et la course partageront la voix et l'écran : leurs annonces peuvent se couper.",
@@ -138,6 +139,12 @@ export const hiitUiFr = {
   last_result: {
     title: "Séance terminée",
     open: "Voir le résumé",
+  },
+  elsewhere: {
+    title: "Une séance est en cours dans un autre onglet",
+    text:
+      "Une seule séance peut tourner à la fois. Continue-la dans l'onglet ou la fenêtre de SahaFit où elle a démarré (l'application installée compte comme une fenêtre). Une fois terminée, tu pourras en démarrer une autre ici.",
+    check_again: "Vérifier à nouveau",
   },
   recovery: {
     title: "Séance interrompue",
@@ -195,11 +202,46 @@ export const hiitUiFr = {
     "rating_star#other": "{count} étoiles sur 5",
     rating_clear: "Effacer",
     rating_error: "Ton ressenti n'a pas pu être enregistré.",
+    rating_pending: "Ton ressenti sera envoyé à ton compte à la prochaine connexion.",
     repeat: "Refaire la même séance",
     new_session: "Nouvelle séance",
     history: "Voir mon historique",
     back_to_live: "Revenir à la séance en cours",
     not_found: "Cette séance n'est pas sur cet appareil.",
     not_found_hint: "Le résumé détaillé reste sur l'appareil de la séance. Si elle a été enregistrée, elle figure dans ton historique.",
+  },
+  videos: {
+    title: "Séances vidéo perte de poids",
+    subtitle:
+      "Des séances complètes à faire en même temps que le coach : HIIT, Tabata, cardio sans sauts, marche active, corps entier ou 10 minutes chrono.",
+    meta_title: "Séances vidéo perte de poids : HIIT, Tabata, cardio sans sauts",
+    meta_description:
+      "Séances complètes à suivre en vidéo pour perdre du poids : HIIT, Tabata, cardio débutant sans sauts, marche active à la maison et séances express.",
+    categories_label: "Types de séances",
+    categories: {
+      hiit: { title: "HIIT brûle-graisses", hint: "15 à 20 minutes d'intervalles intenses, sans matériel." },
+      tabata: { title: "Tabata", hint: "20 secondes d'effort, 10 secondes de repos, bloc après bloc." },
+      low_impact: { title: "Cardio sans sauts", hint: "Pour débuter, ménager tes genoux ou ne pas gêner les voisins." },
+      walking: { title: "Marche active à la maison", hint: "Le plus doux pour te remettre en mouvement, sans aucun saut." },
+      full_body: { title: "Circuit corps entier", hint: "Cardio et renforcement au poids du corps, 30 minutes." },
+      express: { title: "Express 10 minutes", hint: "Pour les jours chargés : 10 minutes suffisent pour bouger." },
+    },
+    safety:
+      "Échauffe-toi, bois de l'eau et arrête-toi en cas de douleur, de vertige ou d'essoufflement inhabituel. Si tu as un problème de santé, demande l'avis de ton médecin avant de commencer.",
+    play: "Lancer la vidéo : {title}",
+    by_channel: "Vidéo de {channel}",
+    language_fr: "En français",
+    language_en: "En anglais",
+    language_none: "Musique, sans paroles",
+    no_jumps: "Sans sauts",
+    open_youtube: "Ouvrir sur YouTube",
+    timer_title: "Minuteur HIIT / Tabata",
+    timer_hint: "Tes propres intervalles, guidés par des bips et la voix.",
+    source_note:
+      "Vidéos hébergées par YouTube, choisies par l'équipe SahaFit et non validées par un coach. Elles restent la propriété de leurs auteurs.",
+    entry_title: "Séances vidéo à suivre",
+    entry_hint: "HIIT, Tabata, cardio sans sauts ou marche active, avec un coach en vidéo.",
+    programs_card_title: "Séances vidéo perte de poids",
+    programs_card_hint: "HIIT, Tabata, cardio sans sauts, marche active : des séances complètes à suivre en vidéo.",
   },
 } as const;

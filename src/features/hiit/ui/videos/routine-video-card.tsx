@@ -1,0 +1,89 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { ExternalLink, Play } from "lucide-react";
+import { useI18n } from "locales/client";
+
+import { routineEmbedUrl, routineThumbnailUrl, routineWatchUrl } from "../../model/video-routines";
+
+import type { VideoRoutine } from "../../model/video-routines";
+
+import { cn } from "@/shared/lib/utils";
+
+const badgeClass = "rounded-full px-2.5 py-0.5 text-xs font-semibold";
+
+/**
+ * One follow-along session: its YouTube thumbnail with a play button, then the player after the tap. Nothing is loaded
+ * from YouTube but the thumbnail before the tap (the player itself uses the privacy-enhanced domain).
+ */
+export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
+  const t = useI18n();
+  const [playing, setPlaying] = useState(false);
+
+  const language =
+    routine.language === "fr"
+      ? t("hiit.videos.language_fr")
+      : routine.language === "en"
+        ? t("hiit.videos.language_en")
+        : t("hiit.videos.language_none");
+
+  return (
+    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/60">
+      <div className="relative aspect-video bg-black">
+        {playing ? (
+          <iframe
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            className="absolute inset-0 h-full w-full"
+            referrerPolicy="strict-origin-when-cross-origin"
+            src={routineEmbedUrl(routine.videoId)}
+            title={routine.title}
+          />
+        ) : (
+          <button
+            aria-label={t("hiit.videos.play", { title: routine.title })}
+            className="group absolute inset-0 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-amber-500"
+            onClick={() => setPlaying(true)}
+            type="button"
+          >
+            <Image alt="" className="object-cover" fill sizes="(max-width: 640px) 100vw, 336px" src={routineThumbnailUrl(routine.videoId)} />
+            <span className="absolute inset-0 bg-black/15 transition-colors group-hover:bg-black/30" />
+            <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-amber-500 text-amber-950 shadow-lg transition-transform group-hover:scale-105">
+              <Play aria-hidden className="h-7 w-7 translate-x-0.5 fill-current rtl:-translate-x-0.5 rtl:-scale-x-100" />
+            </span>
+            <span className="absolute bottom-2 end-2 rounded-full bg-black/75 px-2 py-0.5 text-xs font-bold text-white">
+              {t("hiit.units.minutes", { n: routine.minutes })}
+            </span>
+          </button>
+        )}
+      </div>
+      <div className="space-y-2 p-4">
+        <h3 className="font-bold leading-snug text-slate-900 dark:text-white" dir="auto">
+          {routine.title}
+        </h3>
+        <p className="text-sm text-slate-600 dark:text-slate-300">{t("hiit.videos.by_channel", { channel: routine.channel })}</p>
+        <ul className="flex flex-wrap gap-1.5">
+          <li className={cn(badgeClass, "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-100")}>
+            {routine.level === "beginner" ? t("hiit.level.beginner") : t("hiit.level.intermediate")}
+          </li>
+          <li className={cn(badgeClass, "bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-100")}>{language}</li>
+          {routine.noJumps && (
+            <li className={cn(badgeClass, "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-100")}>
+              {t("hiit.videos.no_jumps")}
+            </li>
+          )}
+        </ul>
+        <a
+          className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-amber-700 !no-underline hover:text-amber-600 dark:text-amber-300"
+          href={routineWatchUrl(routine.videoId)}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {t("hiit.videos.open_youtube")}
+          <ExternalLink aria-hidden className="h-4 w-4" />
+        </a>
+      </div>
+    </article>
+  );
+}

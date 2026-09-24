@@ -292,7 +292,6 @@ export function HiitLiveScreen({ media: mediaProp = null }: HiitLiveScreenProps)
           // The control stays in place and says why in the information panel.
           <button
             aria-controls={infoId}
-            aria-disabled="true"
             aria-expanded={infoOpen}
             aria-label={t("hiit.live.controls.minimize")}
             className="flex h-12 w-12 flex-none items-center justify-center rounded-full text-white/40 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"

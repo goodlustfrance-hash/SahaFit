@@ -10,6 +10,7 @@ import { getHiitController, useHiitStore } from "../service/hiit-controller";
 import { formatCountdown } from "../model/format";
 import { useOnline } from "./use-online";
 import { useHiitWorkoutSync } from "./use-hiit-workout-sync";
+import { useHiitRemoteRater } from "./use-hiit-remote-rater";
 import { useHiitCueFormatter } from "./live/use-cue-formatter";
 import { selectCountdownSeconds, selectIndex } from "./live/live-state";
 import { moveName, phaseLabel } from "./live/cue-texts";
@@ -155,6 +156,8 @@ function HiitMiniBarContent() {
   const run = useHiitStore((state) => state.run);
   // Localized voice while the user is on another page, and the session stored before a reload brought back
   useHiitCueFormatter();
+  // Feelings given to sessions the sync already removed locally reach the account (signed in and online)
+  useHiitRemoteRater();
   useEffect(() => {
     getHiitController().restore();
   }, []);
@@ -173,8 +176,8 @@ function HiitMiniBarContent() {
  * App-wide bar while a HIIT session is running or paused and its live screen is not shown (another page, or a summary
  * open on /hiit): format, phase, countdown of the interval, current move, and a pause / resume button; the bar leads back
  * to /hiit. It sits in the page flow under the header and sticks to the top, never over the bottom navigation. Mounted in
- * the (app) layout, it also restores a session interrupted by a reload, keeps the spoken cues localized and syncs saved
- * sessions to the server history.
+ * the (app) layout, it also restores a session interrupted by a reload, keeps the spoken cues localized, syncs saved
+ * sessions to the server history and sends the pending feelings (useHiitRemoteRater).
  */
 export function HiitMiniBar() {
   const mounted = useMounted();
