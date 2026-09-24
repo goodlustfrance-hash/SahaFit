@@ -80,3 +80,13 @@ export async function deleteWorkoutSessionForUser(userId: string, id: string): P
   const { count } = await prisma.workoutSession.deleteMany({ where: { id, userId } });
   return count > 0;
 }
+
+/**
+ * Sets the feeling of a session of `userId` (1 to 5, or null to clear it). Update only: a session that is not on the
+ * server is never created here (a workout the user deleted must not come back). False when it does not exist or is not theirs.
+ */
+export async function rateWorkoutSessionForUser(userId: string, id: string, rating: number | null): Promise<boolean> {
+  // The owner is part of the filter, so the update can never reach another user's row
+  const { count } = await prisma.workoutSession.updateMany({ where: { id, userId }, data: { rating } });
+  return count > 0;
+}

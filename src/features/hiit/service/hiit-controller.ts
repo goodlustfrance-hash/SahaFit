@@ -24,6 +24,8 @@
  *   running or paused session back only once that lock is granted; while another tab holds it, the store reports
  *   `elsewhere` and this page neither pauses, rewrites, resumes, finishes nor starts a session. The window "storage"
  *   event keeps `elsewhere` current, and drops a copy another tab moved on from (only possible without Web Locks).
+ *   A visible page, and recheck() ("Check again"), look again once that tab may be gone. start() never overwrites a
+ *   live session stored by another tab, and a live copy of a session already completed is never taken back.
  * Feeling after the sync: when the local copy of the session is gone (uploaded and removed by the sync, or deleted by the
  * user), it is never rebuilt (a deleted workout would come back); the feeling is marked pending in the HIIT history and
  * sent by the remote rater the UI installs (update only on the server).
@@ -225,6 +227,11 @@ export interface HiitController {
    * when another tab holds it, the store reports `elsewhere` instead and the stored copy is left untouched. Idempotent.
    */
   restore(): HiitRun | null;
+  /**
+   * Asks again whether the stored session still runs in another tab (the "Check again" button of the elsewhere card):
+   * taken back when that tab is gone, since its lock went with it. Does nothing while this page runs a session.
+   */
+  recheck(): void;
   /** Cue toggles during the session; also remembered in the stored settings for the next session. */
   setCuePrefs(sound: boolean, voice: boolean, vibration: boolean): void;
   /** From a tap on "turn sound back on" when the store says audio "blocked". */
@@ -918,11 +925,22 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
       } else if (!granted) {
         // Another tab or window runs it: this page leaves it untouched
         setElsewhere(elsewhereOf(stored));
+      } else if (isCompleted(id)) {
+        // A live copy of a session already completed (here before a reload, or in another tab): taking it back would lose
+        // the effort done afterwards, since a completed session is never saved again. The stale copy goes.
+        granted.release();
+        setElsewhere(null);
+        clearActiveOf(id);
       } else {
         setElsewhere(null);
         releaseRunLock();
-        runLock = granted;
-        recoverStored(stored, clock.now());
+        try {
+          recoverStored(stored, clock.now());
+        } finally {
+          // Kept only by a run this page now owns: not after a throw, nor for a run completed at once
+          if (run?.id === id && run.status !== "finished" && !runLock) runLock = granted;
+          else granted.release();
+        }
       }
     } catch {
       // A broken storage never breaks the page: nothing is taken back
@@ -942,6 +960,7 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
     plan = null;
     recovered = false;
     completedId = null;
+    persistFailed = false;
     epoch++;
   };
 
@@ -1003,6 +1022,13 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
       if (run && run.status !== "finished") throw new HiitControllerError("run_active");
       // A session runs in another tab, or restore() is still asking: a start would overwrite the stored one
       if (elsewhere || checkingId !== null) throw new HiitControllerError("run_active");
+      // A live session stored by another tab that this page has not looked at yet (no restore(), no storage event since):
+      // never overwritten. The check shows it as running elsewhere, or takes it back when its tab is gone.
+      const stored = storage.readActive();
+      if (stored && stored.status !== "finished" && stored.id !== run?.id) {
+        checkStored();
+        throw new HiitControllerError("run_active");
+      }
       if (!isStartable(settings)) throw new HiitControllerError("not_startable");
       const id = deps.newId();
       // Inside the tap, before anything else: sound, speech and the wake lock are only allowed from a user gesture
@@ -1180,6 +1206,15 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
       if (run) return run;
       retryFailedSaves();
       return checkStored();
+    },
+
+    recheck() {
+      if (run && run.status !== "finished") return;
+      try {
+        checkStored();
+      } catch {
+        // A broken storage never breaks the page
+      }
     },
 
     setCuePrefs(sound, voice, vibration) {
