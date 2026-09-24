@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { trapTabTarget } from "./focus-trap";
+import { isFocusLost, trapTabTarget } from "./focus-trap";
 
 describe("trapTabTarget", () => {
   const items = ["minimize", "info", "pause", "finish"];
@@ -28,5 +28,18 @@ describe("trapTabTarget", () => {
     expect(trapTabTarget([], "anything", false, false)).toBeNull();
     expect(trapTabTarget(["pause"], "pause", true, false)).toBe("pause");
     expect(trapTabTarget(["pause"], "pause", true, true)).toBe("pause");
+  });
+});
+
+describe("isFocusLost", () => {
+  const body = { tag: "body" };
+
+  it("is true when the focused element went away (nothing, or the body)", () => {
+    expect(isFocusLost({ activeElement: null, body })).toBe(true);
+    expect(isFocusLost({ activeElement: body, body })).toBe(true);
+  });
+
+  it("is false while a control holds the focus", () => {
+    expect(isFocusLost({ activeElement: { tag: "button" }, body })).toBe(false);
   });
 });

@@ -24,11 +24,6 @@ import { getHiitController, useHiitStore } from "../../service/hiit-controller";
 import { formatClock, NO_VALUE } from "../../model/format";
 import { useHiitCueFormatter } from "./use-cue-formatter";
 import { selectIndex } from "./live-state";
-import { intervalScreenReaderText, moveName, phaseLabel } from "./cue-texts";
-import { useFormatLabel } from "../labels";
-import { useHiitMedia } from "../hiit-media-context";
-import { useOnline } from "../use-online";
-import { FOCUSABLE_SELECTOR, trapTabTarget } from "./focus-trap";
 import {
   CueToggle,
   GuidePanel,
@@ -43,6 +38,11 @@ import {
   useLiveAttention,
   useScreenStateText,
 } from "./live-parts";
+import { FOCUSABLE_SELECTOR, trapTabTarget } from "./focus-trap";
+import { intervalScreenReaderText, moveName, phaseLabel } from "./cue-texts";
+import { useOnline } from "../use-online";
+import { useFormatLabel } from "../labels";
+import { useHiitMedia } from "../hiit-media-context";
 
 import type { ReactNode, RefObject } from "react";
 import type { HiitMediaMap } from "../move-media";

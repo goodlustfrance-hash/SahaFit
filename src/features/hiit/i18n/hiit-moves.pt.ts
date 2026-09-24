@@ -1,7 +1,8 @@
 /**
  * "hiit.moves" dictionary, Portuguese ("pt" translation, European Portuguese, formal register like the rest of the Portuguese
- * app): display name and one short coaching cue per move of src/features/hiit/model/hiit-moves.ts (same keys). Names that Portuguese gyms use in English (burpees, mountain
- * climbers, kettlebell swing…) stay in English. Cues are written by SahaFit's development team, not yet validated by a coach.
+ * app): display name and one short coaching cue per move of src/features/hiit/model/hiit-moves.ts (same keys). Names that
+ * Portuguese gyms use in English (burpees, mountain climbers, kettlebell swing…) stay in English. Cues are written by
+ * SahaFit's development team, not yet validated by a coach.
  */
 export const hiitMovesPt = {
   squat: { name: "Agachamento", cue: "Ancas para trás, calcanhares no chão, costas direitas." },

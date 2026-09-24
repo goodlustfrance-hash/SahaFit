@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   T0,
+  createFakeActiveChanges,
   createFakeAnnouncer,
   createFakeAudioContext,
   createFakeClock,
   createFakeLifecycle,
+  createFakeLockManager,
   createFakeSessions,
   createFakeWakeLock,
   flushMicrotasks,
@@ -17,7 +19,8 @@ import { HIIT_ACTIVE_KEY, HIIT_SETTINGS_KEY, createHiitStorage } from "./hiit-st
 import { HEARTBEAT_MS, HiitControllerError, LOOKAHEAD_MS, createHiitController } from "./hiit-controller";
 import { createHiitAudio } from "./hiit-audio";
 
-import type { FakeAudioContext, FakeClock, FakeSessions, FakeWakeLock } from "./test-utils/fakes";
+import type { FakeActiveChanges, FakeAudioContext, FakeClock, FakeSessions, FakeWakeLock } from "./test-utils/fakes";
+import type { HiitRunLocks } from "./hiit-run-lock";
 import type { HiitEvent } from "./hiit-events";
 
 // Tabata, 1 block, prepare 10 s: prepare [0,10) · work [10,30) · rest [30,40) · … · last work [220,240) · end 240 s
@@ -29,6 +32,9 @@ interface SetupOptions {
   memory?: ReturnType<typeof memoryStorage>;
   sessions?: FakeSessions;
   start?: number;
+  /** The locks of this page; by default a lock manager of its own (a page alone in its browser). */
+  locks?: HiitRunLocks;
+  activeChanges?: FakeActiveChanges;
 }
 
 function setup(options: SetupOptions = {}) {
@@ -64,6 +70,8 @@ function setup(options: SetupOptions = {}) {
   });
   const wakeLocks: FakeWakeLock[] = [];
   const sessions = options.sessions ?? createFakeSessions();
+  const locks = options.locks ?? createFakeLockManager().tab();
+  const activeChanges = options.activeChanges ?? createFakeActiveChanges();
   let ids = 0;
   const controller = createHiitController({
     clock,
@@ -81,6 +89,8 @@ function setup(options: SetupOptions = {}) {
       return lock;
     },
     sessions,
+    locks,
+    activeChanges,
     newId: () => `id-${++ids}`,
   });
   const events: HiitEvent[] = [];
@@ -103,6 +113,8 @@ function setup(options: SetupOptions = {}) {
     context: () => context as FakeAudioContext,
     wakeLocks,
     sessions,
+    locks,
+    activeChanges,
     controller,
     events,
     calls,
@@ -255,15 +267,23 @@ describe("persistence", () => {
 });
 
 describe("restore", () => {
-  it("pauses a running session at its last heartbeat: the time after it is never counted", () => {
+  it("pauses a running session at its last heartbeat: the time after it is never counted", async () => {
     const memory = memoryStorage();
     const sessions = createFakeSessions();
-    const first = setup({ memory, sessions });
+    const browser = createFakeLockManager();
+    const firstTab = browser.tab();
+    const first = setup({ memory, sessions, locks: firstTab });
     first.controller.start(SETTINGS, CATALOG);
     first.clock.advance(7000);
-    // The page is killed without a pagehide; the app opens again two minutes later
-    const second = setup({ memory, sessions, start: T0 + 120_000 });
-    const run = second.controller.restore();
+    // The page is killed without a pagehide (its lock goes with it); the app opens again two minutes later
+    firstTab.close();
+    const second = setup({ memory, sessions, start: T0 + 120_000, locks: browser.tab() });
+    // Taken back only once its lock is granted, a few ms later
+    expect(second.controller.restore()).toBeNull();
+    expect(second.state().restoring).toBe(true);
+    await flushMicrotasks();
+    expect(second.state().restoring).toBe(false);
+    const run = second.state().run;
     expect(run?.status).toBe("paused");
     expect(run?.lastAliveAt).toBe(T0 + HEARTBEAT_MS);
     expect(second.position()).toBe(HEARTBEAT_MS);
@@ -284,13 +304,16 @@ describe("restore", () => {
     expect(second.announcer.spoken).toEqual(["work:1"]);
   });
 
-  it("finishes and saves once a session whose end was reached before the last heartbeat", () => {
+  it("finishes and saves once a session whose end was reached before the last heartbeat", async () => {
     const memory = memoryStorage();
     const storage = createHiitStorage(() => memory);
     const started = startRun(SETTINGS, CATALOG, T0, "late");
     storage.writeActive(heartbeat(started, T0 + TOTAL_MS + 30_000));
     const env = setup({ memory, start: T0 + 600_000 });
-    const run = env.controller.restore();
+    // Stored as running: taken back once its lock is granted, then completed
+    expect(env.controller.restore()).toBeNull();
+    await flushMicrotasks();
+    const run = env.state().run;
     expect(run?.status).toBe("finished");
     expect(run?.endedAt).toBe(T0 + TOTAL_MS);
     expect(env.sessions.adds).toHaveLength(1);
@@ -713,7 +736,7 @@ describe("rating", () => {
     expect(eventsOf(env.events, "saved").at(-1)).toEqual({ type: "saved", sessionId: run.id, reason: "rating" });
   });
 
-  it("saves the session again when the sync already removed the local copy", () => {
+  it("never saves again a session the sync removed locally: the feeling is pending, then sent by the remote rater", async () => {
     const env = setup();
     const run = env.controller.start(SETTINGS, CATALOG);
     env.clock.advance(60_000);
@@ -721,9 +744,20 @@ describe("rating", () => {
     // Uploaded, marked synced and purged by the sync
     env.sessions.stored.delete(run.id);
     expect(env.controller.setRating(5)).toBe(true);
-    expect(env.sessions.adds).toHaveLength(2);
-    expect(env.sessions.stored.get(run.id)).toMatchObject({ id: run.id, status: "completed", rating: 5 });
-    expect(env.sessions.stored.get(run.id)?.exercises).toEqual(env.sessions.adds[0].exercises);
+    // A deleted workout would come back: no local copy is written again
+    expect(env.sessions.adds).toHaveLength(1);
+    expect(env.sessions.stored.has(run.id)).toBe(false);
+    expect(env.controller.historyEntry(run.id)).toMatchObject({ rating: 5, ratingPending: true });
+
+    const sent: Array<[string, number | null]> = [];
+    env.controller.setRemoteRater(async (id, rating) => {
+      sent.push([id, rating]);
+      return "ok";
+    });
+    await flushMicrotasks();
+    expect(sent).toEqual([[run.id, 5]]);
+    expect(env.controller.historyEntry(run.id)?.ratingPending).toBeFalsy();
+    expect(env.state().result?.ratingPending).toBeFalsy();
   });
 
   it("rates a history entry after a reload", () => {

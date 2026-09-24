@@ -5,6 +5,7 @@ import { AlertTriangle, Flag, Play, Trash2 } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { primaryButtonClass, secondaryButtonClass } from "../styles";
+import { isFocusLost } from "../live/focus-trap";
 import { useFormatLabel } from "../labels";
 import { getHiitController } from "../../service/hiit-controller";
 import { summarizeRun } from "../../model/summary";
@@ -33,7 +34,7 @@ export function HiitRecoveryCard({ run, plan }: { run: HiitRun; plan: CompiledPl
   // button when "cancel" closes it (only if the focus was lost with the closed confirmation)
   useEffect(() => {
     if (confirmDiscard) confirmText.current?.focus();
-    else if (wasConfirming.current && (document.activeElement === null || document.activeElement === document.body)) discardButton.current?.focus();
+    else if (wasConfirming.current && isFocusLost(document)) discardButton.current?.focus();
     wasConfirming.current = confirmDiscard;
   }, [confirmDiscard]);
 

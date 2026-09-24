@@ -1,6 +1,7 @@
 /**
  * "hiit" namespace, Portuguese ("pt" translation, European Portuguese, formal register like the rest of the Portuguese app:
- * "o seu perfil", "mantenha"): strings of the route, the setup, the summary, the recovery card and the entry points (tools card, combat card, manifest shortcut).
+ * "o seu perfil", "mantenha"): strings of the route, the setup, the summary, the recovery card and the entry points (tools
+ * card, combat card, manifest shortcut).
  * The live screen strings are in hiit-live.pt.ts ("hiit.live") and the move names and cues in hiit-moves.pt.ts ("hiit.moves").
  * Presets and wording are written by SahaFit's development team and are not yet validated by a coach.
  */

@@ -1,6 +1,7 @@
 /**
  * "hiit.live" dictionary, Portuguese ("pt" translation, European Portuguese, formal register like the rest of the Portuguese
- * app): the live session screen, the mini bar of the other pages and the spoken cues. Short texts: they are read in the middle of an effort.
+ * app): the live session screen, the mini bar of the other pages and the spoken cues. Short texts: they are read in the
+ * middle of an effort.
  * The warm-up and cool-down guidance steps are written by SahaFit's development team and are not yet validated by a coach.
  */
 export const hiitLivePt = {

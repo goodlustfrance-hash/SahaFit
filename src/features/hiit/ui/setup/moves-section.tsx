@@ -7,6 +7,7 @@ import { useI18n } from "locales/client";
 import { ToggleRow } from "./toggle-row";
 import { moveSlot } from "./setup-model";
 import { chipClass, hintClass, iconButtonClass, legendClass, secondaryButtonClass, sectionClass } from "../styles";
+import { isFocusLost } from "../live/focus-trap";
 import { useHiitMoveMedia, useMoveText } from "../hiit-media-context";
 import { EXERCISE_MODES, HIIT_EQUIPMENT, HIIT_LEVELS } from "../../model/settings";
 import { swapCandidates } from "../../model/circuit";
@@ -82,7 +83,7 @@ function MoveItem({
   // A swap or "cancel" closes the panel and removes the button that had the focus: it comes back to the swap button of
   // this move. Not when a level or mode chip closed the panel (the focus is on that chip).
   useEffect(() => {
-    if (wasOpen.current && !open && (document.activeElement === null || document.activeElement === document.body)) swapButton.current?.focus();
+    if (wasOpen.current && !open && isFocusLost(document)) swapButton.current?.focus();
     wasOpen.current = open;
   }, [open]);
 

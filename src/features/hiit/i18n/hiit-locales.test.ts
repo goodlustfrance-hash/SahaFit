@@ -115,7 +115,7 @@ describe.each(Object.entries({ en: hiitEn, ...OTHERS }))("hiit moves in %s", (lo
 
 describe("hiit namespace in Portuguese", () => {
   it("addresses the user formally, like the rest of the Portuguese app (o seu perfil, mantenha)", () => {
-    const informal = flatEntries(hiitPt).filter(([, text]) => /(tu|teu|tua|teus|tuas)|\w-te/i.test(text));
+    const informal = flatEntries(hiitPt).filter(([, text]) => /\b(tu|teu|tua|teus|tuas)\b|\w-te\b/i.test(text));
     expect(informal).toEqual([]);
   });
 });

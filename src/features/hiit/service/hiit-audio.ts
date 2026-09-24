@@ -22,9 +22,9 @@
  *   guarantee sound with the screen locked: cues are a comfort, the timer itself is computed from timestamps.
  * Every browser call is wrapped in try/catch: a missing or broken audio stack never breaks the timer.
  */
-import type { Announcer } from "@/features/running/service/announcer";
-
 import { CUE_GRACE_MS } from "../model/cues";
+
+import type { Announcer } from "@/features/running/service/announcer";
 
 import { getAudioContext, vibrate as vibrateDevice } from "@/shared/lib/audio-feedback";
 import { createAnnouncer } from "@/features/running/service/announcer";

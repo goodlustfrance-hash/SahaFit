@@ -29,3 +29,11 @@ export function trapTabTarget<T>(focusables: readonly T[], active: T | null, act
   if (!shift && active === last) return first;
   return null;
 }
+
+/**
+ * True when nothing holds the keyboard focus: the focused element was removed from the page (a closed dialog, a replaced
+ * button) and the browser fell back to the body. The screens then give the focus back to the control that opened it.
+ */
+export function isFocusLost(doc: { activeElement: unknown; body: unknown }): boolean {
+  return doc.activeElement === null || doc.activeElement === doc.body;
+}

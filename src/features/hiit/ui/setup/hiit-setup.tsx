@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, ChevronRight, Clock, History, Loader2, Play, RotateCw, Zap } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
+import { isFocusLost } from "../live/focus-trap";
 import { getHiitController, HiitControllerError } from "../../service/hiit-controller";
 import { formatClock } from "../../model/format";
 import { WeightLine } from "./weight-line";
@@ -27,10 +28,10 @@ import { OptionsSection } from "./options-section";
 import { MovesSection } from "./moves-section";
 import { FormatSection } from "./format-section";
 import { HiitWebNotice } from "../web-notice";
+import { useOnline } from "../use-online";
 import { primaryButtonClass, secondaryButtonClass } from "../styles";
 import { catalogSnapshot } from "../move-media";
 import { useHiitMedia, useHiitMediaStatus } from "../hiit-media-context";
-import { useOnline } from "../use-online";
 
 import type { RunTrackerPhase } from "@/features/running/service/run-tracker";
 import type { HiitSettings } from "../../model/types";
@@ -77,7 +78,7 @@ export function HiitSetup({ preset, weight }: HiitSetupProps) {
   // and back to Start when it closes without starting (only if the focus was lost with the button that closed it)
   useEffect(() => {
     if (confirming) confirmText.current?.focus();
-    else if (wasConfirming.current && (document.activeElement === null || document.activeElement === document.body)) startButton.current?.focus();
+    else if (wasConfirming.current && isFocusLost(document)) startButton.current?.focus();
     wasConfirming.current = confirming;
   }, [confirming]);
 

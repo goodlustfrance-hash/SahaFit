@@ -8,13 +8,13 @@ import { useCurrentLocale, useI18n } from "locales/client";
 
 import { getHiitController, useHiitStore } from "../service/hiit-controller";
 import { formatCountdown } from "../model/format";
+import { useOnline } from "./use-online";
 import { useHiitWorkoutSync } from "./use-hiit-workout-sync";
 import { useHiitCueFormatter } from "./live/use-cue-formatter";
 import { selectCountdownSeconds, selectIndex } from "./live/live-state";
 import { moveName, phaseLabel } from "./live/cue-texts";
 import { hiitHref, isHiitLiveView, isHiitPagePath, showOnHiitPage } from "../hiit-paths";
 import { useFormatLabel } from "./labels";
-import { useOnline } from "./use-online";
 
 import type { HiitRun } from "../model/types";
 

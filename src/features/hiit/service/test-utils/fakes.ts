@@ -3,10 +3,10 @@ import { vi } from "vitest";
 import type { WakeLockController, WakeLockState } from "@/features/running/service/wake-lock";
 import type { Announcer } from "@/features/running/service/announcer";
 import type { KeyValueStorage } from "../hiit-storage";
-import type { HiitClock, HiitLifecycle, HiitLifecycleEvent, HiitSessionSink } from "../hiit-controller";
+import type { HiitRunLock, HiitRunLocks } from "../hiit-run-lock";
+import type { HiitActiveChanges, HiitClock, HiitLifecycle, HiitLifecycleEvent, HiitSessionSink } from "../hiit-controller";
 import type { AudioContextLike, GainLike, OscillatorLike } from "../hiit-audio";
 import type { HiitWorkoutSession } from "../../model/workout-session";
-import type { HiitRunLock, HiitRunLocks } from "../hiit-run-lock";
 
 /** Test doubles of the browser services used by the HIIT services (deterministic, synthetic data, no real person). */
 
@@ -324,6 +324,28 @@ export function createFakeLockManager(): FakeLockManager {
         },
       };
     },
+  };
+}
+
+export type FakeActiveChanges = HiitActiveChanges & {
+  /** Another tab wrote the stored session (the window "storage" event of the active key). */
+  emit(): void;
+  listeners(): number;
+};
+
+export function createFakeActiveChanges(): FakeActiveChanges {
+  const listeners = new Set<() => void>();
+  return {
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    emit() {
+      for (const listener of [...listeners]) listener();
+    },
+    listeners: () => listeners.size,
   };
 }
 

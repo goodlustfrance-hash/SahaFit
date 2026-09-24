@@ -53,9 +53,9 @@ import { nextTargetMs, previousTargetMs } from "../model/position";
 import { compilePlan } from "../model/plan";
 import { cueSchedule, INITIAL_CUE_MARKER, nextCues, silentMarker } from "../model/cues";
 import { getHiitStorage, HIIT_ACTIVE_KEY, sanitizeCalories } from "./hiit-storage";
+import { getHiitRunLocks } from "./hiit-run-lock";
 import { createHiitEvents } from "./hiit-events";
 import { createHiitAudio } from "./hiit-audio";
-import { getHiitRunLocks } from "./hiit-run-lock";
 
 import type { StoreApi } from "zustand/vanilla";
 import type { WakeLockController, WakeLockState } from "@/features/running/service/wake-lock";
@@ -72,9 +72,9 @@ import type {
 } from "../model/types";
 import type { Cue, CueMarker } from "../model/cues";
 import type { HiitHistoryEntry, HiitSaveStatus, HiitStorage } from "./hiit-storage";
+import type { HiitRunLock, HiitRunLocks } from "./hiit-run-lock";
 import type { HiitEvent } from "./hiit-events";
 import type { HiitAudio, HiitAudioState, HiitTone } from "./hiit-audio";
-import type { HiitRunLock, HiitRunLocks } from "./hiit-run-lock";
 
 import { workoutSessionLocal } from "@/shared/lib/workout-session/workout-session.local";
 import { createWakeLock } from "@/features/running/service/wake-lock";
