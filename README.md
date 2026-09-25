@@ -244,7 +244,7 @@ pnpm start
 
 ## License
 
-Copyright (c) 2026 Software4u LLC. All rights reserved.
+Copyright (c) 2026 Software4u LLC by Abdelkrim. All rights reserved.
 
 SahaFit is proprietary software: no use, copy, modification or distribution is allowed without the written permission
 of Software4u LLC. See [LICENSE](LICENSE). Third-party components keep their own licenses: see
