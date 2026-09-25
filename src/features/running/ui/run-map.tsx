@@ -3,7 +3,7 @@
 import "leaflet/dist/leaflet.css";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LocateFixed } from "lucide-react";
+import { LocateFixed, Maximize2, X } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { RunTraceSvg } from "./run-trace-svg";
@@ -23,6 +23,9 @@ import { cn } from "@/shared/lib/utils";
  * - When the library or the tiles fail, the trace is drawn without a background (RunTraceSvg). Recording never depends
  *   on the map.
  * - Automatic following stops as soon as the runner drags the map; "Recentrer" brings it back.
+ * - The tiles keep their light colours in the dark theme too: the streets and names stay readable.
+ * - A tap on the map (or its button) opens it full screen, where it can always be moved and zoomed; the close button
+ *   or Escape brings it back. The same map is kept (no second tile download): only its box changes.
  */
 
 const DEFAULT_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -100,6 +103,11 @@ export function RunMap({ points, current = null, lapMarkers, follow = false, int
   const [state, setState] = useState<MapState>("loading");
   const [tilesFailed, setTilesFailed] = useState(false);
   const [userMoved, setUserMoved] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const expandedRef = useRef(false);
+  const zoomControlRef = useRef<Leaflet.Control.Zoom | null>(null);
+  const expandButtonRef = useRef<HTMLButtonElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const segments = useMemo(() => splitSegments(points), [points]);
   const validCurrent = current && isLatLon(current) ? current : null;
@@ -131,9 +139,12 @@ export function RunMap({ points, current = null, lapMarkers, follow = false, int
           keyboard: interactive,
           scrollWheelZoom: false,
           touchZoom: interactive,
-          zoomControl: interactive,
+          zoomControl: false,
         });
         L.control.attribution({ prefix: LEAFLET_PREFIX }).addTo(map);
+        // Bottom right: the top corners hold the full-screen and "Recentrer" buttons
+        zoomControlRef.current = L.control.zoom({ position: "bottomright" });
+        if (interactive) zoomControlRef.current.addTo(map);
 
         let tileErrors = 0;
         let tileLoads = 0;
@@ -167,6 +178,10 @@ export function RunMap({ points, current = null, lapMarkers, follow = false, int
           userMovedRef.current = true;
           setUserMoved(true);
         });
+        // A tap (a click without dragging) opens the map full screen
+        map.on("click", () => {
+          if (!expandedRef.current) setExpanded(true);
+        });
         // No view (and no tile request) until the first position or point: the data effect sets it
 
         if (typeof ResizeObserver !== "undefined") {
@@ -187,6 +202,7 @@ export function RunMap({ points, current = null, lapMarkers, follow = false, int
       resizeObserver?.disconnect();
       mapRef.current?.remove();
       mapRef.current = null;
+      zoomControlRef.current = null;
       layersRef.current = null;
       leafletRef.current = null;
       fittedRef.current = false;
@@ -195,6 +211,52 @@ export function RunMap({ points, current = null, lapMarkers, follow = false, int
     };
     // The map options are read once: `interactive` is not expected to change for a mounted map
   }, []);
+
+  // Full screen: the map can always be moved and zoomed there; back in its box, it gets its own options again
+  useEffect(() => {
+    expandedRef.current = expanded;
+    const map = mapRef.current;
+    if (state !== "ready" || !map) return undefined;
+    const free = expanded || interactive;
+    for (const handler of [map.dragging, map.touchZoom, map.doubleClickZoom, map.keyboard]) {
+      if (free) handler.enable();
+      else handler.disable();
+    }
+    if (expanded) map.scrollWheelZoom.enable();
+    else map.scrollWheelZoom.disable();
+    const zoom = zoomControlRef.current;
+    if (zoom) {
+      if (free) zoom.addTo(map);
+      else zoom.remove();
+    }
+    // The box changed in this render: the map measures it before the trace is fitted again
+    map.invalidateSize();
+    if (!expanded) return undefined;
+
+    closeButtonRef.current?.focus({ preventScroll: true });
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      root.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [expanded, state, interactive]);
+
+  const collapse = () => {
+    setExpanded(false);
+    // A map that cannot be moved in its box follows the runner again
+    if (!interactive) {
+      userMovedRef.current = false;
+      setUserMoved(false);
+    }
+    // After the render: the button is back in the box
+    requestAnimationFrame(() => expandButtonRef.current?.focus({ preventScroll: true }));
+  };
 
   // Trace, markers and current position
   useEffect(() => {
@@ -265,7 +327,7 @@ export function RunMap({ points, current = null, lapMarkers, follow = false, int
         fittedRef.current = true;
       }
     }
-  }, [state, segments, validCurrent?.lat, validCurrent?.lon, validCurrent?.accuracy, lapMarkers, hideEnds, follow, userMoved]);
+  }, [state, segments, validCurrent?.lat, validCurrent?.lon, validCurrent?.accuracy, lapMarkers, hideEnds, follow, userMoved, expanded]);
 
   const recenter = () => {
     userMovedRef.current = false;
@@ -286,28 +348,58 @@ export function RunMap({ points, current = null, lapMarkers, follow = false, int
   return (
     <div
       aria-label={t("running.map.label")}
+      aria-modal={expanded || undefined}
       className={cn(
-        "relative isolate h-64 w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700",
-        "dark:[&_.leaflet-tile-pane]:[filter:invert(1)_hue-rotate(180deg)_brightness(0.95)_contrast(0.9)]",
-        className,
+        "isolate w-full overflow-hidden",
+        expanded
+          ? // Above the header, the navigation and dialogs; no margin from a parent's spacing (space-y) offsets it
+            "fixed inset-0 z-[1200] !m-0 h-auto rounded-none bg-slate-100"
+          : cn("relative h-64 rounded-2xl border border-slate-200 dark:border-slate-700", className),
       )}
       dir="ltr"
-      role="region"
+      role={expanded ? "dialog" : "region"}
     >
-      <div className="absolute inset-0 !bg-slate-100 dark:!bg-slate-900" ref={containerRef} />
+      <div className="absolute inset-0 !bg-slate-100" ref={containerRef} />
       {state === "loading" && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-slate-500">
           {t("running.map.loading")}
         </div>
       )}
       {state === "ready" && segments.length === 0 && !validCurrent && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-slate-500 dark:text-slate-400">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-slate-500">
           {t("running.map.waiting")}
         </div>
       )}
-      {interactive && userMoved && state === "ready" && (
+      {state === "ready" &&
+        (expanded ? (
+          <button
+            aria-label={t("running.map.collapse")}
+            className="absolute left-3 top-[max(0.75rem,env(safe-area-inset-top))] z-[1000] flex h-12 w-12 items-center justify-center rounded-full bg-slate-900/90 text-white shadow-lg backdrop-blur focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+            onClick={collapse}
+            ref={closeButtonRef}
+            title={t("running.map.collapse")}
+            type="button"
+          >
+            <X aria-hidden className="h-6 w-6" />
+          </button>
+        ) : (
+          <button
+            aria-label={t("running.map.expand")}
+            className="absolute left-3 top-3 z-[1000] flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-slate-800 shadow-lg ring-1 ring-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+            onClick={() => setExpanded(true)}
+            ref={expandButtonRef}
+            title={t("running.map.expand")}
+            type="button"
+          >
+            <Maximize2 aria-hidden className="h-5 w-5" />
+          </button>
+        ))}
+      {(interactive || expanded) && userMoved && state === "ready" && (
         <button
-          className="absolute right-3 top-3 z-[1000] flex min-h-12 items-center gap-2 rounded-full bg-slate-900/90 px-4 text-sm font-bold text-amber-300 shadow-lg backdrop-blur"
+          className={cn(
+            "absolute right-3 z-[1000] flex min-h-12 items-center gap-2 rounded-full bg-slate-900/90 px-4 text-sm font-bold text-amber-300 shadow-lg backdrop-blur",
+            expanded ? "top-[max(0.75rem,env(safe-area-inset-top))]" : "top-3",
+          )}
           onClick={recenter}
           type="button"
         >

@@ -273,6 +273,8 @@ export const runningFr = {
     loading: "Chargement de la carte…",
     waiting: "En attente de la première position",
     recenter: "Recentrer",
+    expand: "Agrandir la carte",
+    collapse: "Réduire la carte",
     unavailable: "Carte indisponible : parcours dessiné sans fond",
     no_trace: "Aucun parcours enregistré",
   },

@@ -268,6 +268,8 @@ export const runningZhCn = {
     loading: "正在加载地图…",
     waiting: "等待第一个位置",
     recenter: "重新居中",
+    expand: "放大地图",
+    collapse: "缩小地图",
     unavailable: "地图不可用：仅显示路线轨迹，无底图",
     no_trace: "未记录路线",
   },

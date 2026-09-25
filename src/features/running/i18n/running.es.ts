@@ -273,6 +273,8 @@ export const runningEs = {
     loading: "Cargando el mapa…",
     waiting: "Esperando la primera posición",
     recenter: "Recentrar",
+    expand: "Ampliar el mapa",
+    collapse: "Reducir el mapa",
     unavailable: "Mapa no disponible: recorrido dibujado sin fondo",
     no_trace: "No se ha grabado ningún recorrido",
   },

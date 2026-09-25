@@ -270,6 +270,8 @@ export const runningEn = {
     loading: "Loading the map…",
     waiting: "Waiting for the first position",
     recenter: "Recenter",
+    expand: "Expand the map",
+    collapse: "Shrink the map",
     unavailable: "Map unavailable: route drawn without background",
     no_trace: "No route recorded",
   },

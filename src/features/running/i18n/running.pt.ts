@@ -273,6 +273,8 @@ export const runningPt = {
     loading: "A carregar o mapa…",
     waiting: "À espera da primeira posição",
     recenter: "Recentrar",
+    expand: "Ampliar o mapa",
+    collapse: "Reduzir o mapa",
     unavailable: "Mapa indisponível: percurso desenhado sem fundo",
     no_trace: "Nenhum percurso gravado",
   },
