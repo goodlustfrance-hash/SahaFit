@@ -1,4 +1,4 @@
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import Anthropic from "@anthropic-ai/sdk";
 
 import { detectionAnswerSchema, mealPlanAnswerSchema, normalizeDetection, normalizeMealPlan } from "../model/fridge-schema";
@@ -8,12 +8,12 @@ import type { CookRequest, DetectRequest, Detection, MealPlan } from "../model/f
 
 /**
  * Claude calls of "What's in my fridge" (server only: the API key never reaches the browser).
- * - Model: Claude Opus 5, with the server-side fallback that re-runs a declined request on another model in the same call.
+ * - Model: Claude Haiku 4.5, chosen by the owner for its cost (about a tenth of a larger model per use): reading food
+ *   on a photo and writing everyday recipes does not need more. No extended thinking (the cheapest setting).
  * - Structured outputs: the answer is parsed against the zod schema, then cleaned (normalizeDetection / normalizeMealPlan).
- * - Effort: low for reading the photos, medium for the recipes (quantities and nutrition need some reasoning).
+ * - The tokens of each call are logged (no content), to follow the cost.
  */
-const MODEL = "claude-opus-5";
-const FALLBACK_BETA = "server-side-fallback-2026-07-01";
+const MODEL = "claude-haiku-4-5";
 
 export class FridgeAiError extends Error {
   constructor(
@@ -28,10 +28,14 @@ let client: Anthropic | null = null;
 
 function getClient(): Anthropic {
   if (!process.env.ANTHROPIC_API_KEY) throw new FridgeAiError("not_configured", "ANTHROPIC_API_KEY is not set");
-  // 100 s per attempt and one retry (429, 529, 5xx, network): the route stops at 120 s, a slow first attempt is not
-  // retried in time and the user gets the "took too long" message
-  client ??= new Anthropic({ timeout: 100_000, maxRetries: 1 });
+  // 55 s per attempt and one retry (429, 529, 5xx, network): both fit in the route's 120 s
+  client ??= new Anthropic({ timeout: 55_000, maxRetries: 1 });
   return client;
+}
+
+/** Tokens of a call, in the server logs (Vercel → Logs, "[fridge]"): input × $1 + output × $5 per million on Haiku 4.5. */
+function logUsage(step: "detect" | "cook", usage: Anthropic.Usage): void {
+  console.info(`[fridge] ${step} tokens: ${usage.input_tokens} in, ${usage.output_tokens} out (${MODEL})`);
 }
 
 /** Turns an SDK failure into one of our codes (typed classes, most specific first). */
@@ -47,13 +51,11 @@ function asFridgeError(error: unknown): FridgeAiError {
 
 export async function detectIngredients(request: DetectRequest): Promise<Detection> {
   try {
-    const response = await getClient().beta.messages.parse({
+    const response = await getClient().messages.parse({
       model: MODEL,
-      max_tokens: 16000,
-      betas: [FALLBACK_BETA],
-      fallbacks: "default",
+      max_tokens: 8000,
       system: detectionSystemPrompt(request.locale),
-      output_config: { effort: "low", format: betaZodOutputFormat(detectionAnswerSchema) },
+      output_config: { format: zodOutputFormat(detectionAnswerSchema) },
       messages: [
         {
           role: "user",
@@ -67,6 +69,7 @@ export async function detectIngredients(request: DetectRequest): Promise<Detecti
         },
       ],
     });
+    logUsage("detect", response.usage);
     if (response.stop_reason === "refusal") throw new FridgeAiError("refused", "The request was declined");
     if (!response.parsed_output) throw new FridgeAiError("empty", `No parsed answer (stop reason ${response.stop_reason})`);
     return normalizeDetection(response.parsed_output);
@@ -77,15 +80,14 @@ export async function detectIngredients(request: DetectRequest): Promise<Detecti
 
 export async function planMeals(request: CookRequest): Promise<MealPlan> {
   try {
-    const response = await getClient().beta.messages.parse({
+    const response = await getClient().messages.parse({
       model: MODEL,
       max_tokens: 16000,
-      betas: [FALLBACK_BETA],
-      fallbacks: "default",
       system: mealPlanSystemPrompt(request),
-      output_config: { effort: "medium", format: betaZodOutputFormat(mealPlanAnswerSchema) },
+      output_config: { format: zodOutputFormat(mealPlanAnswerSchema) },
       messages: [{ role: "user", content: mealPlanUserText(request.ingredients) }],
     });
+    logUsage("cook", response.usage);
     if (response.stop_reason === "refusal") throw new FridgeAiError("refused", "The request was declined");
     if (!response.parsed_output) throw new FridgeAiError("empty", `No parsed answer (stop reason ${response.stop_reason})`);
     const plan = normalizeMealPlan(response.parsed_output);

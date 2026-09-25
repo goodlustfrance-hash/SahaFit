@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useI18n } from "locales/client";
 
 /** Usual length of each step (reading 1 to 3 photos, writing the recipes): the bar reaches about 90 % at that time. */
-const EXPECTED_MS = { detect: 20_000, cook: 45_000 } as const;
+const EXPECTED_MS = { detect: 10_000, cook: 25_000 } as const;
 /** The bar never shows 100 % before the answer is there. */
 const CEILING = 97;
 
