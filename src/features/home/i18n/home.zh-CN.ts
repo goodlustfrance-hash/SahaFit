@@ -15,7 +15,9 @@ export const homeZhCn = {
   welcome: "欢迎来到 SahaFit！",
   hero_title: "准备好动起来了吗？",
   hero_subtitle:
-    "在 SahaFit，每个人都能找到自己的位置。个人用户：创建你的档案，享受量身定制的训练：HIIT、跑步、格斗运动和视频跟练。教练：创建你的专业档案，为学员设计个性化训练计划。为每一种目标打造的运动体验，随时触手可及。",
+    "在 {brand}，每个人都能找到自己的位置。{members}：创建你的档案，享受量身定制的训练：HIIT、跑步、格斗运动和视频跟练。{coaches}：创建你的专业档案，为学员设计个性化训练计划。为每一种目标打造的运动体验，随时触手可及。",
+  hero_members: "运动爱好者",
+  hero_coaches: "教练",
   hero_cta: "创建我的训练",
   hero_quick: "10 分钟速练",
   week: {

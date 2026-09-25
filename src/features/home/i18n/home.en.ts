@@ -11,7 +11,9 @@ export const homeEn = {
   welcome: "Welcome to SahaFit!",
   hero_title: "Ready to move?",
   hero_subtitle:
-    "With SahaFit, everyone finds their place. Individuals, create your profile and enjoy custom workouts: HIIT, running, combat sports and guided videos. Coaches, create your professional profile and design personalized programs for your students. A fitness experience built for every ambition, always at hand.",
+    "With {brand}, everyone finds their place. {members}, create your profile and enjoy custom workouts: HIIT, running, combat sports and guided videos. {coaches}, create your professional profile and design personalized programs for your students. A fitness experience built for every ambition, always at hand.",
+  hero_members: "Athletes",
+  hero_coaches: "Coaches",
   hero_cta: "Build my workout",
   hero_quick: "10 min flat",
   week: {

@@ -6,15 +6,17 @@ export const homeFr = {
   meta_title: "SahaFit : ton coach sport gratuit",
   meta_description:
     "Séances sur mesure, HIIT et Tabata guidés, course, sports de combat, programmes et séances vidéo : tout pour t'entraîner gratuitement.",
-  greeting_morning: "Bonjour",
-  greeting_afternoon: "Bon après-midi",
-  greeting_evening: "Bonsoir",
+  greeting_morning: "Hello",
+  greeting_afternoon: "Hello",
+  greeting_evening: "Hello",
   greeting_name: "{greeting}, {name} !",
   greeting_guest: "{greeting} !",
   welcome: "Bienvenue sur SahaFit !",
   hero_title: "Prêt à bouger ?",
   hero_subtitle:
-    "Avec SahaFit, chacun trouve sa place. Sportif ou sportive, crée ton profil et profite de séances sur mesure : HIIT, course, sports de combat et vidéos guidées. Coach, crée ton profil professionnel et conçois des programmes personnalisés pour tes élèves. Une expérience sportive pensée pour chaque ambition, toujours à portée de main.",
+    "Avec {brand}, chacun trouve sa place. {members}, crée ton profil et profite de séances sur mesure : HIIT, course, sports de combat et vidéos guidées. {coaches}, crée ton profil professionnel et conçois des programmes personnalisés pour tes élèves. Une expérience sportive pensée pour chaque ambition, toujours à portée de main.",
+  hero_members: "Sportif ou sportive",
+  hero_coaches: "Coach",
   hero_cta: "Créer ma séance",
   hero_quick: "10 min chrono",
   week: {

@@ -15,7 +15,9 @@ export const homePt = {
   welcome: "Damos-lhe as boas-vindas ao SahaFit!",
   hero_title: "Vamos mexer-nos?",
   hero_subtitle:
-    "Com o SahaFit, cada pessoa encontra o seu lugar. Particulares, criem o vosso perfil e aproveitem sessões à medida: HIIT, corrida, desportos de combate e vídeos guiados. Treinadores, criem o vosso perfil profissional e concebam programas personalizados para os vossos alunos. Uma experiência desportiva pensada para cada ambição, sempre ao alcance da mão.",
+    "Com o {brand}, cada pessoa encontra o seu lugar. {members}, criem o vosso perfil e aproveitem sessões à medida: HIIT, corrida, desportos de combate e vídeos guiados. {coaches}, criem o vosso perfil profissional e concebam programas personalizados para os vossos alunos. Uma experiência desportiva pensada para cada ambição, sempre ao alcance da mão.",
+  hero_members: "Desportistas",
+  hero_coaches: "Treinadores",
   hero_cta: "Criar o meu treino",
   hero_quick: "Apenas 10 min",
   week: {
