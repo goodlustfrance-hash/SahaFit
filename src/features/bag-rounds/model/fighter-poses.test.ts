@@ -15,7 +15,6 @@ import {
 import { TOKENS } from "./combos";
 
 import type { Pose } from "./fighter-poses";
-import type { Token } from "./combos";
 
 const inBox = (pose: Pose) =>
   JOINTS.every((joint) => pose[joint][0] >= 0 && pose[joint][0] <= 200 && pose[joint][1] >= 0 && pose[joint][1] <= 220) &&
@@ -25,7 +24,7 @@ const inBox = (pose: Pose) =>
 
 describe("fighter poses", () => {
   it("has keyframes inside the picture for every technique, ending on a marked impact", () => {
-    for (const token of Object.keys(TOKENS) as Token[]) {
+    for (const token of TOKENS) {
       const frames = TECHNIQUE_FRAMES[token];
       expect(frames.length).toBeGreaterThan(0);
       for (const frame of frames) expect({ token, ok: inBox(frame.pose) }).toEqual({ token, ok: true });

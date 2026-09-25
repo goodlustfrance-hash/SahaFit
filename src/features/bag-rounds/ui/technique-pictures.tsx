@@ -5,7 +5,7 @@ import { Captions, Play } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { TECHNIQUES } from "../model/techniques";
-import { TOKENS } from "../model/combos";
+import { techniqueName, techniqueTip } from "../model/technique-texts";
 import { FighterFigure, FighterStill, LEAD_COLOR, REAR_COLOR } from "./fighter-figure";
 
 import type { TechniqueSide } from "../model/techniques";
@@ -24,7 +24,6 @@ export function SideDot({ side, className }: { side: TechniqueSide; className?: 
 interface TechniqueDialogProps {
   token: Token | null;
   videoIds: Partial<Record<Token, string>>;
-  lang: "fr" | "en";
   /** During a round the video starts muted (the voice keeps calling combos). */
   inRound?: boolean;
   onClose(): void;
@@ -34,12 +33,12 @@ interface TechniqueDialogProps {
  * One technique: the fighter throwing it in a loop, its side, a one-line cue, and its video (after a tap: sound on, or
  * muted during a round, subtitles in the page language).
  */
-export function TechniqueDialog({ token, videoIds, lang, inRound = false, onClose }: TechniqueDialogProps) {
+export function TechniqueDialog({ token, videoIds, inRound = false, onClose }: TechniqueDialogProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const [playing, setPlaying] = useState(false);
   const technique = token ? TECHNIQUES[token] : null;
-  const name = token ? TOKENS[token][lang] : "";
+  const name = token ? techniqueName(token, locale) : "";
   const videoId = token ? (videoIds[token] ?? null) : null;
   const sideText =
     technique?.side === "lead" ? t("bag_rounds.side_lead") : technique?.side === "rear" ? t("bag_rounds.side_rear") : t("bag_rounds.side_both");
@@ -72,7 +71,7 @@ export function TechniqueDialog({ token, videoIds, lang, inRound = false, onClos
               <FighterFigure className="mx-auto h-60 w-60 text-white" code={token} label={String(t("bag_rounds.demo_label", { combo: name }))} />
             </div>
             <DialogDescription className="leading-snug text-slate-700 dark:text-slate-200">
-              {lang === "fr" ? technique.tipFr : technique.tipEn}
+              {techniqueTip(token, locale)}
             </DialogDescription>
 
             {videoId &&
@@ -112,15 +111,16 @@ export function TechniqueDialog({ token, videoIds, lang, inRound = false, onClos
 }
 
 /** Every technique of the chosen discipline and level, as pictures: a tap opens it in motion and on video. */
-export function TechniqueGrid({ tokens, lang, onOpen }: { tokens: Token[]; lang: "fr" | "en"; onOpen(token: Token): void }) {
+export function TechniqueGrid({ tokens, onOpen }: { tokens: Token[]; onOpen(token: Token): void }) {
   const t = useI18n();
+  const locale = useCurrentLocale();
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/60">
       <p className="mb-1 text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("bag_rounds.techniques_title")}</p>
       <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">{t("bag_rounds.techniques_hint")}</p>
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {tokens.map((token) => {
-          const name = TOKENS[token][lang];
+          const name = techniqueName(token, locale);
           return (
             <li key={token}>
               <button

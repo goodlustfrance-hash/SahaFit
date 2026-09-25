@@ -5,12 +5,12 @@ import { Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { TECHNIQUES, techniquesOf } from "../model/techniques";
+import { SPEECH_LANG, techniqueName } from "../model/technique-texts";
 import {
   BAG_DISCIPLINES,
   BAG_LEVELS,
   CALL_INTERVAL,
   COMBOS,
-  TOKENS,
   comboLabel,
   comboSpeech,
   comboTokens,
@@ -76,7 +76,6 @@ interface BagRoundsTrainerProps {
 export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
-  const lang = locale === "fr" ? "fr" : "en";
 
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
   const [phase, setPhase] = useState<Phase>("setup");
@@ -102,11 +101,11 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
       if (!settings.voice || typeof speechSynthesis === "undefined") return;
       speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = lang === "fr" ? "fr-FR" : "en-US";
+      utterance.lang = SPEECH_LANG[locale];
       utterance.rate = 1.1;
       speechSynthesis.speak(utterance);
     },
-    [settings.voice, lang],
+    [settings.voice, locale],
   );
 
   const start = async () => {
@@ -150,7 +149,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
             lastCall.current = Date.now();
             setCombo(pick.code);
             beep(audio.current, 880, 80);
-            speak(comboSpeech(pick.code, lang));
+            speak(comboSpeech(pick.code, locale));
           }
         }
         if (next > 0) return next;
@@ -178,7 +177,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [phase, paused, settings, round, combo, lang, speak, stop, t]);
+  }, [phase, paused, settings, round, combo, locale, speak, stop, t]);
 
   useEffect(
     () => () => {
@@ -302,7 +301,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
             {t("bag_rounds.level_hint", { seconds: CALL_INTERVAL[settings.level] })}
           </p>
         </div>
-        <TechniqueGrid lang={lang} onOpen={setTechnique} tokens={techniquesOf(settings.discipline, settings.level)} />
+        <TechniqueGrid onOpen={setTechnique} tokens={techniquesOf(settings.discipline, settings.level)} />
         <div className={section}>
           <p className={legend}>{t("bag_rounds.rounds")}</p>
           <div className="flex flex-wrap gap-2">
@@ -350,7 +349,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
           {t("bag_rounds.start")}
         </button>
         <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t("bag_rounds.legend")}</p>
-        <TechniqueDialog lang={lang} onClose={() => setTechnique(null)} token={technique} videoIds={videoIds} />
+        <TechniqueDialog onClose={() => setTechnique(null)} token={technique} videoIds={videoIds} />
       </div>
     );
   }
@@ -415,15 +414,15 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
         <FighterFigure
           className={cn("text-white", isRound ? "h-48 w-48 sm:h-64 sm:w-64" : "h-40 w-40 sm:h-52 sm:w-52")}
           code={isRound ? combo : null}
-          label={isRound && combo ? String(t("bag_rounds.demo_label", { combo: comboLabel(combo, lang) })) : t("bag_rounds.guard_hint")}
+          label={isRound && combo ? String(t("bag_rounds.demo_label", { combo: comboLabel(combo, locale) })) : t("bag_rounds.guard_hint")}
           onStep={setStep}
         />
         {isRound && combo && (
-          <ol aria-label={comboLabel(combo, lang)} className="mt-2 flex flex-wrap justify-center gap-2">
+          <ol aria-label={comboLabel(combo, locale)} className="mt-2 flex flex-wrap justify-center gap-2">
             {comboTokens(combo).map((token, index) => (
               <li key={`${combo}-${index}`}>
                 <button
-                  aria-label={String(t("bag_rounds.show_technique", { name: TOKENS[token][lang] }))}
+                  aria-label={String(t("bag_rounds.show_technique", { name: techniqueName(token, locale) }))}
                   className={cn(
                     "flex min-w-[3.75rem] flex-col items-center rounded-2xl border-2 border-white/40 bg-black/15 px-2.5 py-1.5 transition",
                     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none",
@@ -436,7 +435,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
                     <SideDot side={TECHNIQUES[token].side} />
                     {token}
                   </span>
-                  <span className="mt-1 max-w-[7rem] text-[11px] font-semibold leading-tight">{TOKENS[token][lang]}</span>
+                  <span className="mt-1 max-w-[7rem] text-[11px] font-semibold leading-tight">{techniqueName(token, locale)}</span>
                 </button>
               </li>
             ))}
@@ -462,7 +461,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
           {t("bag_rounds.stop")}
         </button>
       </div>
-      <TechniqueDialog inRound lang={lang} onClose={() => setTechnique(null)} token={technique} videoIds={videoIds} />
+      <TechniqueDialog inRound onClose={() => setTechnique(null)} token={technique} videoIds={videoIds} />
     </div>
   );
 }

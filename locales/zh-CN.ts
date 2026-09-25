@@ -251,7 +251,7 @@ export default {
     notes: {
       note_2026_09_21: {
         title: "✨ 欢迎使用 SahaFit！",
-        content: "SahaFit <strong>完全免费</strong>：所有功能、训练计划和统计数据对所有人开放，无需订阅，也没有广告。",
+        content: "<strong>你的身体，你的节奏，你的胜利。</strong>定制训练、HIIT、跑步、格斗运动与营养：SahaFit 陪伴你的每一次训练，一步步助你成为更好的自己。",
       },
     },
   },

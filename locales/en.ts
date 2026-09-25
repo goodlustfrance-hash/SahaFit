@@ -1138,7 +1138,7 @@ export default {
     notes: {
       note_2026_09_21: {
         title: "✨ Welcome to SahaFit!",
-        content: "SahaFit is <strong>100% free</strong>: every feature, program and statistic is available to everyone, with no subscription and no ads.",
+        content: "<strong>Your body. Your pace. Your wins.</strong> Custom workouts, HIIT, running, combat sports and nutrition: SahaFit is with you at every workout, bringing you closer to your best self, session after session.",
       },
     },
   },

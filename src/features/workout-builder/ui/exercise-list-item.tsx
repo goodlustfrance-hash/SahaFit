@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import Image from "next/image";
 import { Play, Shuffle, Trash2, GripVertical, Loader2, BarChart3 } from "lucide-react";
-import { useCurrentLocale, useI18n } from "locales/client";
+import { useI18n } from "locales/client";
 import { CSS } from "@dnd-kit/utilities";
 import { useSortable } from "@dnd-kit/sortable";
 
@@ -10,6 +10,7 @@ import { ExerciseVideoModal } from "./exercise-video-modal";
 import type { ExerciseWithAttributes } from "../types";
 
 import useBoolean from "@/shared/hooks/useBoolean";
+import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { Button } from "@/components/ui/button";
 
 const MUSCLE_CONFIGS: Record<string, string> = {
@@ -26,8 +27,7 @@ const MUSCLE_CONFIGS: Record<string, string> = {
  * No drag hooks, no interactivity — pure visual clone.
  */
 export function ExerciseListItemOverlay({ exercise, muscle }: { exercise: ExerciseWithAttributes; muscle: string }) {
-  const locale = useCurrentLocale();
-  const exerciseName = locale === "fr" ? exercise.name : exercise.nameEn;
+  const exerciseName = useExerciseName()(exercise);
   const muscleColor = MUSCLE_CONFIGS[muscle] || "bg-gray-500";
 
   return (
@@ -81,7 +81,7 @@ export const ExerciseListItem = React.memo(function ExerciseListItem({
   onDeleteFeedback,
 }: Omit<ExerciseListItemProps, "onPick">) {
   const t = useI18n();
-  const locale = useCurrentLocale();
+  const nameOf = useExerciseName();
   const playVideo = useBoolean();
   const [modalTab, setModalTab] = useState<"video" | "statistics">("video");
 
@@ -96,7 +96,7 @@ export const ExerciseListItem = React.memo(function ExerciseListItem({
   // When this item is being dragged, it becomes a ghost placeholder
   const isGhost = isDragging;
 
-  const exerciseName = locale === "fr" ? exercise.name : exercise.nameEn;
+  const exerciseName = nameOf(exercise);
   const muscleColor = MUSCLE_CONFIGS[muscle] || "bg-gray-500";
   const muscleTitle = t(("workout_builder.muscles." + muscle.toLowerCase()) as keyof typeof t);
 

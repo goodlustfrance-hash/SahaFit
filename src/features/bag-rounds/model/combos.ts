@@ -2,6 +2,10 @@
  * Guided rounds: combinations called out during a bag or shadow round, in the classic numbering system.
  * 1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut; "b" = to the body.
  */
+import { TECHNIQUE_TEXTS } from "./technique-texts";
+
+import type { Locale } from "locales/types";
+
 export const BAG_DISCIPLINES = ["boxing", "muay_thai", "mma"] as const;
 export type BagDiscipline = (typeof BAG_DISCIPLINES)[number];
 export const BAG_LEVELS = ["beginner", "intermediate", "advanced"] as const;
@@ -33,40 +37,33 @@ export type Token =
   | "SP"
   | "GP";
 
-interface TokenText {
-  fr: string;
-  en: string;
-  /** Short spoken form, French */
-  speakFr: string;
-  speakEn: string;
-}
-
-export const TOKENS: Record<Token, TokenText> = {
-  "1": { fr: "Jab", en: "Jab", speakFr: "un", speakEn: "one" },
-  "2": { fr: "Direct", en: "Cross", speakFr: "deux", speakEn: "two" },
-  "3": { fr: "Crochet avant", en: "Lead hook", speakFr: "trois", speakEn: "three" },
-  "4": { fr: "Crochet arrière", en: "Rear hook", speakFr: "quatre", speakEn: "four" },
-  "5": { fr: "Uppercut avant", en: "Lead uppercut", speakFr: "cinq", speakEn: "five" },
-  "6": { fr: "Uppercut arrière", en: "Rear uppercut", speakFr: "six", speakEn: "six" },
-  "1b": { fr: "Jab au corps", en: "Jab to the body", speakFr: "un corps", speakEn: "one body" },
-  "2b": { fr: "Direct au corps", en: "Cross to the body", speakFr: "deux corps", speakEn: "two body" },
-  "3b": { fr: "Crochet avant au corps", en: "Lead hook to the body", speakFr: "trois corps", speakEn: "three body" },
-  "4b": { fr: "Crochet arrière au corps", en: "Rear hook to the body", speakFr: "quatre corps", speakEn: "four body" },
-  SL: { fr: "Esquive", en: "Slip", speakFr: "esquive", speakEn: "slip" },
-  RL: { fr: "Roulé", en: "Roll", speakFr: "roulé", speakEn: "roll" },
-  PV: { fr: "Pivot", en: "Pivot", speakFr: "pivot", speakEn: "pivot" },
-  ST: { fr: "Pas de retrait", en: "Step back", speakFr: "recule", speakEn: "step back" },
-  LK: { fr: "Low kick", en: "Low kick", speakFr: "low kick", speakEn: "low kick" },
-  MK: { fr: "Middle kick", en: "Body kick", speakFr: "middle kick", speakEn: "body kick" },
-  HK: { fr: "High kick", en: "High kick", speakFr: "high kick", speakEn: "high kick" },
-  T: { fr: "Teep", en: "Teep", speakFr: "teep", speakEn: "teep" },
-  K: { fr: "Genou", en: "Knee", speakFr: "genou", speakEn: "knee" },
-  E: { fr: "Coude", en: "Elbow", speakFr: "coude", speakEn: "elbow" },
-  CH: { fr: "Check", en: "Check", speakFr: "check", speakEn: "check" },
-  LC: { fr: "Changement de niveau", en: "Level change", speakFr: "niveau", speakEn: "level" },
-  SP: { fr: "Sprawl", en: "Sprawl", speakFr: "sprawl", speakEn: "sprawl" },
-  GP: { fr: "Entrée en jambes", en: "Shoot", speakFr: "shoot", speakEn: "shoot" },
-};
+/** Every technique that can be called (names, spoken words and cues in each language: technique-texts.ts). */
+export const TOKENS: readonly Token[] = [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "1b",
+  "2b",
+  "3b",
+  "4b",
+  "SL",
+  "RL",
+  "PV",
+  "ST",
+  "LK",
+  "MK",
+  "HK",
+  "T",
+  "K",
+  "E",
+  "CH",
+  "LC",
+  "SP",
+  "GP",
+];
 
 export interface Combo {
   /** Tokens joined by "-", e.g. "1-2-3" */
@@ -163,20 +160,23 @@ export const COMBOS: Record<BagDiscipline, Record<BagLevel, Combo[]>> = { boxing
 /** Seconds between two calls */
 export const CALL_INTERVAL: Record<BagLevel, number> = { beginner: 9, intermediate: 6, advanced: 4 };
 
-/** The techniques of a combo, in order ("1-2b-3" → ["1", "2b", "3"]); unknown codes are left out. */
-export const comboTokens = (code: string): Token[] =>
-  code.split("-").filter((token): token is Token => Object.prototype.hasOwnProperty.call(TOKENS, token));
+const isToken = (token: string): token is Token => (TOKENS as readonly string[]).includes(token);
 
-export const comboLabel = (code: string, lang: "fr" | "en") =>
+/** The techniques of a combo, in order ("1-2b-3" → ["1", "2b", "3"]); unknown codes are left out. */
+export const comboTokens = (code: string): Token[] => code.split("-").filter(isToken);
+
+/** "1-2-3" → "Jab – Cross – Lead hook" in the user's language. */
+export const comboLabel = (code: string, locale: Locale) =>
   code
     .split("-")
-    .map((token) => TOKENS[token as Token]?.[lang] ?? token)
+    .map((token) => (isToken(token) ? TECHNIQUE_TEXTS[locale][token].name : token))
     .join(" – ");
 
-export const comboSpeech = (code: string, lang: "fr" | "en") =>
+/** What the coach's voice says for a combo ("one, two, three"). */
+export const comboSpeech = (code: string, locale: Locale) =>
   code
     .split("-")
-    .map((token) => (lang === "fr" ? TOKENS[token as Token]?.speakFr : TOKENS[token as Token]?.speakEn) ?? token)
+    .map((token) => (isToken(token) ? TECHNIQUE_TEXTS[locale][token].speak : token))
     .join(", ");
 
 /** Picks the next combo at random, never twice the same in a row */

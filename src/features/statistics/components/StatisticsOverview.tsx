@@ -13,12 +13,14 @@ import { useChartTheme } from "../hooks/use-chart-theme";
 
 import { convertWeight } from "@/shared/lib/weight-conversion";
 import { paths } from "@/shared/constants/paths";
+import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { Link } from "@/components/ui/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export function StatisticsOverview() {
   const t = useI18n();
   const locale = useCurrentLocale();
+  const nameOf = useExerciseName();
   const { colors } = useChartTheme();
   const [unit] = useWeightUnit();
   const { sessions, isLoading, isError, refetch } = useStatisticsSessions();
@@ -119,7 +121,7 @@ export function StatisticsOverview() {
                   {index + 1}
                 </span>
                 <span className="flex-1 truncate font-medium text-slate-800 dark:text-slate-100">
-                  {locale === "fr" ? exercise.name : exercise.nameEn}
+                  {nameOf(exercise)}
                 </span>
                 <span className="flex-none text-sm text-slate-500 dark:text-slate-400">
                   {exercise.sets} {t("programs.set", { count: exercise.sets })}

@@ -21,6 +21,7 @@ import { completeProgramSession } from "@/features/programs/actions/complete-pro
 import { ProgramSessionWithExercises } from "@/entities/program-session/types/program-session.types";
 import { ProgramI18nReference } from "@/entities/program/types/program.types";
 import { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.types";
+import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { brandedToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { SessionRichSnippets } from "@/components/seo/session-rich-snippets";
@@ -58,6 +59,7 @@ const toLibraryExercise = (ex: ProgramSessionWithExercises["exercises"][number])
 export function ProgramSessionClient({ program, week, session, isAuthenticated }: ProgramSessionClientProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
+  const nameOf = useExerciseName();
   const router = useRouter();
   const { startWorkout, session: workoutSession, completeWorkout, isWorkoutActive, quitWorkout } = useWorkoutSession();
   const [isLoading, setIsLoading] = useState(false);
@@ -248,7 +250,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t("programs.exercises_in_session")}</h2>
                 <div className="grid gap-3">
                   {session.exercises.map((exercise, index) => {
-                    const exerciseName = locale === "fr" ? exercise.exercise.name : exercise.exercise.nameEn;
+                    const exerciseName = nameOf(exercise.exercise);
                     const note = locale === "fr" ? exercise.instructions : exercise.instructionsEn;
                     return (
                       <button

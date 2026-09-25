@@ -1121,7 +1121,7 @@ export default {
     notes: {
       note_2026_09_21: {
         title: "✨ Bem-vindo ao SahaFit!",
-        content: "O SahaFit é <strong>100 % gratuito</strong>: todas as funcionalidades, programas e estatísticas estão disponíveis para todos, sem subscrição nem publicidade.",
+        content: "<strong>O seu corpo. O seu ritmo. As suas vitórias.</strong> Treinos à medida, HIIT, corrida, desportos de combate e nutrição: o SahaFit acompanha-o em cada treino para o aproximar, sessão após sessão, da sua melhor versão.",
       },
     },
   },

@@ -1,18 +1,29 @@
 import { describe, expect, it } from "vitest";
+import { locales } from "locales/types";
 
 import drillVideos from "../../../../data/free-exercise-db/videos.json";
 import { TECHNIQUES, allTechniquesOf, techniqueVideoIds, techniquesOf } from "./techniques";
-import { BAG_DISCIPLINES, BAG_LEVELS, COMBOS, TOKENS, comboTokens } from "./combos";
+import { SPEECH_LANG, TECHNIQUE_TEXTS } from "./technique-texts";
+import { BAG_DISCIPLINES, BAG_LEVELS, COMBOS, TOKENS, comboLabel, comboSpeech, comboTokens } from "./combos";
 
 import type { Token } from "./combos";
 
 describe("guided rounds techniques", () => {
   it("describes every technique that can be called", () => {
-    expect(Object.keys(TECHNIQUES).sort()).toEqual(Object.keys(TOKENS).sort());
-    for (const technique of Object.values(TECHNIQUES)) {
-      expect(technique.tipFr.trim()).not.toBe("");
-      expect(technique.tipEn.trim()).not.toBe("");
+    expect(Object.keys(TECHNIQUES).sort()).toEqual([...TOKENS].sort());
+  });
+
+  it("names, calls and explains every technique in every language", () => {
+    for (const locale of locales) {
+      expect(Object.keys(TECHNIQUE_TEXTS[locale]).sort()).toEqual([...TOKENS].sort());
+      for (const token of TOKENS) {
+        const { name, speak, tip } = TECHNIQUE_TEXTS[locale][token];
+        expect({ locale, token, ok: [name, speak, tip].every((text) => text.trim().length > 0) }).toEqual({ locale, token, ok: true });
+      }
+      expect(SPEECH_LANG[locale]).toMatch(/^[a-z]{2}-[A-Z]{2}$/);
     }
+    expect(comboLabel("1-2-XX", "es")).toBe("Jab – Directo – XX");
+    expect(comboSpeech("1-2b", "ru")).toBe("раз, два корпус");
   });
 
   it("has a reviewed video for every technique", () => {

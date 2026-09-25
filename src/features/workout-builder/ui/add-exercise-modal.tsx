@@ -4,7 +4,7 @@ import { useBoolean } from "usehooks-ts";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Plus, Loader2, X, ChevronDown, ChevronUp } from "lucide-react";
-import { useCurrentLocale, useI18n } from "locales/client";
+import { useI18n } from "locales/client";
 import { useQuery } from "@tanstack/react-query";
 import { ExerciseAttributeValueEnum } from "@prisma/client";
 
@@ -13,6 +13,7 @@ import { getExercisesByMuscleAction } from "../actions/get-exercises-by-muscle.a
 
 import { FavoriteButton } from "@/features/workout-builder/ui/favorite-button";
 import { useFavoritesModal } from "@/features/workout-builder/hooks/use-favorites-modal";
+import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 
 interface AddExerciseModalProps {
   isOpen: boolean;
@@ -38,7 +39,7 @@ interface MuscleGroup {
 
 export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExerciseModalProps) => {
   const t = useI18n();
-  const locale = useCurrentLocale();
+  const nameOf = useExerciseName();
   const [expandedMuscle, setExpandedMuscle] = useState<string | null>(null);
   const { value: isFavoritesExpanded, setTrue: openFavorites, setFalse: closeFavorites } = useBoolean(false);
 
@@ -173,7 +174,7 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
                     <div className="divide-y divide-gray-100 dark:divide-gray-800" id="favorites-section">
                       {favoriteExercises.map((exercise) => (
                         <div
-                          aria-label={`Ajouter ${locale === "en" ? exercise.nameEn || exercise.name : exercise.name}`}
+                          aria-label={`${t("commons.add")} ${nameOf(exercise)}`}
                           className="p-4 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 ease-in-out cursor-pointer group"
                           key={exercise.id}
                           onClick={() => {
@@ -222,13 +223,13 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
                               {/* Nom de l'exercice */}
                               <div className="flex-1">
                                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors leading-tight">
-                                  {locale === "fr" ? exercise.name : exercise.nameEn || exercise.name}
+                                  {nameOf(exercise)}
                                 </h3>
                               </div>
 
                               {/* Bouton d'ajout moderne */}
                               <button
-                                aria-label={`Ajouter ${locale === "en" ? exercise.nameEn || exercise.name : exercise.name}`}
+                                aria-label={`${t("commons.add")} ${nameOf(exercise)}`}
                                 className="btn btn-sm sm:btn-md bg-green-500 hover:bg-green-600 text-white border-0 transition-all duration-200 ease-in-out group-hover:scale-105 shadow-sm hover:shadow-md"
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -282,7 +283,7 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
                     <div className="divide-y divide-gray-100 dark:divide-gray-800" id={`muscle-${group.muscle}`}>
                       {group.exercises.map((exercise) => (
                         <div
-                          aria-label={`Ajouter ${locale === "en" ? exercise.nameEn || exercise.name : exercise.name}`}
+                          aria-label={`${t("commons.add")} ${nameOf(exercise)}`}
                           className="p-4 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 ease-in-out cursor-pointer group"
                           key={exercise.id}
                           onClick={() => handleAddExercise(exercise, group.muscle)}
@@ -331,13 +332,13 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
                               {/* Nom de l'exercice */}
                               <div className="flex-1">
                                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors leading-tight">
-                                  {locale === "fr" ? exercise.name : exercise.nameEn || exercise.name}
+                                  {nameOf(exercise)}
                                 </h3>
                               </div>
 
                               {/* Bouton d'ajout moderne */}
                               <button
-                                aria-label={`Ajouter ${locale === "en" ? exercise.nameEn || exercise.name : exercise.name}`}
+                                aria-label={`${t("commons.add")} ${nameOf(exercise)}`}
                                 className="btn btn-sm sm:btn-md bg-green-500 hover:bg-green-600 text-white border-0 transition-all duration-200 ease-in-out group-hover:scale-105 shadow-sm hover:shadow-md"
                                 onClick={(e) => {
                                   e.stopPropagation();

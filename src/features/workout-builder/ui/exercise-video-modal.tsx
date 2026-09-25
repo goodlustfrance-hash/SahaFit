@@ -7,12 +7,15 @@ import { ExerciseDemo } from "./exercise-demo";
 
 import type { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.types";
 
+
 import { getYouTubeEmbedUrl } from "@/shared/lib/youtube";
 import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
 import { StatisticsTimeframe } from "@/shared/constants/statistics";
 import { ExerciseCharts } from "@/features/statistics/components/ExerciseStatisticsTab";
 import { TimeframeSelector } from "@/features/statistics/components";
 import { getExerciseAttributesValueOf } from "@/entities/exercise/shared/muscles";
+import { exerciseDescriptionHtml, exerciseIntroductionHtml } from "@/entities/exercise/lib/exercise-i18n";
+import { useExerciseInstructions, useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -44,9 +47,12 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
     if (open) setActiveTab(defaultTab);
   }, [open, defaultTab]);
 
-  const title = locale === "fr" ? exercise.name : exercise.nameEn || exercise.name;
-  const introduction = locale === "fr" ? exercise.introduction : exercise.introductionEn || exercise.introduction;
-  const description = locale === "fr" ? exercise.description : exercise.descriptionEn || exercise.description;
+  const nameOf = useExerciseName();
+  const title = nameOf(exercise);
+  const introduction = exerciseIntroductionHtml(exercise, locale);
+  const description = exerciseDescriptionHtml(exercise, locale);
+  // Spanish, Portuguese, Russian, Chinese, Arabic: translated steps, fetched when the sheet opens
+  const instructions = useExerciseInstructions(exercise.nameEn, open);
   const videoUrl = exercise.fullVideoUrl;
   // The player starts muted: subtitles in the user's language carry the coach's explanations
   const youTubeEmbedUrl = getYouTubeEmbedUrl(videoUrl ?? "", { captionLocale: locale });
@@ -147,11 +153,25 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
             </div>
 
             {/* Instructions (description) */}
-            {description && (
-              <div
-                className="px-6 pt-4 pb-6 text-slate-700 dark:text-slate-200 text-sm md:text-base prose dark:prose-invert max-w-none border-t border-slate-200 dark:border-slate-800 mt-2"
-                dangerouslySetInnerHTML={{ __html: description }}
-              />
+            {instructions.status === "ready" ? (
+              <div className="px-6 pt-4 pb-6 text-slate-700 dark:text-slate-200 text-sm md:text-base prose dark:prose-invert max-w-none border-t border-slate-200 dark:border-slate-800 mt-2">
+                {instructions.steps.map((step, index) => (
+                  <p key={index}>{step}</p>
+                ))}
+              </div>
+            ) : instructions.status === "loading" ? (
+              <div aria-busy className="space-y-3 px-6 pt-5 pb-6 border-t border-slate-200 dark:border-slate-800 mt-2">
+                {[92, 100, 78, 86].map((width) => (
+                  <div className="h-3.5 animate-pulse rounded bg-slate-200 dark:bg-slate-700" key={width} style={{ width: `${width}%` }} />
+                ))}
+              </div>
+            ) : (
+              description && (
+                <div
+                  className="px-6 pt-4 pb-6 text-slate-700 dark:text-slate-200 text-sm md:text-base prose dark:prose-invert max-w-none border-t border-slate-200 dark:border-slate-800 mt-2"
+                  dangerouslySetInnerHTML={{ __html: description }}
+                />
+              )
             )}
           </TabsContent>
 

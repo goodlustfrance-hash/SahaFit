@@ -12,6 +12,7 @@ import { formatDuration, NO_VALUE } from "@/features/running/model/format";
 import { getHiitController } from "@/features/hiit/service/hiit-controller";
 import { hiitRepeatHref } from "@/features/hiit/hiit-paths";
 import { getExerciseAttributesValueOf, getPrimaryMuscle, getAttributeValue } from "@/entities/exercise/shared/muscles";
+import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { Link } from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 
@@ -36,6 +37,7 @@ function hiitDurationLabel(durationSeconds: number | undefined): string | null {
 
 export function WorkoutSessionList() {
   const locale = useCurrentLocale();
+  const nameOf = useExerciseName();
   const t = useI18n();
   const router = useRouter();
   const loadFromSession = useWorkoutBuilderStore((s) => s.loadFromSession);
@@ -189,7 +191,7 @@ export function WorkoutSessionList() {
               </div>
               <div className="flex flex-wrap gap-2 flex-1">
                 {session.exercises?.map((ex, idx) => {
-                  const exerciseName = locale === "fr" ? ex.name : ex.nameEn;
+                  const exerciseName = nameOf(ex);
                   return (
                     <span
                       className={`inline-block border rounded-full px-1 text-xs font-semibold ${BADGE_COLORS[idx % BADGE_COLORS.length]}`}

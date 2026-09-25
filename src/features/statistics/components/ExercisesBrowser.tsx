@@ -21,6 +21,7 @@ import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation
 import { DEFAULT_TIMEFRAME, StatisticsTimeframe } from "@/shared/constants/statistics";
 import { ExerciseVideoModal } from "@/features/workout-builder/ui/exercise-video-modal";
 import { getExerciseAttributesValueOf } from "@/entities/exercise/shared/muscles";
+import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { SimpleSelect } from "@/components/ui/simple-select";
 
 const WEIGHT_UNITS: WeightUnit[] = ["kg", "lbs"];
@@ -35,6 +36,7 @@ const card = "rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate
 export function ExercisesBrowser() {
   const t = useI18n();
   const locale = useCurrentLocale();
+  const nameOf = useExerciseName();
   const { sessions, isLoading, isError } = useStatisticsSessions();
   const exercises = useMemo(() => trainedExercises(sessions), [sessions]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -59,7 +61,7 @@ export function ExercisesBrowser() {
 
   const selected = exercises.find((exercise) => exercise.id === selectedId) ?? exercises[0];
   const exercise: WorkoutSessionExercise = { ...selected.exercise, attributes: selected.exercise.attributes ?? [] };
-  const displayName = (item: WorkoutSessionExercise) => (locale === "fr" ? item.name : item.nameEn || item.name);
+  const displayName = (item: WorkoutSessionExercise) => nameOf(item);
   const attributeLabels = (name: ExerciseAttributeNameEnum) =>
     getExerciseAttributesValueOf(exercise, name).map((value) => getAttributeValueLabel(value, t));
   const equipment = attributeLabels(ExerciseAttributeNameEnum.EQUIPMENT);

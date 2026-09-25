@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Check, Play, ArrowRight, Trophy as TrophyIcon, Plus, Hourglass } from "lucide-react";
-import { useCurrentLocale, useI18n } from "locales/client";
+import { useI18n } from "locales/client";
 import confetti from "canvas-confetti";
 import TrophyImg from "@public/images/trophy.png";
 
@@ -17,6 +17,7 @@ import { useWorkoutSession } from "@/features/workout-session/model/use-workout-
 import { useSyncWorkoutSessions } from "@/features/workout-session/model/use-sync-workout-sessions";
 import { ExerciseVideoModal } from "@/features/workout-builder/ui/exercise-video-modal";
 import { useSyncFavoriteExercises } from "@/features/workout-builder/hooks/use-sync-favorite-exercises";
+import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { Button } from "@/components/ui/button";
 
 export function WorkoutSessionSets({
@@ -30,7 +31,7 @@ export function WorkoutSessionSets({
 }) {
   const t = useI18n();
   const router = useRouter();
-  const locale = useCurrentLocale();
+  const nameOf = useExerciseName();
   const { currentExerciseIndex, session, addSet, updateSet, removeSet, finishSet, goToNextExercise, goToExercise, completeWorkout } =
     useWorkoutSession();
   const exerciseDetailsMap = Object.fromEntries(session?.exercises.map((ex) => [ex.id, ex]) || []);
@@ -146,7 +147,7 @@ export function WorkoutSessionSets({
       <ol className="relative border-l-2 ml-2 border-slate-200 dark:border-slate-700">
         {session.exercises.map((ex, idx) => {
           const allSetsCompleted = ex.sets.length > 0 && ex.sets.every((set) => set.completed);
-          const exerciseName = locale === "fr" ? ex.name : ex.nameEn;
+          const exerciseName = nameOf(ex);
 
           const details = exerciseDetailsMap[ex.id];
           return (

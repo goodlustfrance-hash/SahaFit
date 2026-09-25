@@ -10,6 +10,8 @@ import type { Locale } from "locales/types";
 import { prisma } from "@/shared/lib/prisma";
 import { drillRefsForDiscipline } from "@/features/program-generator/model/generator-templates";
 import { hiitHref } from "@/features/hiit/hiit-paths";
+import { loadExerciseNames } from "@/entities/exercise/lib/exercise-i18n.server";
+import { exerciseName, isTranslatedExerciseLocale } from "@/entities/exercise/lib/exercise-i18n";
 import { Link } from "@/components/ui/link";
 
 const DISCIPLINES = ["boxing", "muay_thai", "mma", "grappling"] as const;
@@ -34,6 +36,7 @@ export async function CombatHub({ locale }: { locale: Locale }) {
     select: { id: true, name: true, nameEn: true, slugEn: true, description: true, descriptionEn: true, fullVideoUrl: true, fullVideoImageUrl: true },
   });
   const bySlug = new Map(exercises.map((e) => [e.slugEn as string, e]));
+  const names = isTranslatedExerciseLocale(locale) ? await loadExerciseNames(locale) : null;
 
   const labels: Record<Discipline, string> = {
     boxing: t("fitness_profile.discipline_boxing"),
@@ -110,7 +113,7 @@ export async function CombatHub({ locale }: { locale: Locale }) {
               <CombatTechniqueList
                 drills={drills.map((e) => ({
                   id: e.id,
-                  name: locale === "fr" ? e.name : e.nameEn || e.name,
+                  name: exerciseName(e, locale, names),
                   nameEn: e.nameEn,
                   nameFr: e.name,
                   description: e.description,
