@@ -9,11 +9,11 @@ import type { ExerciseNames, NamedExercise, TranslatedExerciseLocale } from "../
 
 /** One chunk per language, downloaded only by the users of that language. */
 const NAMES: Record<TranslatedExerciseLocale, () => Promise<{ default: ExerciseNames }>> = {
-  es: () => import("data/exercise-i18n/names/es.json"),
-  pt: () => import("data/exercise-i18n/names/pt.json"),
-  ru: () => import("data/exercise-i18n/names/ru.json"),
-  "zh-CN": () => import("data/exercise-i18n/names/zh-CN.json"),
-  ar: () => import("data/exercise-i18n/names/ar.json"),
+  es: () => import("../../../../data/exercise-i18n/names/es.json"),
+  pt: () => import("../../../../data/exercise-i18n/names/pt.json"),
+  ru: () => import("../../../../data/exercise-i18n/names/ru.json"),
+  "zh-CN": () => import("../../../../data/exercise-i18n/names/zh-CN.json"),
+  ar: () => import("../../../../data/exercise-i18n/names/ar.json"),
 };
 
 const loadedNames = new Map<TranslatedExerciseLocale, ExerciseNames>();

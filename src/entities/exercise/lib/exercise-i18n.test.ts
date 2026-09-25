@@ -34,3 +34,18 @@ describe("exercise translations", () => {
     expect(exerciseDescriptionHtml({ description: "", descriptionEn: "" }, "en")).toBeNull();
   });
 });
+
+describe("exercise translation files", () => {
+  it("give every translated exercise a name, and non-empty steps when it has instructions", async () => {
+    const { loadExerciseNames, loadExerciseInstructions } = await import("./exercise-i18n.server");
+    const { TRANSLATED_EXERCISE_LOCALES } = await import("./exercise-i18n");
+    for (const locale of TRANSLATED_EXERCISE_LOCALES) {
+      const names = await loadExerciseNames(locale);
+      for (const [english, name] of Object.entries(names)) {
+        expect({ locale, english, name: name.trim().length > 0 }).toEqual({ locale, english, name: true });
+        const steps = (await loadExerciseInstructions(locale, english)) ?? [];
+        expect({ locale, english, steps: steps.every((step) => step.trim().length > 0) }).toEqual({ locale, english, steps: true });
+      }
+    }
+  });
+});

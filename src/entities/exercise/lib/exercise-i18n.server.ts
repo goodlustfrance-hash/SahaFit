@@ -7,19 +7,19 @@ import type { ExerciseInstructions, ExerciseNames, TranslatedExerciseLocale } fr
  * are bundled with the functions that read them; each one is loaded once per server instance.
  */
 const NAMES: Record<TranslatedExerciseLocale, () => Promise<{ default: ExerciseNames }>> = {
-  es: () => import("data/exercise-i18n/names/es.json"),
-  pt: () => import("data/exercise-i18n/names/pt.json"),
-  ru: () => import("data/exercise-i18n/names/ru.json"),
-  "zh-CN": () => import("data/exercise-i18n/names/zh-CN.json"),
-  ar: () => import("data/exercise-i18n/names/ar.json"),
+  es: () => import("../../../../data/exercise-i18n/names/es.json"),
+  pt: () => import("../../../../data/exercise-i18n/names/pt.json"),
+  ru: () => import("../../../../data/exercise-i18n/names/ru.json"),
+  "zh-CN": () => import("../../../../data/exercise-i18n/names/zh-CN.json"),
+  ar: () => import("../../../../data/exercise-i18n/names/ar.json"),
 };
 
 const INSTRUCTIONS: Record<TranslatedExerciseLocale, () => Promise<{ default: ExerciseInstructions }>> = {
-  es: () => import("data/exercise-i18n/instructions/es.json"),
-  pt: () => import("data/exercise-i18n/instructions/pt.json"),
-  ru: () => import("data/exercise-i18n/instructions/ru.json"),
-  "zh-CN": () => import("data/exercise-i18n/instructions/zh-CN.json"),
-  ar: () => import("data/exercise-i18n/instructions/ar.json"),
+  es: () => import("../../../../data/exercise-i18n/instructions/es.json"),
+  pt: () => import("../../../../data/exercise-i18n/instructions/pt.json"),
+  ru: () => import("../../../../data/exercise-i18n/instructions/ru.json"),
+  "zh-CN": () => import("../../../../data/exercise-i18n/instructions/zh-CN.json"),
+  ar: () => import("../../../../data/exercise-i18n/instructions/ar.json"),
 };
 
 export async function loadExerciseNames(locale: TranslatedExerciseLocale): Promise<ExerciseNames> {
