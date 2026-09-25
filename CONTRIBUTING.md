@@ -1,3 +1,6 @@
+> SahaFit is proprietary software of Software4u LLC (see [LICENSE](LICENSE)). Contributions are made only by people
+> authorized in writing by Software4u LLC, and all rights on them belong to Software4u LLC.
+
 ### ✅ Review & Contribution Flow
 
 - Before starting, **create an issue** for the task you want to work on.
