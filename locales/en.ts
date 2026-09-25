@@ -2,6 +2,7 @@ import { runningEn } from "@/features/running/i18n/running.en";
 import { runningHistoryEn } from "@/features/running/i18n/running-history.en";
 import { homeEn } from "@/features/home/i18n/home.en";
 import { hiitEn } from "@/features/hiit/i18n/hiit.en";
+import { fridgeEn } from "@/features/fridge/i18n/fridge.en";
 
 export default {
   leaderboard: {
@@ -244,10 +245,6 @@ export default {
         q4: "Are the macro recommendations suitable for everyone?",
         a4: "The 30/40/30 split (protein/carbs/fat) is a balanced approach suitable for most people. However, athletes, people with medical conditions, or those following specific diets (keto, vegan, etc.) may need different ratios. Consult a nutritionist for personalized recommendations.",
       },
-    },
-    "macro-calculator": {
-      title: "Macro Calculator",
-      description: "Find your optimal protein, carbs and fat distribution for your fitness goals",
     },
     "bmi-calculator": {
       title: "BMI Calculator",
@@ -1831,4 +1828,5 @@ export default {
   running_history: runningHistoryEn,
   hiit: hiitEn,
   home: homeEn,
+  fridge: fridgeEn,
 } as const;

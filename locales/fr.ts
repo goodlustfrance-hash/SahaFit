@@ -2,6 +2,7 @@ import { runningFr } from "@/features/running/i18n/running.fr";
 import { runningHistoryFr } from "@/features/running/i18n/running-history.fr";
 import { homeFr } from "@/features/home/i18n/home.fr";
 import { hiitFr } from "@/features/hiit/i18n/hiit.fr";
+import { fridgeFr } from "@/features/fridge/i18n/fridge.fr";
 
 export default {
   leaderboard: {
@@ -243,10 +244,6 @@ export default {
         q4: "Les recommandations de macros conviennent-elles à tout le monde ?",
         a4: "La répartition 30/40/30 (protéines/glucides/lipides) est une approche équilibrée adaptée à la plupart des gens. Cependant, les athlètes, les personnes avec des conditions médicales, ou ceux suivant des régimes spécifiques (kéto, végan, etc.) peuvent avoir besoin de ratios différents. Consulte un nutritionniste pour des recommandations personnalisées.",
       },
-    },
-    "macro-calculator": {
-      title: "Calculateur de macros",
-      description: "Trouve ta répartition optimale en protéines, glucides et lipides pour tes objectifs",
     },
     "bmi-calculator": {
       title: "Calculateur d'IMC",
@@ -1855,4 +1852,5 @@ export default {
   running_history: runningHistoryFr,
   hiit: hiitFr,
   home: homeFr,
+  fridge: fridgeFr,
 } as const;

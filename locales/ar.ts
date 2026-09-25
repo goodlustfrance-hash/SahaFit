@@ -3,6 +3,7 @@ import { runningAr } from "@/features/running/i18n/running.ar";
 import { runningHistoryAr } from "@/features/running/i18n/running-history.ar";
 import { homeAr } from "@/features/home/i18n/home.ar";
 import { hiitAr } from "@/features/hiit/i18n/hiit.ar";
+import { fridgeAr } from "@/features/fridge/i18n/fridge.ar";
 
 export default {
   leaderboard: {
@@ -242,10 +243,6 @@ export default {
         q4: "هل توصيات المغذيات الكبرى مناسبة للجميع؟",
         a4: "التوزيع 30/40/30 (بروتينات/كربوهيدرات/دهون) هو نهج متوازن يناسب معظم الأشخاص. لكن الرياضيين، والأشخاص الذين لديهم حالات طبية، أو من يتبعون أنظمة غذائية محددة (كيتو، نباتي صرف، إلخ) قد يحتاجون إلى نسب مختلفة. استشر أخصائي تغذية للحصول على توصيات مخصصة.",
       },
-    },
-    "macro-calculator": {
-      title: "حاسبة المغذيات الكبرى",
-      description: "اكتشف التوزيع الأمثل للبروتينات والكربوهيدرات والدهون بما يناسب أهدافك",
     },
     "bmi-calculator": {
       title: "حاسبة مؤشر كتلة الجسم",
@@ -1780,4 +1777,5 @@ export default {
   running_history: runningHistoryAr,
   hiit: hiitAr,
   home: homeAr,
+  fridge: fridgeAr,
 } as const;

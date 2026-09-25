@@ -2,6 +2,7 @@ import { runningRu } from "@/features/running/i18n/running.ru";
 import { runningHistoryRu } from "@/features/running/i18n/running-history.ru";
 import { homeRu } from "@/features/home/i18n/home.ru";
 import { hiitRu } from "@/features/hiit/i18n/hiit.ru";
+import { fridgeRu } from "@/features/fridge/i18n/fridge.ru";
 
 export default {
   leaderboard: {
@@ -240,10 +241,6 @@ export default {
         q4: "Подходят ли рекомендации по макросам всем?",
         a4: "Соотношение 30/40/30 (белки/углеводы/жиры) - это сбалансированный подход, подходящий для большинства людей. Однако спортсменам, людям с медицинскими состояниями или тем, кто следует специальным диетам (кето, веган и т.д.), могут потребоваться другие соотношения. Обратитесь к диетологу за персонализированными рекомендациями.",
       },
-    },
-    "macro-calculator": {
-      title: "Калькулятор макросов",
-      description: "Найдите оптимальное распределение белков, углеводов и жиров для ваших фитнес-целей",
     },
     "bmi-calculator": {
       title: "Калькулятор ИМТ",
@@ -1799,4 +1796,5 @@ export default {
   running_history: runningHistoryRu,
   hiit: hiitRu,
   home: homeRu,
+  fridge: fridgeRu,
 } as const;

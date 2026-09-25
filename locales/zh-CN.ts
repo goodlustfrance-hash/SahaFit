@@ -2,6 +2,7 @@ import { runningZhCn } from "@/features/running/i18n/running.zh-CN";
 import { runningHistoryZhCn } from "@/features/running/i18n/running-history.zh-CN";
 import { homeZhCn } from "@/features/home/i18n/home.zh-CN";
 import { hiitZhCn } from "@/features/hiit/i18n/hiit.zh-CN";
+import { fridgeZhCn } from "@/features/fridge/i18n/fridge.zh-CN";
 
 export default {
   leaderboard: {
@@ -727,10 +728,6 @@ export default {
         q4: "宏量营养素推荐是否适合每个人？",
         a4: "30/40/30比例（蛋白质/碳水化合物/脂肪）对大多数人来说是一个平衡的方法。然而，运动员、有医疗条件的人或遵循特定饮食（生酮、素食等）的人可能需要不同的比例。请咨询营养师获取个性化建议。",
       },
-    },
-    "macro-calculator": {
-      title: "宏量营养素计算器",
-      description: "为您的健身目标找到最佳的蛋白质、碳水化合物和脂肪分配",
     },
     "bmi-calculator": {
       title: "BMI计算器",
@@ -1749,4 +1746,5 @@ export default {
   running_history: runningHistoryZhCn,
   hiit: hiitZhCn,
   home: homeZhCn,
+  fridge: fridgeZhCn,
 } as const;

@@ -6,8 +6,9 @@ import { useI18n } from "locales/client";
 import { useSession } from "@/features/auth/lib/auth-client";
 
 /**
- * "Hello, Sam !" (French) or "Good morning, Sam!" by the time of day of the visitor's device. The server does not know that time, nor the session:
- * the first render (server and hydration) shows the neutral welcome, the greeting follows once mounted.
+ * "Hello, Sam !" (French) or "Good morning, Sam!" by the time of day of the visitor's device. The server does not know
+ * that time, nor the session: the first render (server and hydration) shows the neutral welcome, the greeting follows
+ * once mounted.
  */
 export function HomeGreeting() {
   const t = useI18n();

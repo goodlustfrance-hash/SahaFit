@@ -1,8 +1,9 @@
-/* eslint-disable quotes */
+ 
 import { runningPt } from "@/features/running/i18n/running.pt";
 import { runningHistoryPt } from "@/features/running/i18n/running-history.pt";
 import { homePt } from "@/features/home/i18n/home.pt";
 import { hiitPt } from "@/features/hiit/i18n/hiit.pt";
+import { fridgePt } from "@/features/fridge/i18n/fridge.pt";
 
 export default {
   leaderboard: {
@@ -242,10 +243,6 @@ export default {
         q4: "As recomendações de macros são adequadas para todos?",
         a4: "A divisão 30/40/30 (proteína/hidratos/gordura) é uma abordagem equilibrada adequada para a maioria das pessoas. No entanto, atletas, pessoas com condições médicas, ou aqueles que seguem dietas específicas (keto, vegana, etc.) podem precisar de rácios diferentes. Consulte um nutricionista para recomendações personalizadas.",
       },
-    },
-    "macro-calculator": {
-      title: "Calculadora de Macros",
-      description: "Encontre a distribuição ótima de proteínas, hidratos de carbono e gorduras para os seus objetivos de fitness",
     },
     "bmi-calculator": {
       title: "Calculadora de IMC",
@@ -1809,4 +1806,5 @@ export default {
   running_history: runningHistoryPt,
   hiit: hiitPt,
   home: homePt,
+  fridge: fridgePt,
 } as const;

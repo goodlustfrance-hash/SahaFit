@@ -24,6 +24,8 @@ export const env = createEnv({
     SMTP_FROM: z.string().optional(),
     //issue fixed in zod 4. See https://github.com/colinhacks/zod/issues/3906
     SMTP_SECURE: booleanString.default("false"),
+    // Claude API key of the "What's in my fridge" tool (photo analysis and recipes); the tool says it is off without it
+    ANTHROPIC_API_KEY: z.string().optional(),
 
 
   },

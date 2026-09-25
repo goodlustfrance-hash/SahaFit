@@ -26,6 +26,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.128.0",
     "@auth/prisma-adapter": "^2.8.0",
     "@better-auth/expo": "^1.2.12",
     "@dnd-kit/core": "^6.3.1",

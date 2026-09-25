@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
-import { CalculatorIcon, ScaleIcon, HeartIcon, DumbbellIcon, RepeatIcon, ZapIcon } from "lucide-react";
+import { CalculatorIcon, HeartIcon, DumbbellIcon, Refrigerator, RepeatIcon, ZapIcon } from "lucide-react";
 import { getI18n } from "locales/server";
 
 import { hiitHref } from "@/features/hiit/hiit-paths";
@@ -35,13 +35,12 @@ const fitnessTools: FitnessTool[] = [
     href: "/tools/bmi-calculator",
   },
   {
-    id: "macro-calculator",
-    icon: <ScaleIcon className="w-8 h-8" />,
-    emoji: "SahaFitBiceps.png",
-    gradientFrom: "from-[#fbbf24]",
-    gradientTo: "to-[#22C55E]",
-    href: "/tools/macro-calculator",
-    coming_soon: true,
+    id: "fridge-chef",
+    icon: <Refrigerator className="w-8 h-8" />,
+    emoji: "SahaFitChief.png",
+    gradientFrom: "from-[#10b981]",
+    gradientTo: "to-[#f59e0b]",
+    href: "/tools/fridge",
   },
   {
     id: "heart-rate-calculator",
@@ -88,9 +87,14 @@ export default async function ToolsPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params;
   const t = await getI18n();
   const tools = [hiitTool(locale), ...fitnessTools];
-  const toolTitle = (tool: FitnessTool) => (tool.id === "hiit" ? t("hiit.card_title") : t(`tools.${tool.id}.title` as keyof typeof t));
+  const toolTitle = (tool: FitnessTool) =>
+    tool.id === "hiit" ? t("hiit.card_title") : tool.id === "fridge-chef" ? t("fridge.card_title") : t(`tools.${tool.id}.title` as keyof typeof t);
   const toolDescription = (tool: FitnessTool) =>
-    tool.id === "hiit" ? t("hiit.card_description") : t(`tools.${tool.id}.description` as keyof typeof t);
+    tool.id === "hiit"
+      ? t("hiit.card_description")
+      : tool.id === "fridge-chef"
+        ? t("fridge.card_description")
+        : t(`tools.${tool.id}.description` as keyof typeof t);
 
   return (
     <div className="light:bg-white dark:bg-base-200">

@@ -1,0 +1,544 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Camera, Check, ChefHat, Clock, ImagePlus, Loader2, Plus, RotateCcw, ShoppingBasket, Sparkles, Trash2, X } from "lucide-react";
+import { useCurrentLocale, useI18n } from "locales/client";
+
+import { FRIDGE_DIETS, FRIDGE_GOALS, FRIDGE_LIMITS, FRIDGE_LOCALES } from "../model/fridge-schema";
+import { preparePhoto } from "./resize-photo";
+
+import type { ReactNode } from "react";
+import type { Detection, Dish, FridgeDiet, FridgeGoal, FridgeLocale, MealPlan, MealType, Nutrition } from "../model/fridge-schema";
+import type { PreparedPhoto } from "./resize-photo";
+
+import { cn } from "@/shared/lib/utils";
+import { useSession } from "@/features/auth/lib/auth-client";
+
+type Step = "photos" | "ingredients" | "results";
+type Busy = "detect" | "cook" | null;
+type ErrorKey = "unauthorized" | "not_configured" | "rate_limited" | "busy" | "refused" | "generic" | "image" | "too_big" | "offline" | "max_photos";
+
+const API = "/api/nutrition/fridge";
+
+const card = "rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/60 sm:p-5";
+const chip = (selected: boolean) =>
+  cn(
+    "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold transition-colors",
+    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500",
+    selected
+      ? "border-emerald-500 bg-emerald-500 text-emerald-950"
+      : "border-slate-300 text-slate-700 hover:border-emerald-400 dark:border-slate-600 dark:text-slate-200",
+  );
+const primaryButton =
+  "flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 px-5 text-base font-black text-emerald-950 shadow-lg shadow-emerald-500/25 transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 rtl:bg-gradient-to-l";
+const secondaryButton =
+  "flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-300 px-4 font-semibold text-slate-800 transition hover:border-emerald-400 dark:border-slate-600 dark:text-slate-100";
+
+/** Error code of the API → message key. */
+function errorKey(status: number, code: unknown): ErrorKey {
+  if (status === 401) return "unauthorized";
+  if (status === 413) return "too_big";
+  if (code === "NOT_CONFIGURED") return "not_configured";
+  if (code === "RATE_LIMITED") return "rate_limited";
+  if (code === "BUSY") return "busy";
+  if (code === "REFUSED") return "refused";
+  return "generic";
+}
+
+async function callApi<T>(body: object): Promise<{ ok: true; value: T } | { ok: false; error: ErrorKey }> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return { ok: false, error: "offline" };
+  try {
+    const response = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const json = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
+    if (!response.ok || !json) return { ok: false, error: errorKey(response.status, json?.error) };
+    return { ok: true, value: json };
+  } catch {
+    return { ok: false, error: navigator.onLine === false ? "offline" : "generic" };
+  }
+}
+
+function Section({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={cn(card, className)}>
+      <h2 className="mb-3 text-lg font-black text-slate-900 dark:text-white">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Protein, carbs and fat of a serving, as three coloured pills. */
+function Macros({ value }: { value: Nutrition }) {
+  const t = useI18n();
+  const items = [
+    { label: t("fridge.protein"), grams: value.proteinG, className: "bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-100" },
+    { label: t("fridge.carbs"), grams: value.carbsG, className: "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-100" },
+    { label: t("fridge.fat"), grams: value.fatG, className: "bg-rose-100 text-rose-900 dark:bg-rose-500/20 dark:text-rose-100" },
+  ];
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {items.map((item) => (
+        <li className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", item.className)} key={item.label}>
+          {item.label} {t("fridge.grams", { n: item.grams })}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DishCard({ dish, mealLabel }: { dish: Dish; mealLabel: string }) {
+  const t = useI18n();
+  const difficulty = dish.difficulty === "hard" ? t("fridge.difficulty.hard") : dish.difficulty === "medium" ? t("fridge.difficulty.medium") : t("fridge.difficulty.easy");
+  return (
+    <article className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
+      <div className="bg-gradient-to-br from-emerald-50 to-amber-50 p-4 dark:from-emerald-500/10 dark:to-amber-500/10">
+        <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">{mealLabel}</p>
+        <h3 className="mt-0.5 text-lg font-black leading-snug text-slate-900 dark:text-white" dir="auto">
+          {dish.name}
+        </h3>
+        {dish.description && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{dish.description}</p>}
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <span className="rounded-full bg-emerald-500 px-3 py-1 text-sm font-black text-emerald-950">
+            {t("fridge.kcal", { n: dish.calories })} <span className="font-semibold">{t("fridge.per_serving")}</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Clock aria-hidden className="h-3.5 w-3.5" />
+            {t("fridge.minutes", { n: dish.prepMinutes })}
+          </span>
+          <span>· {difficulty}</span>
+          <span>· {t("fridge.servings", { n: dish.servings })}</span>
+        </div>
+        <div className="mt-2">
+          <Macros value={dish} />
+        </div>
+      </div>
+      <details className="group p-4">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold text-slate-800 dark:text-slate-100">
+          {t("fridge.ingredients_list")} · {t("fridge.steps")}
+          <Plus aria-hidden className="h-5 w-5 text-emerald-600 transition-transform group-open:rotate-45" />
+        </summary>
+        <ul className="mt-2 space-y-1 text-sm">
+          {dish.ingredients.map((item) => (
+            <li className="flex items-start gap-2" key={`${item.name}-${item.quantity}`}>
+              {item.fromFridge ? (
+                <Check aria-hidden className="mt-0.5 h-4 w-4 flex-none text-emerald-600" />
+              ) : (
+                <ShoppingBasket aria-hidden className="mt-0.5 h-4 w-4 flex-none text-amber-600" />
+              )}
+              <span className="text-slate-700 dark:text-slate-200">
+                <span className="font-semibold">{item.quantity}</span> {item.name}
+                <span className="text-xs text-slate-500 dark:text-slate-400"> ({item.fromFridge ? t("fridge.from_fridge") : t("fridge.to_add")})</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <ol className="mt-3 list-decimal space-y-1.5 ps-5 text-sm leading-relaxed text-slate-700 marker:font-bold marker:text-emerald-600 dark:text-slate-200">
+          {dish.steps.map((step, index) => (
+            <li key={index}>{step}</li>
+          ))}
+        </ol>
+      </details>
+    </article>
+  );
+}
+
+/**
+ * "What's in my fridge": 1. photos of the fridge (or typed ingredients), 2. the ingredients found, editable, with the
+ * goal, diet, servings and an optional calorie target, 3. dishes and a day menu with calories and macros. Each step is
+ * one call to the API; nothing is stored.
+ */
+export function FridgeChef() {
+  const t = useI18n();
+  const currentLocale = useCurrentLocale();
+  const locale: FridgeLocale = (FRIDGE_LOCALES as readonly string[]).includes(currentLocale) ? (currentLocale as FridgeLocale) : "en";
+  const session = useSession();
+  const [step, setStep] = useState<Step>("photos");
+  const [photos, setPhotos] = useState<PreparedPhoto[]>([]);
+  const [ingredients, setIngredients] = useState<string[]>([]);
+  const [note, setNote] = useState("");
+  const [draft, setDraft] = useState("");
+  const [goal, setGoal] = useState<FridgeGoal>("maintain");
+  const [diet, setDiet] = useState<FridgeDiet>("none");
+  const [servings, setServings] = useState(1);
+  const [calories, setCalories] = useState("");
+  const [plan, setPlan] = useState<MealPlan | null>(null);
+  const [busy, setBusy] = useState<Busy>(null);
+  const [error, setError] = useState<ErrorKey | null>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const galleryInput = useRef<HTMLInputElement>(null);
+  // The server does not know the session: the first render (server and hydration) is the placeholder
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const mealLabel = (meal: MealType) =>
+    meal === "breakfast" ? t("fridge.meal.breakfast") : meal === "lunch" ? t("fridge.meal.lunch") : meal === "dinner" ? t("fridge.meal.dinner") : t("fridge.meal.snack");
+  const goalLabel: Record<FridgeGoal, string> = { lose: t("fridge.goal.lose"), maintain: t("fridge.goal.maintain"), gain: t("fridge.goal.gain") };
+  const dietLabel: Record<FridgeDiet, string> = {
+    none: t("fridge.diet.none"),
+    vegetarian: t("fridge.diet.vegetarian"),
+    vegan: t("fridge.diet.vegan"),
+    halal: t("fridge.diet.halal"),
+    no_pork: t("fridge.diet.no_pork"),
+    gluten_free: t("fridge.diet.gluten_free"),
+    lactose_free: t("fridge.diet.lactose_free"),
+  };
+  const errorText: Record<ErrorKey, string> = {
+    unauthorized: t("fridge.error.unauthorized"),
+    not_configured: t("fridge.error.not_configured"),
+    rate_limited: t("fridge.error.rate_limited"),
+    busy: t("fridge.error.busy"),
+    refused: t("fridge.error.refused"),
+    generic: t("fridge.error.generic"),
+    image: t("fridge.error.image"),
+    too_big: t("fridge.error.too_big"),
+    offline: t("fridge.error.offline"),
+    max_photos: t("fridge.error.max_photos"),
+  };
+
+  if (!mounted || session.isPending) return <div className="h-64 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />;
+  if (!session.data?.user) {
+    return (
+      <div className={cn(card, "text-center")}>
+        <ChefHat aria-hidden className="mx-auto h-12 w-12 text-emerald-500" />
+        <h2 className="mt-3 text-xl font-black text-slate-900 dark:text-white">{t("fridge.login_title")}</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm text-slate-600 dark:text-slate-300">{t("fridge.login_text")}</p>
+        <Link className={cn(primaryButton, "mx-auto mt-5 max-w-xs !no-underline")} href={`/${currentLocale}/auth/signin?callbackUrl=/${currentLocale}/tools/fridge`}>
+          {t("fridge.login_cta")}
+        </Link>
+      </div>
+    );
+  }
+
+  const addFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setError(null);
+    const room = FRIDGE_LIMITS.maxImages - photos.length;
+    if (room <= 0) {
+      setError("max_photos");
+      return;
+    }
+    const picked = Array.from(files).slice(0, room);
+    const prepared: PreparedPhoto[] = [];
+    for (const file of picked) {
+      try {
+        prepared.push(await preparePhoto(file));
+      } catch {
+        setError("image");
+      }
+    }
+    if (files.length > room) setError("max_photos");
+    setPhotos((current) => [...current, ...prepared].slice(0, FRIDGE_LIMITS.maxImages));
+  };
+
+  const analyze = async () => {
+    setBusy("detect");
+    setError(null);
+    const result = await callApi<Detection>({ mode: "detect", locale, images: photos.map(({ mediaType, data }) => ({ mediaType, data })) });
+    setBusy(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setIngredients(result.value.ingredients.map((item) => (item.quantity ? `${item.name} (${item.quantity})` : item.name)));
+    setNote(result.value.note);
+    setStep("ingredients");
+  };
+
+  const addIngredient = () => {
+    const value = draft.trim().slice(0, FRIDGE_LIMITS.maxIngredientLength);
+    if (!value || ingredients.length >= FRIDGE_LIMITS.maxIngredients) return;
+    if (!ingredients.some((item) => item.toLocaleLowerCase() === value.toLocaleLowerCase())) setIngredients([...ingredients, value]);
+    setDraft("");
+  };
+
+  const calorieTarget = (() => {
+    const value = Number.parseInt(calories, 10);
+    return Number.isFinite(value) && value >= FRIDGE_LIMITS.minCalories && value <= FRIDGE_LIMITS.maxCalories ? value : null;
+  })();
+
+  const cook = async () => {
+    setBusy("cook");
+    setError(null);
+    const result = await callApi<MealPlan>({ mode: "cook", locale, ingredients, goal, diet, servings, calorieTarget });
+    setBusy(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setPlan(result.value);
+    setStep("results");
+    requestAnimationFrame(() => document.getElementById("fridge-results")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+
+  const restart = () => {
+    setStep("photos");
+    setPhotos([]);
+    setIngredients([]);
+    setNote("");
+    setPlan(null);
+    setError(null);
+  };
+
+  return (
+    <div className="space-y-4">
+      {error && (
+        <p className="rounded-2xl border border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-900 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-100" role="alert">
+          {errorText[error]}
+        </p>
+      )}
+
+      {step === "photos" && (
+        <Section title={t("fridge.photo_title")}>
+          <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">{t("fridge.photo_hint")}</p>
+          <div className="grid grid-cols-2 gap-3">
+            <button className={secondaryButton} disabled={busy !== null} onClick={() => cameraInput.current?.click()} type="button">
+              <Camera aria-hidden className="h-5 w-5 text-emerald-600" />
+              {t("fridge.take_photo")}
+            </button>
+            <button className={secondaryButton} disabled={busy !== null} onClick={() => galleryInput.current?.click()} type="button">
+              <ImagePlus aria-hidden className="h-5 w-5 text-emerald-600" />
+              {t("fridge.pick_photos")}
+            </button>
+          </div>
+          {/* capture opens the rear camera on phones; the second input opens the gallery (several photos at once) */}
+          <input
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(event) => {
+              void addFiles(event.target.files);
+              event.target.value = "";
+            }}
+            ref={cameraInput}
+            type="file"
+          />
+          <input
+            accept="image/*"
+            className="hidden"
+            multiple
+            onChange={(event) => {
+              void addFiles(event.target.files);
+              event.target.value = "";
+            }}
+            ref={galleryInput}
+            type="file"
+          />
+
+          {photos.length > 0 && (
+            <ul className="mt-4 grid grid-cols-3 gap-2">
+              {photos.map((photo, index) => (
+                <li className="relative aspect-square overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-900" key={photo.previewUrl.slice(-40)}>
+                  <img alt="" className="h-full w-full object-cover" src={photo.previewUrl} />
+                  <button
+                    aria-label={String(t("fridge.remove_photo", { n: index + 1 }))}
+                    className="absolute end-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white"
+                    onClick={() => setPhotos(photos.filter((_, other) => other !== index))}
+                    type="button"
+                  >
+                    <X aria-hidden className="h-5 w-5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <button className={cn(primaryButton, "mt-4")} disabled={photos.length === 0 || busy !== null} onClick={analyze} type="button">
+            {busy === "detect" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <Sparkles aria-hidden className="h-5 w-5" />}
+            {busy === "detect" ? t("fridge.analyzing") : t("fridge.analyze")}
+          </button>
+          <button
+            className="mt-3 w-full text-center text-sm font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-300"
+            disabled={busy !== null}
+            onClick={() => {
+              setError(null);
+              setStep("ingredients");
+            }}
+            type="button"
+          >
+            {t("fridge.no_photo")}
+          </button>
+          <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">{t("fridge.photo_privacy")}</p>
+        </Section>
+      )}
+
+      {step !== "photos" && (
+        <Section title={t("fridge.ingredients_title")}>
+          <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">{t("fridge.ingredients_hint")}</p>
+          {note && <p className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">{note}</p>}
+          {ingredients.length === 0 ? (
+            <p className="mb-3 text-sm font-semibold text-slate-500 dark:text-slate-400">{t("fridge.no_ingredients")}</p>
+          ) : (
+            <ul className="mb-3 flex flex-wrap gap-2">
+              {ingredients.map((item) => (
+                <li className="inline-flex min-h-10 items-center gap-1 rounded-full bg-emerald-100 ps-3 text-sm font-semibold text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-100" key={item}>
+                  <span dir="auto">{item}</span>
+                  <button
+                    aria-label={String(t("fridge.remove_ingredient", { name: item }))}
+                    className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-emerald-200 dark:hover:bg-emerald-500/30"
+                    onClick={() => setIngredients(ingredients.filter((other) => other !== item))}
+                    type="button"
+                  >
+                    <X aria-hidden className="h-4 w-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <form
+            className="flex gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              addIngredient();
+            }}
+          >
+            <input
+              className="min-h-12 min-w-0 flex-1 rounded-2xl border border-slate-300 bg-transparent px-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-600 dark:text-white"
+              maxLength={FRIDGE_LIMITS.maxIngredientLength}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={t("fridge.add_placeholder")}
+              value={draft}
+            />
+            <button className={cn(secondaryButton, "flex-none")} type="submit">
+              <Plus aria-hidden className="h-5 w-5" />
+              {t("fridge.add")}
+            </button>
+          </form>
+
+          <div className="mt-5 space-y-4">
+            <div>
+              <p className="mb-2 text-sm font-bold text-slate-700 dark:text-slate-200">{t("fridge.goal_label")}</p>
+              <div className="flex flex-wrap gap-2">
+                {FRIDGE_GOALS.map((item) => (
+                  <button aria-pressed={goal === item} className={chip(goal === item)} key={item} onClick={() => setGoal(item)} type="button">
+                    {goalLabel[item]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-sm font-bold text-slate-700 dark:text-slate-200">{t("fridge.diet_label")}</p>
+              <div className="flex flex-wrap gap-2">
+                {FRIDGE_DIETS.map((item) => (
+                  <button aria-pressed={diet === item} className={chip(diet === item)} key={item} onClick={() => setDiet(item)} type="button">
+                    {dietLabel[item]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <p className="mb-2 text-sm font-bold text-slate-700 dark:text-slate-200" id="fridge-servings">
+                  {t("fridge.servings_label")}
+                </p>
+                <div aria-labelledby="fridge-servings" className="flex items-center gap-3" role="group">
+                  <button
+                    aria-label="−"
+                    className={cn(secondaryButton, "w-12 flex-none text-xl")}
+                    disabled={servings <= 1}
+                    onClick={() => setServings(servings - 1)}
+                    type="button"
+                  >
+                    −
+                  </button>
+                  <span className="min-w-8 text-center text-2xl font-black tabular-nums text-slate-900 dark:text-white">{servings}</span>
+                  <button
+                    aria-label="+"
+                    className={cn(secondaryButton, "w-12 flex-none text-xl")}
+                    disabled={servings >= FRIDGE_LIMITS.maxServings}
+                    onClick={() => setServings(servings + 1)}
+                    type="button"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <label className="block">
+                <span className="mb-2 block text-sm font-bold text-slate-700 dark:text-slate-200">{t("fridge.calories_label")}</span>
+                <input
+                  className="min-h-12 w-full rounded-2xl border border-slate-300 bg-transparent px-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-600 dark:text-white"
+                  inputMode="numeric"
+                  max={FRIDGE_LIMITS.maxCalories}
+                  min={FRIDGE_LIMITS.minCalories}
+                  onChange={(event) => setCalories(event.target.value.replace(/\D/g, "").slice(0, 4))}
+                  placeholder={t("fridge.calories_placeholder")}
+                  type="text"
+                  value={calories}
+                />
+                <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{t("fridge.calories_hint")}</span>
+              </label>
+            </div>
+          </div>
+
+          <button className={cn(primaryButton, "mt-5")} disabled={ingredients.length === 0 || busy !== null} onClick={cook} type="button">
+            {busy === "cook" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <ChefHat aria-hidden className="h-5 w-5" />}
+            {busy === "cook" ? t("fridge.cooking") : t("fridge.cook")}
+          </button>
+          <button className={cn(secondaryButton, "mt-3 w-full")} disabled={busy !== null} onClick={restart} type="button">
+            <Camera aria-hidden className="h-5 w-5" />
+            {t("fridge.retake")}
+          </button>
+        </Section>
+      )}
+
+      {step === "results" && plan && (
+        <div className="scroll-mt-24 space-y-4" id="fridge-results">
+          <Section title={t("fridge.menu_title")}>
+            <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
+              {plan.dayMenu.meals.map((meal, index) => (
+                <li className="flex items-center gap-3 py-2.5" key={`${meal.mealType}-${index}`}>
+                  <span className="w-28 flex-none text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">{mealLabel(meal.mealType)}</span>
+                  <span className="min-w-0 flex-1 font-semibold text-slate-800 dark:text-slate-100" dir="auto">
+                    {meal.dish}
+                  </span>
+                  <span className="flex-none font-black tabular-nums text-slate-900 dark:text-white">{t("fridge.kcal", { n: meal.calories })}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 p-4 text-emerald-950 rtl:bg-gradient-to-l">
+              <p className="text-xs font-bold uppercase tracking-wide">{t("fridge.menu_total")}</p>
+              <p className="text-3xl font-black tabular-nums">{t("fridge.kcal", { n: plan.dayMenu.total.calories })}</p>
+              <p className="mt-1 text-sm font-semibold">
+                {t("fridge.protein")} {t("fridge.grams", { n: plan.dayMenu.total.proteinG })} · {t("fridge.carbs")} {t("fridge.grams", { n: plan.dayMenu.total.carbsG })} ·{" "}
+                {t("fridge.fat")} {t("fridge.grams", { n: plan.dayMenu.total.fatG })}
+              </p>
+            </div>
+            {plan.dayMenu.summary && <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{plan.dayMenu.summary}</p>}
+          </Section>
+
+          <Section title={t("fridge.dishes_title")}>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {plan.dishes.map((dish, index) => (
+                <DishCard dish={dish} key={`${dish.name}-${index}`} mealLabel={mealLabel(dish.mealType)} />
+              ))}
+            </div>
+          </Section>
+
+          {plan.shoppingTips.length > 0 && (
+            <Section title={t("fridge.tips_title")}>
+              <ul className="space-y-1.5 text-sm text-slate-700 dark:text-slate-200">
+                {plan.shoppingTips.map((tip) => (
+                  <li className="flex gap-2" key={tip}>
+                    <ShoppingBasket aria-hidden className="mt-0.5 h-4 w-4 flex-none text-amber-600" />
+                    {tip}
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("fridge.estimate_note")}</p>
+          <div className="grid grid-cols-2 gap-3">
+            <button className={secondaryButton} disabled={busy !== null} onClick={cook} type="button">
+              {busy === "cook" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <RotateCcw aria-hidden className="h-5 w-5" />}
+              {t("fridge.more_ideas")}
+            </button>
+            <button className={secondaryButton} disabled={busy !== null} onClick={restart} type="button">
+              <Trash2 aria-hidden className="h-5 w-5" />
+              {t("fridge.restart")}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
