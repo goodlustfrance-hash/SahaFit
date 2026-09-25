@@ -4,13 +4,23 @@ import { ExerciseAttributeValueEnum } from "@prisma/client";
 import { workoutSessionStatuses } from "@/shared/lib/workout-session/types/workout-session";
 import { ALL_WORKOUT_SET_TYPES, WORKOUT_SET_UNITS_TUPLE } from "@/shared/constants/workout-set-types";
 
+/**
+ * Values and units are written at their column index, and the local copy is JSON: a column filled out of order leaves a
+ * hole read back as null ([null, 60] when the weight is typed and the reps left empty, [null, "lbs"] as soon as the unit
+ * of the default WEIGHT column is picked). Rejecting null refused the whole session at every sync, so it never reached the
+ * account (statistics of other devices, mobile app, leaderboard). An empty value is stored as 0 (no value for the
+ * statistics) and a missing unit as kg, the unit the builder shows by default.
+ */
+const setValuesSchema = z.array(z.number().nullable()).transform((values) => values.map((value) => value ?? 0));
+const setUnitsSchema = z.array(z.enum(WORKOUT_SET_UNITS_TUPLE).nullable()).transform((units) => units.map((unit) => unit ?? "kg"));
+
 const workoutSetSchema = z.object({
   id: z.string().optional(),
   setIndex: z.number(),
   types: z.array(z.enum(ALL_WORKOUT_SET_TYPES)),
-  valuesInt: z.array(z.number()).optional(),
-  valuesSec: z.array(z.number()).optional(),
-  units: z.array(z.enum(WORKOUT_SET_UNITS_TUPLE)).optional(),
+  valuesInt: setValuesSchema.optional(),
+  valuesSec: setValuesSchema.optional(),
+  units: setUnitsSchema.optional(),
   completed: z.boolean(),
 });
 

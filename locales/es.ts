@@ -1501,6 +1501,18 @@ export default {
     },
   },
   statistics: {
+    progress: {
+      retry: "Reintentar",
+      no_data_in_period: "Ninguna serie completada para este ejercicio en este periodo. Elige un periodo más largo.",
+      add_reps_hint: "Anota las repeticiones junto al peso para ver este gráfico.",
+      one_rm_formula: "Fórmula de Epley: 1RM = peso × (1 + repeticiones ÷ 30)",
+      best_set_reps: "Mejor serie (repeticiones)",
+      weekly_reps: "Repeticiones por semana",
+      longest_set: "Serie más larga",
+      weekly_time: "Tiempo por semana",
+      no_trained_exercise: "Termina una sesión con al menos una serie completada: tus ejercicios aparecerán aquí con su progreso.",
+      last_trained: "Última sesión: {date}",
+    },
     title: "Estadísticas",
     page_subtitle: "Sigue tu viaje fitness con análisis avanzados y perspectivas personalizadas.",
     select_exercise: "Seleccionar Ejercicio",

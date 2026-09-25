@@ -1520,6 +1520,18 @@ export default {
     favorites: "Favorites",
   },
   statistics: {
+    progress: {
+      retry: "Try again",
+      no_data_in_period: "No completed set for this exercise in this period. Pick a longer period.",
+      add_reps_hint: "Log the reps next to the weight to see this chart.",
+      one_rm_formula: "Epley formula: 1RM = weight × (1 + reps ÷ 30)",
+      best_set_reps: "Best set (reps)",
+      weekly_reps: "Reps per week",
+      longest_set: "Longest set",
+      weekly_time: "Time per week",
+      no_trained_exercise: "Finish a session with at least one completed set: your exercises will show up here with their progress.",
+      last_trained: "Last session: {date}",
+    },
     title: "Statistics",
     page_subtitle: "Track your fitness journey with advanced analytics and personalized insights.",
     select_exercise: "Select Exercise",

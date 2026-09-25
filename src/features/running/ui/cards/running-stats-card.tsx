@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { ChevronRight, Footprints } from "lucide-react";
+import { ChevronRight, CloudOff, Footprints, RotateCw, TriangleAlert } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { formatCount } from "../summary/run-numbers";
@@ -12,6 +12,7 @@ import { periodBounds, inPeriod } from "../history/history-filter";
 import { formatDistance, formatDuration, formatKcal, NO_VALUE } from "../../model/format";
 import { totals } from "../../model/aggregate";
 
+import type { ReactNode } from "react";
 import type { RunTotals } from "../../model/aggregate";
 
 function PeriodColumn({ title, sum }: { title: string; sum: RunTotals }) {
@@ -48,11 +49,26 @@ function PeriodColumn({ title, sum }: { title: string; sum: RunTotals }) {
   );
 }
 
-/** Running block of the statistics page: this week and this month, from the same totals as the history. */
+function Notice({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <p className="mt-3 flex items-start gap-2 text-xs text-amber-800 dark:text-amber-300" role="status">
+      <span aria-hidden className="mt-0.5 flex-none">
+        {icon}
+      </span>
+      {children}
+    </p>
+  );
+}
+
+/**
+ * Running block of the statistics page: this week and this month, from the same totals as the history (the runs of the
+ * account and of this device; a guest's runs of this device). When a part could not be read, it says so, as the history
+ * does: the totals would otherwise look complete, or "no run yet" would show while runs exist.
+ */
 export function RunningStatsCard() {
   const t = useI18n();
   const locale = useCurrentLocale();
-  const { runs, loading } = useRunList();
+  const { runs, loading, failed, server, localError, refetch } = useRunList();
 
   const { week, month, any } = useMemo(() => {
     const now = new Date();
@@ -65,6 +81,18 @@ export function RunningStatsCard() {
       any: finished.length > 0,
     };
   }, [runs]);
+
+  // Only the runs of this device are counted: said under the totals
+  const serverNotice =
+    server === "offline"
+      ? t("running_history.history.offline")
+      : server === "error"
+        ? t("running_history.history.server_error")
+        : server === "unauthorized"
+          ? t("running_history.history.unauthorized")
+          : server === "account_mismatch"
+            ? t("running_history.history.account_mismatch")
+            : null;
 
   return (
     <section
@@ -80,8 +108,21 @@ export function RunningStatsCard() {
         </h2>
       </div>
       <div className="p-4">
-        {loading && !any ? (
+        {/* The runs of the account are still on their way: no "no run yet" before they arrive */}
+        {(loading || server === "pending") && !any ? (
           <div className="h-32 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-700/60" />
+        ) : failed ? (
+          <div className="text-center">
+            <p className="text-sm text-slate-600 dark:text-slate-300">{t("running_history.history.load_error")}</p>
+            <button
+              className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full border border-amber-500 px-5 font-semibold text-amber-800 dark:text-amber-300"
+              onClick={refetch}
+              type="button"
+            >
+              <RotateCw aria-hidden className="h-4 w-4" />
+              {t("running_history.history.retry")}
+            </button>
+          </div>
         ) : !any ? (
           <div className="text-center">
             <p className="text-sm text-slate-600 dark:text-slate-300">{t("running_history.card.empty")}</p>
@@ -98,6 +139,10 @@ export function RunningStatsCard() {
             <PeriodColumn sum={month} title={t("running_history.card.this_month")} />
           </div>
         )}
+        {!failed && serverNotice ? (
+          <Notice icon={server === "offline" ? <CloudOff className="h-4 w-4" /> : <TriangleAlert className="h-4 w-4" />}>{serverNotice}</Notice>
+        ) : null}
+        {localError ? <Notice icon={<TriangleAlert className="h-4 w-4" />}>{t("running_history.history.local_error")}</Notice> : null}
         {any ? (
           <Link
             className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-amber-500/50 px-4 font-semibold text-amber-700 !no-underline transition-colors hover:bg-amber-500/10 dark:text-amber-300"

@@ -1,6 +1,4 @@
 export { ExerciseCharts } from "./ExerciseStatisticsTab";
-export { WeightProgressionChart } from "./WeightProgressionChart";
-export { OneRepMaxChart } from "./OneRepMaxChart";
+export { ProgressLineChart } from "./ProgressLineChart";
 export { VolumeChart } from "./VolumeChart";
 export { TimeframeSelector } from "./TimeframeSelector";
-export { ExerciseSelection } from "./ExerciseSelection";

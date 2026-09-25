@@ -79,6 +79,30 @@ describe("computeOverview", () => {
     expect(overview([withDuration(undefined, "not a date", "2026-09-22T18:10:00")])).toBe(0);
   });
 
+  it("converts lbs to kg and never turns an empty or broken value into NaN", () => {
+    const bench = {
+      ...session("2026-09-22T18:00:00", "2026-09-22T19:00:00", []),
+      exercises: [
+        {
+          id: "bench",
+          name: "Développé couché",
+          nameEn: "Bench press",
+          order: 0,
+          sets: [
+            // Unit picked for the WEIGHT column (index 1): the local copy holds a null at index 0
+            { id: "0", setIndex: 0, types: ["REPS", "WEIGHT"], valuesInt: [10, 100], units: [null, "lbs"], completed: true },
+            // Weight typed, reps left empty: null in the local copy
+            { id: "1", setIndex: 1, types: ["REPS", "WEIGHT"], valuesInt: [null, 50], units: [], completed: true },
+            { id: "2", setIndex: 2, types: ["REPS", "WEIGHT"], valuesInt: [-5, 50], units: [], completed: true },
+          ],
+        },
+      ],
+    } as unknown as WorkoutSession;
+    const overview = computeOverview([bench], now);
+    expect(overview.totalVolumeKg).toBe(454); // 10 × 100 lbs = 453.6 kg
+    expect(overview.totalSets).toBe(3);
+  });
+
   it("counts consecutive weeks, tolerating an empty current week", () => {
     const overview = computeOverview(
       [session("2026-09-15T18:00:00", "2026-09-15T19:00:00", [[60, 8, true]]), session("2026-09-08T18:00:00", "2026-09-08T19:00:00", [[60, 8, true]])],

@@ -1546,6 +1546,18 @@ export default {
     favorites: "Favoris",
   },
   statistics: {
+    progress: {
+      retry: "Réessayer",
+      no_data_in_period: "Aucune série terminée pour cet exercice sur cette période. Choisis une période plus longue.",
+      add_reps_hint: "Note les répétitions à côté du poids pour voir ce graphique.",
+      one_rm_formula: "Formule d'Epley : 1RM = poids × (1 + répétitions ÷ 30)",
+      best_set_reps: "Meilleure série (répétitions)",
+      weekly_reps: "Répétitions par semaine",
+      longest_set: "Série la plus longue",
+      weekly_time: "Temps par semaine",
+      no_trained_exercise: "Termine une séance avec au moins une série validée : tes exercices s'afficheront ici avec leur progression.",
+      last_trained: "Dernière séance : {date}",
+    },
     title: "Statistiques",
     page_subtitle: "Suis ton parcours fitness avec des analyses avancées et des informations personnalisées.",
     select_exercise: "Sélectionner un exercice",

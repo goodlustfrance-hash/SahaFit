@@ -1,10 +1,11 @@
 interface TimeSetLike {
-  types: string[];
-  valuesInt?: number[] | null;
-  valuesSec?: number[] | null;
+  types: readonly string[];
+  // Local copies are JSON: a column left empty in the builder is a hole, read back as null
+  valuesInt?: readonly (number | null)[] | null;
+  valuesSec?: readonly (number | null)[] | null;
 }
 
-const safePart = (value: number | undefined) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0);
+const safePart = (value: number | null | undefined) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0);
 
 /**
  * Seconds held by the TIME column of a set, 0 when the set has no TIME column or no usable value.

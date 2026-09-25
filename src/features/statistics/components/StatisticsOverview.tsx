@@ -2,28 +2,47 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useMemo } from "react";
-import { CalendarCheck, Clock, Dumbbell, Flame, Layers, Weight } from "lucide-react";
+import { CalendarCheck, Clock, Dumbbell, Flame, Layers, RotateCw, Weight } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
+import { formatShortDay, formatTrainingTime } from "../lib/format";
 import { computeOverview } from "../lib/compute-overview";
+import { useWeightUnit } from "../hooks/use-weight-unit";
+import { useStatisticsSessions } from "../hooks/use-statistics-sessions";
 import { useChartTheme } from "../hooks/use-chart-theme";
 
-import { formatDate } from "@/shared/lib/date";
+import { convertWeight } from "@/shared/lib/weight-conversion";
 import { paths } from "@/shared/constants/paths";
-import { useWorkoutSessions } from "@/features/workout-session/model/use-workout-sessions";
 import { Link } from "@/components/ui/link";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export function StatisticsOverview() {
   const t = useI18n();
   const locale = useCurrentLocale();
   const { colors } = useChartTheme();
-  const { data: sessions, isLoading } = useWorkoutSessions();
+  const [unit] = useWeightUnit();
+  const { sessions, isLoading, isError, refetch } = useStatisticsSessions();
 
-  const overview = useMemo(() => computeOverview(sessions ?? []), [sessions]);
+  const overview = useMemo(() => computeOverview(sessions), [sessions]);
   const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
   if (isLoading) {
     return <div className="mb-10 h-40 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />;
+  }
+
+  // Never the "first session" screen when the sessions could not be read (server or network error)
+  if (isError) {
+    return (
+      <Alert className="mb-10" variant="error">
+        <AlertDescription>
+          <p>{t("statistics.error_loading_data")}</p>
+          <button className="mt-2 inline-flex items-center gap-2 font-semibold underline" onClick={refetch} type="button">
+            <RotateCw aria-hidden className="h-4 w-4" />
+            {t("statistics.progress.retry")}
+          </button>
+        </AlertDescription>
+      </Alert>
+    );
   }
 
   if (overview.totalSessions === 0) {
@@ -46,18 +65,20 @@ export function StatisticsOverview() {
     );
   }
 
-  const hours = Math.floor(overview.totalMinutes / 60);
-  const minutes = overview.totalMinutes % 60;
   const cards = [
     { icon: Dumbbell, label: t("statistics_overview.total_sessions"), value: numberFormat.format(overview.totalSessions) },
     { icon: CalendarCheck, label: t("statistics_overview.this_week"), value: numberFormat.format(overview.sessionsThisWeek) },
     { icon: Flame, label: t("statistics_overview.week_streak"), value: numberFormat.format(overview.weekStreak) },
-    { icon: Clock, label: t("statistics_overview.total_time"), value: hours > 0 ? `${hours} h ${minutes.toString().padStart(2, "0")}` : `${minutes} min` },
-    { icon: Weight, label: t("statistics_overview.total_volume"), value: `${numberFormat.format(overview.totalVolumeKg)} kg` },
+    { icon: Clock, label: t("statistics_overview.total_time"), value: formatTrainingTime(overview.totalMinutes, locale) },
+    {
+      icon: Weight,
+      label: t("statistics_overview.total_volume"),
+      value: `${numberFormat.format(Math.round(convertWeight(overview.totalVolumeKg, "kg", unit)))} ${unit}`,
+    },
     { icon: Layers, label: t("statistics_overview.total_sets"), value: numberFormat.format(overview.totalSets) },
   ];
 
-  const chartData = overview.weeks.map((week) => ({ label: formatDate(week.weekStart, locale, "D MMM"), sessions: week.sessions }));
+  const chartData = overview.weeks.map((week) => ({ label: formatShortDay(week.weekStart, locale), sessions: week.sessions }));
 
   return (
     <section className="mb-10 space-y-6">

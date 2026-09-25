@@ -1,80 +1,37 @@
-import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 
-import { ExerciseStatisticsResponse, StatisticsErrorResponse } from "@/shared/types/statistics.types";
-import { STATISTICS_TIMEFRAMES, DEFAULT_TIMEFRAME } from "@/shared/constants/statistics";
-import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { ExerciseStatisticsResponse } from "@/shared/types/statistics.types";
+import { toOneRepMax, toVolume, toWeightProgression, volumeUnit } from "@/features/statistics/lib/statistics-api";
+import {
+  authorizeStatisticsRequest,
+  loadExerciseProgress,
+  statisticsError,
+  STATISTICS_NO_STORE_HEADERS,
+} from "@/features/statistics/lib/exercise-statistics.server";
 
-const timeframeSchema = z.enum([
-  STATISTICS_TIMEFRAMES.FOUR_WEEKS,
-  STATISTICS_TIMEFRAMES.EIGHT_WEEKS,
-  STATISTICS_TIMEFRAMES.TWELVE_WEEKS,
-  STATISTICS_TIMEFRAMES.ONE_YEAR,
-]);
-
-const statisticsParamsSchema = z.object({
-  exerciseId: z.string(),
-  timeframe: timeframeSchema.optional().default(DEFAULT_TIMEFRAME),
-});
-
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ exerciseId: string }> }
-) {
+/** The three series of the exercise in one request (same values as the weight-progression, one-rep-max and volume routes). */
+export async function GET(request: NextRequest, { params }: { params: Promise<{ exerciseId: string }> }) {
   try {
-    // Get user session
-    const session = await getMobileCompatibleSession(request);
-    const user = session?.user;
-
-    if (!user) {
-      const errorResponse: StatisticsErrorResponse = { 
-        error: "UNAUTHORIZED", 
-        message: "Authentication required" 
-      };
-      return NextResponse.json(errorResponse, { status: 401 });
-    }
-
+    const authorized = await authorizeStatisticsRequest(request);
+    if (!authorized.ok) return authorized.response;
 
     const { exerciseId } = await params;
+    const progress = await loadExerciseProgress(authorized.userId, exerciseId, authorized.timeframe);
 
-    // Parse and validate parameters
-    const { searchParams } = new URL(request.url);
-    const timeframe = searchParams.get("timeframe") || DEFAULT_TIMEFRAME;
-
-    const parsed = statisticsParamsSchema.safeParse({
+    const response: ExerciseStatisticsResponse & { metric: typeof progress.metric; volumeUnit: ReturnType<typeof volumeUnit> } = {
       exerciseId,
-      timeframe,
-    });
-
-    if (!parsed.success) {
-      const errorResponse: StatisticsErrorResponse = { 
-        error: "INVALID_PARAMETERS", 
-        message: "Invalid request parameters",
-        details: parsed.error.format() 
-      };
-      return NextResponse.json(errorResponse, { status: 400 });
-    }
-
-    // TODO: Implement actual statistics fetching
-    // This is a placeholder response structure
-    const response: ExerciseStatisticsResponse = {
-      exerciseId: parsed.data.exerciseId,
-      timeframe: parsed.data.timeframe,
+      timeframe: authorized.timeframe,
+      metric: progress.metric,
+      volumeUnit: volumeUnit(progress.metric),
       statistics: {
-        weightProgression: [],
-        estimatedOneRepMax: [],
-        volume: [],
+        weightProgression: toWeightProgression(progress),
+        estimatedOneRepMax: toOneRepMax(progress),
+        volume: toVolume(progress),
       },
     };
-    
-    return NextResponse.json(response);
-
+    return NextResponse.json(response, { headers: STATISTICS_NO_STORE_HEADERS });
   } catch (error) {
-    console.error("Error fetching exercise statistics:", error);
-    const errorResponse: StatisticsErrorResponse = { 
-      error: "INTERNAL_SERVER_ERROR", 
-      message: "Failed to fetch statistics" 
-    };
-    return NextResponse.json(errorResponse, { status: 500 });
+    console.error("Error fetching exercise statistics:", error instanceof Error ? error.name : "unknown");
+    return statisticsError("INTERNAL_SERVER_ERROR", "Failed to fetch statistics", 500);
   }
 }

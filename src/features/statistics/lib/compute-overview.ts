@@ -1,4 +1,9 @@
+import { readSetValues } from "./set-values";
+import { mondayOf } from "./calendar";
+
 import type { WorkoutSession } from "@/shared/lib/workout-session/types/workout-session";
+
+import { convertWeight } from "@/shared/lib/weight-conversion";
 
 export interface WeekBucket {
   /** ISO date of the Monday of the week */
@@ -26,15 +31,7 @@ export interface StatisticsOverviewData {
   topExercises: TopExercise[];
 }
 
-const LBS_TO_KG = 0.45359237;
 const MAX_SESSION_MINUTES = 240;
-
-function mondayOf(date: Date): Date {
-  const monday = new Date(date);
-  monday.setHours(0, 0, 0, 0);
-  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-  return monday;
-}
 
 /**
  * Training minutes of one session. The saved duration (seconds, pauses excluded, e.g. a HIIT timer) is the truth when
@@ -46,7 +43,10 @@ function sessionMinutes(durationSeconds: number | undefined, started: Date, ende
   return (ended.getTime() - started.getTime()) / 60000;
 }
 
-/** Summary of every finished session: totals, weekly regularity and most trained exercises. */
+/**
+ * Summary of every finished session: totals, weekly regularity and most trained exercises. `sessions` must hold one copy
+ * per workout (useStatisticsSessions removes the local copy of a session already on the server).
+ */
 export function computeOverview(sessions: WorkoutSession[], now: Date = new Date(), weekCount = 8): StatisticsOverviewData {
   const finished = sessions.filter((session) => Boolean(session.endedAt));
 
@@ -92,13 +92,9 @@ export function computeOverview(sessions: WorkoutSession[], now: Date = new Date
       exercises.set(exercise.id, entry);
 
       for (const set of doneSets) {
-        const weightIndex = set.types.indexOf("WEIGHT");
-        const repsIndex = set.types.indexOf("REPS");
-        if (weightIndex === -1 || repsIndex === -1) continue;
-        const weight = set.valuesInt?.[weightIndex] ?? 0;
-        const reps = set.valuesInt?.[repsIndex] ?? 0;
-        const factor = set.units?.[weightIndex] === "lbs" ? LBS_TO_KG : 1;
-        totalVolumeKg += weight * factor * reps;
+        // Weight × reps only; a missing, empty (null in a local copy) or negative value adds nothing, never NaN
+        const { weight, weightUnit, reps } = readSetValues(set);
+        totalVolumeKg += convertWeight(weight, weightUnit, "kg") * reps;
       }
     }
   }

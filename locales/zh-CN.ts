@@ -1441,6 +1441,18 @@ export default {
     },
   },
   statistics: {
+    progress: {
+      retry: "重试",
+      no_data_in_period: "此时间段内该练习没有已完成的组。请选择更长的时间段。",
+      add_reps_hint: "在重量旁记录次数即可查看此图表。",
+      one_rm_formula: "Epley 公式：1RM = 重量 × (1 + 次数 ÷ 30)",
+      best_set_reps: "最佳单组（次数）",
+      weekly_reps: "每周次数",
+      longest_set: "最长单组",
+      weekly_time: "每周时长",
+      no_trained_exercise: "完成一次至少包含一组已完成组的训练后，您的练习及其进展将显示在这里。",
+      last_trained: "上次训练：{date}",
+    },
     title: "统计数据",
     page_subtitle: "通过高级分析和个性化洞察，追踪您的健身之旅。",
     select_exercise: "选择练习",
