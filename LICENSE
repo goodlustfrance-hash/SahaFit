@@ -1,16 +1,49 @@
-MIT License
+SahaFit — Proprietary License
 
-Copyright (c) 2023 Mathias Bradiceanu (original Workout.cool project)
-Copyright (c) 2026 Software4u LLC (SahaFit modifications)
+Copyright (c) 2026 Software4u LLC. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the
-"Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
-following conditions:
+This software, including its source code, object code, documentation, designs, texts, translations, images, data
+compilations and any other material in this repository (the "Software"), is the exclusive property of Software4u LLC,
+except for the third-party components listed in THIRD_PARTY_NOTICES.md, which remain under their own licenses.
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+No license or right is granted to any person, by implication, estoppel or otherwise, to use, copy, modify, merge,
+publish, distribute, sublicense, sell, rent, lease, reverse engineer, decompile, create derivative works from, or
+otherwise exploit the Software or any part of it, in whole or in part, without the prior written permission of
+Software4u LLC.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Access to this repository does not transfer any ownership or license. Any person given access (employee, contractor,
+partner) may use the Software only for the purposes and for the duration authorized in writing by Software4u LLC, and
+must keep it confidential.
+
+Use of the SahaFit service (the website and the mobile applications) is governed by its Terms of Use, not by this file.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL SOFTWARE4U LLC BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE UNAUTHORIZED USE OF THE SOFTWARE.
+
+"SahaFit", its logo and its mascot are trademarks or distinctive signs of Software4u LLC.
+
+Contact: contact@saha-fit.com
+
+---
+
+SahaFit — Licence propriétaire (version française)
+
+Copyright (c) 2026 Software4u LLC. Tous droits réservés.
+
+Ce logiciel, y compris son code source, son code objet, sa documentation, ses maquettes, textes, traductions, images,
+compilations de données et tout autre élément de ce dépôt (le « Logiciel »), est la propriété exclusive de
+Software4u LLC, à l'exception des composants tiers listés dans THIRD_PARTY_NOTICES.md, qui restent soumis à leurs
+propres licences.
+
+Aucune licence ni aucun droit n'est accordé, de manière expresse ou implicite, pour utiliser, copier, modifier,
+fusionner, publier, distribuer, sous-licencier, vendre, louer, décompiler, désassembler, créer des œuvres dérivées ou
+exploiter de toute autre manière tout ou partie du Logiciel sans l'autorisation écrite préalable de Software4u LLC.
+
+L'accès à ce dépôt ne transfère aucune propriété ni licence. Toute personne à qui l'accès est donné (salarié,
+prestataire, partenaire) ne peut utiliser le Logiciel que pour les finalités et la durée autorisées par écrit par
+Software4u LLC, et doit en préserver la confidentialité.
+
+L'utilisation du service SahaFit (site web et applications mobiles) est régie par ses Conditions d'utilisation, et non
+par ce fichier.
+
+En cas de divergence entre les deux versions, la version anglaise prévaut.

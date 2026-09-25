@@ -169,12 +169,14 @@ features/
 
 ## Contributing
 
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
+SahaFit is a private, proprietary project. Only people authorized in writing by Software4u LLC may contribute, and all
+rights on every contribution belong to Software4u LLC (as set in each contributor's contract). The workflow and the
+[Contributing Guide](CONTRIBUTING.md) below apply to them.
 
 ### Development Workflow
 
 1. **Create an issue** for the feature/bug you want to work on. Say that you will work on it (or no)
-2. Fork the repository
+2. Clone the private repository
 3. Create your feature|fix|chore|refactor branch (`git checkout -b feature/amazing-feature`)
 4. Make your changes following our [code standards](#code-style)
 5. Commit your changes (`git commit -m 'feat: add amazing feature'`)
@@ -242,6 +244,8 @@ pnpm start
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+Copyright (c) 2026 Software4u LLC. All rights reserved.
 
-[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+SahaFit is proprietary software: no use, copy, modification or distribution is allowed without the written permission
+of Software4u LLC. See [LICENSE](LICENSE). Third-party components keep their own licenses: see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
