@@ -28,8 +28,9 @@ let client: Anthropic | null = null;
 
 function getClient(): Anthropic {
   if (!process.env.ANTHROPIC_API_KEY) throw new FridgeAiError("not_configured", "ANTHROPIC_API_KEY is not set");
-  // One retry on 429 / 5xx / network errors; the route allows 120 s, the user waits on a loading screen
-  client ??= new Anthropic({ timeout: 55_000, maxRetries: 1 });
+  // 100 s per attempt and one retry (429, 529, 5xx, network): the route stops at 120 s, a slow first attempt is not
+  // retried in time and the user gets the "took too long" message
+  client ??= new Anthropic({ timeout: 100_000, maxRetries: 1 });
   return client;
 }
 

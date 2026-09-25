@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Activity, BarChart3, Calculator, ChevronRight, Dumbbell, Footprints, Grid, PlayCircle, Share2, Swords, Target, Trophy, User, Zap } from "lucide-react";
+import { Activity, BarChart3, Calculator, ChevronRight, Dumbbell, Footprints, Grid, PlayCircle, Refrigerator, Share2, Swords, Target, Trophy, User, Zap } from "lucide-react";
 import { getI18n } from "locales/server";
 
 import { dailyChallenge } from "../lib/daily-challenge";
@@ -16,7 +16,7 @@ import { Link } from "@/components/ui/link";
 const DATASET_IMAGES = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises";
 
 interface ServiceTile {
-  key: "builder" | "hiit" | "videos" | "running" | "combat" | "programs" | "tools" | "stats";
+  key: "builder" | "hiit" | "videos" | "fridge" | "running" | "combat" | "programs" | "tools" | "stats";
   href: string;
   icon: LucideIcon;
   /** Photo behind the tile (a reviewed video's thumbnail or a dataset photo); otherwise the gradient alone. */
@@ -58,6 +58,7 @@ export async function HomePage({ locale }: { locale: string }) {
       gradient: "from-rose-500 to-fuchsia-600",
       isNew: true,
     },
+    { key: "fridge", href: `/${locale}/tools/fridge`, icon: Refrigerator, gradient: "from-emerald-500 to-amber-600", isNew: true },
     { key: "running", href: `/${locale}/running`, icon: Footprints, gradient: "from-emerald-500 to-teal-700" },
     { key: "combat", href: `/${locale}/combat`, icon: Swords, photo: `${DATASET_IMAGES}/Heavy_Bag_Thrust/0.jpg`, gradient: "from-red-600 to-slate-900" },
     { key: "programs", href: `/${locale}/programs`, icon: Grid, photo: `${DATASET_IMAGES}/Barbell_Squat/0.jpg`, gradient: "from-sky-500 to-indigo-700" },
@@ -69,6 +70,7 @@ export async function HomePage({ locale }: { locale: string }) {
     builder: { title: t("home.services.builder.title"), text: t("home.services.builder.text") },
     hiit: { title: t("home.services.hiit.title"), text: t("home.services.hiit.text") },
     videos: { title: t("home.services.videos.title"), text: t("home.services.videos.text") },
+    fridge: { title: t("fridge.home_tile_title"), text: t("fridge.home_tile_text") },
     running: { title: t("home.services.running.title"), text: t("home.services.running.text") },
     combat: { title: t("home.services.combat.title"), text: t("home.services.combat.text") },
     programs: { title: t("home.services.programs.title"), text: t("home.services.programs.text") },

@@ -41,12 +41,21 @@ export async function POST(req: NextRequest) {
 
   if (!fridgeLimiter.take(session.user.id)) return json({ error: "RATE_LIMITED" }, 429);
 
+  const started = Date.now();
+  const seconds = () => ((Date.now() - started) / 1000).toFixed(1);
   try {
-    const result = parsed.data.mode === "detect" ? await detectIngredients(parsed.data) : await planMeals(parsed.data);
-    return json(result);
+    if (parsed.data.mode === "detect") {
+      const detection = await detectIngredients(parsed.data);
+      // Counts and timing only: never the photos or the food
+      console.info(`[fridge] detect ok: ${parsed.data.images.length} photo(s), ${detection.ingredients.length} item(s), ${seconds()} s`);
+      return json(detection);
+    }
+    const plan = await planMeals(parsed.data);
+    console.info(`[fridge] cook ok: ${parsed.data.ingredients.length} ingredient(s), ${plan.dishes.length} dish(es), ${seconds()} s`);
+    return json(plan);
   } catch (error) {
     const failure = error instanceof FridgeAiError ? error : new FridgeAiError("unavailable", String(error));
-    console.error(`[fridge] ${parsed.data.mode} failed: ${failure.code} ${failure.message}`);
+    console.error(`[fridge] ${parsed.data.mode} failed after ${seconds()} s: ${failure.code} ${failure.message}`);
     return json({ error: failure.code === "busy" ? "BUSY" : failure.code.toUpperCase() }, STATUS[failure.code]);
   }
 }

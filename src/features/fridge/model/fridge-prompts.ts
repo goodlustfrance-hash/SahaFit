@@ -36,6 +36,7 @@ export function detectionSystemPrompt(locale: FridgeLocale): string {
     "List every distinct edible item you can actually see, with a rough visible quantity (e.g. \"6\", \"about 500 g\", \"half a bottle\"). Merge the same item seen in several photos.",
     "Do not invent items that are hidden or unreadable; when a packaging cannot be read, name what it most likely is only if the shape or colour makes it clear, otherwise leave it out.",
     "If the photos show no food at all, return an empty list and explain it in the note.",
+    "The category field is a fixed English code (vegetable, fruit, meat, fish, egg_dairy, grain, legume, condiment, drink, other): never translate it.",
     `Write the item names, quantities and the note in ${LANGUAGE[locale]}.`,
     "Keep names short and common ('eggs', 'Greek yoghurt', 'chicken breast').",
   ].join("\n");
@@ -56,6 +57,7 @@ export function mealPlanSystemPrompt(request: Pick<CookRequest, "locale" | "goal
     "Nutrition is per serving: calories (kcal), protein, carbohydrates and fat in grams, estimated from typical nutritional values of the ingredients and quantities you wrote (CIQUAL / USDA style). Keep calories coherent with the macros (4 kcal per g of protein and carbohydrate, 9 per g of fat).",
     `Then build a one-day menu (breakfast, lunch, dinner, and a snack if useful) that uses these dishes or simple combinations of the listed ingredients, with the nutrition of the portion eaten at each meal. ${target}`,
     "Add up to 3 short shopping tips: a few items that would complete these meals well.",
+    "The mealType (breakfast, lunch, dinner, snack) and difficulty (easy, medium, hard) fields are fixed English codes: never translate them.",
     "Never give medical advice; stay on everyday healthy cooking.",
     `Write every text (dish names, descriptions, ingredients, quantities in metric units, steps, menu, summary, tips) in ${LANGUAGE[request.locale]}.`,
   ].join("\n");

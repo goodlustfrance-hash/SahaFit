@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { SlidingWindowLimiter } from "../server/fridge-rate-limit";
-import { coherentNutrition, cookRequestSchema, detectRequestSchema, normalizeDetection, normalizeMealPlan } from "./fridge-schema";
+import {
+  coherentNutrition,
+  cookRequestSchema,
+  detectionAnswerSchema,
+  detectRequestSchema,
+  mealPlanAnswerSchema,
+  normalizeDetection,
+  normalizeMealPlan,
+} from "./fridge-schema";
 import { detectionSystemPrompt, mealPlanSystemPrompt, mealPlanUserText } from "./fridge-prompts";
 
 import type { MealPlanAnswer } from "./fridge-schema";
@@ -49,6 +57,22 @@ describe("fridge answers", () => {
     expect(coherentNutrition({ calories: 900, proteinG: 30, carbsG: 50, fatG: 10 })?.calories).toBe(410);
     expect(coherentNutrition({ calories: 300, proteinG: Number.NaN, carbsG: 1, fatG: 1 })).toBeNull();
     expect(coherentNutrition({ calories: 0, proteinG: 0, carbsG: 0, fatG: 0 })).toBeNull();
+  });
+
+  it("accepts codes the model translated (the answer is never lost for a category or a meal name)", () => {
+    // "légume", "déjeuner", "facile": written in French although English codes were asked
+    const detection = { ingredients: [{ name: "Carottes", quantity: "4", category: "légume" }], note: "" };
+    expect(detectionAnswerSchema.safeParse(detection).success).toBe(true);
+    expect(normalizeDetection(detection).ingredients[0].category).toBe("other");
+    const answer = {
+      dishes: [dish({ mealType: "déjeuner" as never, difficulty: "facile" as never })],
+      dayMenu: { meals: [{ mealType: "dîner", dish: "Soupe", calories: 300, proteinG: 10, carbsG: 40, fatG: 10 }], summary: "" },
+      shoppingTips: [],
+    };
+    expect(mealPlanAnswerSchema.safeParse(answer).success).toBe(true);
+    const plan = normalizeMealPlan(answer as MealPlanAnswer);
+    expect(plan.dishes[0]).toMatchObject({ mealType: "lunch", difficulty: "easy" });
+    expect(plan.dayMenu.meals[0].mealType).toBe("snack");
   });
 
   it("merges duplicate ingredients and falls back to a known category", () => {

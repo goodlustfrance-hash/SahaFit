@@ -7,6 +7,7 @@ import { useCurrentLocale, useI18n } from "locales/client";
 
 import { FRIDGE_DIETS, FRIDGE_GOALS, FRIDGE_LIMITS, FRIDGE_LOCALES } from "../model/fridge-schema";
 import { preparePhoto } from "./resize-photo";
+import { FridgeProgress } from "./fridge-progress";
 
 import type { ReactNode } from "react";
 import type { Detection, Dish, FridgeDiet, FridgeGoal, FridgeLocale, MealPlan, MealType, Nutrition } from "../model/fridge-schema";
@@ -17,7 +18,21 @@ import { useSession } from "@/features/auth/lib/auth-client";
 
 type Step = "photos" | "ingredients" | "results";
 type Busy = "detect" | "cook" | null;
-type ErrorKey = "unauthorized" | "not_configured" | "rate_limited" | "busy" | "refused" | "generic" | "image" | "too_big" | "offline" | "max_photos";
+type ErrorKey =
+  | "unauthorized"
+  | "not_configured"
+  | "rate_limited"
+  | "busy"
+  | "refused"
+  | "generic"
+  | "timeout"
+  | "no_food"
+  | "image"
+  | "too_big"
+  | "offline"
+  | "max_photos";
+/** A message, and for a server failure the status and code to quote when asking for help. */
+type FridgeError = { key: ErrorKey; code?: string };
 
 const API = "/api/nutrition/fridge";
 
@@ -39,6 +54,8 @@ const secondaryButton =
 function errorKey(status: number, code: unknown): ErrorKey {
   if (status === 401) return "unauthorized";
   if (status === 413) return "too_big";
+  // The platform cut the function (its time limit) or a proxy gave up waiting
+  if (status === 504 || status === 408) return "timeout";
   if (code === "NOT_CONFIGURED") return "not_configured";
   if (code === "RATE_LIMITED") return "rate_limited";
   if (code === "BUSY") return "busy";
@@ -46,15 +63,18 @@ function errorKey(status: number, code: unknown): ErrorKey {
   return "generic";
 }
 
-async function callApi<T>(body: object): Promise<{ ok: true; value: T } | { ok: false; error: ErrorKey }> {
-  if (typeof navigator !== "undefined" && navigator.onLine === false) return { ok: false, error: "offline" };
+async function callApi<T>(body: object): Promise<{ ok: true; value: T } | { ok: false; error: FridgeError }> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return { ok: false, error: { key: "offline" } };
   try {
     const response = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const json = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
-    if (!response.ok || !json) return { ok: false, error: errorKey(response.status, json?.error) };
+    if (!response.ok || !json) {
+      const code = [response.status, typeof json?.error === "string" ? json.error : ""].filter(Boolean).join(" ");
+      return { ok: false, error: { key: errorKey(response.status, json?.error), code } };
+    }
     return { ok: true, value: json };
   } catch {
-    return { ok: false, error: navigator.onLine === false ? "offline" : "generic" };
+    return { ok: false, error: { key: navigator.onLine === false ? "offline" : "generic", code: "network" } };
   }
 }
 
@@ -163,12 +183,26 @@ export function FridgeChef() {
   const [calories, setCalories] = useState("");
   const [plan, setPlan] = useState<MealPlan | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
-  const [error, setError] = useState<ErrorKey | null>(null);
+  const [error, setError] = useState<FridgeError | null>(null);
+  const errorBox = useRef<HTMLDivElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
   // The server does not know the session: the first render (server and hydration) is the placeholder
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  // A message appears next to the button that was tapped, which may be far down the page: it is brought into view
+  useEffect(() => {
+    if (error) errorBox.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [error]);
+
+  // Leaving the page while the photos are read or the recipes written loses the result: the browser asks first
+  useEffect(() => {
+    if (!busy) return undefined;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [busy]);
 
   const mealLabel = (meal: MealType) =>
     meal === "breakfast" ? t("fridge.meal.breakfast") : meal === "lunch" ? t("fridge.meal.lunch") : meal === "dinner" ? t("fridge.meal.dinner") : t("fridge.meal.snack");
@@ -189,6 +223,8 @@ export function FridgeChef() {
     busy: t("fridge.error.busy"),
     refused: t("fridge.error.refused"),
     generic: t("fridge.error.generic"),
+    timeout: t("fridge.error.timeout"),
+    no_food: t("fridge.error.no_food"),
     image: t("fridge.error.image"),
     too_big: t("fridge.error.too_big"),
     offline: t("fridge.error.offline"),
@@ -214,7 +250,7 @@ export function FridgeChef() {
     setError(null);
     const room = FRIDGE_LIMITS.maxImages - photos.length;
     if (room <= 0) {
-      setError("max_photos");
+      setError({ key: "max_photos" });
       return;
     }
     const picked = Array.from(files).slice(0, room);
@@ -223,10 +259,10 @@ export function FridgeChef() {
       try {
         prepared.push(await preparePhoto(file));
       } catch {
-        setError("image");
+        setError({ key: "image" });
       }
     }
-    if (files.length > room) setError("max_photos");
+    if (files.length > room) setError({ key: "max_photos" });
     setPhotos((current) => [...current, ...prepared].slice(0, FRIDGE_LIMITS.maxImages));
   };
 
@@ -242,6 +278,8 @@ export function FridgeChef() {
     setIngredients(result.value.ingredients.map((item) => (item.quantity ? `${item.name} (${item.quantity})` : item.name)));
     setNote(result.value.note);
     setStep("ingredients");
+    // Nothing recognised: said plainly, the ingredients can still be typed
+    if (result.value.ingredients.length === 0) setError({ key: "no_food" });
   };
 
   const addIngredient = () => {
@@ -279,13 +317,20 @@ export function FridgeChef() {
     setError(null);
   };
 
+  const errorNotice = error ? (
+    <div
+      className="mt-3 rounded-2xl border border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-900 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-100"
+      ref={errorBox}
+      role="alert"
+    >
+      {errorText[error.key]}
+      {error.code && <span className="mt-1 block text-xs font-normal opacity-75">{t("fridge.error.code", { code: error.code })}</span>}
+    </div>
+  ) : null;
+
   return (
     <div className="space-y-4">
-      {error && (
-        <p className="rounded-2xl border border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-900 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-100" role="alert">
-          {errorText[error]}
-        </p>
-      )}
+      {busy && <FridgeProgress mode={busy} />}
 
       {step === "photos" && (
         <Section title={t("fridge.photo_title")}>
@@ -346,6 +391,7 @@ export function FridgeChef() {
             {busy === "detect" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <Sparkles aria-hidden className="h-5 w-5" />}
             {busy === "detect" ? t("fridge.analyzing") : t("fridge.analyze")}
           </button>
+          {errorNotice}
           <button
             className="mt-3 w-full text-center text-sm font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-300"
             disabled={busy !== null}
@@ -473,6 +519,7 @@ export function FridgeChef() {
             {busy === "cook" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <ChefHat aria-hidden className="h-5 w-5" />}
             {busy === "cook" ? t("fridge.cooking") : t("fridge.cook")}
           </button>
+          {step === "ingredients" && errorNotice}
           <button className={cn(secondaryButton, "mt-3 w-full")} disabled={busy !== null} onClick={restart} type="button">
             <Camera aria-hidden className="h-5 w-5" />
             {t("fridge.retake")}
@@ -537,6 +584,7 @@ export function FridgeChef() {
               {t("fridge.restart")}
             </button>
           </div>
+          {errorNotice}
         </div>
       )}
     </div>

@@ -6,8 +6,9 @@
  * Two shapes live here:
  * - the request bodies of POST /api/nutrition/fridge (checked with the app's zod, like every API route);
  * - the answers asked from Claude (structured outputs, zod/v4 as the SDK helper requires). The answer schemas carry no
- *   numeric bounds (structured outputs ignore most of them): normalizeMealPlan() and normalizeDetection() clean the
- *   values afterwards.
+ *   numeric bounds and no enums: the SDK helper only turns an enum into a description, so a model writing "légume"
+ *   instead of "vegetable" would make the whole answer fail validation. Codes are plain strings described in the
+ *   schema; normalizeMealPlan() and normalizeDetection() map unknown codes to a default and bound the numbers.
  */
 import * as z4 from "zod/v4";
 import { z } from "zod";
@@ -80,7 +81,7 @@ export const detectionAnswerSchema = z4.object({
     z4.object({
       name: z4.string(),
       quantity: z4.string(),
-      category: z4.enum(INGREDIENT_CATEGORIES),
+      category: z4.string().describe(`One of these English codes, exactly: ${INGREDIENT_CATEGORIES.join(", ")}`),
     }),
   ),
   /** Short remark for the user (e.g. "the bottom shelf is too dark to read"); empty when there is nothing to say. */
@@ -90,6 +91,8 @@ export type DetectionAnswer = z4.infer<typeof detectionAnswerSchema>;
 
 export const MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"] as const;
 export type MealType = (typeof MEAL_TYPES)[number];
+
+const MEAL_TYPE_CODES = `One of these English codes, exactly: ${MEAL_TYPES.join(", ")}`;
 
 const nutrition = {
   calories: z4.number(),
@@ -103,9 +106,9 @@ export const mealPlanAnswerSchema = z4.object({
     z4.object({
       name: z4.string(),
       description: z4.string(),
-      mealType: z4.enum(MEAL_TYPES),
+      mealType: z4.string().describe(MEAL_TYPE_CODES),
       prepMinutes: z4.number(),
-      difficulty: z4.enum(["easy", "medium", "hard"]),
+      difficulty: z4.string().describe("One of these English codes, exactly: easy, medium, hard"),
       servings: z4.number(),
       /** Per serving. */
       ...nutrition,
@@ -114,7 +117,7 @@ export const mealPlanAnswerSchema = z4.object({
     }),
   ),
   dayMenu: z4.object({
-    meals: z4.array(z4.object({ mealType: z4.enum(MEAL_TYPES), dish: z4.string(), ...nutrition })),
+    meals: z4.array(z4.object({ mealType: z4.string().describe(MEAL_TYPE_CODES), dish: z4.string(), ...nutrition })),
     /** One sentence on how the day fits the goal. */
     summary: z4.string(),
   }),
