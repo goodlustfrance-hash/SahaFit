@@ -45,7 +45,7 @@ export default async function AdminUsersPage() {
         <div className="rounded-lg border border-red-200 bg-red-50 p-6 dark:border-red-800 dark:bg-red-950">
           <h2 className="text-lg font-semibold text-red-800 dark:text-red-200">Erreur de chargement</h2>
           <p className="mt-2 text-sm text-red-700 dark:text-red-300">
-            Impossible de charger la liste des utilisateurs. Veuillez réessayer plus tard.
+            Impossible de charger la liste des utilisateurs. Réessaie plus tard.
           </p>
           <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error instanceof Error ? error.message : "Erreur inconnue"}</p>
         </div>

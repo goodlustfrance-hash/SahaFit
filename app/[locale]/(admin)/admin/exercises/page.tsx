@@ -21,7 +21,7 @@ export default async function AdminExercisesPage({ searchParams }: AdminExercise
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Exercices : vidéos et GIF</h1>
         <p className="mt-1 text-base-content/70">
-          Collez un lien YouTube (ou un fichier .mp4) et un lien direct vers un GIF ou une photo. Le résultat apparaît aussitôt dans la
+          Colle un lien YouTube (ou un fichier .mp4) et un lien direct vers un GIF ou une photo. Le résultat apparaît aussitôt dans la
           fiche de l&apos;exercice, dans les séances et dans les programmes.
         </p>
       </div>

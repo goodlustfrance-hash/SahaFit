@@ -42,7 +42,7 @@ export const WEEK_WORD = l("Semaine", "Week", "Semana", "Semana", "Неделя"
 
 export const WEEK_PHASES: Localized[] = [
   l(
-    "Mise en route : apprenez les mouvements, gardez 2 à 3 répétitions en réserve.",
+    "Mise en route : apprends les mouvements, garde 2 à 3 répétitions en réserve.",
     "Getting started: learn the movements, keep 2 to 3 reps in reserve.",
     "Puesta en marcha: aprende los movimientos y guarda 2 o 3 repeticiones de reserva.",
     "Início: aprenda os movimentos e mantenha 2 a 3 repetições de reserva.",
@@ -66,7 +66,7 @@ export const WEEK_PHASES: Localized[] = [
     "强度：主要动作增加一组。",
   ),
   l(
-    "Pic : la semaine la plus dure du cycle. Dormez et mangez bien.",
+    "Pic : la semaine la plus dure du cycle. Dors et mange bien.",
     "Peak: the hardest week of the cycle. Sleep and eat well.",
     "Pico: la semana más dura del ciclo. Duerme y come bien.",
     "Pico: a semana mais dura do ciclo. Durma e coma bem.",
@@ -276,7 +276,7 @@ export const SESSION_FAMILY: Record<SessionKind, SessionFamily> = {
 
 export const FAMILY_DESCRIPTIONS: Record<SessionFamily, Localized> = {
   strength: l(
-    "Renforcement. Échauffez-vous 5 à 10 minutes. Choisissez une charge qui laisse 2 répétitions en réserve et reposez-vous 60 à 120 secondes entre les séries.",
+    "Renforcement. Échauffe-toi 5 à 10 minutes. Choisis une charge qui laisse 2 répétitions en réserve et repose-toi 60 à 120 secondes entre les séries.",
     "Strength work. Warm up for 5 to 10 minutes. Pick a load that leaves 2 reps in reserve and rest 60 to 120 seconds between sets.",
     "Fuerza. Calienta de 5 a 10 minutos. Elige una carga que deje 2 repeticiones de reserva y descansa de 60 a 120 segundos entre series.",
     "Força. Aqueça de 5 a 10 minutos. Escolha uma carga que deixe 2 repetições de reserva e descanse 60 a 120 segundos entre as séries.",
@@ -284,7 +284,7 @@ export const FAMILY_DESCRIPTIONS: Record<SessionFamily, Localized> = {
     "力量训练。先热身 5–10 分钟。选择能保留 2 次余力的重量，组间休息 60–120 秒。",
   ),
   conditioning: l(
-    "Cardio par intervalles. Donnez tout pendant l'effort, puis récupérez 20 à 40 secondes entre les séries.",
+    "Cardio par intervalles. Donne tout pendant l'effort, puis récupère 20 à 40 secondes entre les séries.",
     "Interval cardio. Go hard during each effort, then recover 20 to 40 seconds between sets.",
     "Cardio por intervalos. Da el máximo en cada esfuerzo y recupera de 20 a 40 segundos entre series.",
     "Cardio intervalado. Dê o máximo em cada esforço e recupere 20 a 40 segundos entre as séries.",
@@ -292,7 +292,7 @@ export const FAMILY_DESCRIPTIONS: Record<SessionFamily, Localized> = {
     "间歇有氧。每次发力全力以赴，组间休息 20–40 秒。",
   ),
   rounds: l(
-    "Travail en rounds avec 1 minute de repos entre chaque. Restez technique et relâché, accélérez sur les 30 dernières secondes.",
+    "Travail en rounds avec 1 minute de repos entre chaque. Reste technique et relâché, accélère sur les 30 dernières secondes.",
     "Round-based work with 1 minute of rest between rounds. Stay technical and relaxed, speed up for the last 30 seconds.",
     "Trabajo por asaltos con 1 minuto de descanso entre ellos. Mantén la técnica y acelera los últimos 30 segundos.",
     "Trabalho em rounds com 1 minuto de descanso entre eles. Mantenha a técnica e acelere nos últimos 30 segundos.",
@@ -308,7 +308,7 @@ export const FAMILY_DESCRIPTIONS: Record<SessionFamily, Localized> = {
     "核心训练。动作受控，呼吸平稳，休息 30–45 秒。",
   ),
   ground: l(
-    "Déplacements au sol et gainage. Cherchez la fluidité avant la vitesse.",
+    "Déplacements au sol et gainage. Cherche la fluidité avant la vitesse.",
     "Ground movement and core. Look for smoothness before speed.",
     "Desplazamientos en el suelo y core. Busca fluidez antes que velocidad.",
     "Movimentação de solo e core. Busque fluidez antes da velocidade.",
@@ -324,7 +324,7 @@ export const FAMILY_DESCRIPTIONS: Record<SessionFamily, Localized> = {
     "爆发力。每次动作都要爆发：次数少，完全休息 90–120 秒。",
   ),
   technique: l(
-    "Séance technique. Chaque mouvement se travaille lentement, des deux côtés, devant un miroir si possible. La vitesse vient quand le geste est propre. Terminez par les rounds pour appliquer ce que vous venez de répéter.",
+    "Séance technique. Chaque mouvement se travaille lentement, des deux côtés, devant un miroir si possible. La vitesse vient quand le geste est propre. Termine par les rounds pour appliquer ce que tu viens de répéter.",
     "Technique session. Work every movement slowly, on both sides, in front of a mirror if you can. Speed comes once the movement is clean. Finish with the rounds to apply what you just drilled.",
     "Sesión técnica. Trabaja cada movimiento despacio, por ambos lados, frente a un espejo si puedes. La velocidad llega cuando el gesto es limpio. Termina con los asaltos para aplicar lo practicado.",
     "Sessão técnica. Trabalhe cada movimento devagar, dos dois lados, em frente a um espelho se possível. A velocidade vem quando o gesto está limpo. Termine com os rounds para aplicar o que treinou.",
@@ -351,7 +351,7 @@ export const EXERCISE_NOTES: Record<"main" | "accessory" | "power" | "core" | "h
     "辅助动作：休息 60 秒。",
   ),
   power: l(
-    "Explosif : arrêtez la série dès que la vitesse baisse.",
+    "Explosif : arrête la série dès que la vitesse baisse.",
     "Explosive: stop the set as soon as speed drops.",
     "Explosivo: detén la serie en cuanto baje la velocidad.",
     "Explosivo: pare a série assim que a velocidade cair.",
@@ -359,7 +359,7 @@ export const EXERCISE_NOTES: Record<"main" | "accessory" | "power" | "core" | "h
     "爆发：速度一下降就停止该组。",
   ),
   core: l(
-    "Contrôlez la descente, 45 s de repos.",
+    "Contrôle la descente, 45 s de repos.",
     "Control the way down, 45 s rest.",
     "Controla la bajada, 45 s de descanso.",
     "Controle a descida, 45 s de descanso.",
@@ -367,7 +367,7 @@ export const EXERCISE_NOTES: Record<"main" | "accessory" | "power" | "core" | "h
     "控制下放，休息 45 秒。",
   ),
   hold: l(
-    "Maintien statique : corps aligné, respirez.",
+    "Maintien statique : corps aligné, respire.",
     "Static hold: body aligned, keep breathing.",
     "Mantén la posición: cuerpo alineado, respira.",
     "Isometria: corpo alinhado, respire.",

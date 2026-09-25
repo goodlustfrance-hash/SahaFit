@@ -41,7 +41,7 @@ export function DeleteProgramButton({ programId, programTitle }: DeleteProgramBu
           <div className="modal-box">
             <h3 className="font-bold text-lg">Confirmer la suppression</h3>
             <p className="py-4">
-              Êtes-vous sûr de vouloir supprimer le programme <strong>{programTitle}</strong> ? Cette action est irréversible. Au bout de 30
+              Es-tu sûr de vouloir supprimer le programme <strong>{programTitle}</strong> ? Cette action est irréversible. Au bout de 30
               jours, tu ne pourras plus accéder à ton compte, ni à tes données. Tu devras créer un nouveau compte si tu veux continuer à
               utiliser l&apos;application.
             </p>

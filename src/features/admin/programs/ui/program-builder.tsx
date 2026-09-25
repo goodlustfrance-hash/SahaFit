@@ -126,7 +126,7 @@ export function ProgramBuilder({ program, mode = "admin" }: ProgramBuilderProps)
               <Users className="h-12 w-12 text-base-content/60 mb-4" />
               <h4 className="text-lg font-semibold mb-2">Aucun coach assigné</h4>
               <p className="text-base-content/60 text-center max-w-md mb-4">
-                Ajoutez des coachs pour présenter les experts qui accompagneront les utilisateurs.
+                Ajoute des coachs pour présenter les experts qui accompagneront les utilisateurs.
               </p>
               <button className="btn btn-primary btn-sm" onClick={() => setIsEditProgramModalOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
@@ -173,7 +173,7 @@ export function ProgramBuilder({ program, mode = "admin" }: ProgramBuilderProps)
                   <Calendar className="h-12 w-12 text-base-content/60 mb-4" />
                   <h4 className="text-lg font-semibold mb-2">Aucune semaine créée</h4>
                   <p className="text-base-content/60 text-center max-w-md mb-4">
-                    Commencez par ajouter la première semaine de votre programme.
+                    Commence par ajouter la première semaine de ton programme.
                   </p>
                   <button className="btn btn-primary" onClick={() => setIsAddWeekModalOpen(true)}>
                     <Plus className="h-4 w-4 mr-2" />

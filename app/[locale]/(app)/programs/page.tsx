@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 
 export const metadata: Metadata = {
   title: "Programmes",
-  description: "Découvrez nos programmes d'entraînement gamifiés pour tous les niveaux - Rejoins la communauté SahaFit !",
+  description: "Découvre nos programmes d'entraînement gamifiés pour tous les niveaux - Rejoins la communauté SahaFit !",
 };
 
 export default async function ProgramsRootPage({ params }: { params: Promise<{ locale: string }> }) {

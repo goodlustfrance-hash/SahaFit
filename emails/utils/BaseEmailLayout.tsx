@@ -47,7 +47,7 @@ export const BaseEmailLayout = ({ previewText, children }: BaseEmailLayoutProps)
               width="280"
             />
             <Text style={{ color: gold, fontSize: 16, fontWeight: 600, margin: "18px 0 0", letterSpacing: 0.2 }}>
-              Boxe, MMA, grappling, fitness : votre coach dans la poche.
+              Boxe, MMA, grappling, fitness : ton coach dans la poche.
             </Text>
           </Section>
           <Section style={{ height: 4, backgroundColor: brand }} />

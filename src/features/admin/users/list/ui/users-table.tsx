@@ -149,7 +149,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
           <h3 className="text-lg font-semibold">Erreur de chargement des utilisateurs</h3>
         </div>
         <p className="text-destructive/80 text-sm">
-          Impossible de récupérer la liste des utilisateurs. Veuillez réessayer plus tard. ({error?.message || "Erreur inconnue"})
+          Impossible de récupérer la liste des utilisateurs. Réessaie plus tard. ({error?.message || "Erreur inconnue"})
         </p>
       </div>
     );

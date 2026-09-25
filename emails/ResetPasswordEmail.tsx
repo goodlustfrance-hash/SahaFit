@@ -9,12 +9,12 @@ interface ResetPasswordEmailProps {
 }
 
 export const ResetPasswordEmail = ({ url }: ResetPasswordEmailProps) => (
-  <BaseEmailLayout previewText="Réinitialisez votre mot de passe SahaFit">
+  <BaseEmailLayout previewText="Réinitialise ton mot de passe SahaFit">
     <Heading className="mb-4 text-2xl font-semibold text-gray-900">Nouveau mot de passe</Heading>
     <Section>
       <Text className="text-text text-base leading-relaxed">
-        Vous avez demandé à réinitialiser le mot de passe de votre compte {SiteConfig.title}. Cliquez sur le bouton pour en choisir un
-        nouveau. Ce lien reste valable une heure.
+        Tu as demandé à réinitialiser le mot de passe de ton compte {SiteConfig.title}. Clique sur le bouton pour en choisir un nouveau.
+        Ce lien reste valable une heure.
       </Text>
     </Section>
     <Section className="my-8 text-center">
@@ -28,9 +28,9 @@ export const ResetPasswordEmail = ({ url }: ResetPasswordEmailProps) => (
     </Section>
     <Section>
       <Text className="text-text text-base leading-relaxed">
-        Si vous n&apos;êtes pas à l&apos;origine de cette demande, ignorez cet e-mail : votre mot de passe reste inchangé.
+        Si tu n&apos;es pas à l&apos;origine de cette demande, ignore cet e-mail : ton mot de passe reste inchangé.
       </Text>
-      <Text className="text-lightText text-sm leading-normal">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :</Text>
+      <Text className="text-lightText text-sm leading-normal">Si le bouton ne fonctionne pas, copie ce lien dans ton navigateur :</Text>
       <Link className="block break-all text-sm" href={url} style={{ color: SiteConfig.brand.primary }}>
         {url}
       </Link>

@@ -444,7 +444,7 @@ export function CreateProgramForm({ currentStep, onStepComplete, onSuccess, onCa
         </div>
         <div className="space-y-4">
           {coaches.length === 0 ? (
-            <p className="text-base-content/60 text-center py-8">Aucun coach ajouté. Cliquez sur &quot;Ajouter&quot; pour commencer.</p>
+            <p className="text-base-content/60 text-center py-8">Aucun coach ajouté. Clique sur &quot;Ajouter&quot; pour commencer.</p>
           ) : (
             coaches.map((_, index) => (
               <div className="flex gap-4 items-end" key={index}>

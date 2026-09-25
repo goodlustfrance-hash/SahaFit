@@ -15,7 +15,7 @@ const HEART_RATE_ZONES_CONTENT_BASE: Record<Exclude<Locale, "ar">, PageContent> 
   },
   fr: {
     heroSubtitle:
-      "Découvrez vos zones d'entraînement personnalisées pour optimiser vos performances, brûler plus de graisses et améliorer votre condition cardiovasculaire",
+      "Découvre tes zones d'entraînement personnalisées pour optimiser tes performances, brûler plus de graisses et améliorer ta condition cardiovasculaire",
   },
   pt: {
     heroSubtitle:

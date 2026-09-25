@@ -14,7 +14,7 @@ export const homeFr = {
   welcome: "Bienvenue sur SahaFit !",
   hero_title: "Prêt à bouger ?",
   hero_subtitle:
-    "Avec SahaFit, chacun trouve sa place. Particuliers, créez votre profil et profitez de séances sur mesure : HIIT, course, sports de combat et vidéos guidées. Coachs, créez votre profil professionnel et concevez des programmes personnalisés pour vos élèves. Une expérience sportive pensée pour chaque ambition, toujours à portée de main.",
+    "Avec SahaFit, chacun trouve sa place. Sportif ou sportive, crée ton profil et profite de séances sur mesure : HIIT, course, sports de combat et vidéos guidées. Coach, crée ton profil professionnel et conçois des programmes personnalisés pour tes élèves. Une expérience sportive pensée pour chaque ambition, toujours à portée de main.",
   hero_cta: "Créer ma séance",
   hero_quick: "10 min chrono",
   week: {

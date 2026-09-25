@@ -18,7 +18,7 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
           </Typography>
           <p className="text-muted-foreground text-base md:text-lg">
             {locale === "fr"
-              ? "Voici comment nous traitons vos données personnelles."
+              ? "Voici comment nous traitons tes données personnelles."
               : "How we handle your personal data at SahaFit."}
           </p>
         </header>

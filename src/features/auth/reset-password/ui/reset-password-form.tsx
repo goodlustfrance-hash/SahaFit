@@ -29,7 +29,7 @@ export function ResetPasswordForm() {
   if (!hasToken) {
     return (
       <Alert variant="error">
-        <AlertDescription>Le lien de réinitialisation est invalide ou a expiré. Veuillez demander un nouveau lien.</AlertDescription>
+        <AlertDescription>Le lien de réinitialisation est invalide ou a expiré. Demande un nouveau lien.</AlertDescription>
       </Alert>
     );
   }
@@ -38,7 +38,7 @@ export function ResetPasswordForm() {
     <div className="space-y-6 py-10">
       <div className="space-y-2 text-center">
         <h1 className="text-2xl font-semibold tracking-tight">Réinitialisation du mot de passe</h1>
-        <p className="text-muted-foreground text-sm">Veuillez choisir un nouveau mot de passe</p>
+        <p className="text-muted-foreground text-sm">Choisis un nouveau mot de passe</p>
       </div>
 
       <Form form={form} onSubmit={onSubmit}>

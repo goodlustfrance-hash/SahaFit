@@ -52,9 +52,9 @@ const HEART_RATE_ZONES_SEO_BASE: Record<
     ],
   },
   fr: {
-    title: "Découvrez vos zones de fréquence cardiaque idéales pour un entraînement optimal",
+    title: "Découvre tes zones de fréquence cardiaque idéales pour un entraînement optimal",
     description:
-      "Calculez vos zones de fréquence cardiaque personnalisées avec notre calculateur gratuit. Formules Basic & Karvonen, tableau par âge, guide complet pour optimiser vos entraînements cardio.",
+      "Calcule tes zones de fréquence cardiaque personnalisées avec notre calculateur gratuit. Formules Basic & Karvonen, tableau par âge, guide complet pour optimiser tes entraînements cardio.",
     keywords: [
       "calculateur zones fréquence cardiaque",
       "calcul FCM",

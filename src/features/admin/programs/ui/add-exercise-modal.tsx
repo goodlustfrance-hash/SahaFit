@@ -14,7 +14,7 @@ import { addExerciseToSession, getExercises } from "../actions/add-exercise.acti
 import { CreateSuggestedSetData, SUGGESTED_SET_TEMPLATES } from "@/features/programs/lib/suggested-sets-helpers";
 
 const exerciseSchema = z.object({
-  exerciseId: z.string().min(1, "Veuillez sélectionner un exercice"),
+  exerciseId: z.string().min(1, "Sélectionne un exercice"),
   instructions: z.string().min(1, "Les instructions sont requises"),
   instructionsEn: z.string().min(1, "Les instructions en anglais sont requises"),
   suggestedSets: z.array(

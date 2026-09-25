@@ -9,7 +9,7 @@ const l = (fr: string, en: string, es: string, pt: string, ru: string, zh: strin
 export const DISCIPLINE_WEEK_TIPS: Record<string, Localized[]> = {
   boxing: [
     l(
-      "Objectif de la semaine : garde solide, jab et déplacements. Faites vos rounds de shadow devant un miroir. Pas de puissance au sac cette semaine : précision et retour en garde. Si vous avez un partenaire, 2 rounds de touches légères (mains ouvertes, jab uniquement).",
+      "Objectif de la semaine : garde solide, jab et déplacements. Fais tes rounds de shadow devant un miroir. Pas de puissance au sac cette semaine : précision et retour en garde. Si tu as un partenaire, 2 rounds de touches légères (mains ouvertes, jab uniquement).",
       "Focus this week: solid guard, jab and footwork. Do your shadow rounds in front of a mirror. No power on the bag yet: accuracy and return to guard. With a partner, 2 rounds of light touch sparring (open hands, jab only).",
       "Objetivo de la semana: guardia sólida, jab y desplazamientos. Sombra frente al espejo, sin potencia en el saco: precisión y vuelta a la guardia.",
       "Objetivo da semana: guarda sólida, jab e deslocamentos. Shadow em frente ao espelho, sem potência no saco: precisão e retorno à guarda.",
@@ -17,7 +17,7 @@ export const DISCIPLINE_WEEK_TIPS: Record<string, Localized[]> = {
       "本周目标：稳固防守、刺拳和步法。对镜空击，沙袋不发力：讲究准确和回防。",
     ),
     l(
-      "Objectif : enchaînements à deux et trois coups avec transfert de poids. Au sac, alternez un round technique et un round à 70 % de puissance. Avec un partenaire : 3 rounds de sparring léger, jab et direct seulement, casque et protège-dents obligatoires.",
+      "Objectif : enchaînements à deux et trois coups avec transfert de poids. Au sac, alterne un round technique et un round à 70 % de puissance. Avec un partenaire : 3 rounds de sparring léger, jab et direct seulement, casque et protège-dents obligatoires.",
       "Focus: two- and three-punch combinations with weight transfer. On the bag, alternate a technical round and a round at 70% power. With a partner: 3 rounds of light sparring, jab and cross only, headgear and mouthguard mandatory.",
       "Objetivo: combinaciones de dos y tres golpes con transferencia de peso. En el saco alterna un asalto técnico y uno al 70 % de potencia.",
       "Objetivo: combinações de dois e três golpes com transferência de peso. No saco, alterne um round técnico e um a 70 % de potência.",
@@ -25,7 +25,7 @@ export const DISCIPLINE_WEEK_TIPS: Record<string, Localized[]> = {
       "目标：两到三拳组合与重心转移。沙袋上技术回合与七成力回合交替。",
     ),
     l(
-      "Objectif : défense et contres. Chaque enchaînement se termine par une esquive, un roulé ou un pas de côté. Au sac, travaillez en mouvement autour du sac. Sparring : 3 rounds où l'un attaque et l'autre ne fait que défendre puis contrer, puis on inverse.",
+      "Objectif : défense et contres. Chaque enchaînement se termine par une esquive, un roulé ou un pas de côté. Au sac, travaille en mouvement autour du sac. Sparring : 3 rounds où l'un attaque et l'autre ne fait que défendre puis contrer, puis on inverse.",
       "Focus: defence and counters. Every combination ends with a slip, a roll or a side step. On the bag, keep moving around it. Sparring: 3 rounds where one attacks and the other only defends and counters, then switch.",
       "Objetivo: defensa y contras. Cada combinación termina con una esquiva, un roll o un paso lateral. En el saco, muévete alrededor.",
       "Objetivo: defesa e contra-ataques. Cada combinação termina com uma esquiva, um roll ou um passo lateral. No saco, movimente-se ao redor.",
@@ -33,7 +33,7 @@ export const DISCIPLINE_WEEK_TIPS: Record<string, Localized[]> = {
       "目标：防守与反击。每个组合以躲闪、下潜或侧移结束。围绕沙袋移动。",
     ),
     l(
-      "Semaine de pic : rounds au sac à intensité de combat, dernières 30 secondes de chaque round en rafale. Sparring : 4 rounds à intensité modérée avec tout l'arsenal. Sommeil 8 h, hydratation, et allégez la semaine suivante si vous êtes fatigué.",
+      "Semaine de pic : rounds au sac à intensité de combat, dernières 30 secondes de chaque round en rafale. Sparring : 4 rounds à intensité modérée avec tout l'arsenal. Sommeil 8 h, hydratation, et allège la semaine suivante si tu es fatigué.",
       "Peak week: bag rounds at fight intensity, last 30 seconds of every round all-out. Sparring: 4 rounds at moderate intensity with the full arsenal. 8 hours of sleep, hydration, and ease off the following week if you feel drained.",
       "Semana pico: asaltos al saco a intensidad de combate, últimos 30 segundos a tope. Duerme 8 horas e hidrátate.",
       "Semana de pico: rounds no saco em intensidade de luta, últimos 30 segundos no máximo. Durma 8 horas e hidrate-se.",
@@ -43,7 +43,7 @@ export const DISCIPLINE_WEEK_TIPS: Record<string, Localized[]> = {
   ],
   muay_thai: [
     l(
-      "Objectif : garde thaï, teep et coup de pied circulaire avec pivot complet. Répétez chaque coup de pied lentement en tenant un mur si l'équilibre manque. Pas de low kick en puissance : les tibias doivent s'habituer progressivement au sac.",
+      "Objectif : garde thaï, teep et coup de pied circulaire avec pivot complet. Répète chaque coup de pied lentement en tenant un mur si l'équilibre manque. Pas de low kick en puissance : les tibias doivent s'habituer progressivement au sac.",
       "Focus: Muay Thai stance, teep and roundhouse kick with a full pivot. Repeat each kick slowly, holding a wall if balance is lacking. No power low kicks yet: the shins must adapt to the bag gradually.",
       "Objetivo: guardia tailandesa, teep y patada circular con pivote completo. Sin low kicks con potencia todavía.",
       "Objetivo: guarda tailandesa, teep e chute circular com pivô completo. Sem low kicks com potência ainda.",
@@ -67,7 +67,7 @@ export const DISCIPLINE_WEEK_TIPS: Record<string, Localized[]> = {
       "目标：腿法防守（格挡、接腿）与缠抱。轻量对练只用腿，必须戴护胫。",
     ),
     l(
-      "Semaine de pic : rounds pieds-poings à intensité de combat, 5 rounds de 3 minutes minimum. Terminez chaque round par 20 coups de pied en rafale. Massez les tibias, dormez 8 h, allégez la semaine suivante.",
+      "Semaine de pic : rounds pieds-poings à intensité de combat, 5 rounds de 3 minutes minimum. Termine chaque round par 20 coups de pied en rafale. Masse tes tibias, dors 8 h, allège la semaine suivante.",
       "Peak week: kickboxing rounds at fight intensity, at least 5 rounds of 3 minutes. Finish every round with 20 rapid kicks. Massage the shins, sleep 8 hours, ease off next week.",
       "Semana pico: asaltos a intensidad de combate, mínimo 5 de 3 minutos, 20 patadas rápidas al final de cada uno.",
       "Semana de pico: rounds em intensidade de luta, no mínimo 5 de 3 minutos, 20 chutes rápidos no fim de cada um.",
@@ -77,7 +77,7 @@ export const DISCIPLINE_WEEK_TIPS: Record<string, Localized[]> = {
   ],
   mma: [
     l(
-      "Objectif : garde MMA, changements de niveau et sprawl. Répétez l'entrée en double leg au ralenti jusqu'à ce que le genou touche le sol sans bruit. Frappes techniques, sans puissance. Au sol : crevette et relevé technique tous les jours.",
+      "Objectif : garde MMA, changements de niveau et sprawl. Répète l'entrée en double leg au ralenti jusqu'à ce que le genou touche le sol sans bruit. Frappes techniques, sans puissance. Au sol : crevette et relevé technique tous les jours.",
       "Focus: MMA stance, level changes and sprawl. Drill the double-leg entry slowly until the knee touches the floor silently. Technical strikes, no power. On the ground: hip escape and technical stand-up every day.",
       "Objetivo: guardia de MMA, cambios de nivel y sprawl. Entrada en double leg despacio. En el suelo, crevette y levantamiento técnico a diario.",
       "Objetivo: guarda de MMA, mudanças de nível e sprawl. Entrada de double leg devagar. No solo, fuga de quadril e levantada técnica todo dia.",
@@ -119,7 +119,7 @@ export const DISCIPLINE_WEEK_TIPS: Record<string, Localized[]> = {
       "目标：地面移动（髋部逃脱、桥、技术起身、格兰比滚翻）与防守保持，每天 5 分钟。",
     ),
     l(
-      "Objectif : passages de garde (knee slide, toreando) et balayages. Répétez chaque passage 10 fois par côté lentement, puis 10 fois vite. Avec un partenaire : rouler 3 rounds de 5 minutes en partant de la garde fermée, sans soumission.",
+      "Objectif : passages de garde (knee slide, toreando) et balayages. Répète chaque passage 10 fois par côté lentement, puis 10 fois vite. Avec un partenaire : rouler 3 rounds de 5 minutes en partant de la garde fermée, sans soumission.",
       "Focus: guard passes (knee slide, toreando) and sweeps. Drill each pass 10 times per side slowly, then 10 times fast. With a partner: roll 3 rounds of 5 minutes starting from closed guard, no submissions.",
       "Objetivo: pases de guardia (knee slide, toreando) y barridos. Con compañero: 3 rounds de 5 minutos desde guardia cerrada, sin sumisiones.",
       "Objetivo: passagens de guarda (knee slide, toreando) e raspagens. Com parceiro: 3 rounds de 5 minutos da guarda fechada, sem finalização.",
@@ -127,7 +127,7 @@ export const DISCIPLINE_WEEK_TIPS: Record<string, Localized[]> = {
       "目标：过腿（膝切、斗牛）与扫技。搭档练习：从封闭防守开始 3 个 5 分钟回合，不做降服。",
     ),
     l(
-      "Objectif : sorties (contrôle latéral, montée) et soumissions depuis la garde (clé de bras, triangle). Tapez tôt, jamais de blocage sur une articulation. Sparring positionnel : partez des mauvaises positions et sortez, 6 rounds de 3 minutes.",
+      "Objectif : sorties (contrôle latéral, montée) et soumissions depuis la garde (clé de bras, triangle). Tape tôt, jamais de blocage sur une articulation. Sparring positionnel : pars des mauvaises positions et sors-en, 6 rounds de 3 minutes.",
       "Focus: escapes (side control, mount) and submissions from guard (armbar, triangle). Tap early, never lock a joint hard. Positional sparring: start in bad positions and escape, 6 rounds of 3 minutes.",
       "Objetivo: escapes (control lateral, montada) y sumisiones desde la guardia. Sparring posicional: 6 rounds de 3 minutos.",
       "Objetivo: escapes (cem quilos, montada) e finalizações da guarda. Sparring posicional: 6 rounds de 3 minutos.",

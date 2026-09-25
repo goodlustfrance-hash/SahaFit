@@ -15,7 +15,7 @@ export async function ProgramsList() {
         <div className="card-body flex flex-col items-center justify-center py-12">
           <Dumbbell className="h-12 w-12 text-base-content/60 mb-4" />
           <h3 className="text-lg font-semibold mb-2">Aucun programme</h3>
-          <p className="text-base-content/60 text-center max-w-md">Commencez par créer votre premier programme d&apos;entraînement.</p>
+          <p className="text-base-content/60 text-center max-w-md">Commence par créer ton premier programme d&apos;entraînement.</p>
         </div>
       </div>
     );

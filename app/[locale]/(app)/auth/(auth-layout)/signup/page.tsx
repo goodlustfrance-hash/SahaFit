@@ -6,7 +6,7 @@ import { SignUpForm } from "@/features/auth/signup/ui/signup-form";
 
 export const metadata = {
   title: "Sign Up - SahaFit",
-  description: "Créez votre compte pour commencer",
+  description: "Crée ton compte pour commencer",
 };
 
 export default async function AuthSignUpPage() {

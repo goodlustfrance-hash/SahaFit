@@ -54,7 +54,7 @@ export default function UserLeaderboardPosition() {
               {/* Motivational Message */}
               <div className="flex-1">
                 <p className="text-sm font-medium text-base-content dark:text-gray-100">Pas encore classé</p>
-                <p className="text-xs text-base-content/60 dark:text-gray-400">Commencez votre première séance !</p>
+                <p className="text-xs text-base-content/60 dark:text-gray-400">Commence ta première séance !</p>
               </div>
             </div>
 

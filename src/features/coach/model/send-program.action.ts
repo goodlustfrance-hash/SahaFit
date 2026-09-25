@@ -13,7 +13,7 @@ const sendProgramSchema = z.object({
   email: z.string().email(),
 });
 
-const EMAIL_SUBJECT = "Votre coach vous a envoyé un programme SahaFit";
+const EMAIL_SUBJECT = "Ton coach t'a envoyé un programme SahaFit";
 
 /**
  * A coach shares one of their own programs with a client by e-mail.
@@ -32,7 +32,7 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
   if (!program) throw new ActionError("NOT_FOUND");
 
   const coach = await prisma.user.findUnique({ where: { id: ctx.user.id }, select: { firstName: true, lastName: true, name: true } });
-  const coachName = [coach?.firstName, coach?.lastName].filter(Boolean).join(" ").trim() || coach?.name || "Votre coach";
+  const coachName = [coach?.firstName, coach?.lastName].filter(Boolean).join(" ").trim() || coach?.name || "Ton coach";
 
   const programUrl = `${getServerUrl()}/fr/programs/${program.slug}`;
   const email = parsedInput.email.trim();
@@ -54,7 +54,7 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
         from: SiteConfig.email.from,
         to: client.email,
         subject: EMAIL_SUBJECT,
-        text: `${coachName} vous a envoyé le programme "${program.title}". Retrouvez-le ici : ${programUrl}`,
+        text: `${coachName} t'a envoyé le programme "${program.title}". Retrouve-le ici : ${programUrl}`,
       });
     } catch (error) {
       console.error(error);
@@ -68,7 +68,7 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
       from: SiteConfig.email.from,
       to: email,
       subject: EMAIL_SUBJECT,
-      text: `${coachName} vous a envoyé le programme "${program.title}". Créez votre compte SahaFit puis ouvrez ce lien pour le retrouver : ${programUrl}`,
+      text: `${coachName} t'a envoyé le programme "${program.title}". Crée ton compte SahaFit puis ouvre ce lien pour le retrouver : ${programUrl}`,
     });
     return { status: "invited" as const };
   } catch (error) {

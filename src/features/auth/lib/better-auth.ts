@@ -94,8 +94,8 @@ export const auth = betterAuth({
 
         await sendEmail({
           to: user.email,
-          subject: "Confirmez votre adresse e-mail – SahaFit",
-          text: `Click the link to verify your email: ${finalUrl}`,
+          subject: "Confirme ton adresse e-mail – SahaFit",
+          text: `Ouvre ce lien pour confirmer ton adresse e-mail SahaFit : ${finalUrl}`,
           react: VerifyEmail({ url: finalUrl }),
         });
       } catch (error) {
@@ -108,8 +108,8 @@ export const auth = betterAuth({
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
-        subject: "Réinitialisez votre mot de passe – SahaFit",
-        text: `Choisissez un nouveau mot de passe SahaFit en ouvrant ce lien : ${url}`,
+        subject: "Réinitialise ton mot de passe – SahaFit",
+        text: `Choisis un nouveau mot de passe SahaFit en ouvrant ce lien : ${url}`,
         react: ResetPasswordEmail({ url }),
       });
     },

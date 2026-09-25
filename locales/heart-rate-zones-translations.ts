@@ -40,17 +40,17 @@ export const heartRateZonesTranslations = {
   fr: {
     meta: {
       title: "Calculateur de Zones de Fréquence Cardiaque - FCM et Zones d'Entraînement",
-      description: "Calculez vos zones de fréquence cardiaque personnalisées avec notre calculateur gratuit. Formules Basic et Karvonen, tableau par âge, guide complet pour optimiser vos entraînements cardio.",
+      description: "Calcule tes zones de fréquence cardiaque personnalisées avec notre calculateur gratuit. Formules Basic et Karvonen, tableau par âge, guide complet pour optimiser tes entraînements cardio.",
       keywords: "calculateur zones fréquence cardiaque, fréquence cardiaque cible, fréquence cardiaque maximale, zones entraînement, zone VO2 max, zone anaérobie, zone aérobie, zone combustion graisses, formule Karvonen, entraînement fréquence cardiaque, calculateur FCM, zones cardio, calculateur fitness"
     },
     page_title: "Calculateur de Zones de Fréquence Cardiaque",
-    page_subtitle: "Découvrez vos zones d'entraînement personnalisées pour optimiser vos performances, brûler plus de graisses et améliorer votre condition cardiovasculaire",
+    page_subtitle: "Découvre tes zones d'entraînement personnalisées pour optimiser tes performances, brûler plus de graisses et améliorer ta condition cardiovasculaire",
     seo_content: {
       intro_title: "Guide Complet des Zones de Fréquence Cardiaque pour l'Entraînement",
-      intro_text: "Les zones de fréquence cardiaque sont un outil scientifique essentiel pour optimiser vos entraînements et atteindre vos objectifs fitness. Que vous cherchiez à perdre du poids, améliorer votre endurance ou augmenter vos performances, comprendre et utiliser les zones cardiaques transformera votre approche de l'exercice.",
+      intro_text: "Les zones de fréquence cardiaque sont un outil scientifique essentiel pour optimiser tes entraînements et atteindre tes objectifs fitness. Que tu cherches à perdre du poids, améliorer ton endurance ou augmenter tes performances, comprendre et utiliser les zones cardiaques transformera ton approche de l'exercice.",
       age_chart_title: "Tableau de Référence des Fréquences Cardiaques par Âge",
       zones_detail_title: "Les 5 Zones d'Entraînement Expliquées en Détail",
-      expert_tips_title: "Conseils d'Expert pour Optimiser votre Entraînement",
+      expert_tips_title: "Conseils d'Expert pour Optimiser ton Entraînement",
       faq_title: "Questions Fréquentes sur les Zones de Fréquence Cardiaque",
       medical_warning_title: "Avertissement Médical Important"
     }

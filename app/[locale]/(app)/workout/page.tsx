@@ -8,10 +8,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
 
   const isEnglish = locale === "en";
-  const title = isEnglish ? "Build Your Perfect Workout" : "Créez Votre Entraînement Parfait";
+  const title = isEnglish ? "Build Your Perfect Workout" : "Crée ton entraînement parfait";
   const description = isEnglish
     ? "Create free workout routines with our comprehensive exercise database. Track your progress and achieve your fitness goals. 🏋️"
-    : "Créez des routines d'entraînement gratuites avec notre base de données d'exercices complète. Suivez vos progrès et atteignez vos objectifs fitness. 🏋️";
+    : "Crée des routines d'entraînement gratuites avec notre base de données d'exercices complète. Suis tes progrès et atteins tes objectifs fitness. 🏋️";
 
   return {
     title,
