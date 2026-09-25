@@ -9,19 +9,17 @@ import { HomeGreeting } from "./home-greeting";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
-import { routineThumbnailUrl } from "@/features/hiit/model/video-routines";
 import { hiitHref, hiitVideosHref } from "@/features/hiit/hiit-paths";
 import { Link } from "@/components/ui/link";
 
-const DATASET_IMAGES = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises";
+/** Photo of each tile: public/images/home/<key>.webp, 640×800 (the 4:5 ratio of the tile). */
+const tilePhoto = (key: ServiceTile["key"]) => `/images/home/${key}.webp`;
 
 interface ServiceTile {
   key: "builder" | "hiit" | "videos" | "fridge" | "running" | "combat" | "programs" | "tools" | "stats";
   href: string;
   icon: LucideIcon;
-  /** Photo behind the tile (a reviewed video's thumbnail or a dataset photo); otherwise the gradient alone. */
-  photo?: string;
-  /** Background of the tile (under the photo, or alone). */
+  /** Background of the tile, seen under the photo while it loads. */
   gradient: string;
   isNew?: boolean;
 }
@@ -35,33 +33,13 @@ export async function HomePage({ locale }: { locale: string }) {
   const challenge = dailyChallenge(new Date(), locale);
 
   const tiles: ServiceTile[] = [
-    {
-      key: "builder",
-      href: `/${locale}/workout`,
-      icon: Dumbbell,
-      photo: `${DATASET_IMAGES}/Dumbbell_Squat/0.jpg`,
-      gradient: "from-amber-500 to-orange-600",
-    },
-    {
-      key: "hiit",
-      href: hiitHref(locale),
-      icon: Zap,
-      photo: routineThumbnailUrl("rBzfjaUZNNw"),
-      gradient: "from-orange-500 to-rose-600",
-      isNew: true,
-    },
-    {
-      key: "videos",
-      href: hiitVideosHref(locale),
-      icon: PlayCircle,
-      photo: routineThumbnailUrl("bpj-jgfuMBc"),
-      gradient: "from-rose-500 to-fuchsia-600",
-      isNew: true,
-    },
+    { key: "builder", href: `/${locale}/workout`, icon: Dumbbell, gradient: "from-amber-500 to-orange-600" },
+    { key: "hiit", href: hiitHref(locale), icon: Zap, gradient: "from-orange-500 to-rose-600", isNew: true },
+    { key: "videos", href: hiitVideosHref(locale), icon: PlayCircle, gradient: "from-rose-500 to-fuchsia-600", isNew: true },
     { key: "fridge", href: `/${locale}/tools/fridge`, icon: Refrigerator, gradient: "from-emerald-500 to-amber-600", isNew: true },
     { key: "running", href: `/${locale}/running`, icon: Footprints, gradient: "from-emerald-500 to-teal-700" },
-    { key: "combat", href: `/${locale}/combat`, icon: Swords, photo: `${DATASET_IMAGES}/Heavy_Bag_Thrust/0.jpg`, gradient: "from-red-600 to-slate-900" },
-    { key: "programs", href: `/${locale}/programs`, icon: Grid, photo: `${DATASET_IMAGES}/Barbell_Squat/0.jpg`, gradient: "from-sky-500 to-indigo-700" },
+    { key: "combat", href: `/${locale}/combat`, icon: Swords, gradient: "from-red-600 to-slate-900" },
+    { key: "programs", href: `/${locale}/programs`, icon: Grid, gradient: "from-sky-500 to-indigo-700" },
     { key: "tools", href: `/${locale}/tools`, icon: Calculator, gradient: "from-violet-500 to-purple-800" },
     { key: "stats", href: `/${locale}/statistics`, icon: BarChart3, gradient: "from-cyan-500 to-blue-800" },
   ];
@@ -180,17 +158,13 @@ export async function HomePage({ locale }: { locale: string }) {
                   )}
                   href={tile.href}
                 >
-                  {tile.photo ? (
-                    <Image
-                      alt=""
-                      className="object-cover opacity-80 transition-transform duration-500 group-hover:scale-105"
-                      fill
-                      sizes="(max-width: 640px) 50vw, 240px"
-                      src={tile.photo}
-                    />
-                  ) : (
-                    <Icon aria-hidden className="pointer-events-none absolute -end-6 -top-4 h-32 w-32 rotate-12 text-white/15" />
-                  )}
+                  <Image
+                    alt=""
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    fill
+                    sizes="(max-width: 640px) 50vw, 240px"
+                    src={tilePhoto(tile.key)}
+                  />
                   <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/5" />
                   <span className="absolute start-3 top-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
                     <Icon aria-hidden className="h-5 w-5" />
