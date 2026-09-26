@@ -1,8 +1,9 @@
 import { locales } from "locales/types";
 
 /**
- * What needs an account. A visitor without one keeps the home page, the sign-up, sign-in and legal pages, and the
- * custom workout with its first GUEST_EXERCISE_LIMIT exercises; the other sections send them to sign-up (proxy.ts).
+ * What needs an account. A visitor without one keeps the home page, the sign-up, sign-in and legal pages, the tools page
+ * with its calculators, and the custom workout with its first GUEST_EXERCISE_LIMIT exercises; the other sections send
+ * them to sign-up (proxy.ts).
  */
 export const GUEST_EXERCISE_LIMIT = 3;
 
@@ -18,15 +19,22 @@ export const MEMBERS_ONLY_SECTIONS: readonly string[] = [
   "profile",
 ];
 
-/** "/fr/hiit/videos" → { locale: "fr", section: "hiit" }; "/hiit" (locale kept in a cookie) → { locale: null, section: "hiit" }. */
-export function splitLocalePath(pathname: string): { locale: string | null; section: string | null } {
-  const [first = null, second = null] = pathname.split("/").filter(Boolean);
-  if (first && (locales as readonly string[]).includes(first)) return { locale: first, section: second };
-  return { locale: null, section: first };
+/** Pages of "tools" open to everyone (found by search engines): the tools page itself and these calculators. */
+export const PUBLIC_TOOLS: readonly string[] = ["bmi-calculator", "calorie-calculator", "heart-rate-zones"];
+
+/**
+ * "/fr/hiit/videos" → { locale: "fr", section: "hiit", page: "videos" }; "/hiit" (locale kept in a cookie) →
+ * { locale: null, section: "hiit", page: null }.
+ */
+export function splitLocalePath(pathname: string): { locale: string | null; section: string | null; page: string | null } {
+  const [first = null, second = null, third = null] = pathname.split("/").filter(Boolean);
+  if (first && (locales as readonly string[]).includes(first)) return { locale: first, section: second, page: third };
+  return { locale: null, section: first, page: second };
 }
 
 export function isMembersOnlyPath(pathname: string): boolean {
-  const { section } = splitLocalePath(pathname);
+  const { section, page } = splitLocalePath(pathname);
+  if (section === "tools" && (page === null || PUBLIC_TOOLS.includes(page))) return false;
   return section !== null && MEMBERS_ONLY_SECTIONS.includes(section);
 }
 

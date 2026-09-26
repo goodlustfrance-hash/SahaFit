@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next/types";
 
+import { isMembersOnlyPath } from "@/shared/constants/access";
 import { getSitemapData } from "@/features/programs/actions/get-sitemap-data.action";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -227,6 +228,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   });
 
-  // Combine static and dynamic routes
-  return [...staticRoutes, ...dynamicRoutes];
+  // Combine static and dynamic routes, without the members-only pages (a visitor, and a search engine, is sent to sign-up)
+  return [...staticRoutes, ...dynamicRoutes].filter(({ url }) => !isMembersOnlyPath(new URL(url).pathname));
 }
