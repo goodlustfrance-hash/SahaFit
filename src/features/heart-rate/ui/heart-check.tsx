@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Flame, HeartPulse } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
-import { assessEffort, assessRestingHeartRate, keytelKcalPerMinute, RESTING_BANDS } from "../model/heart-assessment";
+import { assessEffort, assessRestingHeartRate, KCAL_MIN_BPM, keytelKcalPerMinute, RESTING_BANDS } from "../model/heart-assessment";
 import { PulseMeasure } from "./pulse-measure";
 
 import type { Sex } from "../model/heart-assessment";
@@ -137,7 +137,8 @@ function EffortRecap({
   const textKey = zone < 0 ? "below" : zone >= zones.length ? "above" : zones[zone].key;
   const title = current ? current.name : zone < 0 ? t("heart_rate.effort_below_title") : t("heart_rate.effort_above_title");
   const badgeColor = current ? current.barColor : zone < 0 ? "bg-gray-400" : "bg-red-700";
-  const kcal = weightKg !== null && bpm >= 90 ? keytelKcalPerMinute(bpm, weightKg, age, sex) : null;
+  // Calories: with the weight, and for a pulse high enough to be an effort (a missing weight and a light effort differ)
+  const kcal = weightKg !== null && bpm >= KCAL_MIN_BPM ? keytelKcalPerMinute(bpm, weightKg, age, sex) : null;
   // The bar goes from the first zone to the maximum, plus a little above
   const start = zones[0]?.minHR ?? 0;
   const end = maxHeartRate * 1.05;
@@ -180,8 +181,14 @@ function EffortRecap({
       <p className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-200">
         <Flame aria-hidden className="mt-0.5 h-4 w-4 flex-none text-orange-500" />
         {kcal !== null
-          ? t("heart_rate.kcal_rate", { kcal: kcal.toLocaleString(locale, { maximumFractionDigits: 1 }), total: Math.round(kcal * 30) })
-          : t("heart_rate.kcal_need_weight")}
+          ? t("heart_rate.kcal_rate", {
+              kcal: kcal.toLocaleString(locale, { maximumFractionDigits: 1 }),
+              weight: weightKg!,
+              total: Math.round(kcal * 30),
+            })
+          : bpm < KCAL_MIN_BPM
+            ? t("heart_rate.kcal_too_light")
+            : t("heart_rate.kcal_need_weight")}
       </p>
       <p className="text-xs text-gray-500 dark:text-gray-400">
         {t("heart_rate.effort_note")}{" "}

@@ -79,9 +79,12 @@ export function assessEffort(bpm: number, maxHeartRate: number, zones: readonly 
   return { zone, percentOfMax };
 }
 
+/** Pulse from which the calories are estimated: under it the equation is not meant for (an effort too light, or rest). */
+export const KCAL_MIN_BPM = 90;
+
 /**
  * Energy burned per minute at a pulse (Keytel et al., 2005), from the weight (kg) and age; between the male and female
- * equations when the sex is not given. Meant for an effort (a pulse of 90 bpm or more).
+ * equations when the sex is not given. Meant for an effort (a pulse of KCAL_MIN_BPM or more).
  */
 export function keytelKcalPerMinute(bpm: number, weightKg: number, age: number, sex: Sex): number {
   const male = (-55.0969 + 0.6309 * bpm + 0.1988 * weightKg + 0.2017 * age) / 4.184;
