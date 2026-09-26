@@ -2,6 +2,7 @@ import { runningZhCn } from "@/features/running/i18n/running.zh-CN";
 import { runningHistoryZhCn } from "@/features/running/i18n/running-history.zh-CN";
 import { homeZhCn } from "@/features/home/i18n/home.zh-CN";
 import { hiitZhCn } from "@/features/hiit/i18n/hiit.zh-CN";
+import { heartRateZhCn } from "@/features/heart-rate/i18n/heart-rate.zh-CN";
 import { fridgeZhCn } from "@/features/fridge/i18n/fridge.zh-CN";
 import { accessZhCn } from "@/features/access/i18n/access.zh-CN";
 
@@ -1761,4 +1762,5 @@ export default {
   home: homeZhCn,
   fridge: fridgeZhCn,
   access: accessZhCn,
+  heart_rate: heartRateZhCn,
 } as const;

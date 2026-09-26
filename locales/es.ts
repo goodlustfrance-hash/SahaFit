@@ -2,6 +2,7 @@ import { runningEs } from "@/features/running/i18n/running.es";
 import { runningHistoryEs } from "@/features/running/i18n/running-history.es";
 import { homeEs } from "@/features/home/i18n/home.es";
 import { hiitEs } from "@/features/hiit/i18n/hiit.es";
+import { heartRateEs } from "@/features/heart-rate/i18n/heart-rate.es";
 import { fridgeEs } from "@/features/fridge/i18n/fridge.es";
 import { accessEs } from "@/features/access/i18n/access.es";
 
@@ -1821,4 +1822,5 @@ export default {
   home: homeEs,
   fridge: fridgeEs,
   access: accessEs,
+  heart_rate: heartRateEs,
 } as const;

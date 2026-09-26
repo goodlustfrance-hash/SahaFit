@@ -2,6 +2,7 @@ import { runningRu } from "@/features/running/i18n/running.ru";
 import { runningHistoryRu } from "@/features/running/i18n/running-history.ru";
 import { homeRu } from "@/features/home/i18n/home.ru";
 import { hiitRu } from "@/features/hiit/i18n/hiit.ru";
+import { heartRateRu } from "@/features/heart-rate/i18n/heart-rate.ru";
 import { fridgeRu } from "@/features/fridge/i18n/fridge.ru";
 import { accessRu } from "@/features/access/i18n/access.ru";
 
@@ -1811,4 +1812,5 @@ export default {
   home: homeRu,
   fridge: fridgeRu,
   access: accessRu,
+  heart_rate: heartRateRu,
 } as const;

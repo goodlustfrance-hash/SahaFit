@@ -1,75 +1,66 @@
 import { TFunction } from "locales/client";
 
-interface HeartRateZone {
+export interface HeartRateZone {
   name: string;
   minHR: number;
   maxHR: number;
+  /** Intensity range of the zone, in % of the maximum heart rate (or of the heart rate reserve with a resting pulse). */
+  low: number;
+  high: number;
   emoji: string;
   color: string;
+  barColor: string;
   bgColor: string;
   description: string;
 }
 
-interface HeartRateResults {
+export interface HeartRateResults {
   maxHeartRate: number;
+  /** Set when the zones use the resting pulse (Karvonen: rest + % × (max − rest)). */
+  restingHeartRate: number | null;
   zones: HeartRateZone[];
 }
 
-export function calculateHeartRateZones(age: number, t: TFunction): HeartRateResults {
-  // Calculate MHR
+type ZoneKey = "warm_up" | "fat_burn" | "aerobic" | "anaerobic" | "vo2_max";
+
+// Literal class names (Tailwind only generates the classes it finds written out)
+const ZONES: { key: ZoneKey; low: number; high: number; emoji: string; color: string; barColor: string; bgColor: string }[] = [
+  { key: "warm_up", low: 50, high: 60, emoji: "🚶", color: "text-amber-600", barColor: "bg-amber-600", bgColor: "bg-amber-100" },
+  { key: "fat_burn", low: 60, high: 70, emoji: "🔥", color: "text-green-600", barColor: "bg-green-600", bgColor: "bg-green-100" },
+  { key: "aerobic", low: 70, high: 80, emoji: "🏃", color: "text-yellow-600", barColor: "bg-yellow-600", bgColor: "bg-yellow-100" },
+  { key: "anaerobic", low: 80, high: 90, emoji: "💪", color: "text-orange-600", barColor: "bg-orange-600", bgColor: "bg-orange-100" },
+  { key: "vo2_max", low: 90, high: 100, emoji: "🚀", color: "text-red-600", barColor: "bg-red-600", bgColor: "bg-red-100" },
+];
+
+/** Resting pulses the Karvonen formula accepts (below the maximum, within what a person at rest can have). */
+export const RESTING_HEART_RATE_RANGE = { min: 30, max: 120 } as const;
+
+export function isValidRestingHeartRate(value: number | null | undefined, maxHeartRate: number): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    value >= RESTING_HEART_RATE_RANGE.min &&
+    value <= RESTING_HEART_RATE_RANGE.max &&
+    value < maxHeartRate
+  );
+}
+
+/** Zones from the age (220 − age), or with a resting pulse the Karvonen zones (heart rate reserve). */
+export function calculateHeartRateZones(age: number, t: TFunction, restingHeartRate: number | null = null): HeartRateResults {
   const maxHeartRate = 220 - age;
+  const rest = isValidRestingHeartRate(restingHeartRate, maxHeartRate) ? restingHeartRate : null;
+  const at = (percent: number) =>
+    Math.round(rest === null ? maxHeartRate * (percent / 100) : rest + (maxHeartRate - rest) * (percent / 100));
 
-  // Simple zones with emojis and colors
-  const zones: HeartRateZone[] = [
-    {
-      name: t("tools.heart-rate-zones.zones.warm_up.name"),
-      minHR: Math.round(maxHeartRate * 0.5),
-      maxHR: Math.round(maxHeartRate * 0.6),
-      emoji: "🚶",
-      color: "text-amber-600",
-      bgColor: "bg-amber-100",
-      description: t("tools.heart-rate-zones.zones.warm_up.description"),
-    },
-    {
-      name: t("tools.heart-rate-zones.zones.fat_burn.name"),
-      minHR: Math.round(maxHeartRate * 0.6),
-      maxHR: Math.round(maxHeartRate * 0.7),
-      emoji: "🔥",
-      color: "text-green-600",
-      bgColor: "bg-green-100",
-      description: t("tools.heart-rate-zones.zones.fat_burn.description"),
-    },
-    {
-      name: t("tools.heart-rate-zones.zones.aerobic.name"),
-      minHR: Math.round(maxHeartRate * 0.7),
-      maxHR: Math.round(maxHeartRate * 0.8),
-      emoji: "🏃",
-      color: "text-yellow-600",
-      bgColor: "bg-yellow-100",
-      description: t("tools.heart-rate-zones.zones.aerobic.description"),
-    },
-    {
-      name: t("tools.heart-rate-zones.zones.anaerobic.name"),
-      minHR: Math.round(maxHeartRate * 0.8),
-      maxHR: Math.round(maxHeartRate * 0.9),
-      emoji: "💪",
-      color: "text-orange-600",
-      bgColor: "bg-orange-100",
-      description: t("tools.heart-rate-zones.zones.anaerobic.description"),
-    },
-    {
-      name: t("tools.heart-rate-zones.zones.vo2_max.name"),
-      minHR: Math.round(maxHeartRate * 0.9),
-      maxHR: maxHeartRate,
-      emoji: "🚀",
-      color: "text-red-600",
-      bgColor: "bg-red-100",
-      description: t("tools.heart-rate-zones.zones.vo2_max.description"),
-    },
-  ];
+  const zones = ZONES.map(({ key, low, high, ...style }) => ({
+    ...style,
+    low,
+    high,
+    name: t(`tools.heart-rate-zones.zones.${key}.name`),
+    description: t(`tools.heart-rate-zones.zones.${key}.description`),
+    minHR: at(low),
+    maxHR: at(high),
+  }));
 
-  return {
-    maxHeartRate,
-    zones,
-  };
+  return { maxHeartRate, restingHeartRate: rest, zones };
 }

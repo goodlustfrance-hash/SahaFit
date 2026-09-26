@@ -3,6 +3,7 @@ import { runningPt } from "@/features/running/i18n/running.pt";
 import { runningHistoryPt } from "@/features/running/i18n/running-history.pt";
 import { homePt } from "@/features/home/i18n/home.pt";
 import { hiitPt } from "@/features/hiit/i18n/hiit.pt";
+import { heartRatePt } from "@/features/heart-rate/i18n/heart-rate.pt";
 import { fridgePt } from "@/features/fridge/i18n/fridge.pt";
 import { accessPt } from "@/features/access/i18n/access.pt";
 
@@ -1821,4 +1822,5 @@ export default {
   home: homePt,
   fridge: fridgePt,
   access: accessPt,
+  heart_rate: heartRatePt,
 } as const;

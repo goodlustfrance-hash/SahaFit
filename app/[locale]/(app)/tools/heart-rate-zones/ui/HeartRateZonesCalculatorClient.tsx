@@ -6,7 +6,12 @@ import { useState, useEffect } from "react";
 import { useI18n } from "locales/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { calculateHeartRateZones, isValidRestingHeartRate } from "../lib/utils";
 import "./styles.css";
+
+import type { HeartRateResults } from "../lib/utils";
+
+import { PulseMeasure } from "@/features/heart-rate/ui/pulse-measure";
 
 const simpleHeartRateSchema = z.object({
   age: z.coerce.number().min(1).max(120),
@@ -14,29 +19,16 @@ const simpleHeartRateSchema = z.object({
 
 type SimpleHeartRateFormData = z.infer<typeof simpleHeartRateSchema>;
 
-interface HeartRateZone {
-  name: string;
-  minHR: number;
-  maxHR: number;
-  emoji: string;
-  color: string;
-  bgColor: string;
-  description: string;
-}
-
-interface HeartRateResults {
-  maxHeartRate: number;
-  zones: HeartRateZone[];
-}
-
 interface SEOFriendlyHeartRateCalculatorProps {
   defaultAge?: number;
   defaultResults?: HeartRateResults;
 }
 
+const RESTING_STORAGE_KEY = "sahafit.resting-heart-rate";
+
 export function HeartRateZonesCalculatorClient({ defaultAge = 30, defaultResults }: SEOFriendlyHeartRateCalculatorProps) {
   const t = useI18n();
-  const [results, setResults] = useState<HeartRateResults | null>(defaultResults || null);
+  const [restingHeartRate, setRestingHeartRate] = useState<number | null>(null);
 
   const { watch, setValue } = useForm<SimpleHeartRateFormData>({
     resolver: zodResolver(simpleHeartRateSchema),
@@ -46,72 +38,29 @@ export function HeartRateZonesCalculatorClient({ defaultAge = 30, defaultResults
   });
 
   const age = watch("age");
+  const validAge = age >= 1 && age <= 120;
+  const results = validAge ? calculateHeartRateZones(age, t, restingHeartRate) : (defaultResults ?? null);
+  const maxForAge = 220 - (validAge ? age : defaultAge);
 
-  const calculateZones = (currentAge: number) => {
-    // Calculate MHR
-    const maxHeartRate = 220 - currentAge;
-
-    // Simple zones with emojis and colors
-    const zones: HeartRateZone[] = [
-      {
-        name: t("tools.heart-rate-zones.zones.warm_up.name"),
-        minHR: Math.round(maxHeartRate * 0.5),
-        maxHR: Math.round(maxHeartRate * 0.6),
-        emoji: "🚶",
-        color: "text-amber-600",
-        bgColor: "bg-amber-100",
-        description: t("tools.heart-rate-zones.zones.warm_up.description"),
-      },
-      {
-        name: t("tools.heart-rate-zones.zones.fat_burn.name"),
-        minHR: Math.round(maxHeartRate * 0.6),
-        maxHR: Math.round(maxHeartRate * 0.7),
-        emoji: "🔥",
-        color: "text-green-600",
-        bgColor: "bg-green-100",
-        description: t("tools.heart-rate-zones.zones.fat_burn.description"),
-      },
-      {
-        name: t("tools.heart-rate-zones.zones.aerobic.name"),
-        minHR: Math.round(maxHeartRate * 0.7),
-        maxHR: Math.round(maxHeartRate * 0.8),
-        emoji: "🏃",
-        color: "text-yellow-600",
-        bgColor: "bg-yellow-100",
-        description: t("tools.heart-rate-zones.zones.aerobic.description"),
-      },
-      {
-        name: t("tools.heart-rate-zones.zones.anaerobic.name"),
-        minHR: Math.round(maxHeartRate * 0.8),
-        maxHR: Math.round(maxHeartRate * 0.9),
-        emoji: "💪",
-        color: "text-orange-500",
-        bgColor: "bg-orange-100",
-        description: t("tools.heart-rate-zones.zones.anaerobic.description"),
-      },
-      {
-        name: t("tools.heart-rate-zones.zones.vo2_max.name"),
-        minHR: Math.round(maxHeartRate * 0.9),
-        maxHR: maxHeartRate,
-        emoji: "🚀",
-        color: "text-red-600",
-        bgColor: "bg-red-100",
-        description: t("tools.heart-rate-zones.zones.vo2_max.description"),
-      },
-    ];
-
-    setResults({
-      maxHeartRate,
-      zones,
-    });
-  };
-
-  // Calculate on age change
+  // The resting pulse measured on this device last time (a convenience: nothing is sent anywhere)
   useEffect(() => {
-    if (age && age >= 1 && age <= 120) {
-      calculateZones(age);
+    try {
+      const stored = Number(window.localStorage.getItem(RESTING_STORAGE_KEY));
+      if (stored) setRestingHeartRate(stored);
+    } catch {
+      // Storage unavailable (private browsing): the pulse is measured again
     }
-  }, [age]);
+  }, []);
+
+  const changeRestingHeartRate = (bpm: number | null) => {
+    setRestingHeartRate(bpm);
+    try {
+      if (bpm === null) window.localStorage.removeItem(RESTING_STORAGE_KEY);
+      else window.localStorage.setItem(RESTING_STORAGE_KEY, String(bpm));
+    } catch {
+      // Not kept for next time
+    }
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -144,6 +93,12 @@ export function HeartRateZonesCalculatorClient({ defaultAge = 30, defaultResults
         </div>
       </div>
 
+      <PulseMeasure
+        isValid={(bpm) => isValidRestingHeartRate(bpm, maxForAge)}
+        onChange={changeRestingHeartRate}
+        restingHeartRate={results?.restingHeartRate ?? null}
+      />
+
       {/* Results section - always visible */}
       {results && (
         <div className="space-y-6 animate-fade-in-up">
@@ -154,7 +109,7 @@ export function HeartRateZonesCalculatorClient({ defaultAge = 30, defaultResults
               {t("tools.heart-rate-zones.results.max_heart_rate")}
             </h3>
             <div className="text-6xl font-bold text-red-500">{results.maxHeartRate}</div>
-            <div className="text-2xl text-gray-500">bpm</div>
+            <div className="text-2xl text-gray-500">{t("heart_rate.unit")}</div>
           </div>
 
           {/* Heart rate zones */}
@@ -168,61 +123,62 @@ export function HeartRateZonesCalculatorClient({ defaultAge = 30, defaultResults
               <div className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">
                 {t("tools.heart-rate-zones.results.overview")}
               </div>
-              <div className="relative h-8 bg-white dark:bg-gray-600 rounded-full overflow-hidden">
+              <div className="relative h-8 bg-white dark:bg-gray-600 rounded-full overflow-hidden" dir="ltr">
                 {results.zones.map((zone) => (
                   <div
-                    className={`absolute h-full ${zone.color.replace("text-", "bg-")} opacity-80`}
+                    className={`absolute h-full ${zone.barColor} opacity-80`}
                     key={zone.name}
                     style={{
                       left: `${(zone.minHR / results.maxHeartRate) * 100}%`,
                       width: `${((zone.maxHR - zone.minHR) / results.maxHeartRate) * 100}%`,
                     }}
-                    title={`${zone.name}: ${zone.minHR}-${zone.maxHR} bpm`}
+                    title={`${zone.name}: ${zone.minHR}-${zone.maxHR}`}
                   />
                 ))}
               </div>
-              <div className="flex justify-between text-xs text-gray-500 mt-1">
-                <span>0</span>
-                <span>{Math.round(results.maxHeartRate * 0.5)}</span>
-                <span>{Math.round(results.maxHeartRate * 0.75)}</span>
-                <span>{results.maxHeartRate} bpm</span>
+              {/* Each value under its place on the bar */}
+              <div className="relative mt-1 h-4 text-xs text-gray-500" dir="ltr">
+                <span className="absolute start-0">0</span>
+                {[results.zones[0].minHR, results.zones[2].minHR].map((value) => (
+                  <span className="absolute -translate-x-1/2" key={value} style={{ left: `${(value / results.maxHeartRate) * 100}%` }}>
+                    {value}
+                  </span>
+                ))}
+                <span className="absolute end-0">{results.maxHeartRate}</span>
               </div>
             </div>
 
             <div className="space-y-4">
               {results.zones.map((zone) => (
-                <div
-                  className={`${zone.bgColor} rounded-2xl p-6 transform transition-all hover:scale-105 cursor-pointer card-hover`}
-                  key={zone.name}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="text-5xl">{zone.emoji}</div>
-                      <div>
-                        <h4 className={`text-xl font-bold ${zone.color}`}>{zone.name}</h4>
-                        <p className="text-gray-600 text-sm mt-1">{zone.description}</p>
-                      </div>
+                <div className={`${zone.bgColor} rounded-2xl p-4 sm:p-6`} key={zone.name}>
+                  <div className="flex items-start gap-3 sm:gap-4">
+                    <div aria-hidden className="flex-none text-4xl sm:text-5xl">
+                      {zone.emoji}
                     </div>
-                    <div className="text-right">
-                      <div className={`text-3xl font-bold ${zone.color}`}>
-                        {zone.minHR}-{zone.maxHR}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <h4 className={`text-lg font-bold leading-tight sm:text-xl ${zone.color}`}>{zone.name}</h4>
+                        <p className="whitespace-nowrap" dir="ltr">
+                          <span className={`text-2xl font-bold tabular-nums sm:text-3xl ${zone.color}`}>
+                            {zone.minHR}–{zone.maxHR}
+                          </span>{" "}
+                          <span className="text-sm text-gray-500">{t("heart_rate.unit")}</span>
+                        </p>
                       </div>
-                      <div className="text-gray-500 text-sm">bpm</div>
+                      <p className="mt-1 text-sm text-gray-600">{zone.description}</p>
                     </div>
                   </div>
 
                   {/* Visual progress bar */}
                   <div className="mt-4">
                     <div className="bg-gray-200 dark:bg-gray-600 rounded-full h-3 overflow-hidden">
-                      <div
-                        className={`h-full ${zone.color.replace("text-", "bg-")} transition-all`}
-                        style={{
-                          width: `${(zone.maxHR / results.maxHeartRate) * 100}%`,
-                        }}
-                      />
+                      <div className={`h-full ${zone.barColor} transition-all`} style={{ width: `${zone.high}%` }} />
                     </div>
-                    <div className="text-xs text-gray-500 mt-1 text-right">
-                      {Math.round((zone.maxHR / results.maxHeartRate) * 100)}% de FCM
+                    <div className="text-xs text-gray-500 mt-1 text-end">
+                      {t(results.restingHeartRate === null ? "heart_rate.zone_percent_max" : "heart_rate.zone_percent_reserve", {
+                        low: zone.low,
+                        high: zone.high,
+                      })}
                     </div>
                   </div>
                 </div>
