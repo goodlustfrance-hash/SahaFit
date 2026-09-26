@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { bpmFromTaps, TAP_PULSE } from "./tap-pulse";
 import { estimateHeartRate, isFingerOnLens, movingAverage, resample } from "./pulse-signal";
-import { agreedBpm, createPulseMeasurement, PULSE_MEASUREMENT } from "./pulse-measurement";
+import { agreedBpm, createPulseMeasurement, EFFORT_MEASUREMENT, PULSE_MEASUREMENT } from "./pulse-measurement";
 
 import type { PulseSample } from "./pulse-signal";
 
@@ -76,8 +76,8 @@ describe("heart rate from the red of the frames", () => {
 
 describe("a measurement with the camera", () => {
   /** Feeds the frames one by one, as the camera does; returns every progress. */
-  function run(samples: PulseSample[]) {
-    const measurement = createPulseMeasurement();
+  function run(samples: PulseSample[], config = PULSE_MEASUREMENT) {
+    const measurement = createPulseMeasurement(config);
     const seen: PulseSample[] = [];
     return samples.map((sample) => {
       seen.push(sample);
@@ -109,6 +109,23 @@ describe("a measurement with the camera", () => {
     expect(restarted[restarted.length - 1].progress).toBeLessThan(0.2);
   });
 
+  it("measures longer rather than failing when the start was shaky", () => {
+    const next = random(21);
+    const shaky = Array.from({ length: 300 }, (_, index) => ({ t: index * 33.3, red: 200 + (next() - 0.5) * 30, green: 40, blue: 30 }));
+    const steady = fingerFrames({ bpm: 82, seconds: 26, start: 10000, seed: 9 });
+    const progress = run([...shaky, ...steady]);
+    const last = progress[progress.length - 1];
+    expect(last.phase).toBe("done");
+    expect(Math.abs(last.bpm! - 82)).toBeLessThanOrEqual(2);
+  });
+
+  it("measures an effort in about 12 seconds", () => {
+    const progress = run(fingerFrames({ bpm: 142, seconds: 13, seed: 4 }), EFFORT_MEASUREMENT);
+    const doneAt = progress.findIndex((step) => step.phase === "done");
+    expect(doneAt).toBeGreaterThan(0);
+    expect(Math.abs(progress[doneAt].bpm! - 142)).toBeLessThanOrEqual(2);
+  });
+
   it("keeps the estimates that agree, and none when they are scattered", () => {
     expect(agreedBpm([70, 71, 69, 72, 70, 70, 110, 71])).toBe(70);
     expect(agreedBpm([60, 90, 75, 120, 55, 100, 80, 65])).toBeNull();
@@ -117,7 +134,7 @@ describe("a measurement with the camera", () => {
 
   it("fails rather than guesses when the signal has no clear pulse", () => {
     const next = random(11);
-    const noisy = Array.from({ length: 800 }, (_, index) => ({ t: index * 33.3, red: 200 + (next() - 0.5) * 6, green: 40, blue: 30 }));
+    const noisy = Array.from({ length: 1200 }, (_, index) => ({ t: index * 33.3, red: 200 + (next() - 0.5) * 6, green: 40, blue: 30 }));
     const progress = run(noisy);
     expect(progress[progress.length - 1]).toMatchObject({ phase: "failed", bpm: null });
   });

@@ -103,19 +103,19 @@ export async function EducationalContentServer() {
         <div className="grid gap-4">
           {zones.map((zone, index) => (
             <div
-              className={`${zone.color} rounded-2xl p-6 transform transition-all hover:scale-105`}
+              className={`${zone.color} rounded-2xl p-4 sm:p-6`}
               key={zone.name}
               style={{ animationDelay: `${index * 0.1}s` }}
             >
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="text-5xl">{zone.emoji}</div>
+                  <div className="text-4xl sm:text-5xl">{zone.emoji}</div>
                   <div>
                     <h3 className="text-xl font-bold">{zone.name}</h3>
                     <p className="text-2xl font-bold mt-1">{zone.intensity}</p>
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="text-start">
                   <p className="text-lg font-semibold">{zone.benefits}</p>
                   <p className="text-sm opacity-80 mt-1">Ex: {zone.example}</p>
                 </div>
@@ -134,7 +134,7 @@ export async function EducationalContentServer() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {tips.map((tip) => (
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow" key={tip.title}>
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg" key={tip.title}>
               <div className="flex items-start gap-4">
                 <div className="text-4xl flex-shrink-0">{tip.emoji}</div>
                 <div>
@@ -157,7 +157,7 @@ export async function EducationalContentServer() {
         <div className="space-y-4">
           {quickFacts.map((item, index) => (
             <div
-              className="bg-white dark:bg-gray-800 rounded-2xl p-4 flex items-center gap-4 hover:shadow-lg transition-shadow"
+              className="bg-white dark:bg-gray-800 rounded-2xl p-4 flex items-center gap-4"
               key={index}
             >
               <div className="text-3xl">{item.emoji}</div>

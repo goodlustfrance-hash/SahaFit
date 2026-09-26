@@ -6,21 +6,22 @@ import { useI18n } from "locales/client";
 
 import { bpmFromTaps, TAP_PULSE } from "../model/tap-pulse";
 import { pulseWave } from "../model/pulse-signal";
-import { createPulseMeasurement, PULSE_MEASUREMENT } from "../model/pulse-measurement";
+import { createPulseMeasurement, EFFORT_MEASUREMENT, PULSE_MEASUREMENT } from "../model/pulse-measurement";
 import { PulseCameraError, startPulseCamera } from "../lib/pulse-camera";
 
 import type { PulseProgress } from "../model/pulse-measurement";
 import type { PulseCameraErrorCode } from "../lib/pulse-camera";
 
+export type PulseKind = "rest" | "effort";
 type Mode = "idle" | "camera" | "tap";
 type Notice = { kind: "error"; code: PulseCameraErrorCode } | { kind: "failed" | "tap_irregular" | "tap_restart" } | null;
 
 const WAVE_SECONDS = 4;
 const UI_INTERVAL_MS = 80;
 
-const primaryButton =
+export const primaryButton =
   "flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-red-500 to-rose-600 px-4 font-bold text-white shadow-lg shadow-red-500/25 transition active:scale-[0.98] disabled:opacity-50 rtl:bg-gradient-to-l";
-const secondaryButton =
+export const secondaryButton =
   "flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-gray-300 px-4 font-semibold text-gray-800 transition hover:border-red-400 active:scale-[0.98] dark:border-gray-600 dark:text-gray-100";
 
 /** The pulse wave of the last seconds, as an SVG polyline (beats upwards: the red darkens at each beat). */
@@ -33,15 +34,17 @@ function wavePoints(values: readonly number[]): string {
 }
 
 /**
- * Resting pulse for the Karvonen zones: measured with the camera and its flash (fingertip on the lens), tapped by hand
- * at each beat felt at the wrist, or typed in.
+ * Measuring a pulse, at rest or right after an effort: with the camera and its flash (fingertip on the lens), tapped by
+ * hand at each beat felt at the wrist, or typed in (from a watch).
  */
 export function PulseMeasure({
-  restingHeartRate,
+  kind,
+  value,
   isValid,
   onChange,
 }: {
-  restingHeartRate: number | null;
+  kind: PulseKind;
+  value: number | null;
   isValid: (bpm: number) => boolean;
   onChange: (bpm: number | null) => void;
 }) {
@@ -54,15 +57,16 @@ export function PulseMeasure({
   const [progress, setProgress] = useState<PulseProgress | null>(null);
   const [wave, setWave] = useState<number[]>([]);
   const [taps, setTaps] = useState<number[]>([]);
-  const [typed, setTyped] = useState(restingHeartRate?.toString() ?? "");
+  const [typed, setTyped] = useState(value?.toString() ?? "");
   const videoRef = useRef<HTMLVideoElement>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const config = kind === "effort" ? EFFORT_MEASUREMENT : PULSE_MEASUREMENT;
 
   // A pulse measured, tapped or restored shows in the field (typing a partial value, which clears it, keeps the text)
   useEffect(() => {
-    if (restingHeartRate !== null) setTyped(restingHeartRate.toString());
-  }, [restingHeartRate]);
+    if (value !== null) setTyped(value.toString());
+  }, [value]);
 
   // The camera runs while the mode is "camera": stopped (flash off) when the measurement ends, the page is hidden or left
   useEffect(() => {
@@ -71,7 +75,7 @@ export function PulseMeasure({
     let finished = false;
     let stop: (() => void) | null = null;
     let lastUi = -Infinity;
-    const measurement = createPulseMeasurement();
+    const measurement = createPulseMeasurement(config);
     setCameraReady(false);
     setProgress(null);
     setWave([]);
@@ -97,7 +101,7 @@ export function PulseMeasure({
         lastUi = now;
         setProgress(step);
         const recent = samples.filter((sample) => sample.t >= now - WAVE_SECONDS * 1000);
-        setWave(step.phase === "no_finger" ? [] : pulseWave(recent).map((value) => -value));
+        setWave(step.phase === "no_finger" ? [] : pulseWave(recent).map((point) => -point));
       },
     })
       .then((camera) => {
@@ -119,12 +123,14 @@ export function PulseMeasure({
       document.removeEventListener("visibilitychange", onVisibility);
       stop?.();
     };
+    // config only changes with the kind, and a new kind mounts a new measurer
+     
   }, [mode, attempt]);
 
   const startCamera = () => {
     setNotice(null);
     setMode("camera");
-    setAttempt((value) => value + 1);
+    setAttempt((count) => count + 1);
   };
 
   const startTap = () => {
@@ -160,19 +166,22 @@ export function PulseMeasure({
 
   const onTyped = (text: string) => {
     setTyped(text);
-    const value = Number(text);
-    onChange(text.trim() !== "" && Number.isInteger(value) && isValid(value) ? value : null);
+    const number = Number(text);
+    onChange(text.trim() !== "" && Number.isInteger(number) && isValid(number) ? number : null);
   };
 
   const phase = progress?.phase ?? "no_finger";
+  const longer = (progress?.progress ?? 0) >= 0.97;
   const status = !cameraReady
     ? t("heart_rate.starting")
     : phase === "no_finger"
       ? t("heart_rate.place_finger")
       : phase === "settling"
         ? t("heart_rate.settling")
-        : t("heart_rate.measuring");
-  const secondsLeft = Math.ceil(((1 - (progress?.progress ?? 0)) * PULSE_MEASUREMENT.durationMs) / 1000);
+        : longer
+          ? t("heart_rate.measuring_longer")
+          : t("heart_rate.measuring");
+  const secondsLeft = Math.max(1, Math.ceil(((1 - (progress?.progress ?? 0)) * config.durationMs) / 1000));
 
   const noticeText =
     notice === null
@@ -184,21 +193,9 @@ export function PulseMeasure({
           : t(`heart_rate.${notice.kind}`);
 
   return (
-    <section aria-labelledby="pulse-title" className="rounded-3xl bg-white p-4 shadow-xl dark:bg-gray-800 sm:p-8">
-      <div className="flex items-start gap-3">
-        <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400">
-          <HeartPulse aria-hidden className="h-6 w-6" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl" id="pulse-title">
-            {t("heart_rate.title")}
-          </h2>
-          <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-300">{t("heart_rate.subtitle")}</p>
-        </div>
-      </div>
-
+    <div>
       {mode === "camera" && (
-        <div className="mt-5">
+        <div>
           <div className="flex items-center gap-4">
             <div className="relative h-20 w-20 flex-none overflow-hidden rounded-full bg-black ring-4 ring-red-500/40">
               <video aria-hidden className="h-full w-full object-cover" muted playsInline ref={videoRef} />
@@ -213,14 +210,26 @@ export function PulseMeasure({
           </div>
 
           <svg aria-hidden className="mt-4 h-12 w-full text-red-500" preserveAspectRatio="none" viewBox="0 0 100 40">
-            <polyline fill="none" points={wavePoints(wave)} stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <polyline
+              fill="none"
+              points={wavePoints(wave)}
+              stroke="currentColor"
+              strokeLinejoin="round"
+              strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
+            />
           </svg>
 
           <div className="mt-2 flex items-center gap-3">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700" dir="ltr">
-              <div className="h-full rounded-full bg-red-500 transition-[width] duration-200" style={{ width: `${(progress?.progress ?? 0) * 100}%` }} />
+              <div
+                className="h-full rounded-full bg-red-500 transition-[width] duration-200"
+                style={{ width: `${(progress?.progress ?? 0) * 100}%` }}
+              />
             </div>
-            {phase === "measuring" && <span className="text-xs font-semibold tabular-nums text-gray-500">{t("heart_rate.seconds_left", { seconds: secondsLeft })}</span>}
+            {phase === "measuring" && !longer && (
+              <span className="text-xs font-semibold tabular-nums text-gray-500">{t("heart_rate.seconds_left", { seconds: secondsLeft })}</span>
+            )}
           </div>
 
           {cameraReady && !torch && (
@@ -238,7 +247,7 @@ export function PulseMeasure({
       )}
 
       {mode === "tap" && (
-        <div className="mt-5 text-center">
+        <div className="text-center">
           <h3 className="font-bold text-gray-900 dark:text-white">{t("heart_rate.tap_title")}</h3>
           <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-300">{t("heart_rate.tap_help")}</p>
           <button
@@ -265,16 +274,10 @@ export function PulseMeasure({
       )}
 
       {mode === "idle" && (
-        <div className="mt-5 space-y-3">
-          {restingHeartRate !== null && (
-            <div className="rounded-2xl bg-emerald-50 p-4 text-emerald-950 dark:bg-emerald-500/10 dark:text-emerald-100">
-              <p className="text-2xl font-black">{t("heart_rate.result", { bpm: restingHeartRate })}</p>
-              <p className="mt-1 text-sm leading-relaxed">{t("heart_rate.applied", { bpm: restingHeartRate })}</p>
-              <button className="mt-2 text-sm font-semibold underline underline-offset-4" onClick={() => onTyped("")} type="button">
-                {t("heart_rate.clear")}
-              </button>
-            </div>
-          )}
+        <div className="mt-4 space-y-3">
+          <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+            {kind === "effort" ? t("heart_rate.effort_help") : t("heart_rate.rest_help")}
+          </p>
           <button className={primaryButton} onClick={startCamera} type="button">
             {notice?.kind === "failed" ? <RotateCcw aria-hidden className="h-5 w-5" /> : <Camera aria-hidden className="h-5 w-5" />}
             {notice?.kind === "failed" ? t("heart_rate.retry") : t("heart_rate.camera_start")}
@@ -284,26 +287,23 @@ export function PulseMeasure({
             {t("heart_rate.tap_start")}
           </button>
           <label className="flex flex-wrap items-center justify-between gap-2 pt-1 text-sm text-gray-600 dark:text-gray-300">
-            <span>{t("heart_rate.manual_label")}</span>
+            <span>{kind === "effort" ? t("heart_rate.manual_label_effort") : t("heart_rate.manual_label")}</span>
             <span className="flex items-center gap-2">
               <input
                 className="w-20 rounded-xl border border-gray-300 bg-white px-3 py-2 text-center text-base font-bold text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
                 inputMode="numeric"
-                max={120}
+                max={kind === "effort" ? 230 : 120}
                 min={30}
                 onChange={(event) => onTyped(event.target.value)}
-                placeholder="60"
+                placeholder={kind === "effort" ? "140" : "60"}
                 type="number"
                 value={typed}
               />
               <span>{t("heart_rate.unit")}</span>
             </span>
           </label>
-          <p className="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-            {t("heart_rate.rest_advice")} {t("heart_rate.disclaimer")}
-          </p>
         </div>
       )}
-    </section>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import { TFunction } from "locales/client";
 
 export interface HeartRateZone {
+  key: ZoneKey;
   name: string;
   minHR: number;
   maxHR: number;
@@ -21,7 +22,7 @@ export interface HeartRateResults {
   zones: HeartRateZone[];
 }
 
-type ZoneKey = "warm_up" | "fat_burn" | "aerobic" | "anaerobic" | "vo2_max";
+export type ZoneKey = "warm_up" | "fat_burn" | "aerobic" | "anaerobic" | "vo2_max";
 
 // Literal class names (Tailwind only generates the classes it finds written out)
 const ZONES: { key: ZoneKey; low: number; high: number; emoji: string; color: string; barColor: string; bgColor: string }[] = [
@@ -54,6 +55,7 @@ export function calculateHeartRateZones(age: number, t: TFunction, restingHeartR
 
   const zones = ZONES.map(({ key, low, high, ...style }) => ({
     ...style,
+    key,
     low,
     high,
     name: t(`tools.heart-rate-zones.zones.${key}.name`),

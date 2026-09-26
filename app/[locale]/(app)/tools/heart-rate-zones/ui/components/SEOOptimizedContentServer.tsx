@@ -284,7 +284,7 @@ export async function SEOOptimizedContentServer() {
             { icon: "😴", tip: "tip5" },
             { icon: "📈", tip: "tip6" },
           ].map((item) => (
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow" key={item.tip}>
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg" key={item.tip}>
               <div className="text-4xl mb-4">{item.icon}</div>
               <h3 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">
                 {t(`tools.heart-rate-zones.training_tips.${item.tip}.title` as keyof typeof t)}
