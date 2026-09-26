@@ -5,6 +5,7 @@ import { homeFr } from "@/features/home/i18n/home.fr";
 import { hiitFr } from "@/features/hiit/i18n/hiit.fr";
 import { heartRateFr } from "@/features/heart-rate/i18n/heart-rate.fr";
 import { fridgeFr } from "@/features/fridge/i18n/fridge.fr";
+import { discoverFr } from "@/features/discover/i18n/discover.fr";
 import { accessFr } from "@/features/access/i18n/access.fr";
 
 export default {
@@ -1873,4 +1874,5 @@ export default {
   access: accessFr,
   heart_rate: heartRateFr,
   one_rep_max: oneRepMaxFr,
+  discover: discoverFr,
 } as const;

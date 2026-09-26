@@ -15,7 +15,7 @@ describe("members-only access", () => {
     for (const path of ["/fr/hiit", "/en/hiit/videos", "/running/history", "/ar/combat", "/fr/programs/abc", "/fr/tools/fridge", "/tools/fridge", "/fr/tools/bag-rounds", "/statistics", "/fr/leaderboard", "/fr/profile"]) {
       expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: true });
     }
-    for (const path of ["/", "/fr", "/fr/workout", "/workout", "/fr/auth/signup", "/fr/auth/signin", "/fr/legal/terms", "/fr/about", "/fr/share", "/fr/hiit-like-page"]) {
+    for (const path of ["/", "/fr", "/fr/workout", "/workout", "/fr/auth/signup", "/fr/auth/signin", "/fr/legal/terms", "/fr/about", "/fr/share", "/fr/hiit-like-page", "/fr/decouvrir", "/decouvrir"]) {
       expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: false });
     }
   });

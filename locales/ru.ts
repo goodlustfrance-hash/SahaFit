@@ -5,6 +5,7 @@ import { homeRu } from "@/features/home/i18n/home.ru";
 import { hiitRu } from "@/features/hiit/i18n/hiit.ru";
 import { heartRateRu } from "@/features/heart-rate/i18n/heart-rate.ru";
 import { fridgeRu } from "@/features/fridge/i18n/fridge.ru";
+import { discoverRu } from "@/features/discover/i18n/discover.ru";
 import { accessRu } from "@/features/access/i18n/access.ru";
 
 export default {
@@ -1817,4 +1818,5 @@ export default {
   access: accessRu,
   heart_rate: heartRateRu,
   one_rep_max: oneRepMaxRu,
+  discover: discoverRu,
 } as const;

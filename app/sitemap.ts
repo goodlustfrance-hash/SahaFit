@@ -88,6 +88,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
     ),
 
+    // Presentation for future clients (the link sent to prospects)
+    ...locales.map((locale) => ({
+      url: `${baseUrl}/${locale}/decouvrir`,
+      lastModified: currentDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    })),
     // One-rep max (1RM) calculator
     ...locales.map((locale) => ({
       url: `${baseUrl}/${locale}/tools/one-rep-max`,

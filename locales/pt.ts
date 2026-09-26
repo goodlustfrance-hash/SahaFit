@@ -6,6 +6,7 @@ import { homePt } from "@/features/home/i18n/home.pt";
 import { hiitPt } from "@/features/hiit/i18n/hiit.pt";
 import { heartRatePt } from "@/features/heart-rate/i18n/heart-rate.pt";
 import { fridgePt } from "@/features/fridge/i18n/fridge.pt";
+import { discoverPt } from "@/features/discover/i18n/discover.pt";
 import { accessPt } from "@/features/access/i18n/access.pt";
 
 export default {
@@ -1827,4 +1828,5 @@ export default {
   access: accessPt,
   heart_rate: heartRatePt,
   one_rep_max: oneRepMaxPt,
+  discover: discoverPt,
 } as const;
