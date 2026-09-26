@@ -1,5 +1,6 @@
 import { runningEn } from "@/features/running/i18n/running.en";
 import { runningHistoryEn } from "@/features/running/i18n/running-history.en";
+import { oneRepMaxEn } from "@/features/one-rep-max/i18n/one-rep-max.en";
 import { homeEn } from "@/features/home/i18n/home.en";
 import { hiitEn } from "@/features/hiit/i18n/hiit.en";
 import { heartRateEn } from "@/features/heart-rate/i18n/heart-rate.en";
@@ -254,7 +255,7 @@ export default {
     },
     "heart-rate-calculator": {
       title: "Heart Rate Zones",
-      description: "Discover your optimal training zones for fat burning and performance",
+      description: "Measure your heart rate with your phone's camera and discover your zones for fat burning and performance",
     },
     "heart-rate-zones": {
       title: "Heart Rate Zones Calculator",
@@ -1845,4 +1846,5 @@ export default {
   fridge: fridgeEn,
   access: accessEn,
   heart_rate: heartRateEn,
+  one_rep_max: oneRepMaxEn,
 } as const;

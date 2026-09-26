@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { GUEST_EXERCISE_LIMIT, isMembersOnlyPath, membersSignUpHref, splitLocalePath } from "./access";
+import { GUEST_EXERCISE_LIMIT, isLinkPreviewOfProgram, isMembersOnlyPath, membersSignUpHref, splitLocalePath } from "./access";
 
 describe("members-only access", () => {
   it("reads the locale and the section of a path, with or without the locale", () => {
@@ -21,9 +21,19 @@ describe("members-only access", () => {
   });
 
   it("keeps the tools page and its calculators open to everyone", () => {
-    for (const path of ["/fr/tools", "/tools", "/fr/tools/bmi-calculator", "/en/tools/calorie-calculator/oxford-calculator", "/tools/heart-rate-zones", "/ar/tools/calorie-calculator"]) {
+    for (const path of ["/fr/tools", "/tools", "/fr/tools/bmi-calculator", "/en/tools/calorie-calculator/oxford-calculator", "/tools/heart-rate-zones", "/ar/tools/calorie-calculator", "/fr/tools/one-rep-max"]) {
       expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: false });
     }
+  });
+
+  it("lets the link previews of messaging apps read a shared program, not search engines nor other pages", () => {
+    const whatsapp = "WhatsApp/2.23.20.0 A";
+    expect(isLinkPreviewOfProgram("/fr/programs/force-8-semaines-ab12", whatsapp)).toBe(true);
+    expect(isLinkPreviewOfProgram("/fr/programs/force-8-semaines-ab12", "facebookexternalhit/1.1")).toBe(true);
+    expect(isLinkPreviewOfProgram("/fr/programs", whatsapp)).toBe(false);
+    expect(isLinkPreviewOfProgram("/fr/hiit", whatsapp)).toBe(false);
+    expect(isLinkPreviewOfProgram("/fr/programs/abc", "Mozilla/5.0 (compatible; Googlebot/2.1)")).toBe(false);
+    expect(isLinkPreviewOfProgram("/fr/programs/abc", null)).toBe(false);
   });
 
   it("sends to sign-up with the way back", () => {

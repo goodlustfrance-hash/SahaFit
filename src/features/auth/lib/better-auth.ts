@@ -9,6 +9,7 @@ import { ResetPasswordEmail } from "@emails/ResetPasswordEmail";
 import { prisma } from "@/shared/lib/prisma";
 import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { hashStringWithSalt } from "@/features/update-password/lib/hash";
+import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
 import { env } from "@/env";
 
 export const auth = betterAuth({
@@ -72,6 +73,16 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+  databaseHooks: {
+    user: {
+      create: {
+        // Every new account (e-mail or Google) is announced to the admin and the contact address
+        after: async (user, context) => {
+          await notifyNewSignup(user as Parameters<typeof notifyNewSignup>[0], context?.path);
+        },
+      },
+    },
+  },
   session: {
     cookieCache: {
       enabled: true,

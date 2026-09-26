@@ -361,7 +361,12 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                           <div className="relative">
                             <Image
                               alt={coach.name}
-                              className="w-24 h-24 rounded-full border-3 border-[#f59e0b] object-cover"
+                              className={
+                                // A coach's logo (data URL) is shown whole, a photo fills the circle
+                                coach.image.startsWith("data:")
+                                  ? "w-24 h-24 rounded-2xl border-3 border-[#f59e0b] bg-white object-contain p-1"
+                                  : "w-24 h-24 rounded-full border-3 border-[#f59e0b] object-cover"
+                              }
                               height={96}
                               src={coach.image}
                               width={96}

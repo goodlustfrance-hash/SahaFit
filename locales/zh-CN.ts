@@ -1,5 +1,6 @@
 import { runningZhCn } from "@/features/running/i18n/running.zh-CN";
 import { runningHistoryZhCn } from "@/features/running/i18n/running-history.zh-CN";
+import { oneRepMaxZhCn } from "@/features/one-rep-max/i18n/one-rep-max.zh-CN";
 import { homeZhCn } from "@/features/home/i18n/home.zh-CN";
 import { hiitZhCn } from "@/features/hiit/i18n/hiit.zh-CN";
 import { heartRateZhCn } from "@/features/heart-rate/i18n/heart-rate.zh-CN";
@@ -737,7 +738,7 @@ export default {
     },
     "heart-rate-calculator": {
       title: "心率区间",
-      description: "发现您的最佳训练区间，用于燃脂和提升表现",
+      description: "用手机摄像头测量心率，发现适合燃脂和提升表现的训练区间",
     },
     "heart-rate-zones": {
       title: "心率区间计算器",
@@ -1763,4 +1764,5 @@ export default {
   fridge: fridgeZhCn,
   access: accessZhCn,
   heart_rate: heartRateZhCn,
+  one_rep_max: oneRepMaxZhCn,
 } as const;

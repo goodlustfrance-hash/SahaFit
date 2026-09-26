@@ -31,6 +31,8 @@ export const SiteConfig = {
   email: {
     from: "SahaFit <contact@saha-fit.com>",
     contact: "contact@saha-fit.com",
+    /** Told about every new account (name and e-mail), with the contact address. */
+    admin: "goodlustfrance@gmail.com",
   },
   maker: {
     website: "https://saha-fit.com",

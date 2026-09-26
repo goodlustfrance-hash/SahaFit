@@ -10,7 +10,7 @@ const HEART_RATE_ZONES_SEO_BASE: Record<
   }
 > = {
   en: {
-    title: "Discover your ideal heart rate training zones for optimal workouts",
+    title: "Measure your heart rate and discover your training zones",
     description:
       "Calculate your personalized heart rate training zones with our free calculator. Basic & Karvonen formulas, age-based chart, complete guide to optimize your cardio workouts.",
     keywords: [
@@ -32,7 +32,7 @@ const HEART_RATE_ZONES_SEO_BASE: Record<
     ],
   },
   es: {
-    title: "Descubre tus zonas de frecuencia cardíaca ideales para un entrenamiento óptimo",
+    title: "Calcula tu frecuencia cardíaca y descubre tus zonas de entrenamiento",
     description:
       "Calcula tus zonas de frecuencia cardíaca personalizadas con nuestra calculadora gratuita. Fórmulas Basic y Karvonen, tabla por edad, guía completa para optimizar tu cardio.",
     keywords: [
@@ -52,7 +52,7 @@ const HEART_RATE_ZONES_SEO_BASE: Record<
     ],
   },
   fr: {
-    title: "Découvre tes zones de fréquence cardiaque idéales pour un entraînement optimal",
+    title: "Calcule ta fréquence cardiaque et découvre tes zones d'entraînement",
     description:
       "Calcule tes zones de fréquence cardiaque personnalisées avec notre calculateur gratuit. Formules Basic & Karvonen, tableau par âge, guide complet pour optimiser tes entraînements cardio.",
     keywords: [
@@ -72,7 +72,7 @@ const HEART_RATE_ZONES_SEO_BASE: Record<
     ],
   },
   pt: {
-    title: "Descubra suas zonas de frequência cardíaca ideais para um treino ótimo",
+    title: "Calcule a sua frequência cardíaca e descubra as suas zonas de treino",
     description:
       "Calcule suas zonas de frequência cardíaca personalizadas com nossa calculadora gratuita. Fórmulas Basic e Karvonen, tabela por idade, guia completo para otimizar seu treino cardio.",
     keywords: [
@@ -92,7 +92,7 @@ const HEART_RATE_ZONES_SEO_BASE: Record<
     ],
   },
   ru: {
-    title: "Рассчитайте персональные зоны пульса с помощью нашего бесплатного калькулятора",
+    title: "Измерьте пульс и узнайте свои тренировочные зоны",
     description:
       "Рассчитайте персональные зоны пульса с помощью нашего бесплатного калькулятора. Формулы Basic и Карвонена, таблица по возрасту, полное руководство для оптимизации кардио тренировок.",
     keywords: [
@@ -112,7 +112,7 @@ const HEART_RATE_ZONES_SEO_BASE: Record<
     ],
   },
   "zh-CN": {
-    title: "使用我们的免费计算器计算您的个性化心率训练区间",
+    title: "测量你的心率，发现你的训练区间",
     description: "使用我们的免费计算器计算您的个性化心率训练区间。Basic和Karvonen公式，按年龄分类表，优化有氧运动的完整指南。",
     keywords: [
       "心率区间计算器",

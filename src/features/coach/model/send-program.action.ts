@@ -1,10 +1,12 @@
 "use server";
 
 import { z } from "zod";
+import { ProgramSentEmail } from "@emails/ProgramSentEmail";
 
 import { getServerUrl } from "@/shared/lib/server-url";
 import { prisma } from "@/shared/lib/prisma";
 import { sendEmail } from "@/shared/lib/mail/sendEmail";
+import { inlineImageFromDataUrl } from "@/shared/lib/mail/inline-image";
 import { SiteConfig } from "@/shared/config/site-config";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
 
@@ -31,10 +33,19 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
   });
   if (!program) throw new ActionError("NOT_FOUND");
 
-  const coach = await prisma.user.findUnique({ where: { id: ctx.user.id }, select: { firstName: true, lastName: true, name: true } });
+  const coach = await prisma.user.findUnique({
+    where: { id: ctx.user.id },
+    select: { firstName: true, lastName: true, name: true, coachLogo: true },
+  });
   const coachName = [coach?.firstName, coach?.lastName].filter(Boolean).join(" ").trim() || coach?.name || "Ton coach";
-
   const programUrl = `${getServerUrl()}/fr/programs/${program.slug}`;
+  // The SahaFit logo is in the e-mail's header; the coach's own logo, when they gave one, goes with the e-mail
+  const coachLogo = inlineImageFromDataUrl(coach?.coachLogo, "coach-logo");
+  const branded = (hasAccount: boolean) => ({
+    react: ProgramSentEmail({ coachName, programTitle: program.title, programUrl, hasAccount, coachLogoCid: coachLogo?.cid ?? null }),
+    attachments: coachLogo ? [coachLogo] : undefined,
+  });
+
   const email = parsedInput.email.trim();
 
   const client = await prisma.user.findFirst({
@@ -55,6 +66,7 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
         to: client.email,
         subject: EMAIL_SUBJECT,
         text: `${coachName} t'a envoyé le programme "${program.title}". Retrouve-le ici : ${programUrl}`,
+        ...branded(true),
       });
     } catch (error) {
       console.error(error);
@@ -69,6 +81,7 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
       to: email,
       subject: EMAIL_SUBJECT,
       text: `${coachName} t'a envoyé le programme "${program.title}". Crée ton compte SahaFit puis ouvre ce lien pour le retrouver : ${programUrl}`,
+      ...branded(false),
     });
     return { status: "invited" as const };
   } catch (error) {

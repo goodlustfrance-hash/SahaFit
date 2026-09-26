@@ -19,12 +19,16 @@ export const generateProgramAction = authenticatedActionClient.schema(generatorI
 
   const user = await prisma.user.findUnique({
     where: { id: ctx.user.id },
-    select: { firstName: true, lastName: true, name: true, onboardingPreferences: true },
+    select: { firstName: true, lastName: true, name: true, onboardingPreferences: true, coachLogo: true },
   });
   const isCoach = parseFitnessProfile(user?.onboardingPreferences).accountType === "coach";
   const coachName = isCoach ? [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.name || null : null;
 
-  const saved = await saveGeneratedProgram(prisma, parsedInput, { ownerId: ctx.user.id, coachName });
+  const saved = await saveGeneratedProgram(prisma, parsedInput, {
+    ownerId: ctx.user.id,
+    coachName,
+    coachImage: isCoach ? user?.coachLogo : null,
+  });
 
   // The author follows the program straight away
   await prisma.userProgramEnrollment.create({ data: { userId: ctx.user.id, programId: saved.id } });

@@ -1,6 +1,7 @@
 // Arabic (Modern Standard Arabic), machine-assisted translation of fr.ts: to be reviewed by a native speaker.
 import { runningAr } from "@/features/running/i18n/running.ar";
 import { runningHistoryAr } from "@/features/running/i18n/running-history.ar";
+import { oneRepMaxAr } from "@/features/one-rep-max/i18n/one-rep-max.ar";
 import { homeAr } from "@/features/home/i18n/home.ar";
 import { hiitAr } from "@/features/hiit/i18n/hiit.ar";
 import { heartRateAr } from "@/features/heart-rate/i18n/heart-rate.ar";
@@ -252,7 +253,7 @@ export default {
     },
     "heart-rate-calculator": {
       title: "مناطق معدل ضربات القلب",
-      description: "اكتشف مناطق التدريب المثلى لديك لحرق الدهون وتحسين الأداء",
+      description: "احسب معدل نبضك بكاميرا هاتفك واكتشف مناطقك لحرق الدهون وتحسين الأداء",
     },
     "heart-rate-zones": {
       title: "حاسبة مناطق معدل ضربات القلب",
@@ -1794,4 +1795,5 @@ export default {
   fridge: fridgeAr,
   access: accessAr,
   heart_rate: heartRateAr,
+  one_rep_max: oneRepMaxAr,
 } as const;

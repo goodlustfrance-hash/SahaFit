@@ -88,6 +88,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
     ),
 
+    // One-rep max (1RM) calculator
+    ...locales.map((locale) => ({
+      url: `${baseUrl}/${locale}/tools/one-rep-max`,
+      lastModified: currentDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
+    })),
+
     // BMI calculator
     ...locales.flatMap((locale) =>
       [`${baseUrl}/${locale}/tools/bmi-calculator`].map((url) => ({

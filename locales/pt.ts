@@ -1,6 +1,7 @@
  
 import { runningPt } from "@/features/running/i18n/running.pt";
 import { runningHistoryPt } from "@/features/running/i18n/running-history.pt";
+import { oneRepMaxPt } from "@/features/one-rep-max/i18n/one-rep-max.pt";
 import { homePt } from "@/features/home/i18n/home.pt";
 import { hiitPt } from "@/features/hiit/i18n/hiit.pt";
 import { heartRatePt } from "@/features/heart-rate/i18n/heart-rate.pt";
@@ -252,7 +253,7 @@ export default {
     },
     "heart-rate-calculator": {
       title: "Zonas de Frequência Cardíaca",
-      description: "Descubra as suas zonas de treino ótimas para queima de gordura e performance",
+      description: "Calcule a sua frequência cardíaca com a câmara do telemóvel e descubra as suas zonas para queimar gordura e render mais",
     },
     "heart-rate-zones": {
       title: "Calculadora de Zonas de Frequência Cardíaca",
@@ -1823,4 +1824,5 @@ export default {
   fridge: fridgePt,
   access: accessPt,
   heart_rate: heartRatePt,
+  one_rep_max: oneRepMaxPt,
 } as const;

@@ -1,5 +1,6 @@
 import { runningRu } from "@/features/running/i18n/running.ru";
 import { runningHistoryRu } from "@/features/running/i18n/running-history.ru";
+import { oneRepMaxRu } from "@/features/one-rep-max/i18n/one-rep-max.ru";
 import { homeRu } from "@/features/home/i18n/home.ru";
 import { hiitRu } from "@/features/hiit/i18n/hiit.ru";
 import { heartRateRu } from "@/features/heart-rate/i18n/heart-rate.ru";
@@ -250,7 +251,7 @@ export default {
     },
     "heart-rate-calculator": {
       title: "Зоны пульса",
-      description: "Откройте оптимальные тренировочные зоны для сжигания жира и производительности",
+      description: "Измерьте пульс камерой телефона и узнайте свои зоны для сжигания жира и результативных тренировок",
     },
     "heart-rate-zones": {
       title: "Калькулятор зон частоты сердечных сокращений",
@@ -1813,4 +1814,5 @@ export default {
   fridge: fridgeRu,
   access: accessRu,
   heart_rate: heartRateRu,
+  one_rep_max: oneRepMaxRu,
 } as const;

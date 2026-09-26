@@ -7,26 +7,27 @@ interface PageContent {
 // Page content separate from SEO metadata
 const HEART_RATE_ZONES_CONTENT_BASE: Record<Exclude<Locale, "ar">, PageContent> = {
   en: {
-    heroSubtitle: "Discover your personalized training zones to optimize performance, burn more fat, and improve cardiovascular fitness",
+    heroSubtitle:
+      "Measure your pulse with your phone's camera, then discover your personalized training zones to perform better and burn more fat",
   },
   es: {
     heroSubtitle:
-      "Descubre tus zonas de entrenamiento personalizadas para optimizar el rendimiento, quemar más grasa y mejorar tu condición cardiovascular",
+      "Mide tu pulso con la cámara del móvil y descubre tus zonas de entrenamiento personalizadas para rendir más y quemar más grasa",
   },
   fr: {
     heroSubtitle:
-      "Découvre tes zones d'entraînement personnalisées pour optimiser tes performances, brûler plus de graisses et améliorer ta condition cardiovasculaire",
+      "Mesure ton pouls avec la caméra de ton téléphone, puis découvre tes zones d'entraînement personnalisées pour performer et brûler plus de graisses",
   },
   pt: {
     heroSubtitle:
-      "Descubra suas zonas de treino personalizadas para otimizar o desempenho, queimar mais gordura e melhorar sua condição cardiovascular",
+      "Meça o seu pulso com a câmara do telemóvel e descubra as suas zonas de treino personalizadas para render mais e queimar mais gordura",
   },
   ru: {
     heroSubtitle:
-      "Откройте персональные тренировочные зоны для оптимизации результатов, сжигания жира и улучшения сердечно-сосудистой системы",
+      "Измерьте пульс камерой телефона и узнайте свои персональные тренировочные зоны, чтобы тренироваться эффективнее и сжигать больше жира",
   },
   "zh-CN": {
-    heroSubtitle: "发现您的个性化训练区间，优化运动表现，燃烧更多脂肪，改善心血管健康",
+    heroSubtitle: "用手机摄像头测量脉搏，发现你的个性化训练区间，提升表现、燃烧更多脂肪",
   },
 };
 

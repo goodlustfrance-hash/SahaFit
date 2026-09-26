@@ -76,6 +76,8 @@ export interface SaveProgramOptions {
   ownerId: string | null;
   /** Shown as the coach of the program */
   coachName?: string | null;
+  /** The coach's logo (a data URL), shown on the program next to their name. */
+  coachImage?: string | null;
   /** Fixed slug, used by the catalogue seed to stay idempotent */
   fixedSlug?: string;
 }
@@ -214,7 +216,9 @@ ${tip[lang]}`
         },
       });
       if (options.coachName) {
-        await tx.programCoach.create({ data: { programId, name: options.coachName, image: "/sahafit-icon.png", order: 0 } });
+        // The coach's logo when they gave one (a logo given later reaches their programs too: coach-logo.action.ts)
+        const image = options.coachImage || "/sahafit-icon.png";
+        await tx.programCoach.create({ data: { programId, name: options.coachName, image, order: 0 } });
       }
       await tx.programWeek.createMany({ data: weekRows });
       await tx.programSession.createMany({ data: sessionRows });

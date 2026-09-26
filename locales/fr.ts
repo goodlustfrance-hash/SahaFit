@@ -1,5 +1,6 @@
 import { runningFr } from "@/features/running/i18n/running.fr";
 import { runningHistoryFr } from "@/features/running/i18n/running-history.fr";
+import { oneRepMaxFr } from "@/features/one-rep-max/i18n/one-rep-max.fr";
 import { homeFr } from "@/features/home/i18n/home.fr";
 import { hiitFr } from "@/features/hiit/i18n/hiit.fr";
 import { heartRateFr } from "@/features/heart-rate/i18n/heart-rate.fr";
@@ -253,7 +254,7 @@ export default {
     },
     "heart-rate-calculator": {
       title: "Zones de fréquence cardiaque",
-      description: "Découvre tes zones d'entraînement optimales pour brûler des graisses et performer",
+      description: "Calcule ta fréquence cardiaque avec la caméra de ton téléphone et découvre tes zones pour brûler des graisses et performer",
     },
     "heart-rate-zones": {
       title: "Calculateur de Zones de Fréquence Cardiaque",
@@ -1869,4 +1870,5 @@ export default {
   fridge: fridgeFr,
   access: accessFr,
   heart_rate: heartRateFr,
+  one_rep_max: oneRepMaxFr,
 } as const;

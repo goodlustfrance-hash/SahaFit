@@ -1,5 +1,6 @@
 import { runningEs } from "@/features/running/i18n/running.es";
 import { runningHistoryEs } from "@/features/running/i18n/running-history.es";
+import { oneRepMaxEs } from "@/features/one-rep-max/i18n/one-rep-max.es";
 import { homeEs } from "@/features/home/i18n/home.es";
 import { hiitEs } from "@/features/hiit/i18n/hiit.es";
 import { heartRateEs } from "@/features/heart-rate/i18n/heart-rate.es";
@@ -745,7 +746,7 @@ export default {
     },
     "heart-rate-calculator": {
       title: "Zonas de Frecuencia Cardíaca",
-      description: "Descubre tus zonas de entrenamiento óptimas para quemar grasa y mejorar tu rendimiento",
+      description: "Calcula tu frecuencia cardíaca con la cámara del móvil y descubre tus zonas para quemar grasa y rendir más",
     },
     "heart-rate-zones": {
       title: "Calculadora de Zonas de Frecuencia Cardíaca",
@@ -1823,4 +1824,5 @@ export default {
   fridge: fridgeEs,
   access: accessEs,
   heart_rate: heartRateEs,
+  one_rep_max: oneRepMaxEs,
 } as const;

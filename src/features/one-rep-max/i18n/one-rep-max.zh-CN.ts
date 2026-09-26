@@ -1,0 +1,37 @@
+export const oneRepMaxZhCn = {
+  meta_title: "1RM 计算器：估算你的单次最大重量",
+  meta_description:
+    "根据一组训练计算你的 1RM（单次最大重量）：7 种公式（Epley、Brzycki…）、百分比对照表，以及力量、增肌和耐力训练的推荐重量。",
+  meta_keywords: "1RM计算器, 1RM计算, 单次最大重量, 最大重量计算, 卧推最大重量, 深蹲最大重量, Epley公式, Brzycki公式, 1RM百分比",
+  page_title: "1RM 计算器",
+  page_description: "输入你举起的重量和完成的次数：SahaFit 会估算你的单次最大重量，并给出你的训练重量。",
+  unit: "单位",
+  weight_label: "举起的重量",
+  reps_label: "完成次数",
+  reps_hint: "一组做到力竭或接近力竭，最好在 2 到 10 次之间。",
+  empty: "输入重量和次数，即可查看你的 1RM。",
+  result_title: "你的预估 1RM",
+  result_text: "你大约可以举起 {load} {unit} 一次。",
+  rough: "超过 10 次后，估算结果会比较粗略。",
+  formulas_title: "各公式结果",
+  table_title: "你的训练重量",
+  col_percent: "1RM 百分比",
+  col_load: "重量",
+  col_reps: "次数",
+  col_goal: "目标",
+  reps_approx: "≈ {reps}",
+  goals: {
+    strength: "力量",
+    hypertrophy: "增肌",
+    endurance: "耐力",
+  },
+  goal_help: {
+    strength: "1RM 的 85–100%：1 到 6 次，组间休息 2 到 5 分钟。",
+    hypertrophy: "1RM 的 67–85%：6 到 12 次，组间休息 1 到 2 分钟。",
+    endurance: "低于 1RM 的 67%：12 次或以上，组间休息较短。",
+  },
+  safety: "不要独自测试你的真实 1RM：充分热身，做大重量时一定要有人保护。",
+  how_title: "如何计算？",
+  how_text:
+    "用一个重量能做的次数越多，它离你的最大重量就越远。Epley、Brzycki、Lombardi、Mayhew、O'Conner、Wathan 和 Lander 公式可将一组训练换算为 1RM；SahaFit 取这七种公式的平均值。",
+} as const;

@@ -113,6 +113,7 @@ export default async function BmiCalculatorPage({ params }: { params: Promise<{ 
             tools={[
               { href: `/${locale}/tools/calorie-calculator`, label: t("tools.calorie-calculator.title") },
               { href: `/${locale}/tools/heart-rate-zones`, label: t("tools.heart-rate-zones.title") },
+              { href: `/${locale}/tools/one-rep-max`, label: t("tools.one-rep-max.title") },
             ]}
           />
         </div>

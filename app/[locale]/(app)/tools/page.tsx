@@ -57,7 +57,6 @@ const fitnessTools: FitnessTool[] = [
     gradientFrom: "from-[#F59E0B]",
     gradientTo: "to-[#EF4444]",
     href: "/tools/one-rep-max",
-    coming_soon: true,
   },
 ];
 

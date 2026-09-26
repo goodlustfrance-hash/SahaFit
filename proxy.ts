@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { locales } from "locales/types";
 import { getSessionCookie } from "better-auth/cookies";
 
-import { isMembersOnlyPath, membersSignUpHref, splitLocalePath } from "@/shared/constants/access";
+import { isLinkPreviewOfProgram, isMembersOnlyPath, membersSignUpHref, splitLocalePath } from "@/shared/constants/access";
 
 function detectUserLocale(request: NextRequest): string {
   const acceptLanguage = request.headers.get("accept-language");
@@ -70,7 +70,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Sections reserved to members: a visitor without a session goes to sign-up, and comes back here afterwards
-  if (isMembersOnlyPath(pathname) && !getSessionCookie(request)) {
+  if (isMembersOnlyPath(pathname) && !getSessionCookie(request) && !isLinkPreviewOfProgram(pathname, request.headers.get("user-agent"))) {
     const cookieLocale = request.cookies.get("Next-Locale")?.value;
     const knownCookieLocale = cookieLocale && (locales as readonly string[]).includes(cookieLocale) ? cookieLocale : null;
     const locale = splitLocalePath(pathname).locale ?? knownCookieLocale ?? detectedLocale;

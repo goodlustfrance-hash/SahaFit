@@ -20,7 +20,7 @@ export const MEMBERS_ONLY_SECTIONS: readonly string[] = [
 ];
 
 /** Pages of "tools" open to everyone (found by search engines): the tools page itself and these calculators. */
-export const PUBLIC_TOOLS: readonly string[] = ["bmi-calculator", "calorie-calculator", "heart-rate-zones"];
+export const PUBLIC_TOOLS: readonly string[] = ["bmi-calculator", "calorie-calculator", "heart-rate-zones", "one-rep-max"];
 
 /**
  * "/fr/hiit/videos" → { locale: "fr", section: "hiit", page: "videos" }; "/hiit" (locale kept in a cookie) →
@@ -41,4 +41,32 @@ export function isMembersOnlyPath(pathname: string): boolean {
 /** Sign-up page that brings the visitor back to `path` once their account exists ("from=members" shows why). */
 export function membersSignUpHref(locale: string, path: string): string {
   return `/${locale}/auth/signup?${new URLSearchParams({ redirect: path, from: "members" })}`;
+}
+
+/**
+ * Link previews of messaging apps and social networks (not search engines): they may read a program's page without an
+ * account, so a coach's shared link shows its title and picture. The person who opens the link still signs up.
+ */
+const LINK_PREVIEW_BOTS = new RegExp(
+  [
+    "facebookexternalhit",
+    "Facebot",
+    "WhatsApp",
+    "Twitterbot",
+    "TelegramBot",
+    "Slackbot",
+    "LinkedInBot",
+    "Discordbot",
+    "SkypeUriPreview",
+    "Pinterestbot",
+    "redditbot",
+    "vkShare",
+    "Viber",
+  ].join("|"),
+  "i",
+);
+
+export function isLinkPreviewOfProgram(pathname: string, userAgent: string | null): boolean {
+  const { section, page } = splitLocalePath(pathname);
+  return section === "programs" && page !== null && Boolean(userAgent && LINK_PREVIEW_BOTS.test(userAgent));
 }

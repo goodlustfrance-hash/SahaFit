@@ -5,6 +5,7 @@ import { Locale } from "locales/types";
 import { getI18n } from "locales/server";
 
 import { generateStructuredData, StructuredDataScript } from "@/shared/lib/structured-data";
+import { getServerUrl } from "@/shared/lib/server-url";
 import { getLocalizedMetadata } from "@/shared/config/localized-metadata";
 import { ProgramDetailPage } from "@/features/programs/ui/program-detail-page";
 import { getProgramDescription, getProgramTitle } from "@/features/programs/lib/translations-mapper";
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }: ProgramDetailPageProps): Prom
   const localizedTitle = getProgramTitle(program, locale);
   const localizedDescription = getProgramDescription(program, locale);
   const seoKeywords = generateProgramSEOKeywords(program, locale, t);
+  const previewImage = `${getServerUrl()}/api/og/program/${encodeURIComponent(slug)}?locale=${locale}`;
 
   return {
     title: `${localizedTitle} - ${localizedData.title}`,
@@ -37,20 +39,14 @@ export async function generateMetadata({ params }: ProgramDetailPageProps): Prom
     openGraph: {
       title: `${localizedTitle} - ${localizedData.title}`,
       description: localizedDescription,
-      images: [
-        {
-          url: program.image, // TODO: specific opengraph image for each program (upload admin side)
-          width: 400,
-          height: 600,
-          alt: localizedTitle,
-        },
-      ],
+      // The shared link's preview: SahaFit logo, title, coach and their logo (app/api/og/program/[slug])
+      images: [{ url: previewImage, width: 1200, height: 630, alt: localizedTitle }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${localizedTitle} - ${localizedData.title}`,
       description: localizedDescription,
-      images: [program.image],
+      images: [previewImage],
     },
   };
 }

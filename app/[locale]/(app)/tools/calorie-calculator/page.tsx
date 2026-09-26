@@ -77,6 +77,7 @@ export default async function CalorieCalculatorPage({ params }: { params: Promis
             tools={[
               { href: `/${locale}/tools/bmi-calculator`, label: t("tools.bmi-calculator.title") },
               { href: `/${locale}/tools/heart-rate-zones`, label: t("tools.heart-rate-zones.title") },
+              { href: `/${locale}/tools/one-rep-max`, label: t("tools.one-rep-max.title") },
             ]}
           />
         </div>
