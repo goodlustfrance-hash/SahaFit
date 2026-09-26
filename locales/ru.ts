@@ -3,6 +3,7 @@ import { runningHistoryRu } from "@/features/running/i18n/running-history.ru";
 import { homeRu } from "@/features/home/i18n/home.ru";
 import { hiitRu } from "@/features/hiit/i18n/hiit.ru";
 import { fridgeRu } from "@/features/fridge/i18n/fridge.ru";
+import { accessRu } from "@/features/access/i18n/access.ru";
 
 export default {
   leaderboard: {
@@ -1809,4 +1810,5 @@ export default {
   hiit: hiitRu,
   home: homeRu,
   fridge: fridgeRu,
+  access: accessRu,
 } as const;

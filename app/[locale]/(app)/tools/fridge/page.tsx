@@ -3,6 +3,8 @@ import { Metadata } from "next";
 import { getI18n } from "locales/server";
 
 import { FridgeChef } from "@/features/fridge/ui/fridge-chef";
+import { getFridgeAllowance } from "@/features/fridge/server/fridge-quota.server";
+import { serverAuth } from "@/entities/user/model/get-server-session-user";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getI18n();
@@ -12,6 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /** "What's in my fridge": photos of the fridge → ingredients → dishes and a day menu with calories (see FridgeChef). */
 export default async function FridgePage() {
   const t = await getI18n();
+  const user = await serverAuth();
+  // Unknown (database not migrated yet, or down): the page still shows, the API answers when a photo is sent.
+  const allowance = user ? await getFridgeAllowance(user.id).catch(() => null) : null;
   return (
     <main className="mx-auto w-full max-w-2xl space-y-4 px-3 pb-8 pt-3 sm:px-6">
       <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#064e3b] via-[#065f46] to-[#b45309] p-5 text-white shadow-lg rtl:bg-gradient-to-bl sm:p-6">
@@ -30,7 +35,7 @@ export default async function FridgePage() {
           />
         </div>
       </header>
-      <FridgeChef />
+      <FridgeChef initialAllowance={allowance} />
     </main>
   );
 }

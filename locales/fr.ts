@@ -3,6 +3,7 @@ import { runningHistoryFr } from "@/features/running/i18n/running-history.fr";
 import { homeFr } from "@/features/home/i18n/home.fr";
 import { hiitFr } from "@/features/hiit/i18n/hiit.fr";
 import { fridgeFr } from "@/features/fridge/i18n/fridge.fr";
+import { accessFr } from "@/features/access/i18n/access.fr";
 
 export default {
   leaderboard: {
@@ -1865,4 +1866,5 @@ export default {
   hiit: hiitFr,
   home: homeFr,
   fridge: fridgeFr,
+  access: accessFr,
 } as const;

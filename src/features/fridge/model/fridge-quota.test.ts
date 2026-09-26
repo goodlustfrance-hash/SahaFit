@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+
+import { allowanceFrom, canUse, FREE_FRIDGE_USES, fridgeUseKind } from "./fridge-quota";
+
+describe("fridge free allowance", () => {
+  it("offers 2 photo analyses and 2 menus (the messages quote one {total} for both)", () => {
+    expect(FREE_FRIDGE_USES).toEqual({ analyses: 2, menus: 2 });
+  });
+
+  it("spends an analysis on a detection and a menu on a cook", () => {
+    expect(fridgeUseKind("detect")).toBe("analyses");
+    expect(fridgeUseKind("cook")).toBe("menus");
+  });
+
+  it("counts what is left from what was used, never below zero", () => {
+    expect(allowanceFrom(null, false)).toEqual({ unlimited: false, analysesLeft: 2, menusLeft: 2 });
+    expect(allowanceFrom({ analyses: 1, menus: 0 }, false)).toEqual({ unlimited: false, analysesLeft: 1, menusLeft: 2 });
+    expect(allowanceFrom({ analyses: 2, menus: 5 }, false)).toEqual({ unlimited: false, analysesLeft: 0, menusLeft: 0 });
+  });
+
+  it("stops a kind once used up, except for an admin or a premium member", () => {
+    const used = allowanceFrom({ analyses: 2, menus: 1 }, false);
+    expect(canUse(used, "analyses")).toBe(false);
+    expect(canUse(used, "menus")).toBe(true);
+    expect(canUse(allowanceFrom({ analyses: 9, menus: 9 }, true), "analyses")).toBe(true);
+  });
+});

@@ -4,6 +4,7 @@ import { runningHistoryAr } from "@/features/running/i18n/running-history.ar";
 import { homeAr } from "@/features/home/i18n/home.ar";
 import { hiitAr } from "@/features/hiit/i18n/hiit.ar";
 import { fridgeAr } from "@/features/fridge/i18n/fridge.ar";
+import { accessAr } from "@/features/access/i18n/access.ar";
 
 export default {
   leaderboard: {
@@ -1790,4 +1791,5 @@ export default {
   hiit: hiitAr,
   home: homeAr,
   fridge: fridgeAr,
+  access: accessAr,
 } as const;

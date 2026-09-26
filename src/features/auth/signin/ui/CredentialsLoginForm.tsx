@@ -12,6 +12,7 @@ import { paths } from "@/shared/constants/paths";
 import { ProviderButton } from "@/features/auth/ui/ProviderButton";
 import { loginSchema, LoginSchema } from "@/features/auth/signin/schema/signin.schema";
 import { useSignIn } from "@/features/auth/signin/model/useSignIn";
+import { authQuery } from "@/features/auth/lib/auth-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -20,7 +21,6 @@ export function CredentialsLoginForm({ className, ...props }: React.ComponentPro
   const t = useI18n();
   const searchParams = useSearchParams();
   const isResetSuccess = searchParams.get("reset") === "success";
-  const redirectUrl = searchParams.get("redirect");
 
   const { signIn } = useSignIn();
 
@@ -81,7 +81,7 @@ export function CredentialsLoginForm({ className, ...props }: React.ComponentPro
         {t("commons.dont_have_account")}{" "}
         <Link 
           className="underline underline-offset-4" 
-          href={`/${paths.signUp}${redirectUrl ? `?redirect=${encodeURIComponent(redirectUrl)}` : ""}`}
+          href={`/${paths.signUp}${authQuery(searchParams)}`}
         >
           {t("commons.signup")}
         </Link>

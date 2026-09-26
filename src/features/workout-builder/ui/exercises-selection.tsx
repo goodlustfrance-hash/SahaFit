@@ -22,6 +22,7 @@ import { ExerciseListItem, ExerciseListItemOverlay } from "./exercise-list-item"
 import type { ExerciseWithAttributes } from "../types";
 
 import { useDragFeedback } from "@/shared/hooks/use-drag-feedback";
+import { GuestExerciseLock } from "@/features/access/ui/guest-exercise-lock";
 
 interface ExercisesSelectionProps {
   isLoading: boolean;
@@ -32,6 +33,8 @@ interface ExercisesSelectionProps {
   onDelete: (exerciseId: string, muscle: string) => void;
   onAdd: () => void;
   shufflingExerciseId?: string | null;
+  /** Without an account: how many exercises the workout keeps (the others are locked), null for a member. */
+  guestLimit?: number | null;
 }
 
 export const ExercisesSelection = ({
@@ -43,6 +46,7 @@ export const ExercisesSelection = ({
   onDelete,
   onAdd,
   shufflingExerciseId,
+  guestLimit = null,
 }: ExercisesSelectionProps) => {
   const t = useI18n();
   const [flatExercises, setFlatExercises] = useState<{ id: string; muscle: string; exercise: ExerciseWithAttributes }[]>([]);
@@ -66,7 +70,12 @@ export const ExercisesSelection = ({
     }),
   );
 
-  const sortableItems = useMemo(() => flatExercises.map((item) => item.id), [flatExercises]);
+  const visibleExercises = useMemo(
+    () => (guestLimit === null ? flatExercises : flatExercises.slice(0, guestLimit)),
+    [flatExercises, guestLimit],
+  );
+  const lockedCount = flatExercises.length - visibleExercises.length;
+  const sortableItems = useMemo(() => visibleExercises.map((item) => item.id), [visibleExercises]);
 
   const flatExercisesComputed = useMemo(() => {
     if (exercisesByMuscle.length === 0) return [];
@@ -158,7 +167,7 @@ export const ExercisesSelection = ({
           >
             <SortableContext items={sortableItems}>
               <div className="bg-white dark:bg-slate-900 rounded-t-lg border border-b-0 border-slate-200 dark:border-slate-800 overflow-hidden">
-                {flatExercises.map((item) => (
+                {visibleExercises.map((item) => (
                   <ExerciseListItem
                     exercise={item.exercise}
                     isActive={activeId === item.id}
@@ -178,17 +187,21 @@ export const ExercisesSelection = ({
               {activeItem ? <ExerciseListItemOverlay exercise={activeItem.exercise} muscle={activeItem.muscle} /> : null}
             </DragOverlay>
           </DndContext>
-          <div className="border border-t-0 border-slate-200 dark:border-slate-800 rounded-b-lg bg-white dark:bg-slate-900">
-            <button
-              className="w-full flex items-center gap-3 py-4 px-4 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950 transition-colors"
-              onClick={onAdd}
-            >
-              <div className="h-8 w-8 rounded-full bg-amber-600 flex items-center justify-center">
-                <Plus className="h-4 w-4 text-white" />
-              </div>
-              <span className="font-medium">{t("commons.add")}</span>
-            </button>
-          </div>
+          {guestLimit === null ? (
+            <div className="border border-t-0 border-slate-200 dark:border-slate-800 rounded-b-lg bg-white dark:bg-slate-900">
+              <button
+                className="w-full flex items-center gap-3 py-4 px-4 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950 transition-colors"
+                onClick={onAdd}
+              >
+                <div className="h-8 w-8 rounded-full bg-amber-600 flex items-center justify-center">
+                  <Plus className="h-4 w-4 text-white" />
+                </div>
+                <span className="font-medium">{t("commons.add")}</span>
+              </button>
+            </div>
+          ) : (
+            <GuestExerciseLock hiddenCount={lockedCount} />
+          )}
         </div>
       ) : error ? (
         <div className="text-center py-20">

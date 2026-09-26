@@ -3,6 +3,7 @@ import { runningHistoryZhCn } from "@/features/running/i18n/running-history.zh-C
 import { homeZhCn } from "@/features/home/i18n/home.zh-CN";
 import { hiitZhCn } from "@/features/hiit/i18n/hiit.zh-CN";
 import { fridgeZhCn } from "@/features/fridge/i18n/fridge.zh-CN";
+import { accessZhCn } from "@/features/access/i18n/access.zh-CN";
 
 export default {
   leaderboard: {
@@ -1759,4 +1760,5 @@ export default {
   hiit: hiitZhCn,
   home: homeZhCn,
   fridge: fridgeZhCn,
+  access: accessZhCn,
 } as const;

@@ -13,6 +13,7 @@ import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
 import { ProviderButton } from "@/features/auth/ui/ProviderButton";
 import { useSignUp } from "@/features/auth/signup/model/useSignUp";
+import { authQuery } from "@/features/auth/lib/auth-query";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, useZodForm } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,6 @@ import { Button } from "@/components/ui/button";
 export const SignUpForm = () => {
   const t = useI18n();
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get("redirect");
 
   const form = useZodForm({
     schema: signUpSchema,
@@ -180,7 +180,7 @@ export const SignUpForm = () => {
         {t("commons.already_have_account")}{" "}
         <Link 
           className="underline underline-offset-4" 
-          href={`/${paths.signIn}${redirectUrl ? `?redirect=${encodeURIComponent(redirectUrl)}` : ""}`}
+          href={`/${paths.signIn}${authQuery(searchParams)}`}
         >
           {t("commons.login")}
         </Link>

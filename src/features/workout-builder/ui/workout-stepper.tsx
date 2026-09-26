@@ -20,9 +20,11 @@ import { AddExerciseModal } from "./add-exercise-modal";
 import type { ExerciseWithAttributes, WorkoutBuilderStep } from "../types";
 
 import useBoolean from "@/shared/hooks/useBoolean";
+import { GUEST_EXERCISE_LIMIT } from "@/shared/constants/access";
 import { WorkoutSessionSets } from "@/features/workout-session/ui/workout-session-sets";
 import { WorkoutSessionHeader } from "@/features/workout-session/ui/workout-session-header";
 import { WorkoutBuilderFooter } from "@/features/workout-builder/ui/workout-stepper-footer";
+import { useSession } from "@/features/auth/lib/auth-client";
 import { brandedToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 
@@ -57,6 +59,10 @@ export function WorkoutStepper() {
   useEffect(() => {
     loadSessionFromLocal();
   }, []);
+
+  // Without an account, the workout keeps its first exercises only (the others are shown as locked)
+  const { data: authSession, isPending: isAuthPending } = useSession();
+  const isGuest = !isAuthPending && !authSession?.user;
 
   const [flatExercises, setFlatExercises] = useState<{ id: string; muscle: string; exercise: ExerciseWithAttributes }[]>([]);
 
@@ -136,8 +142,9 @@ export function WorkoutStepper() {
 
   const handleStartWorkout = () => {
     if (orderedExercises.length > 0) {
+      const exercises = isGuest ? orderedExercises.slice(0, GUEST_EXERCISE_LIMIT) : orderedExercises;
       // The session could not be stored on the device: the workout did not start, since nothing of it would be kept
-      if (!startWorkout(orderedExercises, selectedEquipment, selectedMuscles)) {
+      if (!startWorkout(exercises, selectedEquipment, selectedMuscles)) {
         brandedToast({ title: t("workout_builder.session.storage_full"), variant: "error" });
       }
     } else {
@@ -247,6 +254,7 @@ export function WorkoutStepper() {
           <ExercisesSelection
             error={exercisesError}
             exercisesByMuscle={exercisesByMuscle}
+            guestLimit={isGuest ? GUEST_EXERCISE_LIMIT : null}
             isLoading={isLoadingExercises}
             onAdd={handleAddExercise}
             onDelete={handleDeleteExercise}

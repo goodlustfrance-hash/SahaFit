@@ -1,7 +1,10 @@
 // middleware.ts
 import { createI18nMiddleware } from "next-international/middleware";
 import { NextRequest, NextResponse } from "next/server";
+import { locales } from "locales/types";
 import { getSessionCookie } from "better-auth/cookies";
+
+import { isMembersOnlyPath, membersSignUpHref, splitLocalePath } from "@/shared/constants/access";
 
 function detectUserLocale(request: NextRequest): string {
   const acceptLanguage = request.headers.get("accept-language");
@@ -64,6 +67,14 @@ export async function proxy(request: NextRequest) {
     });
 
     return response;
+  }
+
+  // Sections reserved to members: a visitor without a session goes to sign-up, and comes back here afterwards
+  if (isMembersOnlyPath(pathname) && !getSessionCookie(request)) {
+    const cookieLocale = request.cookies.get("Next-Locale")?.value;
+    const knownCookieLocale = cookieLocale && (locales as readonly string[]).includes(cookieLocale) ? cookieLocale : null;
+    const locale = splitLocalePath(pathname).locale ?? knownCookieLocale ?? detectedLocale;
+    return NextResponse.redirect(new URL(membersSignUpHref(locale, pathname + request.nextUrl.search), request.url));
   }
 
   // Normal i18n middleware processing

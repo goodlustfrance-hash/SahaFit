@@ -55,6 +55,9 @@ model User {
   // GPS running sessions
   runSessions RunSession[]
 
+  // "What's in my fridge": free analyses used
+  fridgeUsage FridgeUsage?
+
   @@map("user")
 }
 
@@ -817,4 +820,16 @@ model RunTrackChunk {
 
   @@unique([sessionId, chunkIndex])
   @@map("run_track_chunks")
+}
+
+/// "What's in my fridge": how many of the free photo analyses and menus a member has used (each one is a paid call to
+/// Claude). A premium member or an admin is not counted.
+model FridgeUsage {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  analyses  Int      @default(0)
+  menus     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@map("fridge_usage")
 }

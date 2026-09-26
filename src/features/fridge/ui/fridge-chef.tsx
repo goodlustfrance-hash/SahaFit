@@ -2,15 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Camera, Check, ChefHat, Clock, ImagePlus, Loader2, Plus, RotateCcw, ShoppingBasket, Sparkles, Trash2, X } from "lucide-react";
+import { Camera, Check, ChefHat, Clock, ImagePlus, Loader2, Lock, Plus, RotateCcw, ShoppingBasket, Sparkles, Trash2, X } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { FRIDGE_DIETS, FRIDGE_GOALS, FRIDGE_LIMITS, FRIDGE_LOCALES } from "../model/fridge-schema";
+import { canUse, FREE_FRIDGE_USES } from "../model/fridge-quota";
 import { preparePhoto } from "./resize-photo";
 import { FridgeProgress } from "./fridge-progress";
 
 import type { ReactNode } from "react";
 import type { Detection, Dish, FridgeDiet, FridgeGoal, FridgeLocale, MealPlan, MealType, Nutrition } from "../model/fridge-schema";
+import type { FridgeAllowance } from "../model/fridge-quota";
 import type { PreparedPhoto } from "./resize-photo";
 
 import { cn } from "@/shared/lib/utils";
@@ -30,7 +32,8 @@ type ErrorKey =
   | "image"
   | "too_big"
   | "offline"
-  | "max_photos";
+  | "max_photos"
+  | "quota";
 /** A message, and for a server failure the status and code to quote when asking for help. */
 type FridgeError = { key: ErrorKey; code?: string };
 
@@ -53,6 +56,7 @@ const secondaryButton =
 /** Error code of the API → message key. */
 function errorKey(status: number, code: unknown): ErrorKey {
   if (status === 401) return "unauthorized";
+  if (status === 402) return "quota";
   if (status === 413) return "too_big";
   // The platform cut the function (its time limit) or a proxy gave up waiting
   if (status === 504 || status === 408) return "timeout";
@@ -63,16 +67,29 @@ function errorKey(status: number, code: unknown): ErrorKey {
   return "generic";
 }
 
-async function callApi<T>(body: object): Promise<{ ok: true; value: T } | { ok: false; error: FridgeError }> {
+/** What is left of the free allowance, as sent back by the API (absent from some errors). */
+function readAllowance(value: unknown): FridgeAllowance | undefined {
+  const allowance = (value as { allowance?: Partial<FridgeAllowance> } | null)?.allowance;
+  if (!allowance || typeof allowance.unlimited !== "boolean") return undefined;
+  if (typeof allowance.analysesLeft !== "number" || typeof allowance.menusLeft !== "number") return undefined;
+  return { unlimited: allowance.unlimited, analysesLeft: allowance.analysesLeft, menusLeft: allowance.menusLeft };
+}
+
+type ApiResult<T> = { ok: true; value: T; allowance?: FridgeAllowance } | { ok: false; error: FridgeError; allowance?: FridgeAllowance };
+
+async function callApi<T>(body: object): Promise<ApiResult<T>> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { ok: false, error: { key: "offline" } };
   try {
     const response = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const json = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
+    const allowance = readAllowance(json);
     if (!response.ok || !json) {
       const code = [response.status, typeof json?.error === "string" ? json.error : ""].filter(Boolean).join(" ");
-      return { ok: false, error: { key: errorKey(response.status, json?.error), code } };
+      // The allowance used up is not a failure to quote: no code
+      const key = errorKey(response.status, json?.error);
+      return { ok: false, error: key === "quota" ? { key } : { key, code }, allowance };
     }
-    return { ok: true, value: json };
+    return { ok: true, value: json, allowance };
   } catch {
     return { ok: false, error: { key: navigator.onLine === false ? "offline" : "generic", code: "network" } };
   }
@@ -167,7 +184,7 @@ function DishCard({ dish, mealLabel }: { dish: Dish; mealLabel: string }) {
  * goal, diet, servings and an optional calorie target, 3. dishes and a day menu with calories and macros. Each step is
  * one call to the API; nothing is stored.
  */
-export function FridgeChef() {
+export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllowance | null }) {
   const t = useI18n();
   const currentLocale = useCurrentLocale();
   const locale: FridgeLocale = (FRIDGE_LOCALES as readonly string[]).includes(currentLocale) ? (currentLocale as FridgeLocale) : "en";
@@ -184,6 +201,8 @@ export function FridgeChef() {
   const [plan, setPlan] = useState<MealPlan | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<FridgeError | null>(null);
+  // Free photo analyses and menus left (null: unknown, the server still checks every request)
+  const [allowance, setAllowance] = useState<FridgeAllowance | null>(initialAllowance);
   const errorBox = useRef<HTMLDivElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -229,6 +248,7 @@ export function FridgeChef() {
     too_big: t("fridge.error.too_big"),
     offline: t("fridge.error.offline"),
     max_photos: t("fridge.error.max_photos"),
+    quota: t("fridge.error.quota"),
   };
 
   if (!mounted || session.isPending) return <div className="h-64 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />;
@@ -271,6 +291,7 @@ export function FridgeChef() {
     setError(null);
     const result = await callApi<Detection>({ mode: "detect", locale, images: photos.map(({ mediaType, data }) => ({ mediaType, data })) });
     setBusy(null);
+    if (result.allowance) setAllowance(result.allowance);
     if (!result.ok) {
       setError(result.error);
       return;
@@ -299,6 +320,7 @@ export function FridgeChef() {
     setError(null);
     const result = await callApi<MealPlan>({ mode: "cook", locale, ingredients, goal, diet, servings, calorieTarget });
     setBusy(null);
+    if (result.allowance) setAllowance(result.allowance);
     if (!result.ok) {
       setError(result.error);
       return;
@@ -327,6 +349,28 @@ export function FridgeChef() {
       {error.code && <span className="mt-1 block text-xs font-normal opacity-75">{t("fridge.error.code", { code: error.code })}</span>}
     </div>
   ) : null;
+
+  // A member's free allowance (nothing is shown to an admin or a premium member)
+  const canAnalyze = allowance === null || canUse(allowance, "analyses");
+  const canCook = allowance === null || canUse(allowance, "menus");
+  const quotaLine =
+    allowance !== null && !allowance.unlimited ? (
+      <p className="mt-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+        {t("fridge.quota_left", { analyses: allowance.analysesLeft, menus: allowance.menusLeft, total: FREE_FRIDGE_USES.analyses })}
+      </p>
+    ) : null;
+  const quotaCard = (
+    <div
+      className="mt-4 rounded-2xl border border-amber-400/50 bg-gradient-to-br from-amber-50 to-orange-50 p-4 text-amber-950 dark:from-amber-500/10 dark:to-orange-500/10 dark:text-amber-100"
+      role="status"
+    >
+      <p className="flex items-center gap-2 font-black">
+        <Lock aria-hidden className="h-5 w-5 flex-none text-amber-600 dark:text-amber-300" />
+        {t("fridge.quota_done_title")}
+      </p>
+      <p className="mt-1 text-sm leading-relaxed">{t("fridge.quota_done_text", { total: FREE_FRIDGE_USES.analyses })}</p>
+    </div>
+  );
 
   return (
     <div className="space-y-4">
@@ -387,10 +431,15 @@ export function FridgeChef() {
             </ul>
           )}
 
-          <button className={cn(primaryButton, "mt-4")} disabled={photos.length === 0 || busy !== null} onClick={analyze} type="button">
-            {busy === "detect" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <Sparkles aria-hidden className="h-5 w-5" />}
-            {busy === "detect" ? t("fridge.analyzing") : t("fridge.analyze")}
-          </button>
+          {canAnalyze ? (
+            <button className={cn(primaryButton, "mt-4")} disabled={photos.length === 0 || busy !== null} onClick={analyze} type="button">
+              {busy === "detect" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <Sparkles aria-hidden className="h-5 w-5" />}
+              {busy === "detect" ? t("fridge.analyzing") : t("fridge.analyze")}
+            </button>
+          ) : (
+            quotaCard
+          )}
+          {quotaLine}
           {errorNotice}
           <button
             className="mt-3 w-full text-center text-sm font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-300"
@@ -515,10 +564,15 @@ export function FridgeChef() {
             </div>
           </div>
 
-          <button className={cn(primaryButton, "mt-5")} disabled={ingredients.length === 0 || busy !== null} onClick={cook} type="button">
-            {busy === "cook" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <ChefHat aria-hidden className="h-5 w-5" />}
-            {busy === "cook" ? t("fridge.cooking") : t("fridge.cook")}
-          </button>
+          {canCook ? (
+            <button className={cn(primaryButton, "mt-5")} disabled={ingredients.length === 0 || busy !== null} onClick={cook} type="button">
+              {busy === "cook" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <ChefHat aria-hidden className="h-5 w-5" />}
+              {busy === "cook" ? t("fridge.cooking") : t("fridge.cook")}
+            </button>
+          ) : (
+            quotaCard
+          )}
+          {quotaLine}
           {step === "ingredients" && errorNotice}
           <button className={cn(secondaryButton, "mt-3 w-full")} disabled={busy !== null} onClick={restart} type="button">
             <Camera aria-hidden className="h-5 w-5" />
@@ -575,7 +629,7 @@ export function FridgeChef() {
 
           <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("fridge.estimate_note")}</p>
           <div className="grid grid-cols-2 gap-3">
-            <button className={secondaryButton} disabled={busy !== null} onClick={cook} type="button">
+            <button className={secondaryButton} disabled={busy !== null || !canCook} onClick={cook} type="button">
               {busy === "cook" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <RotateCcw aria-hidden className="h-5 w-5" />}
               {t("fridge.more_ideas")}
             </button>
