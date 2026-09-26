@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Flame, HeartPulse } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
@@ -222,7 +222,14 @@ export function HeartCheck({
 }) {
   const t = useI18n();
   const [kind, setKind] = useState<PulseKind>("rest");
+  const [measuredAt, setMeasuredAt] = useState<number | null>(null);
+  const recapRef = useRef<HTMLDivElement>(null);
   const value = kind === "rest" ? rest : effort;
+
+  // A measurement (camera or taps) just ended: show its recap, below the buttons
+  useEffect(() => {
+    if (measuredAt !== null) recapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [measuredAt]);
 
   return (
     <section aria-labelledby="pulse-title" className="rounded-3xl bg-white p-4 shadow-xl dark:bg-gray-800 sm:p-8">
@@ -256,8 +263,23 @@ export function HeartCheck({
         ))}
       </div>
 
+      <div className="mt-4">
+        <PulseMeasure
+          isValid={kind === "rest" ? isValidRest : (bpm) => bpm >= 40 && bpm <= 230}
+          key={kind}
+          kind={kind}
+          onChange={(bpm, measured) => {
+            (kind === "rest" ? onRest : onEffort)(bpm);
+            if (measured) setMeasuredAt(Date.now());
+          }}
+          value={value}
+        />
+      </div>
+      <p className="mt-4 text-xs leading-relaxed text-gray-500 dark:text-gray-400">{t("heart_rate.disclaimer")}</p>
+
+      {/* The recap, under the measurement: brought into view when a measurement ends */}
       {value !== null && (
-        <div className="mt-5 rounded-2xl border border-gray-200 p-4 dark:border-gray-700">
+        <div className="mt-5 scroll-mt-24 rounded-2xl border border-gray-200 p-4 dark:border-gray-700" ref={recapRef}>
           <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">{t("heart_rate.recap_title")}</p>
           {kind === "rest" ? (
             <RestRecap age={age} bpm={value} onClear={() => onRest(null)} sex={sex} />
@@ -274,17 +296,6 @@ export function HeartCheck({
           )}
         </div>
       )}
-
-      <div className="mt-4">
-        <PulseMeasure
-          isValid={kind === "rest" ? isValidRest : (bpm) => bpm >= 40 && bpm <= 230}
-          key={kind}
-          kind={kind}
-          onChange={kind === "rest" ? onRest : onEffort}
-          value={value}
-        />
-      </div>
-      <p className="mt-4 text-xs leading-relaxed text-gray-500 dark:text-gray-400">{t("heart_rate.disclaimer")}</p>
     </section>
   );
 }

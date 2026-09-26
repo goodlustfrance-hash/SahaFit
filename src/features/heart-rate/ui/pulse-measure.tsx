@@ -46,7 +46,8 @@ export function PulseMeasure({
   kind: PulseKind;
   value: number | null;
   isValid: (bpm: number) => boolean;
-  onChange: (bpm: number | null) => void;
+  /** measured: from the camera or the taps (not typed). */
+  onChange: (bpm: number | null, measured?: boolean) => void;
 }) {
   const t = useI18n();
   const [mode, setMode] = useState<Mode>("idle");
@@ -82,7 +83,7 @@ export function PulseMeasure({
 
     const finish = (next: Notice, bpm: number | null) => {
       finished = true;
-      if (bpm !== null) onChangeRef.current(bpm);
+      if (bpm !== null) onChangeRef.current(bpm, true);
       setNotice(next);
       setMode("idle");
     };
@@ -155,7 +156,7 @@ export function PulseMeasure({
     }
     const result = bpmFromTaps(next);
     if (result.ok && isValid(result.bpm)) {
-      onChange(result.bpm);
+      onChange(result.bpm, true);
       setNotice(null);
       setMode("idle");
     } else {
