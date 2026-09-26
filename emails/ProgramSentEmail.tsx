@@ -48,7 +48,7 @@ export const ProgramSentEmail = ({ coachName, programTitle, programUrl, hasAccou
         {coachName} t&apos;a préparé ce programme sur {SiteConfig.title}.{" "}
         {hasAccount
           ? "Il est déjà dans tes programmes : ouvre-le pour commencer ta première séance."
-          : "Crée ton compte SahaFit, puis ouvre le programme pour le retrouver."}
+          : "Crée ton compte SahaFit avec cette adresse e-mail : le programme t'attendra dans tes programmes, prêt à commencer."}
       </Text>
     </Section>
 

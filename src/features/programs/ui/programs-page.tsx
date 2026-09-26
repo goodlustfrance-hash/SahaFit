@@ -65,6 +65,23 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
       </header>
 
       <section className="flex-1 space-y-8 p-4 sm:p-6">
+        {/* A coach's client: the programs their coach sent come first */}
+        {receivedPrograms.length > 0 && (
+          <div>
+            <h2 className="mb-3 text-xl font-bold text-slate-900 dark:text-white">{t("coach_tools.received_programs")}</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6" role="list">
+              {receivedPrograms.map((program) => (
+                <article key={program.id} role="listitem">
+                  <ProgramCard locale={locale} program={program} size="medium" />
+                  {program.coachName && (
+                    <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">{t("coach_tools.by_coach", { name: program.coachName })}</p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Program generator */}
         <Link
           className="group flex items-center gap-4 rounded-2xl border-2 border-amber-500/60 bg-amber-500/10 p-4 !no-underline transition-colors hover:bg-amber-500/20 sm:p-5"
@@ -86,22 +103,6 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
           href={hiitVideosHref(locale)}
           title={t("hiit.videos.programs_card_title")}
         />
-
-        {receivedPrograms.length > 0 && (
-          <div>
-            <h2 className="mb-3 text-xl font-bold text-slate-900 dark:text-white">{t("coach_tools.received_programs")}</h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6" role="list">
-              {receivedPrograms.map((program) => (
-                <article key={program.id} role="listitem">
-                  <ProgramCard locale={locale} program={program} size="medium" />
-                  {program.coachName && (
-                    <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">{t("coach_tools.by_coach", { name: program.coachName })}</p>
-                  )}
-                </article>
-              ))}
-            </div>
-          </div>
-        )}
 
         {ownedPrograms.length > 0 && (
           <div>

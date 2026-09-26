@@ -1735,6 +1735,8 @@ export default {
     send_error: "Sending failed. Check the address.",
     received_programs: "Programs from my coach",
     by_coach: "Sent by {name}",
+    coach_program_banner: "{name} sent you the program “{title}”: it's waiting for you in your programs.",
+    open_coach_program: "See my coach's program",
     clients_title: "My clients",
     clients_hint: "People following at least one of your programs.",
     no_clients: "No clients yet. Send a program to get started.",

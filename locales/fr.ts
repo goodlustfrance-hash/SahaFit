@@ -1759,6 +1759,8 @@ export default {
     send_error: "L'envoi a échoué. Vérifie l'adresse.",
     received_programs: "Programmes de mon coach",
     by_coach: "Envoyé par {name}",
+    coach_program_banner: "{name} t'a envoyé le programme « {title} » : il t'attend dans tes programmes.",
+    open_coach_program: "Voir le programme de mon coach",
     clients_title: "Mes clients",
     clients_hint: "Personnes qui suivent au moins un de tes programmes.",
     no_clients: "Aucun client pour l'instant. Envoie un programme pour commencer.",

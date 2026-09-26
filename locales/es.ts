@@ -1713,6 +1713,8 @@ export default {
     send_error: "El envío falló. Comprueba la dirección.",
     received_programs: "Programas de mi entrenador",
     by_coach: "Enviado por {name}",
+    coach_program_banner: "{name} te ha enviado el programa «{title}»: te espera en tus programas.",
+    open_coach_program: "Ver el programa de mi entrenador",
     clients_title: "Mis clientes",
     clients_hint: "Personas que siguen al menos uno de tus programas.",
     no_clients: "Aún no hay clientes. Envía un programa para empezar.",

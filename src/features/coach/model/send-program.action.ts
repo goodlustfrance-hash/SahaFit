@@ -9,6 +9,8 @@ import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { inlineImageFromDataUrl } from "@/shared/lib/mail/inline-image";
 import { SiteConfig } from "@/shared/config/site-config";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
+import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { recordProgramInvitation } from "@/features/coach/model/program-invitations";
 
 const sendProgramSchema = z.object({
   programId: z.string(),
@@ -18,10 +20,11 @@ const sendProgramSchema = z.object({
 const EMAIL_SUBJECT = "Ton coach t'a envoyé un programme SahaFit";
 
 /**
- * A coach shares one of their own programs with a client by e-mail.
+ * A coach shares one of their own programs with a client by e-mail. Coach accounts only: an individual (a client)
+ * follows programs, they do not send them.
  * - The client already has an account: they are enrolled right away and notified by e-mail.
- * - No account exists yet for that address: we just send the link, the client enrolls themselves
- *   by opening it once they sign up.
+ * - No account exists yet for that address: the invitation is kept, and the client who signs up with that address
+ *   finds the program in their programs (program-invitations.ts).
  * - The e-mail cannot be delivered (e.g. SMTP not configured locally): the caller gets the link
  *   back so the coach can copy/paste it manually. An enrolled client always keeps their enrollment
  *   even if the notification e-mail fails to send.
@@ -35,8 +38,9 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
 
   const coach = await prisma.user.findUnique({
     where: { id: ctx.user.id },
-    select: { firstName: true, lastName: true, name: true, coachLogo: true },
+    select: { firstName: true, lastName: true, name: true, coachLogo: true, onboardingPreferences: true },
   });
+  if (parseFitnessProfile(coach?.onboardingPreferences).accountType !== "coach") throw new ActionError("NOT_A_COACH");
   const coachName = [coach?.firstName, coach?.lastName].filter(Boolean).join(" ").trim() || coach?.name || "Ton coach";
   const programUrl = `${getServerUrl()}/fr/programs/${program.slug}`;
   // The SahaFit logo is in the e-mail's header; the coach's own logo, when they gave one, goes with the e-mail
@@ -75,12 +79,17 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
     return { status: "enrolled" as const, name: client.firstName || client.email, url: programUrl };
   }
 
+  // Kept until somebody signs up with this address (then they are enrolled): even when the e-mail cannot leave
+  await recordProgramInvitation(prisma, { email, programId: program.id, coachId: ctx.user.id });
+
   try {
     await sendEmail({
       from: SiteConfig.email.from,
       to: email,
       subject: EMAIL_SUBJECT,
-      text: `${coachName} t'a envoyé le programme "${program.title}". Crée ton compte SahaFit puis ouvre ce lien pour le retrouver : ${programUrl}`,
+      text:
+        `${coachName} t'a envoyé le programme "${program.title}". ` +
+        `Crée ton compte SahaFit avec cette adresse e-mail (${email}) : le programme sera dans tes programmes. ${programUrl}`,
       ...branded(false),
     });
     return { status: "invited" as const };

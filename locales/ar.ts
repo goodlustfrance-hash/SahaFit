@@ -1682,6 +1682,8 @@ export default {
     send_error: "فشل الإرسال. تحقق من العنوان.",
     received_programs: "برامج مدربي",
     by_coach: "أرسله {name}",
+    coach_program_banner: "أرسل لك {name} البرنامج «{title}»: إنه بانتظارك في برامجك.",
+    open_coach_program: "عرض برنامج مدربي",
     clients_title: "عملائي",
     clients_hint: "الأشخاص الذين يتابعون واحدًا على الأقل من برامجك.",
     no_clients: "لا يوجد عملاء حتى الآن. أرسل برنامجًا للبدء.",

@@ -1653,6 +1653,8 @@ export default {
     send_error: "发送失败，请检查邮箱地址。",
     received_programs: "我的教练发来的计划",
     by_coach: "由 {name} 发送",
+    coach_program_banner: "{name} 给你发送了计划「{title}」：它已在你的计划中等你。",
+    open_coach_program: "查看我的教练发来的计划",
     clients_title: "我的学员",
     clients_hint: "至少跟随您一个计划的人。",
     no_clients: "还没有学员。发送一个计划开始吧。",

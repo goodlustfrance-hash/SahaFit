@@ -9,6 +9,7 @@ import { ResetPasswordEmail } from "@emails/ResetPasswordEmail";
 import { prisma } from "@/shared/lib/prisma";
 import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { hashStringWithSalt } from "@/features/update-password/lib/hash";
+import { claimProgramInvitations } from "@/features/coach/model/program-invitations";
 import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
 import { env } from "@/env";
 
@@ -76,8 +77,10 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // Every new account (e-mail or Google) is announced to the admin and the contact address
         after: async (user, context) => {
+          // A coach sent programs to this address before the account existed: they are in the new account's programs
+          await claimProgramInvitations(prisma, user).catch((error) => console.error("Program invitations not claimed:", error));
+          // Every new account (e-mail or Google) is announced to the admin and the contact address
           await notifyNewSignup(user as Parameters<typeof notifyNewSignup>[0], context?.path);
         },
       },

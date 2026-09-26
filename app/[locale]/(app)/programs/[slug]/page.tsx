@@ -6,11 +6,13 @@ import { getI18n } from "locales/server";
 
 import { generateStructuredData, StructuredDataScript } from "@/shared/lib/structured-data";
 import { getServerUrl } from "@/shared/lib/server-url";
+import { prisma } from "@/shared/lib/prisma";
 import { getLocalizedMetadata } from "@/shared/config/localized-metadata";
 import { ProgramDetailPage } from "@/features/programs/ui/program-detail-page";
 import { getProgramDescription, getProgramTitle } from "@/features/programs/lib/translations-mapper";
 import { generateProgramSEOKeywords } from "@/features/programs/lib/program-metadata";
 import { getProgramBySlug } from "@/features/programs/actions/get-program-by-slug.action";
+import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { auth } from "@/features/auth/lib/better-auth";
 
 interface ProgramDetailPageProps {
@@ -63,6 +65,11 @@ export default async function ProgramDetailPageRoute({ params }: ProgramDetailPa
     headers: await headers(),
   });
 
+  // Only a coach sends their programs to clients by e-mail; an individual (a coach's client) follows them
+  const ownerId = session?.user?.id && session.user.id === program.ownerId ? session.user.id : null;
+  const owner = ownerId ? await prisma.user.findUnique({ where: { id: ownerId }, select: { onboardingPreferences: true } }) : null;
+  const canSendProgram = owner !== null && parseFitnessProfile(owner.onboardingPreferences).accountType === "coach";
+
   // Generate Course structured data
   const localizedTitle = getProgramTitle(program, locale);
   const localizedDescription = getProgramDescription(program, locale);
@@ -96,7 +103,7 @@ export default async function ProgramDetailPageRoute({ params }: ProgramDetailPa
   return (
     <>
       <StructuredDataScript data={courseStructuredData} />
-      <ProgramDetailPage isAuthenticated={!!session} program={program} />
+      <ProgramDetailPage canSendProgram={canSendProgram} isAuthenticated={!!session} program={program} />
     </>
   );
 }

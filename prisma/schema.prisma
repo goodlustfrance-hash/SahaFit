@@ -58,6 +58,9 @@ model User {
   // "What's in my fridge": free analyses used
   fridgeUsage FridgeUsage?
 
+  // Programs this coach sent to e-mail addresses that had no account yet
+  sentInvitations ProgramInvitation[]
+
   @@map("user")
 }
 
@@ -583,6 +586,7 @@ model Program {
   weeks       ProgramWeek[]
   enrollments UserProgramEnrollment[]
   coaches     ProgramCoach[]
+  invitations ProgramInvitation[]
 
   @@index([ownerId])
   @@map("programs")
@@ -832,4 +836,22 @@ model FridgeUsage {
   updatedAt DateTime @updatedAt
 
   @@map("fridge_usage")
+}
+
+/// A program a coach sent to an e-mail address without an account: the person who signs up with that address finds
+/// it in their programs (the invitation becomes an enrollment, then is deleted).
+model ProgramInvitation {
+  id        String   @id @default(cuid())
+  /// Lower-case e-mail address the program was sent to
+  email     String
+  programId String
+  coachId   String
+  createdAt DateTime @default(now())
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  coach   User    @relation(fields: [coachId], references: [id], onDelete: Cascade)
+
+  @@unique([email, programId])
+  @@index([email])
+  @@map("program_invitations")
 }

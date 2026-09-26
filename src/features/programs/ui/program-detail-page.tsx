@@ -45,9 +45,11 @@ import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 interface ProgramDetailPageProps {
   program: ProgramDetail;
   isAuthenticated: boolean;
+  /** The viewer is the program's owner and a coach: they can send it to clients by e-mail. */
+  canSendProgram?: boolean;
 }
 
-export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPageProps) {
+export function ProgramDetailPage({ program, isAuthenticated, canSendProgram = false }: ProgramDetailPageProps) {
   const [tab, setTab] = useQueryState("tab", parseAsString.withDefault("about"));
   const [selectedWeek, setSelectedWeek] = useQueryState("week", parseAsInteger.withDefault(1));
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
@@ -342,8 +344,8 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                   <p className="text-gray-700 dark:text-gray-300 text-center">{programDescription}</p>
                 </div>
 
-                {/* Owner tools: a coach sends the program to a client */}
-                {isOwner && <SendProgramForm programId={program.id} programSlug={program.slug} />}
+                {/* Owner tools: a coach sends the program to a client (never an individual, who follows programs) */}
+                {isOwner && canSendProgram && <SendProgramForm programId={program.id} programSlug={program.slug} />}
 
                 {/* Gamified Coaches Section */}
                 {program.coaches.length > 0 && (
