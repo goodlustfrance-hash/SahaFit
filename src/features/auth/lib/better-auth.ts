@@ -8,10 +8,10 @@ import { ResetPasswordEmail } from "@emails/ResetPasswordEmail";
 
 import { prisma } from "@/shared/lib/prisma";
 import { sendEmail } from "@/shared/lib/mail/sendEmail";
-import { hashStringWithSalt } from "@/features/update-password/lib/hash";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { claimProgramInvitations } from "@/features/coach/model/program-invitations";
 import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
+import { createPasswordHasher, upgradeLegacyPasswordOnSignIn } from "@/features/auth/lib/password-hash";
 import { isBanActive } from "@/features/admin/users/model/user-admin";
 import { env } from "@/env";
 
@@ -141,17 +141,12 @@ export const auth = betterAuth({
         react: ResetPasswordEmail({ url }),
       });
     },
-    password: {
-      hash: async (password: string) => {
-        const hashedPassword = hashStringWithSalt(password, env.BETTER_AUTH_SECRET);
-        return hashedPassword;
-      },
-      verify: async ({ password, hash }) => {
-        const hashedPassword = hashStringWithSalt(password, env.BETTER_AUTH_SECRET);
-        return hashedPassword === hash;
-      },
-    },
+    // scrypt with a salt per password; the old sha256 hashes still sign in and are upgraded by the hook below
+    password: createPasswordHasher(env.BETTER_AUTH_SECRET),
     enabled: true,
+  },
+  hooks: {
+    after: upgradeLegacyPasswordOnSignIn,
   },
   socialProviders: {
     google: {

@@ -7,7 +7,7 @@ import { ActionError } from "@/shared/api/safe-actions";
 import { mobileAuthenticatedActionClient } from "@/shared/api/mobile-safe-actions";
 import { UpdatePasswordSchema } from "@/features/update-password/model/update-password.schema";
 import { validatePassword } from "@/features/update-password/lib/validate-password";
-import { hashStringWithSalt } from "@/features/update-password/lib/hash";
+import { createPasswordHasher } from "@/features/auth/lib/password-hash";
 import { env } from "@/env";
 
 /**
@@ -23,14 +23,15 @@ export async function updateUserPassword(
     throw new ActionError(ERROR_MESSAGES.PASSWORDS_DO_NOT_MATCH);
   }
 
-  const { password, id } = await prisma.account.findFirstOrThrow({
-    where: { userId },
+  // The email/password account (a Google sign-in has no password)
+  const account = await prisma.account.findFirst({
+    where: { userId, providerId: "credential" },
     select: { password: true, id: true },
   });
 
-  const hashedCurrentPassword = hashStringWithSalt(currentPassword, env.BETTER_AUTH_SECRET);
+  const hasher = createPasswordHasher(env.BETTER_AUTH_SECRET);
 
-  if (hashedCurrentPassword !== password) {
+  if (!account?.password || !(await hasher.verify({ hash: account.password, password: currentPassword }))) {
     throw new ActionError(ERROR_MESSAGES.INVALID_CURRENT_PASSWORD);
   }
 
@@ -46,11 +47,11 @@ export async function updateUserPassword(
       accounts: {
         update: {
           where: {
-            id,
+            id: account.id,
             userId,
           },
           data: {
-            password: hashStringWithSalt(newPassword, env.BETTER_AUTH_SECRET),
+            password: await hasher.hash(newPassword),
           },
         },
       },
