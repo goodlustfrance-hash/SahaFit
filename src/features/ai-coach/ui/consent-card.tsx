@@ -25,7 +25,7 @@ export function ConsentCard({ onAccept, pending, failed }: { onAccept(): void; p
       aria-labelledby="ai-coach-consent-title"
       className="overflow-hidden rounded-3xl border border-amber-200 bg-white shadow-sm motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 dark:border-amber-400/20 dark:bg-slate-800/60"
     >
-      <div className="relative flex items-center gap-3 bg-gradient-to-br from-[#0c0a09] via-[#1c1917] to-[#451a03] p-5 text-white rtl:bg-gradient-to-bl">
+      <div className="relative flex items-center gap-3 overflow-hidden bg-gradient-to-br from-[#0c0a09] via-[#1c1917] to-[#451a03] p-5 text-white rtl:bg-gradient-to-bl">
         <div aria-hidden className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-amber-500/30 blur-3xl" />
         <h2 className="relative min-w-0 flex-1 text-xl font-black leading-tight" id="ai-coach-consent-title">
           {t("ai_coach.consent.title")}

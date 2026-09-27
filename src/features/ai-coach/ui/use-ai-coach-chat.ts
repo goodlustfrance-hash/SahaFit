@@ -55,7 +55,8 @@ export function useAiCoachChat() {
   const load = useCallback(async () => {
     setPhase("loading");
     try {
-      const response = await fetch(`${API}/conversation`, { cache: "no-store" });
+      // The locale builds the links and labels of the module buttons of the history
+      const response = await fetch(`${API}/conversation?${new URLSearchParams({ locale })}`, { cache: "no-store" });
       if (response.status === 401) return setPhase("signed_out");
       if (!response.ok) return setPhase("load_failed");
       const state = (await response.json()) as AiConversationState;
@@ -68,7 +69,7 @@ export function useAiCoachChat() {
     } catch {
       setPhase("load_failed");
     }
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     void load();
@@ -121,6 +122,8 @@ export function useAiCoachChat() {
               if (event.remaining !== undefined) setRemaining(event.remaining);
             } else if (event.type === "error") {
               outcome.error = isChatErrorCode(event.code) ? event.code : "unavailable";
+              // A failed answer is not counted (the server gives the message back)
+              setRemaining((left) => (left === null ? null : left + 1));
             } else {
               if (event.type === "done") outcome.done = true;
               updateAnswer((entry) => applyToAnswer(entry, event));
