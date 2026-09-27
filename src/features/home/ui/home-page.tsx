@@ -22,8 +22,6 @@ interface ServiceTile {
   /** Background of the tile, seen under the photo while it loads. */
   gradient: string;
   isNew?: boolean;
-  /** A mascot (public/images/emojis) drawn on the gradient instead of a photo. */
-  mascot?: string;
 }
 
 /**
@@ -36,14 +34,7 @@ export async function HomePage({ locale }: { locale: string }) {
 
   const tiles: ServiceTile[] = [
     { key: "builder", href: `/${locale}/workout`, icon: Dumbbell, gradient: "from-amber-500 to-orange-600" },
-    {
-      key: "ai_coach",
-      href: `/${locale}/ai-coach`,
-      icon: Sparkles,
-      gradient: "from-[#1c1917] via-[#451a03] to-amber-500",
-      isNew: true,
-      mascot: "/images/emojis/SahaFitSwag.png",
-    },
+    { key: "ai_coach", href: `/${locale}/ai-coach`, icon: Sparkles, gradient: "from-[#1c1917] via-[#451a03] to-amber-500", isNew: true },
     { key: "hiit", href: hiitHref(locale), icon: Zap, gradient: "from-orange-500 to-rose-600", isNew: true },
     { key: "videos", href: hiitVideosHref(locale), icon: PlayCircle, gradient: "from-rose-500 to-fuchsia-600", isNew: true },
     { key: "fridge", href: `/${locale}/tools/fridge`, icon: Refrigerator, gradient: "from-emerald-500 to-amber-600", isNew: true },
@@ -169,32 +160,14 @@ export async function HomePage({ locale }: { locale: string }) {
                   )}
                   href={tile.href}
                 >
-                  {tile.mascot ? (
-                    <span aria-hidden className="absolute inset-x-6 bottom-20 top-10">
-                      <Image
-                        alt=""
-                        className="object-contain drop-shadow-[0_8px_24px_rgba(245,158,11,0.45)] transition-transform duration-500 group-hover:scale-105"
-                        fill
-                        sizes="(max-width: 640px) 40vw, 200px"
-                        src={tile.mascot}
-                      />
-                    </span>
-                  ) : (
-                    <Image
-                      alt=""
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      fill
-                      sizes="(max-width: 640px) 50vw, 240px"
-                      src={tilePhoto(tile.key)}
-                    />
-                  )}
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "absolute inset-0 bg-gradient-to-t",
-                      tile.mascot ? "from-black/80 via-black/10 to-transparent" : "from-black/85 via-black/35 to-black/5",
-                    )}
+                  <Image
+                    alt=""
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    fill
+                    sizes="(max-width: 640px) 50vw, 240px"
+                    src={tilePhoto(tile.key)}
                   />
+                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/5" />
                   <span className="absolute start-3 top-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
                     <Icon aria-hidden className="h-5 w-5" />
                   </span>
