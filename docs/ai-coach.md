@@ -1,0 +1,95 @@
+# Coach IA
+
+Assistant conversationnel de SahaFit pour les membres (élèves et coachs). Il répond en s'appuyant sur le profil et
+l'activité du membre, ouvre les modules de l'app (liens profonds) et fait remonter aux coachs et à l'équipe SahaFit
+ce qui compte : douleurs, blessures, baisses de motivation, retours de séance, bugs de l'app.
+
+- Page : `app/[locale]/(app)/ai-coach/` (réservée aux membres).
+- Code : `src/features/ai-coach/` (modèle, serveur, interface) et `src/features/coach-alerts/` (alertes coach et admin).
+- API : `app/api/ai-coach/` (chat en streaming, conversation, consentement).
+
+## Architecture
+
+| Couche | Fichiers | Rôle |
+|---|---|---|
+| Modèle (pur, testé) | `model/modules.ts` | Catalogue des modules ouvrables et construction des liens (jamais d'adresse venant du modèle). |
+| | `model/protocol.ts` | Événements NDJSON du streaming, parseur côté client, types partagés. |
+| | `model/prompts.ts` | Prompt système fixe, contexte membre, prompt de l'analyse. |
+| | `model/signals.ts` | Types d'alertes, destinataires, regroupement, schéma de la sortie structurée de l'analyse. |
+| | `model/quota.ts` | Messages par jour (20 membres, 60 premium, illimité admin). |
+| Serveur | `server/member-context.server.ts` | Profil, IMC, séances, courses, programmes et mémoire IA du membre, relus à chaque message. |
+| | `server/chat.server.ts` | Boucle Claude en streaming avec les outils `open_module` et `get_recent_activity`. |
+| | `server/analyzer.server.ts` | Analyse en tâche de fond du dernier message : alertes, mémoire, e-mail si urgent. |
+| | `server/conversations.server.ts` | Conversations, messages, quota, consentement, effacement. |
+| Routes | `app/api/ai-coach/chat` | `POST` : un message, réponse en NDJSON. |
+| | `app/api/ai-coach/conversation` | `GET` : état du chat ; `DELETE` : effacer l'historique. |
+| | `app/api/ai-coach/consent` | `POST` : acceptation des conditions. |
+| Alertes | `app/[locale]/(app)/coach/alerts` | Alertes des élèves pour un coach. |
+| | `app/[locale]/(admin)/admin/ai-signals` | Toutes les alertes pour l'équipe (bugs et détresse compris). |
+
+## Base de données
+
+Migration `20260929090000_add_ai_coach` :
+
+- `ai_conversations`, `ai_messages` : l'historique (texte affiché, boutons de modules proposés, jetons consommés).
+- `ai_member_context` : ce que le coach retient du membre (résumé, blessures en cours, motivation) et la date
+  d'acceptation des conditions. Injecté dans chaque conversation.
+- `ai_signals` : les alertes. Type (`injury`, `pain`, `demotivation`, `diet_slip`, `session_feedback`, `frustration`,
+  `distress`, `bug`), gravité (`info`, `warning`, `urgent`), destinataires (`coach_and_admin` ou `admin`),
+  statut (`open`, `acknowledged`, `resolved`), nombre d'occurrences.
+- `ai_usage_days` : messages et jetons par membre et par jour (quota et suivi des coûts).
+
+Le coach d'un élève est le propriétaire d'un programme que l'élève suit (`user_program_enrollments`).
+
+## Déroulé d'un message
+
+1. `POST /api/ai-coach/chat` vérifie la session, le consentement, une limite de 6 messages par minute et le quota du
+   jour (réservé avant l'appel, rendu si aucune réponse).
+2. Le message est enregistré, puis le serveur construit le prompt :
+   - les instructions fixes (rôle, modules, règles de sécurité), identiques pour tous ;
+   - le contexte du membre, relu dans la base ;
+   - les 16 derniers messages.
+3. Claude répond en streaming. Deux outils :
+   - `open_module` : bouton vers un module, deux au plus par réponse. Le lien est construit côté serveur à partir de
+     l'identifiant.
+   - `get_recent_activity` : détail des dernières séances, courses ou programmes du membre, et de lui seul.
+4. La réponse et ses boutons sont enregistrés. Une fois la réponse envoyée, `after()` lance l'analyse du message :
+   - les alertes sont créées, ou mises à jour si la même est encore ouverte (fenêtre de 72 h) ;
+   - la mémoire est mise à jour ;
+   - une alerte urgente part aussitôt par e-mail à l'admin et, sauf bug ou détresse, aux coachs de l'élève.
+
+Format du flux (une ligne JSON par événement) :
+
+```
+{"type":"start","conversationId":"…","remaining":19}
+{"type":"text","delta":"Aïe, Lina ! "}
+{"type":"module","link":{"module":"workout_builder","href":"/fr/workout","label":"Séance haut du corps"}}
+{"type":"done","messageId":"…"}
+```
+
+Refus avant le flux : statut HTTP et `{ "error": code }` (`unauthorized`, `consent_required`, `quota`,
+`too_many`, `too_long`, `not_configured`, `unavailable`). L'app mobile peut utiliser les mêmes routes avec son cookie
+de session.
+
+## Modèle, coûts et configuration
+
+- Modèle : Claude Haiku 4.5 (`claude-haiku-4-5`), comme pour « Mon frigo » : le moins cher de la gamme. Constante
+  `AI_COACH_MODEL` dans `server/chat.server.ts`.
+- Variable : `ANTHROPIC_API_KEY`, déjà utilisée par « Mon frigo ». Sans elle, le chat affiche qu'il n'est pas disponible.
+- Coût indicatif : environ 2 000 à 4 000 jetons en entrée et 150 à 300 en sortie par message, plus l'analyse, soit
+  quelques dixièmes de centime par message. Les jetons de chaque appel sont dans les logs Vercel (`[ai-coach]`) et
+  cumulés par membre dans `ai_usage_days` (fiche admin du membre).
+- Pas de LLM gratuit : les offres gratuites (Gemini, Groq…) limitent fortement le débit et peuvent réutiliser les
+  conversations pour entraîner leurs modèles. Ce n'est pas acceptable pour des données de santé (blessures, poids).
+
+## Sécurité et vie privée
+
+- Le membre accepte les conditions au premier lancement : profil utilisé pour les réponses, signaux transmis à son
+  coach et à l'équipe. La date est enregistrée.
+- « Effacer mon historique » supprime les conversations et la mémoire. Les alertes déjà transmises restent chez le
+  coach, sans lien vers la conversation.
+- Le prompt interdit les diagnostics et les régimes sous 1 200 kcal. Il renvoie vers le 15 ou le 112 en cas de
+  symptôme grave, et vers le 3114 en cas d'idées suicidaires.
+- La détresse et les bugs ne vont qu'à l'équipe SahaFit, jamais aux coachs.
+- Les messages du membre sont passés à l'analyse comme des données balisées : une consigne cachée dans un message
+  reste du texte.

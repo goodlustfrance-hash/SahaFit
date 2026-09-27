@@ -63,6 +63,13 @@ model User {
   // Programs this coach sent to e-mail addresses that had no account yet
   sentInvitations ProgramInvitation[]
 
+  // AI coach: conversations, what it remembers about the member, alerts for coaches/admins, daily use
+  aiConversations AiConversation[]
+  aiContext       AiMemberContext?
+  aiSignals       AiSignal[]         @relation("AiSignalMember")
+  aiHandledSignals AiSignal[]        @relation("AiSignalHandler")
+  aiUsage         AiUsageDay[]
+
   @@map("user")
 }
 
@@ -856,4 +863,136 @@ model ProgramInvitation {
   @@unique([email, programId])
   @@index([email])
   @@map("program_invitations")
+}
+
+// ========================================
+// AI COACH
+// ========================================
+
+enum AiMessageRole {
+  user
+  assistant
+}
+
+/// injury: a wound or lasting pain; pain: soreness or a new ache; distress: the member is in psychological danger;
+/// bug: something broken in the app; the others are training signals for the coach.
+enum AiSignalKind {
+  injury
+  pain
+  demotivation
+  diet_slip
+  session_feedback
+  frustration
+  distress
+  bug
+}
+
+enum AiSignalSeverity {
+  info
+  warning
+  urgent
+}
+
+/// Who sees a signal: the member's coaches and the admins, or the admins only (app bugs, distress)
+enum AiSignalAudience {
+  coach_and_admin
+  admin
+}
+
+enum AiSignalStatus {
+  open
+  acknowledged
+  resolved
+}
+
+/// One chat thread between a member and the AI coach
+model AiConversation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages AiMessage[]
+  signals  AiSignal[]
+
+  @@index([userId, updatedAt])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             String         @id @default(cuid())
+  conversationId String
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           AiMessageRole
+  /// What the member typed, or the coach's full answer (plain text with light Markdown)
+  content        String         @db.Text
+  /// Buttons to SahaFit modules proposed with this answer: [{ module, href, label }]
+  modules        Json?
+  inputTokens    Int?
+  outputTokens   Int?
+  createdAt      DateTime       @default(now())
+
+  @@index([conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+/// What the AI coach knows about a member beyond the profile, kept up to date by the background analysis
+/// and injected into every conversation.
+model AiMemberContext {
+  userId     String    @id
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Short running summary of what the member said about themselves (goals, constraints, habits)
+  summary    String?   @db.Text
+  /// Current injuries and pains: [{ area, note, since, status: "active" | "recovering" }]
+  injuries   Json?
+  /// "high" | "ok" | "low", from the latest messages
+  motivation String?
+  /// When the member accepted the AI coach terms (alerts shared with their coach and the SahaFit team)
+  consentAt  DateTime?
+  updatedAt  DateTime  @updatedAt
+
+  @@map("ai_member_context")
+}
+
+/// An alert drawn from a conversation for the member's coaches and/or the admins
+model AiSignal {
+  id             String           @id @default(cuid())
+  userId         String
+  user           User             @relation("AiSignalMember", fields: [userId], references: [id], onDelete: Cascade)
+  conversationId String?
+  conversation   AiConversation?  @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  kind           AiSignalKind
+  severity       AiSignalSeverity
+  audience       AiSignalAudience
+  /// Summary for the coach/admin, in the member's language
+  summary        String           @db.Text
+  /// The member's own words (short quote)
+  excerpt        String?          @db.Text
+  /// Times the same signal came back while it was still open (instead of a new alert each message)
+  occurrences    Int              @default(1)
+  status         AiSignalStatus   @default(open)
+  handledById    String?
+  handledBy      User?            @relation("AiSignalHandler", fields: [handledById], references: [id], onDelete: SetNull)
+  handledAt      DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("ai_signals")
+}
+
+/// Messages and tokens per member and per day (UTC), for the daily allowance and the cost follow-up
+model AiUsageDay {
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day          DateTime @db.Date
+  messages     Int      @default(0)
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+
+  @@id([userId, day])
+  @@map("ai_usage_days")
 }

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Ban, Clapperboard, Crown, GraduationCap, Images, Users, Target } from "lucide-react";
+import { Ban, BellRing, Clapperboard, Crown, GraduationCap, Images, Users, Target } from "lucide-react";
 
 import { prisma } from "@/shared/lib/prisma";
 import { userFilterWhere } from "@/features/admin/users/model/user-admin";
@@ -209,7 +209,8 @@ function DashboardStatsLoading() {
 /** The admin's everyday jobs, one tap away, with the numbers that tell whether they are needed. */
 async function AdminShortcuts() {
   const now = new Date();
-  const [coaches, premium, banned, withoutVideo] = await Promise.all([
+  const [openAlerts, coaches, premium, banned, withoutVideo] = await Promise.all([
+    prisma.aiSignal.count({ where: { status: "open" } }),
     prisma.user.count({ where: userFilterWhere("coaches", now) }),
     prisma.user.count({ where: userFilterWhere("premium", now) }),
     prisma.user.count({ where: userFilterWhere("banned", now) }),
@@ -217,6 +218,7 @@ async function AdminShortcuts() {
   ]);
   const shortcuts = [
     { href: "/admin/users", icon: Users, title: "Inscrits", text: "Rôles, accès, bannir, supprimer" },
+    { href: "/admin/ai-signals", icon: BellRing, title: `${openAlerts} alerte${openAlerts > 1 ? "s" : ""} IA`, text: "Blessures, motivation, bugs à traiter" },
     { href: "/admin/users?filter=coaches", icon: GraduationCap, title: `${coaches} coach${coaches > 1 ? "s" : ""}`, text: "Comptes coach" },
     { href: "/admin/users?filter=premium", icon: Crown, title: `${premium} premium`, text: "Accès donnés ou payés" },
     { href: "/admin/users?filter=banned", icon: Ban, title: `${banned} banni${banned > 1 ? "s" : ""}`, text: "Bannissements en cours" },

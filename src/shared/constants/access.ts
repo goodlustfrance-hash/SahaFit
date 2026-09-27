@@ -17,6 +17,8 @@ export const MEMBERS_ONLY_SECTIONS: readonly string[] = [
   "statistics",
   "leaderboard",
   "profile",
+  "ai-coach",
+  "coach",
 ];
 
 /** Pages of "tools" open to everyone (found by search engines): the tools page itself and these calculators. */

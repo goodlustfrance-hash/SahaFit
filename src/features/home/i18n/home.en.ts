@@ -48,6 +48,7 @@ export const homeEn = {
   services_subtitle: "Pick your playground.",
   services: {
     builder: { title: "Custom workout", text: "Equipment, muscles, exercises: ready in 3 steps." },
+    ai_coach: { title: "AI Coach", text: "Ask anything, get an answer made for you." },
     hiit: { title: "HIIT & Tabata", text: "Voice-guided intervals, with a demo of every move." },
     videos: { title: "Video sessions", text: "Weight loss: follow a coach on video." },
     running: { title: "Running", text: "GPS, pace, goals and history." },

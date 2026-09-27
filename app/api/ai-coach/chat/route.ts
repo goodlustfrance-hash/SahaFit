@@ -1,0 +1,134 @@
+import { z } from "zod";
+import { after, NextResponse } from "next/server";
+import { locales } from "locales/types";
+
+import { loadMemberSnapshot } from "@/features/ai-coach/server/member-context.server";
+import { coachBurstLimiter, dailyLimitOf } from "@/features/ai-coach/server/limits.server";
+import {
+  hasConsented,
+  loadModelHistory,
+  recordTokens,
+  refundMessage,
+  reserveMessage,
+  resolveConversation,
+  saveAssistantMessage,
+  saveUserMessage,
+} from "@/features/ai-coach/server/conversations.server";
+import { isCoachAiConfigured, runCoachTurn, CoachAiError } from "@/features/ai-coach/server/chat.server";
+import { analyzeLatestMessage } from "@/features/ai-coach/server/analyzer.server";
+import { remainingMessages } from "@/features/ai-coach/model/quota";
+import { AI_MESSAGE_MAX_LENGTH, encodeAiEvent, type AiErrorCode, type AiStreamEvent } from "@/features/ai-coach/model/protocol";
+import { serverAuth } from "@/entities/user/model/get-server-session-user";
+
+// The answer streams for a few seconds; the background analysis runs after it within the same budget
+export const maxDuration = 60;
+
+const bodySchema = z.object({
+  message: z.string(),
+  conversationId: z.string().max(64).nullish(),
+  locale: z.enum(locales).optional(),
+});
+
+const HTTP_STATUS: Record<AiErrorCode, number> = {
+  unauthorized: 401,
+  consent_required: 403,
+  quota: 429,
+  too_many: 429,
+  too_long: 413,
+  not_configured: 503,
+  busy: 503,
+  refused: 422,
+  unavailable: 502,
+};
+
+const fail = (code: AiErrorCode) => NextResponse.json({ error: code }, { status: HTTP_STATUS[code] });
+
+/**
+ * One message to the AI coach. Answers with an NDJSON stream (see features/ai-coach/model/protocol.ts): the answer
+ * streams as it is written, with the module buttons the coach proposes. Everything that can refuse the message does
+ * it before the stream starts, with an HTTP status and { error }.
+ */
+export async function POST(request: Request) {
+  const user = await serverAuth();
+  if (!user) return fail("unauthorized");
+
+  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  const message = parsed.success ? parsed.data.message.trim() : "";
+  if (!parsed.success || !message) return NextResponse.json({ error: "invalid" }, { status: 400 });
+  if (message.length > AI_MESSAGE_MAX_LENGTH) return fail("too_long");
+  const locale = parsed.data.locale ?? (user.locale && (locales as readonly string[]).includes(user.locale) ? user.locale : "fr");
+
+  if (!isCoachAiConfigured()) return fail("not_configured");
+  if (!(await hasConsented(user.id))) return fail("consent_required");
+  if (!coachBurstLimiter.take(user.id)) return fail("too_many");
+
+  const limit = await dailyLimitOf(user.id);
+  const reservation = await reserveMessage(user.id, limit);
+  if (!reservation.ok) return fail("quota");
+
+  const conversationId = await resolveConversation(user.id, parsed.data.conversationId, message);
+  await saveUserMessage(conversationId, message);
+  const [history, member] = await Promise.all([loadModelHistory(conversationId), loadMemberSnapshot(user.id, locale)]);
+
+  // Once the answer is sent: alerts for the coach/admins and the coach's memory of the member
+  after(() => analyzeLatestMessage({ userId: user.id, conversationId, locale }));
+
+  // Stopped by the member (Stop button, page closed): the model call stops too, what was written is kept
+  const abort = new AbortController();
+  request.signal.addEventListener("abort", () => abort.abort(), { once: true });
+
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const encoder = new TextEncoder();
+      const emit = (event: AiStreamEvent) => {
+        if (abort.signal.aborted) return;
+        try {
+          controller.enqueue(encoder.encode(encodeAiEvent(event)));
+        } catch {
+          // The reader is gone: nothing left to write to
+        }
+      };
+
+      emit({ type: "start", conversationId, remaining: remainingMessages(limit, reservation.used) });
+      try {
+        const result = await runCoachTurn({ userId: user.id, locale, member, history, signal: abort.signal, emit });
+        if (result.text.trim() || result.modules.length) {
+          const saved = await saveAssistantMessage(conversationId, {
+            content: result.text.trim(),
+            modules: result.modules,
+            inputTokens: result.inputTokens,
+            outputTokens: result.outputTokens,
+          });
+          emit({ type: "done", messageId: saved.id });
+        } else {
+          await refundMessage(user.id);
+          emit({ type: "error", code: "unavailable" });
+        }
+        await recordTokens(user.id, result.inputTokens, result.outputTokens);
+      } catch (error) {
+        const code = error instanceof CoachAiError ? error.code : "unavailable";
+        console.error(`[ai-coach] answer failed (${code})`, error instanceof Error ? error.message : error);
+        await refundMessage(user.id).catch(() => undefined);
+        emit({ type: "error", code });
+      } finally {
+        try {
+          controller.close();
+        } catch {
+          // Already closed by a cancelled reader
+        }
+      }
+    },
+    cancel() {
+      abort.abort();
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-store, no-transform",
+      // Proxies must pass each line on at once
+      "X-Accel-Buffering": "no",
+    },
+  });
+}

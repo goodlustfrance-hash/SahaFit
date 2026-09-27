@@ -1,9 +1,10 @@
-import { Clapperboard, Dumbbell, Images, LayoutDashboard, Users } from "lucide-react";
+import { BellRing, Clapperboard, Dumbbell, Images, LayoutDashboard, Users } from "lucide-react";
 
 /** Sections of the admin area, shared by the desktop sidebar and the phone menu. */
 export const ADMIN_NAVIGATION = [
   { name: "Tableau de bord", href: "/admin/dashboard", icon: LayoutDashboard, description: "Les chiffres de SahaFit." },
   { name: "Inscrits", href: "/admin/users", icon: Users, description: "Rôles, accès premium, bannir, supprimer." },
+  { name: "Alertes IA", href: "/admin/ai-signals", icon: BellRing, description: "Blessures, démotivation, bugs repérés par le coach IA." },
   { name: "Exercices", href: "/admin/exercises", icon: Clapperboard, description: "Vidéo, GIF ou photo de chaque exercice." },
   { name: "Médiathèque", href: "/admin/media", icon: Images, description: "Importer des vidéos et des photos." },
   { name: "Programmes", href: "/admin/programs", icon: Dumbbell, description: "Créer et modifier les programmes." },

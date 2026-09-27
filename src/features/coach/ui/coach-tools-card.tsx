@@ -1,9 +1,12 @@
+import Link from "next/link";
+import { BellRing, ChevronRight } from "lucide-react";
 import { getI18n } from "locales/server";
 
 import { CoachLogoCard } from "./coach-logo-card";
 
 import { prisma } from "@/shared/lib/prisma";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { countOpenSignalsForCoach } from "@/features/coach-alerts/server/list-signals";
 import { getCoachClients } from "@/features/coach/model/get-coach-clients";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 
@@ -19,11 +22,37 @@ export async function CoachToolsCard() {
   const accountType = parseFitnessProfile(user?.onboardingPreferences).accountType;
   if (accountType !== "coach") return null;
 
-  const [t, clients] = await Promise.all([getI18n(), getCoachClients(sessionUser.id)]);
+  const [t, clients, openAlerts] = await Promise.all([
+    getI18n(),
+    getCoachClients(sessionUser.id),
+    countOpenSignalsForCoach(sessionUser.id).catch(() => 0),
+  ]);
 
   return (
     <section className="mt-4 space-y-4">
       <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t("coach_tools.title")}</h3>
+
+      {/* What the AI coach picked up in the students' messages (pain, injuries, motivation, feedback) */}
+      <Link
+        className="flex min-w-0 items-center gap-3 rounded-2xl border border-amber-300/60 bg-white p-4 transition-colors hover:border-amber-400 dark:border-amber-700/40 dark:bg-white/5"
+        href="/coach/alerts"
+      >
+        <span className="relative flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-amber-400 text-amber-950">
+          <BellRing aria-hidden className="h-5 w-5" />
+          {openAlerts > 0 && (
+            <span className="absolute -end-1.5 -top-1.5 min-w-5 rounded-full bg-red-600 px-1 text-center text-[11px] font-bold leading-5 text-white">
+              {openAlerts}
+            </span>
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-bold text-slate-900 dark:text-white">{t("coach_alerts.card_title")}</span>
+          <span className="block text-sm text-slate-600 dark:text-slate-400">
+            {openAlerts > 0 ? t("coach_alerts.card_open", { n: openAlerts }) : t("coach_alerts.card_none")} · {t("coach_alerts.card_hint")}
+          </span>
+        </span>
+        <ChevronRight aria-hidden className="h-5 w-5 flex-none text-slate-400 rtl:rotate-180" />
+      </Link>
 
       <CoachLogoCard initialLogo={user?.coachLogo ?? null} />
 

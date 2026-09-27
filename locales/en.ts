@@ -6,6 +6,8 @@ import { hiitEn } from "@/features/hiit/i18n/hiit.en";
 import { heartRateEn } from "@/features/heart-rate/i18n/heart-rate.en";
 import { fridgeEn } from "@/features/fridge/i18n/fridge.en";
 import { discoverEn } from "@/features/discover/i18n/discover.en";
+import { coachAlertsEn } from "@/features/coach-alerts/i18n/coach-alerts.en";
+import { aiCoachEn } from "@/features/ai-coach/i18n/ai-coach.en";
 import { accessEn } from "@/features/access/i18n/access.en";
 
 export default {
@@ -1852,5 +1854,7 @@ export default {
   access: accessEn,
   heart_rate: heartRateEn,
   one_rep_max: oneRepMaxEn,
+  ai_coach: aiCoachEn,
+  coach_alerts: coachAlertsEn,
   discover: discoverEn,
 } as const;

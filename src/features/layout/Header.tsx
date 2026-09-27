@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { LogIn, UserPlus, LogOut, User, Activity, Footprints, Share2, ShieldCheck } from "lucide-react";
+import { LogIn, UserPlus, LogOut, User, Activity, Footprints, Share2, ShieldCheck, Sparkles } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import Logo from "@public/sahafit-icon.png";
 
@@ -74,6 +74,17 @@ export const Header = () => {
           <ThemeToggle />
           <LanguageSelector />
 
+          {/* AI coach: from a tablet up only (at 360 px the icons would crush the logo); on a phone it tops the profile menu */}
+          <div className="tooltip tooltip-bottom hidden sm:block" data-tip={t("ai_coach.title")}>
+            <Link
+              aria-label={t("ai_coach.title")}
+              className="flex h-12 w-12 items-center justify-center rounded-full text-amber-500 !no-underline transition-colors hover:bg-slate-200 dark:text-amber-400 dark:hover:bg-gray-800"
+              href={`/${locale}/ai-coach`}
+            >
+              <Sparkles className="h-5 w-5" />
+            </Link>
+          </div>
+
           {/* Share moved from the bottom bar (which now holds the running tab); on a phone it is in the profile menu */}
           <div className="tooltip tooltip-bottom hidden sm:block" data-tip={t("bottom_navigation_share.tooltip")}>
             <Link
@@ -107,6 +118,12 @@ export const Header = () => {
                   </Link>
                 </li>
               )}
+              <li>
+                <Link className="!no-underline font-semibold" href={`/${locale}/ai-coach`} size="base" variant="nav">
+                  <Sparkles className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+                  {t("ai_coach.title")}
+                </Link>
+              </li>
               <li>
                 <Link className="!no-underline" href="/profile" size="base" variant="nav">
                   <User className="w-4 h-4 text-gray-700 dark:text-gray-300" />

@@ -6,6 +6,8 @@ import { hiitEs } from "@/features/hiit/i18n/hiit.es";
 import { heartRateEs } from "@/features/heart-rate/i18n/heart-rate.es";
 import { fridgeEs } from "@/features/fridge/i18n/fridge.es";
 import { discoverEs } from "@/features/discover/i18n/discover.es";
+import { coachAlertsEs } from "@/features/coach-alerts/i18n/coach-alerts.es";
+import { aiCoachEs } from "@/features/ai-coach/i18n/ai-coach.es";
 import { accessEs } from "@/features/access/i18n/access.es";
 
 export default {
@@ -1830,5 +1832,7 @@ export default {
   access: accessEs,
   heart_rate: heartRateEs,
   one_rep_max: oneRepMaxEs,
+  ai_coach: aiCoachEs,
+  coach_alerts: coachAlertsEs,
   discover: discoverEs,
 } as const;

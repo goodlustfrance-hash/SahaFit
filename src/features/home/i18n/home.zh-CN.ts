@@ -51,6 +51,7 @@ export const homeZhCn = {
   services_subtitle: "选择你的训练场。",
   services: {
     builder: { title: "定制训练", text: "器械、肌群、动作：3 步即可生成。" },
+    ai_coach: { title: "AI 教练", text: "提出问题，获得为你量身定制的回答。" },
     hiit: { title: "HIIT 与 Tabata", text: "语音引导的间歇训练，每个动作都有示范。" },
     videos: { title: "视频跟练", text: "减脂：跟着视频里的教练一起练。" },
     running: { title: "跑步", text: "GPS、配速、目标和历史记录。" },

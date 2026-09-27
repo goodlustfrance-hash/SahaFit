@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { UserRole } from "@prisma/client";
 
+import { AiMemberPanel } from "@/features/coach-alerts/ui/ai-member-panel";
 import { UserManagePanel } from "@/features/admin/users/ui/user-manage-panel";
 import { UserAvatar, UserBadges, formatAdminDate } from "@/features/admin/users/ui/user-badges";
 import { getUserForAdmin } from "@/features/admin/users/server/admin-users";
@@ -76,6 +77,8 @@ export default async function AdminUserPage({ params }: AdminUserPageProps) {
           ))}
         </ul>
       </section>
+
+      <AiMemberPanel userId={user.id} />
 
       <UserManagePanel
         lockedReason={locked ? PROTECTION_MESSAGES[locked] : null}
