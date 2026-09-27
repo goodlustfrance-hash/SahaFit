@@ -86,7 +86,6 @@ export const discoverAr = {
   final_eyebrow: "الملاكمة، MMA، الجرابلينغ، اللياقة البدنية",
   final_title: "تدريبك القادم بانتظارك",
   final_lead: "أنشئ حسابك في دقيقة وابدأ حصتك الأولى اليوم.",
-  final_cta_home: "عرض الصفحة الرئيسية",
   contact: "للتواصل: \u2068{email}\u2069",
   trust_line: "لا شيء للتنزيل · 7 لغات · الهاتف والكمبيوتر",
   scroll_hint: "مرّر",

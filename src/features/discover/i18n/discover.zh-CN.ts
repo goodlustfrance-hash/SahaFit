@@ -85,7 +85,6 @@ export const discoverZhCn = {
   final_eyebrow: "拳击、MMA、缠斗、健身",
   final_title: "你的下一次训练正在等你",
   final_lead: "一分钟创建账号，今天就开始你的第一次训练。",
-  final_cta_home: "查看首页",
   contact: "联系方式：{email}",
   trust_line: "无需下载 · 7 种语言 · 手机和电脑",
   scroll_hint: "向下滑动",

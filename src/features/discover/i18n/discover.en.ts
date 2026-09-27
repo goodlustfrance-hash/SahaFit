@@ -84,7 +84,6 @@ export const discoverEn = {
   final_eyebrow: "Boxing, MMA, grappling, fitness",
   final_title: "Your next workout is waiting",
   final_lead: "Create your account in a minute and start your first workout today.",
-  final_cta_home: "See the home page",
   contact: "Contact: {email}",
   trust_line: "Nothing to download · 7 languages · Phone and computer",
   scroll_hint: "Scroll",

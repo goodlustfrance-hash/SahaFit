@@ -90,7 +90,6 @@ export const discoverPt = {
   final_eyebrow: "Boxe, MMA, grappling, fitness",
   final_title: "O seu próximo treino está à sua espera",
   final_lead: "Crie a sua conta num minuto e comece o seu primeiro treino hoje.",
-  final_cta_home: "Ver a página inicial",
   contact: "Contacto: {email}",
   trust_line: "Nada para descarregar · 7 línguas · Telemóvel e computador",
   scroll_hint: "Deslize",

@@ -1,18 +1,32 @@
+import { headers } from "next/headers";
 import { getI18n } from "locales/server";
+import { getSessionCookie } from "better-auth/cookies";
 
 import type { Metadata } from "next";
 
 import { HomePage } from "@/features/home/ui/home-page";
+import { DiscoverPage } from "@/features/discover/ui/discover-page";
+import { discoverMetadata } from "@/features/discover/lib/discover-metadata";
 
-/** The challenge of the day changes at midnight UTC: the page is rendered again every hour. */
-export const revalidate = 3600;
+/**
+ * The home page: visitors get the presentation of SahaFit (the /decouvrir page), members their dashboard. Only the
+ * presence of the session cookie is read (no database call); an expired session shows the dashboard, whose client
+ * part then signs the browser out.
+ */
+async function isMember(): Promise<boolean> {
+  // A plain Headers: better-auth does not read Next's read-only headers object
+  return Boolean(getSessionCookie(new Headers(await headers())));
+}
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!(await isMember())) return discoverMetadata(locale);
   const t = await getI18n();
   return { title: t("home.meta_title"), description: t("home.meta_description") };
 }
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  if (!(await isMember())) return <DiscoverPage />;
   return <HomePage locale={locale} />;
 }

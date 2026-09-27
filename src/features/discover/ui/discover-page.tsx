@@ -502,8 +502,9 @@ export function DiscoverPage() {
                   {t("discover.cta_signup")}
                   <ArrowRight aria-hidden className="h-5 w-5 rtl:rotate-180" />
                 </Link>
-                <Link className={lineButton} href={`/${locale}`}>
-                  {t("discover.final_cta_home")}
+                {/* Not the home page: for a visitor it is this very page */}
+                <Link className={lineButton} href={`/${locale}/workout`}>
+                  {t("discover.cta_try")}
                 </Link>
               </div>
               <p className="mt-4 text-sm text-[#a99d8f]">{t("discover.contact", { email: SiteConfig.email.contact })}</p>
