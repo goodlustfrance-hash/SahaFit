@@ -34,4 +34,12 @@ export const coachAlertsAr = {
   card_open: "{n} للمعالجة",
   card_none: "لا شيء للمعالجة",
   meta_title: "تنبيهات طلابي",
+  bell_label: "الإشعارات",
+  bell_title: "الإشعارات",
+  bell_section_coach: "تنبيهات طلابي",
+  bell_section_admin: "تنبيهات الأعضاء",
+  bell_empty: "لا توجد تنبيهات حاليًا. ستصلك هنا فور أن يبلّغ أحد الطلاب المدرب الذكي بمشكلة.",
+  bell_see_all: "عرض كل التنبيهات",
+  bell_new: "جديد",
+  bell_news: "جديد التطبيق",
 } as const;

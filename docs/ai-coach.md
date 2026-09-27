@@ -56,7 +56,9 @@ Le coach d'un élève est le propriétaire d'un programme que l'élève suit (`u
 4. La réponse et ses boutons sont enregistrés. Une fois la réponse envoyée, `after()` lance l'analyse du message :
    - les alertes sont créées, ou mises à jour si la même est encore ouverte (fenêtre de 72 h) ;
    - la mémoire est mise à jour ;
-   - une alerte urgente part aussitôt par e-mail à l'admin et, sauf bug ou détresse, aux coachs de l'élève.
+   - une alerte « à suivre » ou « urgente » part aussitôt par e-mail à l'admin et, sauf bug ou détresse, aux coachs
+     de l'élève (une simple info reste dans l'app) ;
+   - la cloche de l'en-tête des coachs et des admins affiche les alertes à traiter (actualisée chaque minute).
 
 Format du flux (une ligne JSON par événement) :
 

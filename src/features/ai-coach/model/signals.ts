@@ -49,9 +49,12 @@ export function higherSeverity(a: AiSignalSeverity, b: AiSignalSeverity): AiSign
   return SEVERITY_RANK[a] >= SEVERITY_RANK[b] ? a : b;
 }
 
-/** Urgent signals are also e-mailed at once (to the admins, and to the coaches when the audience includes them). */
+/**
+ * Alerts that also go out by e-mail, so a coach who is not in the app hears of a student's problem: everything that
+ * needs a follow-up (warning) or action today (urgent). Plain information stays in the bell.
+ */
 export function shouldEmail(severity: AiSignalSeverity): boolean {
-  return severity === "urgent";
+  return severity !== "info";
 }
 
 export const INJURY_STATUSES = ["active", "recovering"] as const;

@@ -34,4 +34,12 @@ export const coachAlertsZhCn = {
   card_open: "{n} 条待处理",
   card_none: "没有待处理的提醒",
   meta_title: "学员提醒",
+  bell_label: "通知",
+  bell_title: "通知",
+  bell_section_coach: "学员提醒",
+  bell_section_admin: "会员提醒",
+  bell_empty: "暂无提醒。一旦有学员向 AI 教练反映问题，你会在这里收到通知。",
+  bell_see_all: "查看全部提醒",
+  bell_new: "新",
+  bell_news: "应用新功能",
 } as const;

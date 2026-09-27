@@ -34,4 +34,12 @@ export const coachAlertsPt = {
   card_open: "{n} por tratar",
   card_none: "Nada por tratar",
   meta_title: "Alertas dos meus alunos",
+  bell_label: "Notificações",
+  bell_title: "Notificações",
+  bell_section_coach: "Alertas dos meus alunos",
+  bell_section_admin: "Alertas dos membros",
+  bell_empty: "Sem alertas de momento. Será avisado aqui assim que um aluno relatar um problema ao coach IA.",
+  bell_see_all: "Ver todos os alertas",
+  bell_new: "Novo",
+  bell_news: "Novidades da app",
 } as const;

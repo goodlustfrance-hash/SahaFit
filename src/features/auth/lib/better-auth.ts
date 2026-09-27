@@ -9,6 +9,7 @@ import { ResetPasswordEmail } from "@emails/ResetPasswordEmail";
 import { prisma } from "@/shared/lib/prisma";
 import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { hashStringWithSalt } from "@/features/update-password/lib/hash";
+import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { claimProgramInvitations } from "@/features/coach/model/program-invitations";
 import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
 import { isBanActive } from "@/features/admin/users/model/user-admin";
@@ -40,6 +41,7 @@ export const auth = betterAuth({
           banExpires: true,
           isPremium: true,
           premiumUntil: true,
+          onboardingPreferences: true,
           accounts: {
             select: { providerId: true },
           },
@@ -51,9 +53,13 @@ export const auth = betterAuth({
       const banned = userFromDB ? isBanActive(userFromDB, new Date()) : false;
       if (banned) await prisma.session.deleteMany({ where: { userId: user.id } }).catch(() => undefined);
 
+      // Only the account type leaves the onboarding JSON (the rest is health data the session does not need)
+      const { onboardingPreferences, ...userFields } = userFromDB ?? { onboardingPreferences: null };
+      const accountType = parseFitnessProfile(onboardingPreferences).accountType;
+
       return {
         // SahaFit is 100% free: every account is premium by default
-        user: userFromDB && !banned ? { ...userFromDB, isPremium: true } : null,
+        user: userFromDB && !banned ? { ...(userFields as Omit<typeof userFromDB, "onboardingPreferences">), accountType, isPremium: true } : null,
         session,
         banned,
       };

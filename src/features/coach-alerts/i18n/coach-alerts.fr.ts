@@ -34,4 +34,12 @@ export const coachAlertsFr = {
   card_open: "{n} à traiter",
   card_none: "Rien à traiter",
   meta_title: "Alertes de mes élèves",
+  bell_label: "Notifications",
+  bell_title: "Notifications",
+  bell_section_coach: "Alertes de mes élèves",
+  bell_section_admin: "Alertes des membres",
+  bell_empty: "Aucune alerte en cours. Tu seras prévenu ici dès qu'un élève signale un problème au coach IA.",
+  bell_see_all: "Voir toutes les alertes",
+  bell_new: "Nouveau",
+  bell_news: "Nouveautés de l'app",
 } as const;

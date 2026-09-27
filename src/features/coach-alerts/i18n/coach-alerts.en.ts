@@ -35,4 +35,12 @@ export const coachAlertsEn = {
   card_open: "{n} to handle",
   card_none: "Nothing to handle",
   meta_title: "Alerts from my students",
+  bell_label: "Notifications",
+  bell_title: "Notifications",
+  bell_section_coach: "Alerts from my students",
+  bell_section_admin: "Member alerts",
+  bell_empty: "No alert right now. You'll be told here as soon as a student reports a problem to the AI coach.",
+  bell_see_all: "See all alerts",
+  bell_new: "New",
+  bell_news: "What's new in the app",
 } as const;

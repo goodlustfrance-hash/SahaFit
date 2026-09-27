@@ -34,4 +34,12 @@ export const coachAlertsRu = {
   card_open: "{n} к обработке",
   card_none: "Нечего обрабатывать",
   meta_title: "Сигналы моих учеников",
+  bell_label: "Уведомления",
+  bell_title: "Уведомления",
+  bell_section_coach: "Сигналы моих учеников",
+  bell_section_admin: "Сигналы участников",
+  bell_empty: "Пока сигналов нет. Вы узнаете здесь, как только ученик сообщит ИИ-тренеру о проблеме.",
+  bell_see_all: "Все сигналы",
+  bell_new: "Новое",
+  bell_news: "Новое в приложении",
 } as const;

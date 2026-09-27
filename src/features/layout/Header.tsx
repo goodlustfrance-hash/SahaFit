@@ -10,6 +10,7 @@ import { LanguageSelector } from "@/widgets/language-selector/language-selector"
 import { ThemeToggle } from "@/features/theme/ThemeToggle";
 import { runningHistoryHref } from "@/features/running/ui/running-paths";
 import { ReleaseNotesDialog } from "@/features/release-notes";
+import { AlertsBell } from "@/features/coach-alerts/ui/alerts-bell";
 import { useLogout } from "@/features/auth/model/useLogout";
 import { useIsAdmin, useSession } from "@/features/auth/lib/auth-client";
 import { Link } from "@/components/ui/link";
@@ -70,7 +71,12 @@ export const Header = () => {
 
         {/* User Menu */}
         <div className="navbar-end w-auto flex-none">
-          <ReleaseNotesDialog />
+          {/* Coaches and admins: the bell carries their students' alerts (and the news); the others get the news */}
+          {mounted && session.data?.user && (isAdmin || (session.data.user as { accountType?: string }).accountType === "coach") ? (
+            <AlertsBell userId={session.data.user.id} />
+          ) : (
+            <ReleaseNotesDialog />
+          )}
           <ThemeToggle />
           <LanguageSelector />
 

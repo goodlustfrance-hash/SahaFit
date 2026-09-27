@@ -17,7 +17,8 @@ describe("AI coach signals", () => {
     expect(normalizeSeverity("session_feedback", "urgent")).toBe("warning");
     expect(normalizeSeverity("injury", "urgent")).toBe("urgent");
     expect(shouldEmail("urgent")).toBe(true);
-    expect(shouldEmail("warning")).toBe(false);
+    expect(shouldEmail("warning")).toBe(true);
+    expect(shouldEmail("info")).toBe(false);
   });
 
   it("treats the same open kind within 72 hours as a repeat", () => {

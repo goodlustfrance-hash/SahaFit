@@ -100,7 +100,7 @@ async function applyMemory(userId: string, memory: AiAnalysis["memory"]) {
 
 /**
  * Creates the alert, or updates the same one while it is still open (a member who talks about their knee three days in
- * a row makes one alert that comes back, not three). An alert that becomes urgent is e-mailed at once.
+ * a row makes one alert that comes back, not three). It is e-mailed when it appears or gets worse, unless it is only information.
  */
 async function recordSignal({
   userId,
@@ -141,25 +141,27 @@ async function recordSignal({
         ...(escalated ? { status: "open", handledAt: null, handledById: null } : {}),
       },
     });
-    if (escalated && shouldEmail(nextSeverity)) await emailUrgentSignal({ userId, kind, audience, summary, excerpt });
+    if (escalated && shouldEmail(nextSeverity)) await emailSignal({ userId, kind, severity: nextSeverity, audience, summary, excerpt });
     return;
   }
 
   await prisma.aiSignal.create({
     data: { userId, conversationId, kind, severity, audience, summary: clip(summary, 500), excerpt: clip(excerpt, 300) },
   });
-  if (shouldEmail(severity)) await emailUrgentSignal({ userId, kind, audience, summary, excerpt });
+  if (shouldEmail(severity)) await emailSignal({ userId, kind, severity, audience, summary, excerpt });
 }
 
-async function emailUrgentSignal({
+async function emailSignal({
   userId,
   kind,
+  severity,
   audience,
   summary,
   excerpt,
 }: {
   userId: string;
   kind: AiSignalKind;
+  severity: AiSignalSeverity;
   audience: AiSignalAudience;
   summary: string;
   excerpt: string;
@@ -170,6 +172,7 @@ async function emailUrgentSignal({
     const memberName = `${member.firstName} ${member.lastName}`.trim() || member.name || member.email;
     const base = getServerUrl();
     const label = SIGNAL_KIND_LABELS_FR[kind];
+    const urgent = severity === "urgent";
     const recipients: Array<{ to: string; link: string }> = [{ to: SiteConfig.email.admin, link: `${base}/admin/ai-signals` }];
     if (audience === "coach_and_admin") {
       for (const coach of await coachesOf(userId)) recipients.push({ to: coach.email, link: `${base}/coach/alerts` });
@@ -177,9 +180,9 @@ async function emailUrgentSignal({
     for (const { to, link } of recipients) {
       await sendEmail({
         to,
-        subject: `⚠️ SahaFit – alerte urgente : ${label} (${memberName})`,
+        subject: urgent ? `⚠️ SahaFit – alerte urgente : ${label} (${memberName})` : `SahaFit – à suivre : ${label} (${memberName})`,
         text: [
-          `Le coach IA de SahaFit a repéré un signal urgent chez ${memberName} (${member.email}).`,
+          `Le coach IA de SahaFit a repéré ${urgent ? "un signal urgent" : "un signal à suivre"} chez ${memberName} (${member.email}).`,
           "",
           `${label} : ${summary}`,
           excerpt ? `Ses mots : « ${excerpt} »` : "",
@@ -190,9 +193,9 @@ async function emailUrgentSignal({
         ]
           .filter((line, index, lines) => line !== "" || lines[index - 1] !== "")
           .join("\n"),
-      }).catch((error) => console.error("[ai-coach] urgent alert e-mail not sent", error));
+      }).catch((error) => console.error("[ai-coach] alert e-mail not sent", error));
     }
   } catch (error) {
-    console.error("[ai-coach] urgent alert e-mail failed", error);
+    console.error("[ai-coach] alert e-mail failed", error);
   }
 }

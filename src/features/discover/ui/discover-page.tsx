@@ -9,6 +9,7 @@ import { AnimatePresence, animate, motion, MotionConfig, useInView, useReducedMo
 
 import { RoundDemo } from "./round-demo";
 import styles from "./discover.module.css";
+import { AiCoachDemo } from "./ai-coach-demo";
 
 import type { ReactNode } from "react";
 
@@ -296,6 +297,30 @@ export function DiscoverPage() {
             </Reveal>
             <Reveal delay={0.15}>
               <RoundDemo />
+            </Reveal>
+          </section>
+
+          {/* The AI coach, live */}
+          <section className="grid grid-cols-1 items-center gap-10 pt-24 md:grid-cols-2">
+            <Reveal className="md:order-2">
+              <p className={eyebrow}>{t("discover.ai_eyebrow")}</p>
+              <h2 className={cn("mt-3", title)}>{t("discover.ai_title")}</h2>
+              <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#cfc5b8]">{t("discover.ai_text")}</p>
+              <ul className="mt-5 grid gap-2 text-[#efe7dc]">
+                {(["ai_point_profile", "ai_point_modules", "ai_point_coach"] as const).map((key) => (
+                  <li className="flex gap-2" key={key}>
+                    <Check aria-hidden className="mt-1 h-5 w-5 flex-none text-amber-400" />
+                    {t(`discover.${key}`)}
+                  </li>
+                ))}
+              </ul>
+              <Link className={cn("mt-7", goldButton)} href={`/${locale}/ai-coach`}>
+                {t("discover.ai_cta")}
+                <ArrowRight aria-hidden className="h-5 w-5 rtl:rotate-180" />
+              </Link>
+            </Reveal>
+            <Reveal className="md:order-1" delay={0.15}>
+              <AiCoachDemo />
             </Reveal>
           </section>
 

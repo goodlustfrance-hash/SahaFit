@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
-import { CalculatorIcon, HeartIcon, DumbbellIcon, Refrigerator, RepeatIcon, ZapIcon } from "lucide-react";
+import { CalculatorIcon, HeartIcon, DumbbellIcon, Refrigerator, RepeatIcon, Sparkles, ZapIcon } from "lucide-react";
 import { getI18n } from "locales/server";
 
 import { hiitHref } from "@/features/hiit/hiit-paths";
@@ -82,18 +82,38 @@ function hiitTool(locale: string): FitnessTool {
   };
 }
 
+/** The AI coach, first card: it answers from the member's profile and opens the other tools (texts of the home tile). */
+function aiCoachTool(locale: string): FitnessTool {
+  return {
+    id: "ai-coach",
+    icon: <Sparkles className="w-8 h-8" />,
+    emoji: "SahaFitSwag.png",
+    gradientFrom: "from-[#f59e0b]",
+    gradientTo: "to-[#ea580c]",
+    href: `/${locale}/ai-coach`,
+  };
+}
+
 export default async function ToolsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getI18n();
-  const tools = [hiitTool(locale), ...fitnessTools];
+  const tools = [aiCoachTool(locale), hiitTool(locale), ...fitnessTools];
   const toolTitle = (tool: FitnessTool) =>
-    tool.id === "hiit" ? t("hiit.card_title") : tool.id === "fridge-chef" ? t("fridge.card_title") : t(`tools.${tool.id}.title` as keyof typeof t);
+    tool.id === "ai-coach"
+      ? t("home.services.ai_coach.title")
+      : tool.id === "hiit"
+        ? t("hiit.card_title")
+        : tool.id === "fridge-chef"
+          ? t("fridge.card_title")
+          : t(`tools.${tool.id}.title` as keyof typeof t);
   const toolDescription = (tool: FitnessTool) =>
-    tool.id === "hiit"
-      ? t("hiit.card_description")
-      : tool.id === "fridge-chef"
-        ? t("fridge.card_description")
-        : t(`tools.${tool.id}.description` as keyof typeof t);
+    tool.id === "ai-coach"
+      ? t("home.services.ai_coach.text")
+      : tool.id === "hiit"
+        ? t("hiit.card_description")
+        : tool.id === "fridge-chef"
+          ? t("fridge.card_description")
+          : t(`tools.${tool.id}.description` as keyof typeof t);
 
   return (
     <div className="light:bg-white dark:bg-base-200">
