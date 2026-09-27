@@ -10,18 +10,12 @@ import type { PropsWithChildren } from "react";
 import { AnalyticsProvider } from "@/shared/lib/analytics/client";
 import { DialogRenderer } from "@/features/dialogs-provider/DialogProvider";
 import { SessionGuard } from "@/features/auth/ui/session-guard";
-import { useAutoLocale } from "@/entities/user/model/use-auto-locale";
 import { ToastSonner } from "@/components/ui/ToastSonner";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 
 
 const queryClient = new QueryClient();
-
-function LocaleDetector() {
-  useAutoLocale();
-  return null;
-}
 
 export const Providers = ({ children, locale }: PropsWithChildren<{ locale: string }>) => {
   return (
@@ -31,7 +25,6 @@ export const Providers = ({ children, locale }: PropsWithChildren<{ locale: stri
         <QueryClientProvider client={queryClient}>
           <I18nProviderClient locale={locale}>
             <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
-              <LocaleDetector />
               <SessionGuard />
               <Toaster />
               <ToastSonner />

@@ -14,6 +14,7 @@ import type { SessionUser } from "@/entities/user/types/session-user";
 import { cn } from "@/shared/lib/utils";
 import { PLACEHOLDERS } from "@/shared/constants/placeholders";
 import { paths } from "@/shared/constants/paths";
+import { SiteConfig } from "@/shared/config/site-config";
 import { useLogout } from "@/features/auth/model/useLogout";
 import { displayFirstNameAndFirstLetterLastName } from "@/entities/user/lib/display-name";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -128,6 +129,9 @@ export function AdminHeader({ user }: AdminHeaderProps) {
             <ArrowLeft aria-hidden className="h-5 w-5" />
             Retour à l&apos;app
           </Link>
+          <p className="px-3 pt-2 text-xs text-gray-500 dark:text-gray-400">
+            SahaFit Admin · © {new Date().getFullYear()} {SiteConfig.company.name}
+          </p>
         </nav>
       )}
     </header>

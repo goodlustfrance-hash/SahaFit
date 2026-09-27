@@ -1,101 +1,47 @@
 // middleware.ts
 import { createI18nMiddleware } from "next-international/middleware";
 import { NextRequest, NextResponse } from "next/server";
-import { locales } from "locales/types";
 import { getSessionCookie } from "better-auth/cookies";
 
+import { LOCALE_CHOICE_COOKIE, preferredLocale } from "@/shared/constants/locale-preference";
 import { isLinkPreviewOfProgram, isMembersOnlyPath, membersSignUpHref, splitLocalePath } from "@/shared/constants/access";
-
-function detectUserLocale(request: NextRequest): string {
-  const acceptLanguage = request.headers.get("accept-language");
-
-  if (!acceptLanguage) return "fr";
-
-  // Parse Accept-Language header
-  const languages = acceptLanguage
-    .split(",")
-    .map((lang) => {
-      const [locale, quality = "1"] = lang.trim().split(";q=");
-      return { locale: locale.toLowerCase(), quality: parseFloat(quality) };
-    })
-    .sort((a, b) => b.quality - a.quality);
-
-  // Map browser locales to supported locales
-  const supportedLocales = ["en", "fr", "es", "zh-cn", "ru", "pt", "ar"];
-
-  for (const { locale } of languages) {
-    // Exact match
-    if (supportedLocales.includes(locale)) {
-      return locale === "zh-cn" ? "zh-CN" : locale;
-    }
-
-    // Language match (fr-FR -> fr)
-    const lang = locale.split("-")[0];
-    if (supportedLocales.includes(lang)) {
-      return lang;
-    }
-
-    // Chinese variants
-    if (locale.startsWith("zh")) {
-      return "zh-CN";
-    }
-  }
-
-  return "fr"; // fallback
-}
 
 const I18nMiddleware = createI18nMiddleware({
   locales: ["en", "fr", "es", "zh-CN", "ru", "pt", "ar"],
   defaultLocale: "fr",
   urlMappingStrategy: "rewrite",
+  // Never the browser's language: French unless the visitor picked another one (see below)
+  resolveLocaleFromRequest: () => "fr",
 });
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const detectedLocale = detectUserLocale(request);
+  // The language the visitor picked in the selector, else French. next-international decides from its own cookie,
+  // which older visits may have filled with the browser's language: it is overridden here so that guess no longer counts.
+  const locale = preferredLocale(request.cookies.get(LOCALE_CHOICE_COOKIE)?.value);
+  const staleLocaleCookie = request.cookies.get("Next-Locale")?.value !== locale;
+  request.cookies.set("Next-Locale", locale);
 
-  // If on root path and no locale detected yet, redirect to detected locale
-  if (pathname === "/" && !request.cookies.get("detected-locale")) {
-    const url = new URL(`/${detectedLocale}`, request.url);
-    const response = NextResponse.redirect(url);
-
-    response.cookies.set("detected-locale", detectedLocale, {
-      maxAge: 60 * 60 * 24 * 365, // 1 year
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-    });
-
+  if (pathname === "/") {
+    const response = NextResponse.redirect(new URL(`/${locale}`, request.url));
+    if (staleLocaleCookie) response.cookies.set("Next-Locale", locale, { sameSite: "strict" });
     return response;
   }
 
   // Sections reserved to members: a visitor without a session goes to sign-up, and comes back here afterwards
   if (isMembersOnlyPath(pathname) && !getSessionCookie(request) && !isLinkPreviewOfProgram(pathname, request.headers.get("user-agent"))) {
-    const cookieLocale = request.cookies.get("Next-Locale")?.value;
-    const knownCookieLocale = cookieLocale && (locales as readonly string[]).includes(cookieLocale) ? cookieLocale : null;
-    const locale = splitLocalePath(pathname).locale ?? knownCookieLocale ?? detectedLocale;
-    return NextResponse.redirect(new URL(membersSignUpHref(locale, pathname + request.nextUrl.search), request.url));
+    const signUp = membersSignUpHref(splitLocalePath(pathname).locale ?? locale, pathname + request.nextUrl.search);
+    return NextResponse.redirect(new URL(signUp, request.url));
   }
 
   // Normal i18n middleware processing
   const response = I18nMiddleware(request);
 
-  // Extract current locale from pathname
-  const localeMatch = pathname.match(/^\/([a-z]{2}(?:-[A-Z]{2})?)/);
-  const currentLocale = localeMatch ? localeMatch[1] : detectedLocale;
+  // The middleware only writes its cookie when it differs from the request's, which was overridden above
+  if (staleLocaleCookie) response.cookies.set("Next-Locale", locale, { sameSite: "strict" });
 
   // Set Content-Language header for SEO
-  response.headers.set("Content-Language", currentLocale);
-
-  // Store detected locale in cookie for future visits
-  if (!request.cookies.get("detected-locale")) {
-    response.cookies.set("detected-locale", detectedLocale, {
-      maxAge: 60 * 60 * 24 * 365, // 1 year
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-    });
-  }
+  response.headers.set("Content-Language", locale);
 
   const searchParams = request.nextUrl.searchParams.toString();
   response.headers.set("searchParams", searchParams);

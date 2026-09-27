@@ -4,9 +4,9 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 
 import { ADMIN_NAVIGATION, isAdminSectionActive } from "../model/admin-navigation";
-import version from "../../../../../../package.json";
 
 import { cn } from "@/shared/lib/utils";
+import { SiteConfig } from "@/shared/config/site-config";
 
 export const AdminSidebar = () => {
   const pathname = usePathname();
@@ -55,7 +55,7 @@ export const AdminSidebar = () => {
         <div className="border-t border-gray-200 p-4 dark:border-gray-700">
           <div className="text-xs text-gray-500 dark:text-gray-400">
             <p>SahaFit Admin</p>
-            <p className="mt-1">Version {version.version}</p>
+            <p className="mt-1">© {new Date().getFullYear()} {SiteConfig.company.name}</p>
           </div>
         </div>
       </div>

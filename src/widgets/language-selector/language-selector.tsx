@@ -5,6 +5,7 @@ import { useCurrentLocale, languages, useI18n } from "locales/client";
 
 import { LanguageCode } from "./language-code";
 
+import { LOCALE_CHOICE_COOKIE } from "@/shared/constants/locale-preference";
 import { updateUserAction } from "@/entities/user/model/update-user.action";
 
 
@@ -17,8 +18,8 @@ export function LanguageSelector() {
   const handleLanguageChange = async (newLocale: string) => {
     if (newLocale === currentLocale) return;
     const year = 60 * 60 * 24 * 365;
-    // Both cookies decide the language of the next page load (ours for auto-detection, next-international's for rendering)
-    document.cookie = `detected-locale=${newLocale}; max-age=${year}; path=/; samesite=lax`;
+    // Our cookie records the choice (without it the site is in French); next-international's renders the next page
+    document.cookie = `${LOCALE_CHOICE_COOKIE}=${newLocale}; max-age=${year}; path=/; samesite=lax`;
     document.cookie = `Next-Locale=${newLocale}; max-age=${year}; path=/; samesite=lax`;
 
     // Save the choice on the account; anonymous visitors simply get an error that we ignore. Never wait more than 1.5 s.
