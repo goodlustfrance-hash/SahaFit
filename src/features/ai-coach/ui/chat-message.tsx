@@ -69,7 +69,7 @@ export function ChatMessage({ entry }: { entry: ChatEntry }) {
         <span className="sr-only">{t("ai_coach.coach")}</span>
         {(waiting || entry.content) && (
           <div
-            className="min-w-0 max-w-full rounded-3xl rounded-ss-md bg-slate-100 px-4 py-2.5 text-[15px] leading-relaxed text-slate-800 shadow-sm dark:bg-slate-800 dark:text-slate-100"
+            className="min-w-0 max-w-full rounded-3xl rounded-ss-md bg-slate-100 px-4 py-2.5 text-[15px] leading-relaxed text-slate-800 shadow-sm dark:bg-white/10 dark:text-slate-100"
             dir="auto"
           >
             {waiting ? <TypingDots label={t("ai_coach.typing")} /> : <RichText streaming={entry.status === "streaming"} text={entry.content} />}

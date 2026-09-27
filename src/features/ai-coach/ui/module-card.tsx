@@ -54,7 +54,7 @@ export function ModuleCard({ link }: { link: AiModuleLink }) {
   const Icon = MODULE_ICONS[link.module] ?? Sparkles;
   return (
     <Link
-      className="group flex min-h-12 min-w-0 items-center gap-3 rounded-2xl border border-amber-300/70 bg-white px-3 py-2 text-slate-900 !no-underline shadow-sm transition hover:border-amber-400 hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 active:scale-[0.99] dark:border-amber-400/30 dark:bg-slate-900/70 dark:text-white dark:hover:bg-amber-500/10"
+      className="group flex min-h-12 min-w-0 items-center gap-3 rounded-2xl border border-amber-300/70 bg-white px-3 py-2 text-slate-900 !no-underline shadow-sm transition hover:border-amber-400 hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 active:scale-[0.99] dark:border-amber-400/30 dark:bg-white/5 dark:text-white dark:hover:bg-amber-500/10"
       href={link.href}
     >
       <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-amber-950 shadow-sm">

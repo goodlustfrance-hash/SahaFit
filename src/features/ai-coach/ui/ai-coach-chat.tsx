@@ -51,7 +51,7 @@ function StateCard({ title, text, children }: { title?: string; text: string; ch
 }
 
 const secondaryButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 !no-underline transition hover:border-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 !no-underline transition hover:border-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-white/15 dark:bg-white/5 dark:text-slate-100";
 
 /**
  * The member's chat with the SahaFit AI coach: consent first, then the conversation with streamed answers, module
@@ -184,7 +184,8 @@ export function AiCoachChat() {
   const empty = chat.messages.length === 0;
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col">
+    // At least a screen tall (less the bottom navigation): a short conversation still has its composer at the bottom
+    <div className="flex min-h-[calc(100dvh-4.5rem-env(safe-area-inset-bottom))] min-w-0 flex-1 flex-col">
       {header}
 
       <div

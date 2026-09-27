@@ -57,7 +57,7 @@ export function ChatHeader({ remaining, actions, busy, onNewConversation, onClea
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="min-w-[14rem] rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+              className="min-w-[14rem] rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#1a1a1b]"
             >
               <DropdownMenuItem
                 className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 dark:focus:bg-red-500/10"

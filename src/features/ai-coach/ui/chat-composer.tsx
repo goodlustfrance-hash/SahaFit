@@ -67,8 +67,8 @@ export function ChatComposer(props: ChatComposerProps) {
     <form
       className={cn(
         "sticky z-20 -mx-3 mt-2 border-t border-slate-200/70 bg-white/90 px-3 pb-2 pt-2 backdrop-blur-xl dark:border-slate-700/60 dark:bg-[#232324]/90 sm:-mx-6 sm:px-6",
-        // Above the navigation, which grows by the home indicator inset (iPhone, installed app)
-        raised ? "bottom-[calc(6.6rem+env(safe-area-inset-bottom))]" : "bottom-[calc(4rem+env(safe-area-inset-bottom))]",
+        // Above the navigation (about 4.4rem tall), which grows by the home indicator inset (iPhone, installed app)
+        raised ? "bottom-[calc(7rem+env(safe-area-inset-bottom))]" : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]",
       )}
       onSubmit={(event) => {
         event.preventDefault();
@@ -78,7 +78,7 @@ export function ChatComposer(props: ChatComposerProps) {
     >
       <div
         className={cn(
-          "flex min-w-0 items-end gap-2 rounded-3xl border border-slate-300 bg-white py-1 pe-1 ps-4 shadow-sm transition-colors focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-400/30 dark:border-slate-600 dark:bg-slate-900",
+          "flex min-w-0 items-end gap-2 rounded-3xl border border-slate-300 bg-white py-1 pe-1 ps-4 shadow-sm transition-colors focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-400/30 dark:border-white/15 dark:bg-[#1a1a1b]",
           disabled && "opacity-60",
         )}
       >
@@ -108,7 +108,7 @@ export function ChatComposer(props: ChatComposerProps) {
         ) : (
           <button
             aria-label={t("ai_coach.composer.send")}
-            className="mb-0.5 flex h-11 w-11 flex-none items-center justify-center rounded-full bg-gradient-to-br from-[#f59e0b] to-[#fbbf24] text-amber-950 shadow-md shadow-amber-500/30 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 active:scale-95 disabled:cursor-not-allowed disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none dark:disabled:from-slate-700 dark:disabled:to-slate-700 dark:disabled:text-slate-500"
+            className="mb-0.5 flex h-11 w-11 flex-none items-center justify-center rounded-full bg-gradient-to-br from-[#f59e0b] to-[#fbbf24] text-amber-950 shadow-md shadow-amber-500/30 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 active:scale-95 disabled:cursor-not-allowed disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none dark:disabled:from-white/10 dark:disabled:to-white/10 dark:disabled:text-white/40"
             disabled={!canSend}
             title={t("ai_coach.composer.send")}
             type="submit"
