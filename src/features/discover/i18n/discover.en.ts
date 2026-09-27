@@ -28,6 +28,8 @@ export const discoverEn = {
   features_title: "Pick your playground",
   builder_title: "Custom workout",
   builder_text: "Pick your equipment and your muscles: your workout is ready in 3 steps, with a demo of every exercise.",
+  ai_coach_title: "AI Coach",
+  ai_coach_text: "Ask anything, day or night: it answers from your profile and activity, opens the right module and alerts your coach if something hurts.",
   combat_title: "Combat sports",
   combat_text: "Step-by-step techniques and rounds on the bag or shadowboxing, with combinations called out loud.",
   hiit_title: "HIIT and Tabata",

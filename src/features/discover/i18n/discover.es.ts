@@ -28,6 +28,8 @@ export const discoverEs = {
   features_title: "Elige tu terreno de juego",
   builder_title: "Sesión a medida",
   builder_text: "Elige tu material y tus músculos: tu sesión está lista en 3 pasos, con la demostración de cada ejercicio.",
+  ai_coach_title: "Coach IA",
+  ai_coach_text: "Haz tu pregunta, de día o de noche: responde con tu perfil y tu actividad, te abre el módulo adecuado y avisa a tu coach si algo te duele.",
   combat_title: "Deportes de combate",
   combat_text: "Técnicas paso a paso y asaltos en el saco o de sombra, con las combinaciones anunciadas en voz alta.",
   hiit_title: "HIIT y Tabata",

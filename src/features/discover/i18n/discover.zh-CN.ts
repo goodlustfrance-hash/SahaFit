@@ -30,6 +30,8 @@ export const discoverZhCn = {
   features_title: "选择你的训练场",
   builder_title: "定制训练",
   builder_text: "选择你的器械和肌群：3 步即可生成训练，每个动作都有示范。",
+  ai_coach_title: "AI 教练",
+  ai_coach_text: "随时提问：它结合你的资料和运动记录作答，为你打开合适的功能，身体不适时还会通知你的教练。",
   combat_title: "格斗运动",
   combat_text: "技术动作分步讲解，打沙袋或空击回合，语音播报组合拳。",
   hiit_title: "HIIT 与 Tabata",

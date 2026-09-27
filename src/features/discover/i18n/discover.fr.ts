@@ -27,6 +27,8 @@ export const discoverFr = {
   features_title: "Choisis ton terrain de jeu",
   builder_title: "Séance sur mesure",
   builder_text: "Choisis ton matériel et tes muscles : ta séance est prête en 3 étapes, avec la démonstration de chaque exercice.",
+  ai_coach_title: "Coach IA",
+  ai_coach_text: "Pose ta question, jour et nuit : il répond avec ton profil et ton activité, t'ouvre le bon module et prévient ton coach en cas de douleur.",
   combat_title: "Sports de combat",
   combat_text: "Techniques pas à pas et rounds au sac ou en shadow, avec les enchaînements annoncés à la voix.",
   hiit_title: "HIIT et Tabata",

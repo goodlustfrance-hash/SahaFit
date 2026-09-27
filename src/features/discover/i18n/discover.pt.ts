@@ -31,6 +31,8 @@ export const discoverPt = {
   features_title: "Escolha o seu terreno de jogo",
   builder_title: "Treino à medida",
   builder_text: "Escolha o equipamento e os músculos: o seu treino fica pronto em 3 passos, com a demonstração de cada exercício.",
+  ai_coach_title: "Coach IA",
+  ai_coach_text: "Faça a sua pergunta, de dia ou de noite: responde com o seu perfil e a sua atividade, abre o módulo certo e avisa o seu coach se algo doer.",
   combat_title: "Desportos de combate",
   combat_text: "Técnicas passo a passo e rounds no saco ou em shadow boxing, com as combinações anunciadas em voz alta.",
   hiit_title: "HIIT e Tabata",

@@ -16,9 +16,9 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 import { SiteConfig } from "@/shared/config/site-config";
 
-type FeatureKey = "builder" | "combat" | "hiit" | "videos" | "running" | "programs" | "fridge" | "tools" | "stats";
+type FeatureKey = "builder" | "ai_coach" | "combat" | "hiit" | "videos" | "running" | "programs" | "fridge" | "tools" | "stats";
 
-const FEATURES: FeatureKey[] = ["builder", "combat", "hiit", "videos", "running", "programs", "fridge", "tools", "stats"];
+const FEATURES: FeatureKey[] = ["builder", "ai_coach", "combat", "hiit", "videos", "running", "programs", "fridge", "tools", "stats"];
 const photo = (key: FeatureKey) => `/images/home/${key}.webp`;
 // The photo rows of the hero on phones, each shown twice in a row so the loop has no seam
 const ROWS: FeatureKey[][] = [FEATURES.slice(0, 5), FEATURES.slice(4)];

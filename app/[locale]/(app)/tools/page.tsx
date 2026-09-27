@@ -87,7 +87,8 @@ function aiCoachTool(locale: string): FitnessTool {
   return {
     id: "ai-coach",
     icon: <Sparkles className="w-8 h-8" />,
-    emoji: "SahaFitSwag.png",
+    // The SF sphere of the AI coach's picture (public/images/home/ai_coach.webp), cut round
+    emoji: "SahaFitAiCoach.webp",
     gradientFrom: "from-[#f59e0b]",
     gradientTo: "to-[#ea580c]",
     href: `/${locale}/ai-coach`,
