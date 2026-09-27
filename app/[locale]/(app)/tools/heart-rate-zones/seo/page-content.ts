@@ -5,7 +5,7 @@ interface PageContent {
 }
 
 // Page content separate from SEO metadata
-const HEART_RATE_ZONES_CONTENT_BASE: Record<Exclude<Locale, "ar">, PageContent> = {
+export const HEART_RATE_ZONES_CONTENT: Record<Locale, PageContent> = {
   en: {
     heroSubtitle:
       "Measure your pulse with your phone's camera, then discover your personalized training zones to perform better and burn more fat",
@@ -29,7 +29,7 @@ const HEART_RATE_ZONES_CONTENT_BASE: Record<Exclude<Locale, "ar">, PageContent> 
   "zh-CN": {
     heroSubtitle: "用手机摄像头测量脉搏，发现你的个性化训练区间，提升表现、燃烧更多脂肪",
   },
+  ar: {
+    heroSubtitle: "قِس نبضك بكاميرا هاتفك، ثم اكتشف مناطق تدريبك المخصّصة لتحسين أدائك وحرق المزيد من الدهون",
+  },
 };
-
-// Arabic pages reuse the French texts until they are translated
-export const HEART_RATE_ZONES_CONTENT = { ...HEART_RATE_ZONES_CONTENT_BASE, ar: HEART_RATE_ZONES_CONTENT_BASE.fr };

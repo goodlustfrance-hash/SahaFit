@@ -1,8 +1,8 @@
 import { Locale } from "locales/types";
 
 // All SEO metadata in one place for easy maintenance
-const HEART_RATE_ZONES_SEO_BASE: Record<
-  Exclude<Locale, "ar">,
+export const HEART_RATE_ZONES_SEO: Record<
+  Locale,
   {
     title: string;
     description: string;
@@ -130,7 +130,25 @@ const HEART_RATE_ZONES_SEO_BASE: Record<
       "健身计算器",
     ],
   },
+  ar: {
+    title: "احسب معدل ضربات قلبك واكتشف مناطق تدريبك",
+    description:
+      "احسب مناطق معدل ضربات قلبك المخصّصة مع حاسبتنا المجانية. المعادلة الأساسية ومعادلة كارفونين (Karvonen)، وجدول حسب العمر، ودليل كامل لتحسين تمارين الكارديو.",
+    keywords: [
+      "حاسبة مناطق معدل ضربات القلب",
+      "حساب معدل ضربات القلب",
+      "الحد الأقصى لمعدل ضربات القلب",
+      "معدل ضربات القلب المستهدف",
+      "مناطق التدريب",
+      "معادلة كارفونين",
+      "منطقة حرق الدهون",
+      "المنطقة الهوائية",
+      "المنطقة اللاهوائية",
+      "منطقة VO2 max",
+      "معدل ضربات القلب أثناء الراحة",
+      "قياس النبض بالهاتف",
+      "معدل ضربات القلب حسب العمر",
+      "حاسبة لياقة مجانية",
+    ],
+  },
 };
-
-// Arabic pages reuse the French texts until they are translated
-export const HEART_RATE_ZONES_SEO = { ...HEART_RATE_ZONES_SEO_BASE, ar: HEART_RATE_ZONES_SEO_BASE.fr };
