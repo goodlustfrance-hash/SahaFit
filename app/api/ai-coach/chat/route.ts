@@ -5,6 +5,7 @@ import { locales } from "locales/types";
 import { loadMemberSnapshot } from "@/features/ai-coach/server/member-context.server";
 import { coachBurstLimiter, dailyLimitOf } from "@/features/ai-coach/server/limits.server";
 import {
+  discardUnansweredMessage,
   hasConsented,
   loadModelHistory,
   recordTokens,
@@ -67,11 +68,13 @@ export async function POST(request: Request) {
   if (!reservation.ok) return fail("quota");
 
   const conversationId = await resolveConversation(user.id, parsed.data.conversationId, message);
-  await saveUserMessage(conversationId, message);
+  const question = await saveUserMessage(conversationId, message);
   const [history, member] = await Promise.all([loadModelHistory(conversationId), loadMemberSnapshot(user.id, locale)]);
 
-  // Once the answer is sent: alerts for the coach/admins and the coach's memory of the member
-  after(() => analyzeLatestMessage({ userId: user.id, conversationId, locale }));
+  // Once the answer is sent: alerts for the coach/admins and the coach's memory of the member. Not for a message that
+  // got no answer: it is taken back, and the member will send it again.
+  let answered = false;
+  after(() => (answered ? analyzeLatestMessage({ userId: user.id, conversationId, locale }) : undefined));
 
   // Stopped by the member (Stop button, page closed): the model call stops too, what was written is kept
   const abort = new AbortController();
@@ -99,9 +102,11 @@ export async function POST(request: Request) {
             inputTokens: result.inputTokens,
             outputTokens: result.outputTokens,
           });
+          answered = true;
           emit({ type: "done", messageId: saved.id });
         } else {
           await refundMessage(user.id);
+          await discardUnansweredMessage(question.id, conversationId);
           emit({ type: "error", code: "unavailable" });
         }
         await recordTokens(user.id, result.inputTokens, result.outputTokens);
@@ -109,6 +114,7 @@ export async function POST(request: Request) {
         const code = error instanceof CoachAiError ? error.code : "unavailable";
         console.error(`[ai-coach] answer failed (${code})`, error instanceof Error ? error.message : error);
         await refundMessage(user.id).catch(() => undefined);
+        await discardUnansweredMessage(question.id, conversationId).catch(() => undefined);
         emit({ type: "error", code });
       } finally {
         try {

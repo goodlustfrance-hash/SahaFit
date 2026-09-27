@@ -69,6 +69,15 @@ export async function saveUserMessage(conversationId: string, content: string) {
   return prisma.aiMessage.create({ data: { conversationId, role: "user", content }, select: { id: true, createdAt: true } });
 }
 
+/**
+ * Takes back a member's message that got no answer (the model failed): the chat sends it again on retry, and it must
+ * not be in the conversation twice. An empty new conversation goes with it.
+ */
+export async function discardUnansweredMessage(messageId: string, conversationId: string): Promise<void> {
+  await prisma.aiMessage.deleteMany({ where: { id: messageId } });
+  await prisma.aiConversation.deleteMany({ where: { id: conversationId, messages: { none: {} } } });
+}
+
 export async function saveAssistantMessage(
   conversationId: string,
   { content, modules, inputTokens, outputTokens }: { content: string; modules: AiModuleLink[]; inputTokens: number; outputTokens: number },

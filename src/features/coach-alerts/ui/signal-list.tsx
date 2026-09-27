@@ -115,10 +115,16 @@ export function SignalList({ items, viewer }: SignalListProps) {
                   <span className="not-italic font-semibold">{t("coach_alerts.their_words")}</span> « {item.excerpt} »
                 </p>
               )}
-              <p className="mt-2 text-xs text-base-content/60">
-                {item.occurrences > 1 && <>{t("coach_alerts.occurrences", { n: item.occurrences })} · </>}
-                {item.handledBy && item.status !== "open" && t("coach_alerts.handled_by", { name: item.handledBy })}
-              </p>
+              {(item.occurrences > 1 || (item.handledBy && item.status !== "open")) && (
+                <p className="mt-2 text-xs text-base-content/60">
+                  {[
+                    item.occurrences > 1 ? t("coach_alerts.occurrences", { n: item.occurrences }) : null,
+                    item.handledBy && item.status !== "open" ? t("coach_alerts.handled_by", { name: item.handledBy }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )}
 
               <div className="mt-3 flex flex-wrap gap-2">
                 {item.status === "open" && (
