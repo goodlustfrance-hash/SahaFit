@@ -21,6 +21,8 @@ export function CredentialsLoginForm({ className, ...props }: React.ComponentPro
   const t = useI18n();
   const searchParams = useSearchParams();
   const isResetSuccess = searchParams.get("reset") === "success";
+  // Set by better-auth after a Google sign-in it refused, and by the session guard when a banned account is signed out
+  const signinError = searchParams.get("error");
 
   const { signIn } = useSignIn();
 
@@ -33,6 +35,12 @@ export function CredentialsLoginForm({ className, ...props }: React.ComponentPro
 
   return (
     <div className="space-y-6">
+      {signinError && (
+        <Alert variant="error">
+          <AlertDescription>{signinError === "banned" ? t("error.account_banned") : t("error.signin_failed")}</AlertDescription>
+        </Alert>
+      )}
+
       {isResetSuccess && (
         <Alert variant="success">
           <AlertDescription>{t("commons.password_reset_success")}</AlertDescription>

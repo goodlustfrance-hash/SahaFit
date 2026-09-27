@@ -41,6 +41,8 @@ model User {
   subscriptions Subscription[]
   licenses      License[]
   isPremium     Boolean?       @default(false)
+  // End of a premium access given by the administrator; null with isPremium = lifetime access
+  premiumUntil  DateTime?
 
   // Onboarding preferences
   onboardingPreferences Json?

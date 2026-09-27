@@ -1090,6 +1090,8 @@ export default {
 
   error: {
     invalid_credentials: "Identifiants invalides ou compte inexistant",
+    account_banned: "Ton compte a été suspendu. Écris-nous si tu penses que c'est une erreur.",
+    signin_failed: "La connexion a échoué. Réessaie.",
     upload_failed: "Erreur lors du téléchargement",
     generic_error: "Erreur lors de l'opération",
     sending_email: "Erreur lors de l'envoi de l'email",

@@ -11,6 +11,7 @@ import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { hashStringWithSalt } from "@/features/update-password/lib/hash";
 import { claimProgramInvitations } from "@/features/coach/model/program-invitations";
 import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
+import { isBanActive } from "@/features/admin/users/model/user-admin";
 import { env } from "@/env";
 
 export const auth = betterAuth({
@@ -38,16 +39,23 @@ export const auth = betterAuth({
           banReason: true,
           banExpires: true,
           isPremium: true,
+          premiumUntil: true,
           accounts: {
             select: { providerId: true },
           },
         },
       });
 
+      // A banned account is signed out at once: the cookie cache (30 days) would otherwise keep its session alive.
+      // Deleted accounts get the same null user.
+      const banned = userFromDB ? isBanActive(userFromDB, new Date()) : false;
+      if (banned) await prisma.session.deleteMany({ where: { userId: user.id } }).catch(() => undefined);
+
       return {
         // SahaFit is 100% free: every account is premium by default
-        user: userFromDB ? { ...userFromDB, isPremium: true } : userFromDB,
+        user: userFromDB && !banned ? { ...userFromDB, isPremium: true } : null,
         session,
+        banned,
       };
     }),
     nextCookies(),

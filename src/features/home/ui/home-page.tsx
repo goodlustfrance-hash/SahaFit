@@ -191,7 +191,6 @@ export async function HomePage({ locale }: { locale: string }) {
         <ul className="flex flex-wrap gap-2">
           {[
             { href: `/${locale}/profile`, icon: User, label: t("home.profile") },
-            { href: `/${locale}/leaderboard`, icon: Trophy, label: t("home.leaderboard") },
             { href: `/${locale}/statistics`, icon: Activity, label: t("home.services.stats.title") },
             { href: `/${locale}/share`, icon: Share2, label: t("home.share") },
           ].map(({ href, icon: Icon, label }) => (

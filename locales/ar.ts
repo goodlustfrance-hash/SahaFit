@@ -1046,6 +1046,8 @@ export default {
   },
   error: {
     invalid_credentials: "بيانات تسجيل دخول غير صحيحة أو حساب غير موجود",
+    account_banned: "تم إيقاف حسابك. راسلنا إذا كنت تعتقد أن هذا خطأ.",
+    signin_failed: "فشل تسجيل الدخول. حاول مرة أخرى.",
     upload_failed: "خطأ أثناء الرفع",
     generic_error: "خطأ أثناء تنفيذ العملية",
     sending_email: "خطأ أثناء إرسال البريد الإلكتروني",

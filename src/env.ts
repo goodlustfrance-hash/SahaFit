@@ -26,6 +26,8 @@ export const env = createEnv({
     SMTP_SECURE: booleanString.default("false"),
     // Claude API key of the "What's in my fridge" tool (photo analysis and recipes); the tool says it is off without it
     ANTHROPIC_API_KEY: z.string().optional(),
+    // Vercel Blob store of the admin uploads (videos, photos); without it the admin keeps pasting links
+    BLOB_READ_WRITE_TOKEN: z.string().optional(),
 
 
   },

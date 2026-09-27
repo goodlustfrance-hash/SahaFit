@@ -40,20 +40,3 @@ export const updateExerciseMediaAction = authenticatedActionClient.schema(mediaS
   revalidatePath("/[locale]/admin/exercises", "page");
   return exercise;
 });
-
-export async function searchExercisesForAdmin(query: string) {
-  return prisma.exercise.findMany({
-    where: query
-      ? {
-          OR: [
-            { name: { contains: query, mode: "insensitive" } },
-            { nameEn: { contains: query, mode: "insensitive" } },
-            { slugEn: { contains: query, mode: "insensitive" } },
-          ],
-        }
-      : { slugEn: { startsWith: "sf-" } },
-    select: { id: true, name: true, nameEn: true, slugEn: true, fullVideoUrl: true, fullVideoImageUrl: true },
-    orderBy: { name: "asc" },
-    take: 60,
-  });
-}

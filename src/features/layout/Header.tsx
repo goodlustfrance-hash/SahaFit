@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { LogIn, UserPlus, LogOut, User, Activity, Trophy, Footprints, Share2 } from "lucide-react";
+import { LogIn, UserPlus, LogOut, User, Activity, Footprints, Share2, ShieldCheck } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import Logo from "@public/sahafit-icon.png";
 
@@ -11,11 +11,12 @@ import { ThemeToggle } from "@/features/theme/ThemeToggle";
 import { runningHistoryHref } from "@/features/running/ui/running-paths";
 import { ReleaseNotesDialog } from "@/features/release-notes";
 import { useLogout } from "@/features/auth/model/useLogout";
-import { useSession } from "@/features/auth/lib/auth-client";
+import { useIsAdmin, useSession } from "@/features/auth/lib/auth-client";
 import { Link } from "@/components/ui/link";
 
 export const Header = () => {
   const session = useSession();
+  const isAdmin = useIsAdmin();
   // The session is only known in the browser: render the login/logout items after mount so server and client HTML match
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -98,6 +99,14 @@ export const Header = () => {
               onClick={handleCloseDropdown}
               tabIndex={0}
             >
+              {mounted && isAdmin && (
+                <li>
+                  <Link className="!no-underline font-semibold text-amber-600 dark:text-amber-400" href="/admin/dashboard" size="base" variant="nav">
+                    <ShieldCheck className="w-4 h-4" />
+                    Administration
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link className="!no-underline" href="/profile" size="base" variant="nav">
                   <User className="w-4 h-4 text-gray-700 dark:text-gray-300" />
@@ -114,12 +123,6 @@ export const Header = () => {
                 <Link className="!no-underline" href="/statistics" size="base" variant="nav">
                   <Activity className="w-4 h-4 text-gray-700 dark:text-gray-300" />
                   {t("bottom_navigation.statistics")}
-                </Link>
-              </li>
-              <li>
-                <Link className="!no-underline" href="/leaderboard" size="base" variant="nav">
-                  <Trophy className="w-4 h-4 text-gray-700 dark:text-gray-300" />
-                  {t("bottom_navigation.leaderboard")}
                 </Link>
               </li>
               <li>

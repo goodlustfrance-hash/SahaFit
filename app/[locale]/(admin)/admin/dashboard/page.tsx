@@ -1,8 +1,10 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import Image from "next/image";
-import { Users, Target } from "lucide-react";
+import { Ban, Clapperboard, Crown, GraduationCap, Images, Users, Target } from "lucide-react";
 
 import { prisma } from "@/shared/lib/prisma";
+import { userFilterWhere } from "@/features/admin/users/model/user-admin";
 import { Skeleton } from "@/components/ui/skeleton";
 
 async function getDashboardStats() {
@@ -63,7 +65,7 @@ async function DashboardStats() {
   return (
     <div className="grid gap-4 md:gap-6">
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-        <div className="group col-span-3">
+        <div className="group col-span-2 md:col-span-3">
           <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-amber-50 to-amber-100 p-5 transition-all duration-200 ease-in-out hover:scale-[1.02] hover:border-amber-300 dark:border-gray-700 dark:from-amber-950/50 dark:to-amber-900/30 dark:hover:border-amber-600">
             <div className="flex items-start justify-between">
               <div>
@@ -75,7 +77,7 @@ async function DashboardStats() {
                 </div>
                 <h3 className="text-3xl font-bold text-gray-900 dark:text-white">{stats.totalUsers.toLocaleString()}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300">
-                  <p className="text-xs text-gray-600 dark:text-gray-300">Utilisateurs</p>
+                  <span className="block text-xs text-gray-600 dark:text-gray-300">Utilisateurs</span>
                   <span className="font-semibold text-green-600 dark:text-green-400">+{stats.recentUsers}</span> cette semaine
                 </p>
               </div>
@@ -204,6 +206,41 @@ function DashboardStatsLoading() {
   );
 }
 
+/** The admin's everyday jobs, one tap away, with the numbers that tell whether they are needed. */
+async function AdminShortcuts() {
+  const now = new Date();
+  const [coaches, premium, banned, withoutVideo] = await Promise.all([
+    prisma.user.count({ where: userFilterWhere("coaches", now) }),
+    prisma.user.count({ where: userFilterWhere("premium", now) }),
+    prisma.user.count({ where: userFilterWhere("banned", now) }),
+    prisma.exercise.count({ where: { fullVideoUrl: null } }),
+  ]);
+  const shortcuts = [
+    { href: "/admin/users", icon: Users, title: "Inscrits", text: "Rôles, accès, bannir, supprimer" },
+    { href: "/admin/users?filter=coaches", icon: GraduationCap, title: `${coaches} coach${coaches > 1 ? "s" : ""}`, text: "Comptes coach" },
+    { href: "/admin/users?filter=premium", icon: Crown, title: `${premium} premium`, text: "Accès donnés ou payés" },
+    { href: "/admin/users?filter=banned", icon: Ban, title: `${banned} banni${banned > 1 ? "s" : ""}`, text: "Bannissements en cours" },
+    { href: "/admin/exercises", icon: Clapperboard, title: "Exercices", text: `${withoutVideo} sans vidéo` },
+    { href: "/admin/media", icon: Images, title: "Médiathèque", text: "Importer vidéos et photos" },
+  ];
+
+  return (
+    <nav aria-label="Raccourcis" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {shortcuts.map(({ href, icon: Icon, title, text }) => (
+        <Link
+          className="flex min-w-0 flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-4 transition-colors hover:border-amber-400 dark:border-gray-700 dark:bg-gray-900/40"
+          href={href}
+          key={href}
+        >
+          <Icon aria-hidden className="h-5 w-5 text-amber-500" />
+          <span className="truncate font-bold text-gray-900 dark:text-white">{title}</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{text}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export default function AdminDashboard() {
   return (
     <div className="space-y-6">
@@ -216,6 +253,10 @@ export default function AdminDashboard() {
           <p className="text-gray-600 dark:text-gray-300">SahaFit Admin</p>
         </div>
       </div>
+
+      <Suspense fallback={null}>
+        <AdminShortcuts />
+      </Suspense>
 
       <Suspense fallback={<DashboardStatsLoading />}>
         <DashboardStats />

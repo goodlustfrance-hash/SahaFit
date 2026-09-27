@@ -2,45 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Users, LayoutDashboard, BarChart3, Settings, Clapperboard } from "lucide-react";
 
+import { ADMIN_NAVIGATION, isAdminSectionActive } from "../model/admin-navigation";
 import version from "../../../../../../package.json";
 
 import { cn } from "@/shared/lib/utils";
-
-
-const navigation = [
-  {
-    name: "Dashboard",
-    href: "/admin/dashboard",
-    icon: LayoutDashboard,
-    description: "Overview of the statistics.",
-  },
-  {
-    name: "Users",
-    href: "/admin/users",
-    icon: Users,
-    description: "Manage users.",
-  },
-  {
-    name: "Exercices : vidéos et GIF",
-    href: "/admin/exercises",
-    icon: Clapperboard,
-    description: "Ajouter une vidéo, un GIF ou une photo à un exercice.",
-  },
-  {
-    name: "Programs",
-    href: "/admin/programs",
-    icon: BarChart3,
-    description: "Manage programs.",
-  },
-  {
-    name: "Settings",
-    href: "/admin/settings",
-    icon: Settings,
-    description: "Configuration of the system.",
-  },
-];
 
 export const AdminSidebar = () => {
   const pathname = usePathname();
@@ -53,8 +19,8 @@ export const AdminSidebar = () => {
             <h2 className="px-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Navigation</h2>
           </div>
 
-          {navigation.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+          {ADMIN_NAVIGATION.map((item) => {
+            const isActive = isAdminSectionActive(pathname, item.href);
             const Icon = item.icon;
 
             return (

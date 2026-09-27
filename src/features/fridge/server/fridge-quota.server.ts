@@ -3,6 +3,7 @@ import { allowanceFrom, FREE_FRIDGE_USES } from "../model/fridge-quota";
 import type { FridgeAllowance, FridgeUseKind } from "../model/fridge-quota";
 
 import { prisma } from "@/shared/lib/prisma";
+import { hasPremiumAccess } from "@/features/admin/users/model/user-admin";
 
 /**
  * Free allowance of "What's in my fridge", counted in the fridge_usage table. A use is reserved before the call to
@@ -10,10 +11,10 @@ import { prisma } from "@/shared/lib/prisma";
  * the call fails.
  */
 
-/** Admins and premium members (the database flag, not the session's) are not counted. */
+/** Admins and premium members (the database flag and its end date, not the session's) are not counted. */
 async function isUnlimited(userId: string): Promise<boolean> {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, isPremium: true } });
-  return user?.role === "admin" || user?.isPremium === true;
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, isPremium: true, premiumUntil: true } });
+  return user?.role === "admin" || (user ? hasPremiumAccess(user, new Date()) : false);
 }
 
 async function readAllowance(userId: string, unlimited: boolean): Promise<FridgeAllowance> {

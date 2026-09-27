@@ -26,6 +26,10 @@ export const useSignIn = () => {
         brandedToast({ title: t("verify_email"), variant: "error" });
         return;
       }
+      if (response.error.code === "BANNED_USER") {
+        brandedToast({ title: t("error.account_banned"), variant: "error" });
+        return;
+      }
       brandedToast({ title: t("error.invalid_credentials"), variant: "error" });
       return;
     }

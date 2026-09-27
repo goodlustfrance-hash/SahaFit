@@ -2,13 +2,14 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Footprints, Grid, Hammer, Home, Swords } from "lucide-react";
+import { Footprints, Grid, Hammer, Home, ShieldCheck, Swords } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
 import { isRunningPath, runningHref } from "@/features/running/ui/running-paths";
 import { isHiitPath } from "@/features/hiit/hiit-paths";
+import { useIsAdmin } from "@/features/auth/lib/auth-client";
 
 const isWorkoutBuilderPath = (pathname: string) => /^(\/[a-z]{2}(-[A-Z]{2})?)?\/workout\/?$/.test(pathname);
 
@@ -18,6 +19,8 @@ export function BottomNavigation() {
   const locale = useCurrentLocale();
   // Guided rounds live under /tools but belong to the Combat tab: only one tab is active at a time
   const isBagRounds = pathname.includes("/tools/bag-rounds");
+  // Only administrators get the sixth tab; the session is known in the browser only, so it appears after loading
+  const isAdmin = useIsAdmin();
 
   const tabs = [
     {
@@ -74,6 +77,21 @@ export function BottomNavigation() {
       // The HIIT timer is entered from the Tools page: its tab stays lit there (one tab per module, no sixth tab)
       isActive: (pathname.includes("/tools") && !isBagRounds) || isHiitPath(pathname),
     },
+    ...(isAdmin
+      ? [
+          {
+            id: "admin",
+            label: "Admin",
+            shortLabel: "Admin",
+            mobileLabel: "Admin",
+            href: `/${locale}/admin/dashboard`,
+            icon: ShieldCheck,
+            description: "Administration : inscrits, vidéos, photos, programmes",
+            // The admin area has its own layout, without this bar: the tab is never the current page here
+            isActive: false,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -96,7 +114,8 @@ export function BottomNavigation() {
               <Link
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "group relative flex flex-col items-center gap-0.5 sm:gap-1 flex-1 min-w-0 px-1 sm:px-4 py-1 rounded-2xl transition-all duration-300 ease-out",
+                  "group relative flex flex-col items-center gap-0.5 sm:gap-1 flex-1 min-w-0 sm:px-4 py-1 rounded-2xl transition-all duration-300 ease-out",
+                  tabs.length > 5 ? "px-0.5" : "px-1",
                   "hover:scale-105 active:scale-95",
                   isActive
                       ? "bg-gradient-to-br from-[#f59e0b]/8 to-[#fbbf24]/8 border border-[#f59e0b]/20"
@@ -143,7 +162,9 @@ export function BottomNavigation() {
                 {/* Label - responsive text */}
                 <span
                   className={cn(
-                    "text-[11px] sm:text-xs font-semibold transition-all duration-300 ease-out leading-tight truncate max-w-full text-center",
+                    "sm:text-xs font-semibold transition-all duration-300 ease-out leading-tight truncate max-w-full text-center",
+                    // Six tabs (admins) on a phone: a notch smaller so "Programmes" still fits
+                    tabs.length > 5 ? "text-[10px] tracking-tight" : "text-[11px]",
                     isActive
                         ? "text-transparent bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] bg-clip-text"
                         : "text-gray-600 dark:text-gray-400 group-hover:text-gray-800 dark:group-hover:text-gray-200",

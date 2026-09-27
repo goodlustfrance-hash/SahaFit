@@ -1065,6 +1065,8 @@ export default {
 
   error: {
     invalid_credentials: "Invalid credentials or account does not exist",
+    account_banned: "Your account has been suspended. Contact us if you think this is a mistake.",
+    signin_failed: "Sign-in failed. Please try again.",
     upload_failed: "Upload failed",
     generic_error: "Error during operation",
     sending_email: "Error sending email",

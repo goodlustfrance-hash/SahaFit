@@ -178,6 +178,8 @@ export default {
 
   error: {
     invalid_credentials: "凭据无效或账户不存在",
+    account_banned: "你的账户已被停用。如果你认为这是误会，请联系我们。",
+    signin_failed: "登录失败，请重试。",
     upload_failed: "上传失败",
     generic_error: "操作过程中出错",
     sending_email: "发送邮件时出错",
