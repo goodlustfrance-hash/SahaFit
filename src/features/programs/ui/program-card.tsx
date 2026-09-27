@@ -63,7 +63,7 @@ export async function ProgramCard({ program, size = "medium", locale }: ProgramC
       case "ADVANCED":
         return {
           gradient: "from-orange-500 to-red-500",
-          emoji: "/images/emojis/SahaFitSwag.png",
+          emoji: "/images/emojis/SahaFitTeeths.png",
           color: "text-orange-800 dark:text-orange-200",
           bgColor: "bg-orange-100/90 dark:bg-orange-900/80",
           borderColor: "border-orange-200/60 dark:border-orange-700/60",

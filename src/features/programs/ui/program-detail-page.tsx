@@ -192,7 +192,7 @@ export function ProgramDetailPage({ program, isAuthenticated, canSendProgram = f
               alt="Mascotte SahaFit"
               className="w-12 h-12 object-contain"
               height={48}
-              src="/images/emojis/SahaFitSwag.png"
+              src="/images/emojis/SahaFitBiceps.png"
               width={48}
             />
           </div>
@@ -521,7 +521,7 @@ export function ProgramDetailPage({ program, isAuthenticated, canSendProgram = f
             }
             onClick={handleCTAClick}
           >
-            <Image alt="Rejoindre" className="w-6 h-6 object-contain" height={24} src="/images/emojis/SahaFitSwag.png" width={24} />
+            <Image alt="Rejoindre" className="w-6 h-6 object-contain" height={24} src="/images/emojis/SahaFitBiceps.png" width={24} />
             <div className="flex flex-col items-center">
               <span className="text-base">{isAuthenticated && hasJoinedProgram ? t("programs.continue") : t("programs.join_cta")}</span>
             </div>

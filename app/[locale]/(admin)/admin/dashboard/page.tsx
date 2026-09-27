@@ -94,10 +94,10 @@ async function DashboardStats() {
             <div className="mb-3 flex items-center justify-between">
               <div className="rounded-xl bg-green-500 p-2">
                 <Image
-                  alt="Swag mascot"
+                  alt="YeahOk mascot"
                   className="h-8 w-8 transition-transform duration-200 group-hover:scale-110"
                   height={32}
-                  src="/images/emojis/SahaFitSwag.png"
+                  src="/images/emojis/SahaFitYeahOk.png"
                   width={32}
                 />
               </div>

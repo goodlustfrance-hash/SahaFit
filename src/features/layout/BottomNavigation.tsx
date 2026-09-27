@@ -42,7 +42,7 @@ export function BottomNavigation() {
       mobileLabel: t("bottom_navigation.programs"),
       href: `${paths.programs}`,
       icon: Grid,
-      emoji: "SahaFitSwag.png",
+      emoji: "SahaFitBiceps.png",
       description: t("bottom_navigation.programs_tooltip"),
       isActive: pathname.includes(paths.programs),
     },

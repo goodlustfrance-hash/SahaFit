@@ -84,7 +84,7 @@ export function WelcomeModal({
                   alt="SahaFit Mascot"
                   className="object-contain"
                   height={96}
-                  src="/images/emojis/SahaFitSwag.png"
+                  src="/images/emojis/SahaFitHappy.png"
                   width={96}
                 />
               </div>
