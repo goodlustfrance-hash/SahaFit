@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { LogIn, UserPlus, LogOut, User, Activity, Footprints, Share2, ShieldCheck, Sparkles } from "lucide-react";
+import { LogIn, UserPlus, LogOut, User, Activity, Footprints, Share2, ShieldCheck } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import Logo from "@public/sahafit-icon.png";
 
@@ -13,6 +13,7 @@ import { ReleaseNotesDialog } from "@/features/release-notes";
 import { AlertsBell } from "@/features/coach-alerts/ui/alerts-bell";
 import { useLogout } from "@/features/auth/model/useLogout";
 import { useIsAdmin, useSession } from "@/features/auth/lib/auth-client";
+import { CoachAvatar } from "@/features/ai-coach/ui/coach-avatar";
 import { Link } from "@/components/ui/link";
 
 export const Header = () => {
@@ -87,7 +88,7 @@ export const Header = () => {
               className="flex h-12 w-12 items-center justify-center rounded-full text-amber-500 !no-underline transition-colors hover:bg-slate-200 dark:text-amber-400 dark:hover:bg-gray-800"
               href={`/${locale}/ai-coach`}
             >
-              <Sparkles className="h-5 w-5" />
+              <CoachAvatar className="h-9 w-9 transition-transform hover:scale-110" size={36} />
             </Link>
           </div>
 
@@ -126,7 +127,7 @@ export const Header = () => {
               )}
               <li>
                 <Link className="!no-underline font-semibold" href={`/${locale}/ai-coach`} size="base" variant="nav">
-                  <Sparkles className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+                  <CoachAvatar className="h-5 w-5" size={20} />
                   {t("ai_coach.title")}
                 </Link>
               </li>

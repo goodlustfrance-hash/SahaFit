@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { LoaderCircle, Sparkles, Stethoscope, Trash2, UserRound, UsersRound } from "lucide-react";
 import { useI18n } from "locales/client";
+
+import { CoachAvatar } from "./coach-avatar";
 
 import type { LucideIcon } from "lucide-react";
 
@@ -30,13 +31,7 @@ export function ConsentCard({ onAccept, pending, failed }: { onAccept(): void; p
         <h2 className="relative min-w-0 flex-1 text-xl font-black leading-tight" id="ai-coach-consent-title">
           {t("ai_coach.consent.title")}
         </h2>
-        <Image
-          alt=""
-          className="relative h-20 w-20 flex-none drop-shadow-[0_8px_24px_rgba(245,158,11,0.45)] motion-safe:animate-float"
-          height={80}
-          src="/images/emojis/SahaFitSwag.png"
-          width={80}
-        />
+        <CoachAvatar className="relative h-20 w-20 drop-shadow-[0_8px_28px_rgba(34,211,238,0.4)] motion-safe:animate-float" size={80} />
       </div>
       <div className="space-y-4 p-5">
         <ul className="space-y-3">

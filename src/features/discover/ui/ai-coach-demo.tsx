@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { ChevronRight, Sparkles } from "lucide-react";
 import { useI18n } from "locales/client";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+
+import { CoachAvatar } from "@/features/ai-coach/ui/coach-avatar";
 
 const SCENES = [1, 2, 3] as const;
 /** Pause on a finished exchange before the next one */
@@ -46,7 +47,7 @@ export function AiCoachDemo() {
     >
       <div aria-hidden className="pointer-events-none absolute -start-16 -top-16 h-56 w-56 rounded-full bg-amber-500/20 blur-3xl" />
       <div className="relative flex items-center gap-2 border-b border-white/10 pb-3">
-        <Image alt="" className="h-8 w-8 rounded-full ring-1 ring-amber-400/50" height={32} src="/sahafit-icon.png" width={32} />
+        <CoachAvatar />
         <span className="font-black">{t("discover.ai_demo_label")}</span>
         <Sparkles aria-hidden className="ms-auto h-4 w-4 text-amber-300" />
       </div>

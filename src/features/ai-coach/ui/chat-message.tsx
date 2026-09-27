@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useI18n } from "locales/client";
 
 import { RichText } from "./rich-text";
 import { ModuleCard } from "./module-card";
+import { CoachAvatar } from "./coach-avatar";
 
 import type { ChatEntry } from "./chat-stream";
 
@@ -12,18 +12,6 @@ import { cn } from "@/shared/lib/utils";
 
 /** Messages slide in softly; nothing moves when the system asks for reduced motion. */
 const appear = "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300";
-
-export function CoachAvatar({ className }: { className?: string }) {
-  return (
-    <Image
-      alt=""
-      className={cn("h-8 w-8 flex-none rounded-full shadow-sm ring-1 ring-amber-400/50", className)}
-      height={32}
-      src="/sahafit-icon.png"
-      width={32}
-    />
-  );
-}
 
 /** Three bouncing dots while the coach has not written anything yet. */
 function TypingDots({ label }: { label: string }) {

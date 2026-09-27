@@ -4,7 +4,7 @@ import { EllipsisVertical, SquarePen, Trash2 } from "lucide-react";
 import { rtlLocales } from "locales/types";
 import { useCurrentLocale, useI18n } from "locales/client";
 
-import { CoachAvatar } from "./chat-message";
+import { CoachAvatar } from "./coach-avatar";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -28,7 +28,7 @@ export function ChatHeader({ remaining, actions, busy, onNewConversation, onClea
 
   return (
     <header className="flex min-w-0 items-center gap-3 border-b border-slate-200/80 pb-3 dark:border-slate-700/60">
-      <CoachAvatar className="h-11 w-11" />
+      <CoachAvatar className="h-11 w-11" size={44} />
       <div className="min-w-0 flex-1">
         <h1 className="flex flex-wrap items-center gap-x-2 text-xl font-black leading-tight text-slate-900 dark:text-white">
           {t("ai_coach.title")}

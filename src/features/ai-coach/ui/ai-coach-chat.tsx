@@ -2,13 +2,13 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { LoaderCircle, LogIn, RotateCcw } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { AI_MESSAGE_MAX_LENGTH } from "../model/protocol";
 import { useAiCoachChat } from "./use-ai-coach-chat";
 import { ConsentCard } from "./consent-card";
+import { CoachAvatar } from "./coach-avatar";
 import { ChatMessage } from "./chat-message";
 import { ChatHeader } from "./chat-header";
 import { ChatComposer } from "./chat-composer";
@@ -28,13 +28,7 @@ const isTouchScreen = () => typeof window !== "undefined" && window.matchMedia("
 
 function Mascot({ className }: { className?: string }) {
   return (
-    <Image
-      alt=""
-      className={cn("h-24 w-24 drop-shadow-[0_8px_24px_rgba(245,158,11,0.35)] motion-safe:animate-float", className)}
-      height={96}
-      src="/images/emojis/SahaFitSwag.png"
-      width={96}
-    />
+    <CoachAvatar className={cn("h-24 w-24 drop-shadow-[0_8px_28px_rgba(34,211,238,0.35)] motion-safe:animate-float", className)} size={96} />
   );
 }
 
