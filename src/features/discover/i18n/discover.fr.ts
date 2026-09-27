@@ -87,4 +87,13 @@ export const discoverFr = {
   final_lead: "Crée ton compte en une minute et lance ta première séance aujourd'hui.",
   final_cta_home: "Voir l'accueil",
   contact: "Contact : {email}",
+  trust_line: "Rien à télécharger · 7 langues · Téléphone et ordinateur",
+  scroll_hint: "Défile",
+  stat_exercises: "exercices expliqués",
+  stat_languages: "langues",
+  stat_combat: "sports de combat",
+  stat_steps: "étapes pour ta séance",
+  round_label: "Round {n}",
+  round_calls: "Enchaînement annoncé à la voix",
+  orm_title: "Ta force, en chiffres",
 } as const;

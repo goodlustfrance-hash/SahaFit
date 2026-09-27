@@ -88,4 +88,13 @@ export const discoverAr = {
   final_lead: "أنشئ حسابك في دقيقة وابدأ حصتك الأولى اليوم.",
   final_cta_home: "عرض الصفحة الرئيسية",
   contact: "للتواصل: \u2068{email}\u2069",
+  trust_line: "لا شيء للتنزيل · 7 لغات · الهاتف والكمبيوتر",
+  scroll_hint: "مرّر",
+  stat_exercises: "تمرين مشروح",
+  stat_languages: "لغات",
+  stat_combat: "رياضات قتالية",
+  stat_steps: "خطوات لحصتك",
+  round_label: "الجولة {n}",
+  round_calls: "تسلسل يُعلَن بالصوت",
+  orm_title: "قوتك بالأرقام",
 } as const;

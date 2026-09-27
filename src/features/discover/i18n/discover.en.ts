@@ -86,4 +86,13 @@ export const discoverEn = {
   final_lead: "Create your account in a minute and start your first workout today.",
   final_cta_home: "See the home page",
   contact: "Contact: {email}",
+  trust_line: "Nothing to download · 7 languages · Phone and computer",
+  scroll_hint: "Scroll",
+  stat_exercises: "exercises explained",
+  stat_languages: "languages",
+  stat_combat: "combat sports",
+  stat_steps: "steps to your workout",
+  round_label: "Round {n}",
+  round_calls: "Combination called out loud",
+  orm_title: "Your strength, in numbers",
 } as const;

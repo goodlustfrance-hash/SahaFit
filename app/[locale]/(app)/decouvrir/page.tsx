@@ -22,7 +22,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /** saha-fit.com/decouvrir: the page to send to future clients (open to everybody). */
-export default async function DiscoverRoute({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  return <DiscoverPage locale={locale} />;
+export default function DiscoverRoute() {
+  return <DiscoverPage />;
 }

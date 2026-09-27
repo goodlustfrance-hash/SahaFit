@@ -87,4 +87,13 @@ export const discoverRu = {
   final_lead: "Создайте аккаунт за минуту и начните первую тренировку уже сегодня.",
   final_cta_home: "Перейти на главную",
   contact: "Контакты: {email}",
+  trust_line: "Ничего не нужно скачивать · 7 языков · Телефон и компьютер",
+  scroll_hint: "Листайте",
+  stat_exercises: "упражнений с объяснениями",
+  stat_languages: "языков",
+  stat_combat: "вида единоборств",
+  stat_steps: "шага до тренировки",
+  round_label: "Раунд {n}",
+  round_calls: "Комбинация объявляется голосом",
+  orm_title: "Ваша сила в цифрах",
 } as const;

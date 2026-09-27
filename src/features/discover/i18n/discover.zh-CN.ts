@@ -87,4 +87,13 @@ export const discoverZhCn = {
   final_lead: "一分钟创建账号，今天就开始你的第一次训练。",
   final_cta_home: "查看首页",
   contact: "联系方式：{email}",
+  trust_line: "无需下载 · 7 种语言 · 手机和电脑",
+  scroll_hint: "向下滑动",
+  stat_exercises: "个动作详解",
+  stat_languages: "种语言",
+  stat_combat: "项格斗运动",
+  stat_steps: "步生成训练",
+  round_label: "第 {n} 回合",
+  round_calls: "语音播报组合拳",
+  orm_title: "用数字看你的力量",
 } as const;

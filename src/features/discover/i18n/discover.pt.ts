@@ -92,4 +92,13 @@ export const discoverPt = {
   final_lead: "Crie a sua conta num minuto e comece o seu primeiro treino hoje.",
   final_cta_home: "Ver a página inicial",
   contact: "Contacto: {email}",
+  trust_line: "Nada para descarregar · 7 línguas · Telemóvel e computador",
+  scroll_hint: "Deslize",
+  stat_exercises: "exercícios explicados",
+  stat_languages: "línguas",
+  stat_combat: "desportos de combate",
+  stat_steps: "passos para o seu treino",
+  round_label: "Assalto {n}",
+  round_calls: "Combinação anunciada em voz alta",
+  orm_title: "A sua força, em números",
 } as const;

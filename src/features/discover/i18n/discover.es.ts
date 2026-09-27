@@ -88,4 +88,13 @@ export const discoverEs = {
   final_lead: "Crea tu cuenta en un minuto y empieza tu primera sesión hoy mismo.",
   final_cta_home: "Ver la página de inicio",
   contact: "Contacto: {email}",
+  trust_line: "Nada que descargar · 7 idiomas · Móvil y ordenador",
+  scroll_hint: "Desliza",
+  stat_exercises: "ejercicios explicados",
+  stat_languages: "idiomas",
+  stat_combat: "deportes de combate",
+  stat_steps: "pasos para tu sesión",
+  round_label: "Asalto {n}",
+  round_calls: "Combinación anunciada en voz alta",
+  orm_title: "Tu fuerza, en cifras",
 } as const;

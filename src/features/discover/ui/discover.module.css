@@ -1,0 +1,103 @@
+/* Motion of the /decouvrir page: long, calm loops (photos, marquee, glow). Everything stops for reduced motion. */
+
+@keyframes up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+@keyframes down {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+@keyframes left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-14px) rotate(-1deg); }
+}
+@keyframes glow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.08); }
+}
+@keyframes shine {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  60%, 100% { transform: translateX(260%) skewX(-20deg); }
+}
+@keyframes ecg {
+  from { stroke-dashoffset: 1000; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.12); }
+  24% { transform: scale(1); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); opacity: 0.6; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+
+.columnUp { animation: up 48s linear infinite; }
+.columnDown { animation: down 56s linear infinite; }
+.columnSlow { animation: up 64s linear infinite; }
+.rowLeft { animation: left 40s linear infinite; }
+.rowRight { animation: right 46s linear infinite; }
+.marquee { animation: left 26s linear infinite; }
+.float { animation: float 7s ease-in-out infinite; }
+.glow { animation: glow 6s ease-in-out infinite; }
+.ecg { stroke-dasharray: 1000; animation: ecg 2.6s linear infinite; }
+.beat { animation: beat 0.85s ease-in-out infinite; }
+.bob { animation: bob 1.8s ease-in-out infinite; }
+
+.fadeEdgesY {
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+.fadeEdgesX {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: shine 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.noScrollbar { scrollbar-width: none; }
+.noScrollbar::-webkit-scrollbar { display: none; }
+
+/* In a right-to-left page the loops keep their direction (the photos are not text) */
+[dir="rtl"] .rowLeft,
+[dir="rtl"] .rowRight,
+[dir="rtl"] .marquee { direction: ltr; }
+
+@media (prefers-reduced-motion: reduce) {
+  .columnUp,
+  .columnDown,
+  .columnSlow,
+  .rowLeft,
+  .rowRight,
+  .marquee,
+  .float,
+  .glow,
+  .ecg,
+  .beat,
+  .bob,
+  .shine::after {
+    animation: none;
+  }
+  .ecg { stroke-dasharray: none; }
+}
