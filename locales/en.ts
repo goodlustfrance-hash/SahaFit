@@ -1747,7 +1747,7 @@ export default {
     no_clients: "No clients yet. Send a program to get started.",
   },
   splash: {
-    tagline: "Boxing, MMA, grappling, fitness: your coach in your pocket.",
+    tagline: "Your profile. Your goals. Your progress. A space for every athlete and every coach.",
   },
   share_app: {
     title: "Share SahaFit",

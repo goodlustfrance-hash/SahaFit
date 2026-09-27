@@ -58,11 +58,11 @@ export function SplashScreen() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.18),transparent_60%)]" />
       <Image
         alt="SahaFit"
-        className="relative w-[88vw] max-w-lg animate-[splash-pop_900ms_ease-out] sm:w-[60vw]"
-        height={470}
+        className="relative w-[64vw] max-w-[340px] animate-[splash-pop_900ms_ease-out] drop-shadow-[0_12px_40px_rgba(245,158,11,0.25)] sm:w-[40vw]"
+        height={884}
         priority
         src="/sahafit-logo-splash.png"
-        width={548}
+        width={1024}
       />
       <p className="relative mt-6 max-w-sm text-base font-medium text-amber-100/90 sm:text-lg">{t("splash.tagline")}</p>
       <div className="relative mt-8 h-1 w-40 overflow-hidden rounded-full bg-white/10">

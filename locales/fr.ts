@@ -1771,7 +1771,7 @@ export default {
     no_clients: "Aucun client pour l'instant. Envoie un programme pour commencer.",
   },
   splash: {
-    tagline: "Boxe, MMA, grappling, fitness : ton coach dans la poche.",
+    tagline: "Ton profil. Tes objectifs. Ta progression. Un espace pour chaque sportif et chaque coach.",
   },
   share_app: {
     title: "Partager SahaFit",

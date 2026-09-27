@@ -41,13 +41,13 @@ export const BaseEmailLayout = ({ previewText, children }: BaseEmailLayoutProps)
           <Section style={{ backgroundColor: dark, padding: "36px 24px 28px", textAlign: "center" }}>
             <Img
               alt="SahaFit"
-              height="240"
+              height="242"
               src={`${publicUrl}/sahafit-logo-splash.png`}
               style={{ margin: "0 auto", width: 280, height: "auto" }}
               width="280"
             />
             <Text style={{ color: gold, fontSize: 16, fontWeight: 600, margin: "18px 0 0", letterSpacing: 0.2 }}>
-              Boxe, MMA, grappling, fitness : ton coach dans la poche.
+              Ton profil. Tes objectifs. Ta progression. Un espace pour chaque sportif et chaque coach.
             </Text>
           </Section>
           <Section style={{ height: 4, backgroundColor: brand }} />

@@ -9,7 +9,7 @@ export default async function AuthVerifyRequestPage() {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
-      <Image alt="SahaFit" className="mb-6 w-[50vw] max-w-[220px]" height={470} priority src="/sahafit-logo-splash.png" width={548} />
+      <Image alt="SahaFit" className="mb-6 w-[50vw] max-w-[220px]" height={884} priority src="/sahafit-logo-splash.png" width={1024} />
       <div className="mb-4 rounded-full bg-amber-500/15 p-4">
         <Mail className="h-8 w-8 text-amber-500" />
       </div>

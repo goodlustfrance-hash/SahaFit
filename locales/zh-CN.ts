@@ -1665,7 +1665,7 @@ export default {
     no_clients: "还没有学员。发送一个计划开始吧。",
   },
   splash: {
-    tagline: "拳击、综合格斗、缠斗、健身：口袋里的教练。",
+    tagline: "你的资料，你的目标，你的进步。为每一位运动者和每一位教练打造的专属空间。",
   },
   share_app: {
     title: "分享 SahaFit",
