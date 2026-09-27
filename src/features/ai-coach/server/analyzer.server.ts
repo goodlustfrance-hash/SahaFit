@@ -9,7 +9,7 @@ import {
   isRepeatOf,
   normalizeSeverity,
   parseInjuries,
-  shouldEmail,
+  shouldNotify,
   type AiAnalysis,
 } from "../model/signals";
 import { ANALYST_SYSTEM_PROMPT, languageName } from "../model/prompts";
@@ -22,6 +22,8 @@ import { getServerUrl } from "@/shared/lib/server-url";
 import { prisma } from "@/shared/lib/prisma";
 import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { SiteConfig } from "@/shared/config/site-config";
+import { sendPushToUsers } from "@/features/push/server/push.server";
+import { signalKindLabel } from "@/features/coach-alerts/i18n/labels";
 
 /**
  * Background analysis of the member's latest message (run with after(), once the answer is sent): alerts for the
@@ -100,7 +102,8 @@ async function applyMemory(userId: string, memory: AiAnalysis["memory"]) {
 
 /**
  * Creates the alert, or updates the same one while it is still open (a member who talks about their knee three days in
- * a row makes one alert that comes back, not three). It is e-mailed when it appears or gets worse, unless it is only information.
+ * a row makes one alert that comes back, not three). It is e-mailed and notified when it appears or gets worse, unless
+ * it is only information.
  */
 async function recordSignal({
   userId,
@@ -141,14 +144,68 @@ async function recordSignal({
         ...(escalated ? { status: "open", handledAt: null, handledById: null } : {}),
       },
     });
-    if (escalated && shouldEmail(nextSeverity)) await emailSignal({ userId, kind, severity: nextSeverity, audience, summary, excerpt });
+    if (escalated && shouldNotify(nextSeverity)) {
+      await emailSignal({ userId, kind, severity: nextSeverity, audience, summary, excerpt });
+      await pushSignal({ signalId: latest.id, userId, kind, severity: nextSeverity, audience, summary });
+    }
     return;
   }
 
-  await prisma.aiSignal.create({
+  const created = await prisma.aiSignal.create({
     data: { userId, conversationId, kind, severity, audience, summary: clip(summary, 500), excerpt: clip(excerpt, 300) },
+    select: { id: true },
   });
-  if (shouldEmail(severity)) await emailSignal({ userId, kind, severity, audience, summary, excerpt });
+  if (shouldNotify(severity)) {
+    await emailSignal({ userId, kind, severity, audience, summary, excerpt });
+    await pushSignal({ signalId: created.id, userId, kind, severity, audience, summary });
+  }
+}
+
+/**
+ * The phone notification of an alert: every admin, and the member's coaches unless it is for the SahaFit team only.
+ * Titled in each recipient's language; one notification per alert (a repeat replaces it on the phone).
+ */
+async function pushSignal({
+  signalId,
+  userId,
+  kind,
+  severity,
+  audience,
+  summary,
+}: {
+  signalId: string;
+  userId: string;
+  kind: AiSignalKind;
+  severity: AiSignalSeverity;
+  audience: AiSignalAudience;
+  summary: string;
+}) {
+  try {
+    const [member, admins, coaches] = await Promise.all([
+      prisma.user.findUnique({ where: { id: userId }, select: { email: true, firstName: true, lastName: true, name: true } }),
+      prisma.user.findMany({ where: { role: "admin", id: { not: userId } }, select: { id: true, locale: true } }),
+      audience === "coach_and_admin" ? coachesOf(userId) : Promise.resolve([]),
+    ]);
+    if (!member) return;
+    const memberName = `${member.firstName} ${member.lastName}`.trim() || member.name || member.email;
+    // An admin who also coaches the member gets the admin page (it has every alert)
+    const recipients = new Map<string, { locale: string | null; url: string }>();
+    for (const coach of coaches) recipients.set(coach.id, { locale: coach.locale, url: "/coach/alerts" });
+    for (const admin of admins) recipients.set(admin.id, { locale: admin.locale, url: "/admin/ai-signals" });
+
+    await Promise.all(
+      [...recipients].map(([recipientId, { locale, url }]) =>
+        sendPushToUsers([recipientId], {
+          title: `${severity === "urgent" ? "⚠️ " : ""}${signalKindLabel(locale, kind)} · ${memberName}`,
+          body: summary,
+          url,
+          tag: `signal-${signalId}`,
+        }),
+      ),
+    );
+  } catch (error) {
+    console.error("[ai-coach] alert notification failed", error);
+  }
 }
 
 async function emailSignal({

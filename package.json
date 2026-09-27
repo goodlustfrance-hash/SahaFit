@@ -110,6 +110,7 @@
     "sonner": "^2.0.3",
     "usehooks-ts": "^3.1.1",
     "vaul": "^1.1.2",
+    "web-push": "3.6.7",
     "zod": "^3.24.2",
     "zustand": "^5.0.3"
   },
@@ -129,6 +130,7 @@
     "@types/papaparse": "^5.3.16",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "@typescript-eslint/eslint-plugin": "^8.29.0",
     "@typescript-eslint/parser": "^8.29.0",
     "autoprefixer": "^10.4.21",

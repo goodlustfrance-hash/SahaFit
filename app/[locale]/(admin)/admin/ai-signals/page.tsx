@@ -4,6 +4,7 @@ import { getI18n } from "locales/server";
 import { UserRole } from "@prisma/client";
 
 import { cn } from "@/shared/lib/utils";
+import { PushToggle } from "@/features/push/ui/push-toggle";
 import { SignalList } from "@/features/coach-alerts/ui/signal-list";
 import { SignalFilters } from "@/features/coach-alerts/ui/signal-filters";
 import { countSignalsForAdmin, listSignalsForAdmin, parseSignalFilter, parseSignalKind } from "@/features/coach-alerts/server/list-signals";
@@ -45,6 +46,7 @@ export default async function AdminSignalsPage({ searchParams }: AdminSignalsPag
           )}
         </p>
       </div>
+      <PushToggle />
       <SignalFilters current={filter} hrefFor={(status) => href(status, kind)} />
       <nav aria-label="Types" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {[null, ...AI_SIGNAL_KINDS].map((value) => (

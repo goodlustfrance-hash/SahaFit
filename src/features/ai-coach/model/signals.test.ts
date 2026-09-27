@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { analysisSchema, audienceFor, clip, higherSeverity, isRepeatOf, normalizeSeverity, parseInjuries, shouldEmail } from "./signals";
+import { analysisSchema, audienceFor, clip, higherSeverity, isRepeatOf, normalizeSeverity, parseInjuries, shouldNotify } from "./signals";
 
 const now = new Date("2026-09-28T12:00:00Z");
 
@@ -16,9 +16,9 @@ describe("AI coach signals", () => {
     expect(normalizeSeverity("distress", "info")).toBe("urgent");
     expect(normalizeSeverity("session_feedback", "urgent")).toBe("warning");
     expect(normalizeSeverity("injury", "urgent")).toBe("urgent");
-    expect(shouldEmail("urgent")).toBe(true);
-    expect(shouldEmail("warning")).toBe(true);
-    expect(shouldEmail("info")).toBe(false);
+    expect(shouldNotify("urgent")).toBe(true);
+    expect(shouldNotify("warning")).toBe(true);
+    expect(shouldNotify("info")).toBe(false);
   });
 
   it("treats the same open kind within 72 hours as a repeat", () => {

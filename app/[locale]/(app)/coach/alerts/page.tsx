@@ -4,6 +4,7 @@ import { getI18n } from "locales/server";
 import type { Metadata } from "next";
 
 import { prisma } from "@/shared/lib/prisma";
+import { PushToggle } from "@/features/push/ui/push-toggle";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { SignalList } from "@/features/coach-alerts/ui/signal-list";
 import { SignalFilters } from "@/features/coach-alerts/ui/signal-filters";
@@ -37,6 +38,7 @@ export default async function CoachAlertsPage({ params, searchParams }: CoachAle
         <h1 className="text-2xl font-black tracking-tight">{t("coach_alerts.title")}</h1>
         <p className="mt-1 text-sm text-base-content/70">{t("coach_alerts.subtitle")}</p>
       </header>
+      <PushToggle />
       <SignalFilters current={filter} hrefFor={(status) => `/${locale}/coach/alerts${status === "open" ? "" : `?status=${status}`}`} />
       <SignalList items={items} viewer="coach" />
       <p className="text-xs text-base-content/60">{t("coach_alerts.disclaimer")}</p>

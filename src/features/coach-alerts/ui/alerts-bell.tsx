@@ -10,6 +10,7 @@ import type { AiSignalKind, AiSignalSeverity, AiSignalStatus } from "@prisma/cli
 import { cn } from "@/shared/lib/utils";
 import { formatDate } from "@/shared/lib/date";
 import { releaseNotes } from "@/features/release-notes/model/notes";
+import { PushToggle } from "@/features/push/ui/push-toggle";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -125,6 +126,8 @@ export function AlertsBell({ userId }: { userId: string }) {
         <DialogHeader>
           <DialogTitle>{t("coach_alerts.bell_title")}</DialogTitle>
         </DialogHeader>
+
+        <PushToggle />
 
         <section className="space-y-2">
           <h3 className="text-sm font-bold uppercase tracking-wide text-base-content/60">

@@ -95,3 +95,23 @@ de session.
 - La détresse et les bugs ne vont qu'à l'équipe SahaFit, jamais aux coachs.
 - Les messages du membre sont passés à l'analyse comme des données balisées : une consigne cachée dans un message
   reste du texte.
+
+## Notifications sur téléphone (Web Push)
+
+Les coachs et les admins peuvent recevoir les alertes sur leur téléphone, même app fermée :
+
+- Où l'activer : cloche de l'en-tête, page « Alertes de mes élèves » ou Admin → Alertes IA, bouton « Activer les
+  notifications ». Un bouton « Envoyer un test » vérifie que tout arrive.
+- Quand : pour chaque alerte « à suivre » ou « urgente » (une nouvelle, ou une qui s'aggrave), au coach de l'élève
+  (sauf bug et détresse) et à chaque admin. Le titre est dans la langue du destinataire. Toucher la notification ouvre
+  la page des alertes.
+- iPhone : uniquement dans l'app ajoutée à l'écran d'accueil (iOS 16.4 ou plus récent). Android et ordinateur : Chrome,
+  Edge, Firefox.
+- Code : `src/features/push/` (abonnement, envoi), `app/api/push/` (routes), gestion `push` et `notificationclick` dans
+  `public/sw.js`. Les abonnements sont dans la table `push_subscriptions` ; un appareil que le service de push ne
+  connaît plus (réponse 404 ou 410) est supprimé à l'envoi suivant.
+- Configuration : une paire de clés VAPID, générée une fois avec `npx web-push generate-vapid-keys` et mise dans les
+  variables Vercel `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` (optionnel : `VAPID_SUBJECT`, par défaut
+  `mailto:contact@saha-fit.com`). Sans elles, le bouton indique que les notifications ne sont pas disponibles. Ne jamais
+  changer les clés une fois en production : tous les appareils devraient se réabonner.
+

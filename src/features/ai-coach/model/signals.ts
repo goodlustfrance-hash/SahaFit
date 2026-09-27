@@ -50,10 +50,10 @@ export function higherSeverity(a: AiSignalSeverity, b: AiSignalSeverity): AiSign
 }
 
 /**
- * Alerts that also go out by e-mail, so a coach who is not in the app hears of a student's problem: everything that
- * needs a follow-up (warning) or action today (urgent). Plain information stays in the bell.
+ * Alerts that also go out by e-mail and phone notification, so a coach who is not in the app hears of a student's
+ * problem: everything that needs a follow-up (warning) or action today (urgent). Plain information stays in the bell.
  */
-export function shouldEmail(severity: AiSignalSeverity): boolean {
+export function shouldNotify(severity: AiSignalSeverity): boolean {
   return severity !== "info";
 }
 

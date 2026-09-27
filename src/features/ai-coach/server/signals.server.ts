@@ -6,13 +6,13 @@ import { prisma } from "@/shared/lib/prisma";
 export async function coachesOf(userId: string) {
   const enrollments = await prisma.userProgramEnrollment.findMany({
     where: { userId, program: { ownerId: { not: null } } },
-    select: { program: { select: { owner: { select: { id: true, email: true, firstName: true, lastName: true, name: true } } } } },
+    select: { program: { select: { owner: { select: { id: true, email: true, firstName: true, lastName: true, name: true, locale: true } } } } },
   });
-  const coaches = new Map<string, { id: string; email: string; name: string }>();
+  const coaches = new Map<string, { id: string; email: string; name: string; locale: string | null }>();
   for (const { program } of enrollments) {
     const owner = program.owner;
     if (!owner || owner.id === userId) continue;
-    coaches.set(owner.id, { id: owner.id, email: owner.email, name: `${owner.firstName} ${owner.lastName}`.trim() || owner.name });
+    coaches.set(owner.id, { id: owner.id, email: owner.email, name: `${owner.firstName} ${owner.lastName}`.trim() || owner.name, locale: owner.locale });
   }
   return [...coaches.values()];
 }

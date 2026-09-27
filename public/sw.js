@@ -233,3 +233,45 @@ self.addEventListener("activate", (event) => {
       .then(() => self.clients.claim()),
   );
 });
+
+// Notifications (Web Push): the student alerts of coaches and admins, sent by the server with the site's VAPID key
+// (src/features/push). The payload is {title, body, url, tag}; only a path of this site is ever opened.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  const url = typeof data.url === "string" && data.url.startsWith("/") && !data.url.startsWith("//") ? data.url : "/";
+  const tag = typeof data.tag === "string" && data.tag ? data.tag : undefined;
+  event.waitUntil(
+    self.registration.showNotification(typeof data.title === "string" && data.title ? data.title : "SahaFit", {
+      body: typeof data.body === "string" ? data.body : "",
+      icon: "/android-chrome-192x192.png",
+      badge: "/android-chrome-192x192.png",
+      tag,
+      renotify: Boolean(tag),
+      data: { url },
+    }),
+  );
+});
+
+// Tapping a notification brings SahaFit to the front on the page it points to (or opens it)
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const path = (event.notification.data && event.notification.data.url) || "/";
+  const target = new URL(path, self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      if (open) {
+        return open
+          .navigate(target)
+          .then((client) => (client || open).focus())
+          .catch(() => open.focus());
+      }
+      return self.clients.openWindow(target);
+    }),
+  );
+});

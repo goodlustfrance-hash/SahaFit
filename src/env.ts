@@ -28,6 +28,10 @@ export const env = createEnv({
     ANTHROPIC_API_KEY: z.string().optional(),
     // Vercel Blob store of the admin uploads (videos, photos); without it the admin keeps pasting links
     BLOB_READ_WRITE_TOKEN: z.string().optional(),
+    // Web Push (notifications of student alerts on the coaches' and admins' phones); off without the key pair
+    VAPID_PUBLIC_KEY: z.string().optional(),
+    VAPID_PRIVATE_KEY: z.string().optional(),
+    VAPID_SUBJECT: z.string().optional(),
 
 
   },
