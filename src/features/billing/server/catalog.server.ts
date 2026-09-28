@@ -17,6 +17,11 @@ const PRODUCT_NAMES: Record<ProductKey, { name: string; description: string }> =
 };
 
 const PORTAL_METADATA_KEY = "sahafit_portal";
+/**
+ * What the bank statement shows for a SahaFit subscription payment, whatever the public name of the Stripe account (one
+ * Software4u LLC account can sell several apps).
+ */
+export const STATEMENT_DESCRIPTOR = "SAHAFIT";
 
 export interface CatalogReport {
   products: Array<{ key: ProductKey; id: string; created: boolean }>;
@@ -32,13 +37,18 @@ async function ensureProduct(stripe: Stripe, key: ProductKey): Promise<{ id: str
   try {
     const product = await stripe.products.retrieve(id);
     const wanted = PRODUCT_NAMES[key];
-    if (!product.active || product.name !== wanted.name || product.description !== wanted.description) {
-      await stripe.products.update(id, { active: true, name: wanted.name, description: wanted.description });
+    if (
+      !product.active ||
+      product.name !== wanted.name ||
+      product.description !== wanted.description ||
+      product.statement_descriptor !== STATEMENT_DESCRIPTOR
+    ) {
+      await stripe.products.update(id, { active: true, ...wanted, statement_descriptor: STATEMENT_DESCRIPTOR });
     }
     return { id, created: false };
   } catch (error) {
     if (!isMissing(error)) throw error;
-    await stripe.products.create({ id, ...PRODUCT_NAMES[key], metadata: { sahafit_product: key } });
+    await stripe.products.create({ id, ...PRODUCT_NAMES[key], statement_descriptor: STATEMENT_DESCRIPTOR, metadata: { sahafit_product: key } });
     return { id, created: true };
   }
 }
