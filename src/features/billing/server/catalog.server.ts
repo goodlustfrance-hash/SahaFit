@@ -48,7 +48,12 @@ async function ensureProduct(stripe: Stripe, key: ProductKey): Promise<{ id: str
     return { id, created: false };
   } catch (error) {
     if (!isMissing(error)) throw error;
-    await stripe.products.create({ id, ...PRODUCT_NAMES[key], statement_descriptor: STATEMENT_DESCRIPTOR, metadata: { sahafit_product: key } });
+    await stripe.products.create({
+      id,
+      ...PRODUCT_NAMES[key],
+      statement_descriptor: STATEMENT_DESCRIPTOR,
+      metadata: { sahafit_product: key },
+    });
     return { id, created: true };
   }
 }
