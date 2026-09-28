@@ -36,7 +36,8 @@ async function catalogState() {
     const { data } = await stripe.prices.list({ lookup_keys: PLAN_KEYS.map(priceLookupKey), active: true, limit: 20 });
     const found = new Set(data.map((price) => price.lookup_key));
     return {
-      mode: env.STRIPE_SECRET_KEY?.startsWith("sk_live_") ? ("live" as const) : ("test" as const),
+      // A secret key (sk_) or a restricted key (rk_), live or test
+      mode: /^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY ?? "") ? ("live" as const) : ("test" as const),
       prices: PLAN_KEYS.map((plan) => ({ plan, ok: found.has(priceLookupKey(plan)) })),
       portal: Boolean(await findPortalConfiguration(stripe)),
       error: null,

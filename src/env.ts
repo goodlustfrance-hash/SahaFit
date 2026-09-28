@@ -32,7 +32,7 @@ export const env = createEnv({
     VAPID_PUBLIC_KEY: z.string().optional(),
     VAPID_PRIVATE_KEY: z.string().optional(),
     VAPID_SUBJECT: z.string().optional(),
-    // Stripe (Premium and coach subscriptions): secret key (sk_live_... / sk_test_...) and the signing secret of the
+    // Stripe (Premium and coach subscriptions): secret or restricted key (sk_/rk_ live or test) and the signing secret of the
     // webhook endpoint /api/stripe/webhook (whsec_...). Without the key the offers are shown but cannot be bought.
     STRIPE_SECRET_KEY: z.string().optional(),
     STRIPE_WEBHOOK_SECRET: z.string().optional(),
