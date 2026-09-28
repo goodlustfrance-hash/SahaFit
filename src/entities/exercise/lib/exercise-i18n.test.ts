@@ -47,5 +47,6 @@ describe("exercise translation files", () => {
         expect({ locale, english, steps: steps.every((step) => step.trim().length > 0) }).toEqual({ locale, english, steps: true });
       }
     }
-  });
+    // 967 exercises × 5 languages: about 2 s alone, more while the whole suite runs in parallel
+  }, 30_000);
 });
