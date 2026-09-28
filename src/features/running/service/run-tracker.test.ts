@@ -452,6 +452,22 @@ describe("run tracker: steps", () => {
     expect(eventTypes(records)).toEqual(["start", "pause", "resume", "finish"]);
   });
 
+  it("gives the step counter the current GPS speed (steps or strides), and none when paused", async () => {
+    const env = newEnv();
+    const runner = createRunner(env.clock, env.location);
+    await env.tracker.prepare(runConfig({}, { countSteps: true }), USER);
+    await runner.stand(3);
+    await env.tracker.start({ motionPermission: "granted" });
+    await runner.move(40, 1.5);
+    const moving = env.steps.speedHints.filter((hint) => hint.speedMps !== null);
+    expect(moving.length).toBeGreaterThan(0);
+    expect(moving[moving.length - 1].speedMps as number).toBeCloseTo(1.5, 1);
+    await env.tracker.pause();
+    await env.clock.advance(2_000);
+    expect(env.steps.speedHints[env.steps.speedHints.length - 1].speedMps).toBeNull();
+    await env.tracker.finish();
+  });
+
   it("counts the steps of the departure after an automatic pause, from the restart time (data.since)", async () => {
     const env = newEnv();
     const id = await startRun(env, runConfig({}, { autoPause: true, countSteps: true }), { motionPermission: "granted" });

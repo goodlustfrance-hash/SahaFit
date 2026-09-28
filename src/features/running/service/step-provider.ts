@@ -37,6 +37,8 @@ export interface StepProvider {
   /** Time (ms since epoch) of the last usable motion event since start, null when none. */
   lastDataAt(): number | null;
   cadenceSpm(now: number): number | null;
+  /** Current GPS speed (m/s, null when unknown) at `at` (ms since epoch): tells the steps from the strides. */
+  speedHint(speedMps: number | null, at: number): void;
 }
 
 /** Without any usable motion event this long after start, steps are unavailable on this device. */
@@ -151,6 +153,10 @@ export function createMotionStepProvider(environment: () => MotionEnvironment = 
 
     lastDataAt() {
       return dataAt;
+    },
+
+    speedHint(speedMps, at) {
+      detector.speedHint(speedMps, at);
     },
 
     cadenceSpm(now) {

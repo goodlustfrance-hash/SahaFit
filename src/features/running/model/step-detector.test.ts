@@ -12,7 +12,7 @@ import {
   stillPhone,
   synthesizeGait,
 } from "./test-utils/synthetic-motion";
-import { createStepDetector } from "./step-detector";
+import { createStepDetector, lagCorrelation } from "./step-detector";
 
 import type { Mat3 } from "./test-utils/synthetic-motion";
 import type { MotionSample } from "./step-detector";
@@ -119,6 +119,77 @@ describe("createStepDetector", () => {
       }
       expect(Math.abs(relativeError(detector.total(), motion.steps))).toBeLessThanOrEqual(0.05);
     }
+  });
+
+  describe("trouser pocket: the thigh swings once per stride", () => {
+    /** Steps counted, the GPS speed (m/s) given before every sample when not null. */
+    const countWith = (samples: readonly MotionSample[], speedMps: number | null) => {
+      const detector = createStepDetector();
+      for (const sample of samples) {
+        if (speedMps !== null) detector.speedHint(speedMps, sample.t);
+        detector.push(sample);
+      }
+      return detector;
+    };
+
+    it("counts both steps when the swing lifts one step out of two (a level threshold saw only the lifted ones)", () => {
+      for (const [seed, gait, stepHz, sideAsymmetry, strideBounce] of [
+        [11, "walk", 1.9, 0, 1.5],
+        [23, "walk", 1.9, 0.5, 1.5],
+        [37, "walk", 1.9, 0.5, 3],
+        [11, "run", 2.8, 0.5, 3],
+      ] as const) {
+        const motion = synthesizeGait({ seed, gait, stepHz, durationMs: 60_000, orientation: POCKET, sideAsymmetry, strideBounce });
+        expect(Math.abs(relativeError(countWith(motion.samples, null).total(), motion.steps))).toBeLessThanOrEqual(0.05);
+      }
+    });
+
+    it("counts the weak steps seen only now and then as steps, not as a broken rhythm", () => {
+      for (const seed of [11, 23, 37]) {
+        const motion = synthesizeGait({ seed, gait: "walk", stepHz: 1.9, durationMs: 60_000, orientation: POCKET, sideAsymmetry: 0.7, strideBounce: 1.5 });
+        expect(Math.abs(relativeError(countWith(motion.samples, null).total(), motion.steps))).toBeLessThanOrEqual(0.05);
+      }
+    });
+
+    it("counts two steps per peak when only the strides show, told by the GPS speed (63 per minute at 5.4 km/h = 1.43 m steps)", () => {
+      for (const seed of [11, 23, 37]) {
+        const motion = synthesizeGait({ seed, gait: "walk", stepHz: 1.9, durationMs: 60_000, orientation: POCKET, sideAsymmetry: 0.8, strideBounce: 3 });
+        // Without a speed, this signal is too close to one step per peak to tell: counted as such (half)
+        expect(relativeError(countWith(motion.samples, null).total(), motion.steps)).toBeLessThan(-0.4);
+        const detector = countWith(motion.samples, 1.5);
+        expect(Math.abs(relativeError(detector.total(), motion.steps))).toBeLessThanOrEqual(0.05);
+        const cadence = detector.cadenceSpm(motion.samples[motion.samples.length - 1].t);
+        expect(Math.abs((cadence as number) - 114) / 114).toBeLessThan(0.08);
+      }
+    });
+
+    it("keeps one step per peak on a real slow walk, with or without the GPS speed", () => {
+      for (const [seed, stepHz, sideAsymmetry] of [
+        [11, 1.0, 0],
+        [23, 1.2, 0.3],
+        [37, 1.4, 0],
+      ] as const) {
+        const motion = synthesizeGait({ seed, gait: "walk", stepHz, durationMs: 60_000, orientation: POCKET, sideAsymmetry });
+        expect(Math.abs(relativeError(countWith(motion.samples, null).total(), motion.steps))).toBeLessThanOrEqual(0.05);
+        // 0.6 m steps at this rhythm
+        expect(Math.abs(relativeError(countWith(motion.samples, 0.6 * stepHz).total(), motion.steps))).toBeLessThanOrEqual(0.05);
+      }
+    });
+
+    it("ignores a GPS speed that is too old", () => {
+      const motion = synthesizeGait({ seed: 11, gait: "walk", stepHz: 1.9, durationMs: 30_000, orientation: POCKET, sideAsymmetry: 0.8, strideBounce: 3 });
+      const detector = createStepDetector();
+      detector.speedHint(1.5, motion.samples[0].t - 60_000);
+      for (const sample of motion.samples) detector.push(sample);
+      expect(relativeError(detector.total(), motion.steps)).toBeLessThan(-0.4);
+    });
+  });
+
+  it("measures the correlation of the signal with itself later", () => {
+    const points = Array.from({ length: 300 }, (_, i) => ({ t: i * 20, v: Math.sin((2 * Math.PI * i * 20) / 1000) }));
+    expect(lagCorrelation(points, 0, 5_980, 500) as number).toBeLessThan(-0.99);
+    expect(lagCorrelation(points, 0, 5_980, 1000) as number).toBeGreaterThan(0.99);
+    expect(lagCorrelation(points, 0, 100, 500)).toBeNull();
   });
 
   it("reports the cadence while stepping and null after a stop", () => {

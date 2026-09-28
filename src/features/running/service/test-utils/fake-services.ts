@@ -106,6 +106,8 @@ export function createFakeLocation(): FakeLocation {
 export interface FakeSteps extends StepProvider {
   starts: number;
   running: boolean;
+  /** Every speed given to speedHint(). */
+  speedHints: Array<{ speedMps: number | null; at: number }>;
   /** Motion data only (no step). */
   motion(at: number): void;
   step(count: number, at: number): void;
@@ -119,6 +121,7 @@ export function createFakeSteps(options: { needsPermission?: boolean } = {}): Fa
     source: "motion",
     starts: 0,
     running: false,
+    speedHints: [],
     support: () => ({ supported: true, needsPermission: options.needsPermission ?? false }),
     requestPermission: async () => "granted",
     start(onSteps) {
@@ -135,6 +138,9 @@ export function createFakeSteps(options: { needsPermission?: boolean } = {}): Fa
     hasData: () => dataAt !== null,
     lastDataAt: () => dataAt,
     cadenceSpm: () => null,
+    speedHint(speedMps, at) {
+      fake.speedHints.push({ speedMps, at });
+    },
     motion(at) {
       if (fake.running) dataAt = at;
     },

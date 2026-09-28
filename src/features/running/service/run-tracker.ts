@@ -438,6 +438,9 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       if (run.phases.length > 0) intervals = intervalProgress(run.phases, run.engine.track(), planPosition(summary), run.forced);
       const provider = deps.steps;
       if (run.stepsRunning && provider) {
+        // The current GPS pace tells the steps from the strides (model/step-detector.ts); none on a treadmill
+        const pace = run.config.mode !== "treadmill" && summary.status === "recording" ? summary.currentPaceSecPerKm : null;
+        provider.speedHint(pace !== null && pace > 0 ? 1000 / pace : null, now);
         if (provider.hasData()) run.stepsState = "active";
         cadenceSpm = run.stepsState === "active" ? provider.cadenceSpm(now) : null;
       }

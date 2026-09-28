@@ -149,6 +149,13 @@ export interface GaitOptions {
   leadInMs?: number;
   /** Extra acceleration of the phone in the world frame (up, forward, left), e.g. moving it to a pocket. */
   extra?: (ms: number) => [number, number, number];
+  /**
+   * Trouser pocket: the steps of the leg without the phone reach it weaker. Every second step is scaled by
+   * 1 - sideAsymmetry (0 = both steps alike, the default).
+   */
+  sideAsymmetry?: number;
+  /** Trouser pocket: vertical swing of the thigh, once per stride (two steps), m/s². Default 0. */
+  strideBounce?: number;
   startT?: number;
 }
 
@@ -189,7 +196,9 @@ export function synthesizeGait(options: GaitOptions): SyntheticMotion {
     if (gaitMs >= 0 && gaitMs < options.durationMs) {
       while (k < bounds.length - 2 && gaitMs >= bounds[k + 1]) k++;
       const phase = (gaitMs - bounds[k]) / (bounds[k + 1] - bounds[k]);
-      body = bodyAcceleration(options.gait, k, phase, amplitude);
+      const side = k % 2 === 1 ? 1 - (options.sideAsymmetry ?? 0) : 1;
+      body = bodyAcceleration(options.gait, k, phase, amplitude * side);
+      body[0] += (options.strideBounce ?? 0) * Math.sin(Math.PI * (k + phase));
     }
     const extra = options.extra ? options.extra(gaitMs) : [0, 0, 0];
     const world: [number, number, number] = [GRAVITY + body[0] + extra[0], body[1] + extra[1], body[2] + extra[2]];
