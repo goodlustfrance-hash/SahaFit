@@ -63,7 +63,7 @@ export const BaseEmailLayout = ({ previewText, children }: BaseEmailLayoutProps)
               L&apos;équipe SahaFit
             </Text>
             <Text style={{ color: lightTextColor, fontSize: 11, lineHeight: "18px", margin: "14px 0 0" }}>
-              © {new Date().getFullYear()} {SiteConfig.company.name} by {SiteConfig.company.founder} ·{" "}
+              © {new Date().getFullYear()} {SiteConfig.company.name} ·{" "}
               <Link href={publicUrl} style={{ color: brand }}>
                 {SiteConfig.domain}
               </Link>{" "}

@@ -19,8 +19,6 @@ export const SiteConfig = {
   appIcon: "/sahafit-icon.png",
   company: {
     name: "Software4u LLC",
-    /** Shown after the company name in the footers ("Software4u LLC by Abdelkrim"); the legal name stays `name`. */
-    founder: "Abdelkrim",
     // TODO: replace with the registered address of Software4u LLC before public launch
     address: "",
   },

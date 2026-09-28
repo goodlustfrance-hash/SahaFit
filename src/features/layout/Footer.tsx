@@ -63,7 +63,7 @@ export const Footer = async () => {
         </div>
       </div>
       <p className="mt-1 pb-1 text-center text-[11px] text-gray-500 dark:text-gray-400 sm:text-xs">
-        © {new Date().getFullYear()} {SiteConfig.company.name} by {SiteConfig.company.founder} · {SiteConfig.domain}
+        © {new Date().getFullYear()} {SiteConfig.company.name} · {SiteConfig.domain}
       </p>
     </footer>
   );
