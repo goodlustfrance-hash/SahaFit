@@ -163,13 +163,11 @@ export const SignUpForm = () => {
           {t("commons.submit")}
         </Button>
 
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background text-muted-foreground px-2">{t("commons.or")}</span>
-          </div>
+        {/* Two lines around the word: nothing crosses it, whatever the card's background */}
+        <div className="flex items-center gap-3 text-xs uppercase text-muted-foreground">
+          <span aria-hidden className="h-px flex-1 bg-slate-300 dark:bg-white/20" />
+          <span>{t("commons.or")}</span>
+          <span aria-hidden className="h-px flex-1 bg-slate-300 dark:bg-white/20" />
         </div>
       </Form>
       <div className="mt-2 flex flex-col gap-2">

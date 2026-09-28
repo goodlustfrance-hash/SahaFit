@@ -140,7 +140,7 @@ export function ExercisePickModal({ exercise, muscle, isOpen, onClose, onConfirm
               <div className="flex flex-wrap gap-1">
                 {typeAttributes.map((type, index) => (
                   <Badge
-                    className="text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100"
+                    className="text-xs bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200"
                     key={index}
                     variant="default"
                   >

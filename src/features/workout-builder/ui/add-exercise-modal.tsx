@@ -230,7 +230,7 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
                               {/* Bouton d'ajout moderne */}
                               <button
                                 aria-label={`${t("commons.add")} ${nameOf(exercise)}`}
-                                className="btn btn-sm sm:btn-md bg-green-500 hover:bg-green-600 text-white border-0 transition-all duration-200 ease-in-out group-hover:scale-105 shadow-sm hover:shadow-md"
+                                className="btn btn-sm sm:btn-md bg-gradient-to-r from-amber-400 to-orange-500 text-amber-950 font-bold border-0 transition-all duration-200 ease-in-out group-hover:scale-105 shadow-sm hover:shadow-md hover:brightness-105 rtl:bg-gradient-to-l"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   const { muscle, ...exerciseWithoutMuscle } = exercise;
@@ -301,7 +301,7 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
                               {/* Image de l'exercice avec bordure colorée */}
                               <div className="relative">
                                 {exercise.fullVideoImageUrl && (
-                                  <div className="relative h-16 w-16 rounded-xl overflow-hidden shrink-0 bg-gray-100 dark:bg-gray-700 border-2 border-gray-400 dark:border-gray-600 group-hover:border-green-400 group-hover:shadow-lg transition-all duration-200">
+                                  <div className="relative h-16 w-16 rounded-xl overflow-hidden shrink-0 bg-gray-100 dark:bg-gray-700 border-2 border-gray-400 dark:border-gray-600 group-hover:border-amber-400 group-hover:shadow-lg transition-all duration-200">
                                     <Image
                                       alt={exercise.nameEn}
                                       className="w-full h-full object-cover scale-[1.5]"
@@ -331,7 +331,7 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
                             <div className="flex-1 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                               {/* Nom de l'exercice */}
                               <div className="flex-1">
-                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors leading-tight">
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors leading-tight">
                                   {nameOf(exercise)}
                                 </h3>
                               </div>
@@ -339,7 +339,7 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
                               {/* Bouton d'ajout moderne */}
                               <button
                                 aria-label={`${t("commons.add")} ${nameOf(exercise)}`}
-                                className="btn btn-sm sm:btn-md bg-green-500 hover:bg-green-600 text-white border-0 transition-all duration-200 ease-in-out group-hover:scale-105 shadow-sm hover:shadow-md"
+                                className="btn btn-sm sm:btn-md bg-gradient-to-r from-amber-400 to-orange-500 text-amber-950 font-bold border-0 transition-all duration-200 ease-in-out group-hover:scale-105 shadow-sm hover:shadow-md hover:brightness-105 rtl:bg-gradient-to-l"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleAddExercise(exercise, group.muscle);

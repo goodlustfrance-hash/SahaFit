@@ -1,4 +1,3 @@
-import { StaticImageData } from "next/image";
 import { ExerciseAttributeValueEnum, WorkoutSet } from "@prisma/client";
 
 import { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.types";
@@ -26,7 +25,6 @@ export interface StepperStepProps {
 export interface EquipmentItem {
   value: ExerciseAttributeValueEnum;
   label: string;
-  icon: StaticImageData;
   description?: string;
   className?: string;
 }

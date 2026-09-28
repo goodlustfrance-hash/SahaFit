@@ -145,7 +145,7 @@ export function ExerciseCard({ exercise, muscle, onShuffle, onPick, onDelete }: 
             <div className="flex flex-wrap gap-1 mb-4">
               {typeAttributes.slice(0, 2).map((type, index) => (
                 <Badge
-                  className="text-xs px-2 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100"
+                  className="text-xs px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200"
                   key={index}
                   variant="default"
                 >
