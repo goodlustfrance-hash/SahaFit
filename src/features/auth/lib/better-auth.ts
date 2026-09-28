@@ -10,6 +10,7 @@ import { prisma } from "@/shared/lib/prisma";
 import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { claimProgramInvitations } from "@/features/coach/model/program-invitations";
+import { resolveAccess } from "@/features/billing/model/access";
 import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
 import { createPasswordHasher, upgradeLegacyPasswordOnSignIn } from "@/features/auth/lib/password-hash";
 import { isBanActive } from "@/features/admin/users/model/user-admin";
@@ -45,6 +46,7 @@ export const auth = betterAuth({
           accounts: {
             select: { providerId: true },
           },
+          stripeSubscriptions: { select: { plan: true, status: true, currentPeriodEnd: true, cancelAtPeriodEnd: true, trialEnd: true } },
         },
       });
 
@@ -54,12 +56,20 @@ export const auth = betterAuth({
       if (banned) await prisma.session.deleteMany({ where: { userId: user.id } }).catch(() => undefined);
 
       // Only the account type leaves the onboarding JSON (the rest is health data the session does not need)
-      const { onboardingPreferences, ...userFields } = userFromDB ?? { onboardingPreferences: null };
+      const { onboardingPreferences, stripeSubscriptions, ...userFields } = userFromDB ?? {
+        onboardingPreferences: null,
+        stripeSubscriptions: [],
+      };
       const accountType = parseFitnessProfile(onboardingPreferences).accountType;
+      // Premium when the session was made: the cookie cache can keep it for days, so access checks read the database
+      // (billing/server/access.server.ts); this is only a hint for the display
+      const isPremium = userFromDB ? resolveAccess({ ...userFromDB, subscriptions: stripeSubscriptions, now: new Date() }).premium : false;
 
       return {
-        // SahaFit is 100% free: every account is premium by default
-        user: userFromDB && !banned ? { ...(userFields as Omit<typeof userFromDB, "onboardingPreferences">), accountType, isPremium: true } : null,
+        user:
+          userFromDB && !banned
+            ? { ...(userFields as Omit<typeof userFromDB, "onboardingPreferences" | "stripeSubscriptions">), accountType, isPremium }
+            : null,
         session,
         banned,
       };

@@ -1,0 +1,154 @@
+import { PLANS, STUDENT_COUPON_ID, STUDENT_DISCOUNT_PERCENT } from "../model/plans";
+import { LIVE_STATUSES } from "../model/access";
+import { getStripe } from "./stripe.server";
+import { findPortalConfiguration, findPrice } from "./catalog.server";
+import { getAccess } from "./access.server";
+
+import type Stripe from "stripe";
+import type { PlanKey } from "../model/plans";
+
+import { prisma } from "@/shared/lib/prisma";
+import { env } from "@/env";
+
+/**
+ * Checkout and customer portal of the SahaFit subscriptions (Stripe hosted pages: the card never reaches SahaFit).
+ */
+
+export type BillingErrorCode = "not_configured" | "price_missing" | "user_missing";
+
+export class BillingError extends Error {
+  constructor(readonly code: BillingErrorCode) {
+    super(code);
+  }
+}
+
+/** Stripe pages in the member's language when Stripe has it (no Arabic: the browser's language then). */
+export function stripeLocale(locale: string): "fr" | "en" | "es" | "pt" | "ru" | "zh" | "auto" {
+  if (locale === "zh-CN") return "zh";
+  return (["fr", "en", "es", "pt", "ru"] as const).find((value) => value === locale) ?? "auto";
+}
+
+const appUrl = () => env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+export const subscriptionPageUrl = (locale: string, query = "") => `${appUrl()}/${locale}/abonnement${query}`;
+
+/** The Stripe customer of a member, created once (the idempotency key stops a double click from making two). */
+export async function ensureCustomer(stripe: Stripe, userId: string): Promise<string> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, email: true, name: true, stripeCustomerId: true },
+  });
+  if (!user) throw new BillingError("user_missing");
+  if (user.stripeCustomerId) return user.stripeCustomerId;
+  const customer = await stripe.customers.create(
+    { email: user.email, name: user.name || undefined, metadata: { userId: user.id } },
+    { idempotencyKey: `sahafit-customer-${user.id}` },
+  );
+  await prisma.user.updateMany({ where: { id: user.id, stripeCustomerId: null }, data: { stripeCustomerId: customer.id } });
+  const saved = await prisma.user.findUnique({ where: { id: user.id }, select: { stripeCustomerId: true } });
+  return saved?.stripeCustomerId ?? customer.id;
+}
+
+/**
+ * The member follows a program of a coach whose plan gives the students -20 % on Premium (Pro or Elite, paid through
+ * Stripe: an administrator's programs give nothing).
+ */
+export async function hasStudentDiscount(userId: string): Promise<boolean> {
+  const enrollments = await prisma.userProgramEnrollment.findMany({
+    where: { userId, program: { ownerId: { not: null } } },
+    select: { program: { select: { ownerId: true } } },
+  });
+  const owners = enrollments.map((enrollment) => enrollment.program.ownerId);
+  const coaches = [...new Set(owners.filter((id): id is string => Boolean(id) && id !== userId))];
+  for (const coachId of coaches) {
+    const access = await getAccess(coachId);
+    if (access.source === "stripe" && access.coachPlan && PLANS[access.coachPlan].studentDiscount) return true;
+  }
+  return false;
+}
+
+export async function createPortalUrl(stripe: Stripe, userId: string, locale: string): Promise<string> {
+  const customer = await ensureCustomer(stripe, userId);
+  const configuration = await findPortalConfiguration(stripe);
+  const session = await stripe.billingPortal.sessions.create({
+    customer,
+    return_url: subscriptionPageUrl(locale),
+    locale: stripeLocale(locale),
+    ...(configuration ? { configuration } : {}),
+  });
+  return session.url;
+}
+
+export interface CheckoutRequest {
+  userId: string;
+  plan: PlanKey;
+  locale: string;
+  /** When the member accepted the terms of sale and asked for immediate access (no withdrawal period). */
+  consentAt: Date;
+}
+
+/**
+ * A Stripe Checkout page for `plan`. A member who already has a subscription in force is sent to the portal instead
+ * (to switch plan there), never to a second subscription.
+ */
+export async function createCheckoutUrl(stripe: Stripe, request: CheckoutRequest): Promise<{ url: string; kind: "checkout" | "portal" }> {
+  const { userId, plan, locale } = request;
+  const previous = await prisma.stripeSubscription.findMany({ where: { userId }, select: { status: true } });
+  if (previous.some((subscription) => LIVE_STATUSES.includes(subscription.status))) {
+    return { url: await createPortalUrl(stripe, userId, locale), kind: "portal" };
+  }
+  const price = await findPrice(stripe, plan);
+  if (!price) throw new BillingError("price_missing");
+  const customer = await ensureCustomer(stripe, userId);
+  const definition = PLANS[plan];
+  const discount = definition.product === "premium" && (await hasStudentDiscount(userId));
+  // One free trial per member
+  const trial = previous.length === 0 && definition.trialDays > 0;
+  const automaticTax = env.STRIPE_AUTOMATIC_TAX;
+  const metadata = {
+    userId,
+    plan,
+    consent_at: request.consentAt.toISOString(),
+    ...(discount ? { discount: String(STUDENT_DISCOUNT_PERCENT) } : {}),
+  };
+
+  const session = await stripe.checkout.sessions.create({
+    mode: "subscription",
+    customer,
+    client_reference_id: userId,
+    line_items: [{ price: price.id, quantity: 1 }],
+    subscription_data: { metadata, ...(trial ? { trial_period_days: definition.trialDays } : {}) },
+    metadata,
+    // Stripe refuses a coupon and promotion codes together
+    ...(discount ? { discounts: [{ coupon: STUDENT_COUPON_ID }] } : { allow_promotion_codes: true }),
+    automatic_tax: { enabled: automaticTax },
+    ...(automaticTax ? { billing_address_collection: "required" as const, customer_update: { address: "auto" as const, name: "auto" as const } } : {}),
+    locale: stripeLocale(locale),
+    success_url: subscriptionPageUrl(locale, "?checkout=success&session_id={CHECKOUT_SESSION_ID}"),
+    cancel_url: subscriptionPageUrl(locale, "?checkout=cancel"),
+  });
+  if (!session.url) throw new BillingError("not_configured");
+  return { url: session.url, kind: "checkout" };
+}
+
+/**
+ * Cancels at once every Stripe subscription still billed for this member (their account is being deleted). Throws when
+ * one is billed and Stripe cannot be reached: the account must not disappear while its card keeps being charged.
+ */
+export async function cancelStripeSubscriptions(userId: string): Promise<number> {
+  const billed = await prisma.stripeSubscription.findMany({
+    where: { userId, status: { notIn: ["canceled", "incomplete_expired"] } },
+    select: { id: true },
+  });
+  if (billed.length === 0) return 0;
+  const stripe = getStripe();
+  if (!stripe) throw new BillingError("not_configured");
+  for (const { id } of billed) {
+    try {
+      await stripe.subscriptions.cancel(id);
+    } catch (error) {
+      // Already cancelled or deleted on Stripe's side: nothing is billed any more
+      if ((error as { code?: string }).code !== "resource_missing") throw error;
+    }
+  }
+  return billed.length;
+}

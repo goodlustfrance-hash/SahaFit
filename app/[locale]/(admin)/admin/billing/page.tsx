@@ -1,0 +1,196 @@
+import { redirect } from "next/navigation";
+import { CheckCircle2, CircleAlert, CreditCard } from "lucide-react";
+import { UserRole } from "@prisma/client";
+
+import { prisma } from "@/shared/lib/prisma";
+import { AdminBillingActions } from "@/features/billing/ui/admin-billing-actions";
+import { getStripe } from "@/features/billing/server/stripe.server";
+import { findPortalConfiguration } from "@/features/billing/server/catalog.server";
+import { monthlyRevenueCents } from "@/features/billing/model/revenue";
+import { isPlanKey, PLAN_KEYS, PLANS, priceLookupKey } from "@/features/billing/model/plans";
+import { LIVE_STATUSES } from "@/features/billing/model/access";
+import { env } from "@/env";
+import { serverRequiredUser } from "@/entities/user/model/get-server-session-user";
+
+export const dynamic = "force-dynamic";
+
+/** Variable names and paths, readable in both themes. */
+const CODE = "rounded bg-slate-100 px-1 font-mono text-[0.85em] text-amber-800 dark:bg-white/10 dark:text-amber-300";
+
+const euros = (cents: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
+const day = (date: Date | null) => (date ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" }).format(date) : "—");
+
+const PLAN_LABELS: Record<string, string> = {
+  premium_monthly: "Premium mensuel",
+  premium_yearly: "Premium annuel",
+  coach_starter: "Coach Starter",
+  coach_pro: "Coach Pro",
+  coach_elite: "Coach Elite",
+};
+
+/** State of the Stripe catalogue: prices found for each plan, portal configured. Null when Stripe is not reachable. */
+async function catalogState() {
+  const stripe = getStripe();
+  if (!stripe) return null;
+  try {
+    const { data } = await stripe.prices.list({ lookup_keys: PLAN_KEYS.map(priceLookupKey), active: true, limit: 20 });
+    const found = new Set(data.map((price) => price.lookup_key));
+    return {
+      mode: env.STRIPE_SECRET_KEY?.startsWith("sk_live_") ? ("live" as const) : ("test" as const),
+      prices: PLAN_KEYS.map((plan) => ({ plan, ok: found.has(priceLookupKey(plan)) })),
+      portal: Boolean(await findPortalConfiguration(stripe)),
+      error: null,
+    };
+  } catch (error) {
+    return { mode: null, prices: [], portal: false, error: error instanceof Error ? error.message : "Stripe injoignable" };
+  }
+}
+
+function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
+  const Icon = ok ? CheckCircle2 : CircleAlert;
+  return (
+    <li className="flex items-start gap-2 text-sm">
+      <Icon aria-hidden className={ok ? "mt-0.5 h-4 w-4 flex-none text-emerald-500" : "mt-0.5 h-4 w-4 flex-none text-amber-500"} />
+      <span>{children}</span>
+    </li>
+  );
+}
+
+/** Admin "Paiements": Stripe set-up checklist, catalogue creation, subscribers and monthly revenue. */
+export default async function AdminBillingPage() {
+  const admin = await serverRequiredUser();
+  if (admin.role !== UserRole.admin) redirect("/");
+
+  const [catalog, subscriptions] = await Promise.all([
+    catalogState(),
+    prisma.stripeSubscription.findMany({
+      orderBy: { updatedAt: "desc" },
+      take: 100,
+      select: {
+        id: true,
+        plan: true,
+        status: true,
+        currentPeriodEnd: true,
+        cancelAtPeriodEnd: true,
+        trialEnd: true,
+        discountPercent: true,
+        user: { select: { email: true, name: true } },
+      },
+    }),
+  ]);
+  const live = subscriptions.filter((subscription) => LIVE_STATUSES.includes(subscription.status));
+  const byPlan = PLAN_KEYS.map((plan) => ({ plan, count: live.filter((subscription) => subscription.plan === plan).length }));
+  const revenue = monthlyRevenueCents(live);
+  const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="flex items-center gap-2 text-2xl font-black tracking-tight sm:text-3xl">
+          <CreditCard aria-hidden className="h-7 w-7 text-amber-500" />
+          Paiements
+        </h1>
+        <p className="text-sm text-base-content/70">Abonnements Premium et coach, encaissés par Stripe.</p>
+      </div>
+
+      <section className="rounded-3xl border border-base-300 bg-base-100 p-4 sm:p-5">
+        <h2 className="mb-3 text-lg font-black">Configuration</h2>
+        <ul className="space-y-2">
+          <Check ok={Boolean(env.STRIPE_SECRET_KEY)}>
+            Clé secrète <code className={CODE}>STRIPE_SECRET_KEY</code> sur Vercel
+            {catalog?.mode && <span className="ms-1 font-semibold">({catalog.mode === "live" ? "mode réel" : "mode test"})</span>}
+          </Check>
+          <Check ok={Boolean(env.STRIPE_WEBHOOK_SECRET)}>
+            Webhook <code className={CODE}>{appUrl}/api/stripe/webhook</code> et son secret <code className={CODE}>STRIPE_WEBHOOK_SECRET</code>
+          </Check>
+          <Check ok={Boolean(catalog && catalog.prices.length > 0 && catalog.prices.every((price) => price.ok))}>
+            Produits et prix Stripe créés
+            {catalog && catalog.prices.some((price) => !price.ok) && (
+              <span className="ms-1 text-base-content/70">
+                (manquants : {catalog.prices.filter((price) => !price.ok).map((price) => PLAN_LABELS[price.plan]).join(", ")})
+              </span>
+            )}
+          </Check>
+          <Check ok={Boolean(catalog?.portal)}>Portail client (changer de formule, factures, résilier)</Check>
+          <Check ok={env.STRIPE_AUTOMATIC_TAX}>
+            TVA calculée par Stripe Tax (<code className={CODE}>STRIPE_AUTOMATIC_TAX=true</code>, après activation de Stripe Tax)
+          </Check>
+        </ul>
+        {catalog?.error && <p className="mt-3 text-sm font-semibold text-red-600 dark:text-red-400">Stripe : {catalog.error}</p>}
+        <div className="mt-4">
+          <AdminBillingActions disabled={!env.STRIPE_SECRET_KEY} />
+        </div>
+      </section>
+
+      <section className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-3xl border border-base-300 bg-base-100 p-4">
+          <p className="text-xs font-bold uppercase text-base-content/60">Revenu mensuel (hors essais)</p>
+          <p className="mt-1 text-2xl font-black">{euros(revenue)}</p>
+        </div>
+        <div className="rounded-3xl border border-base-300 bg-base-100 p-4 sm:col-span-2">
+          <p className="text-xs font-bold uppercase text-base-content/60">Abonnés en cours</p>
+          <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {byPlan.map(({ plan, count }) => (
+              <span key={plan}>
+                {PLAN_LABELS[plan]} : <strong>{count}</strong>
+              </span>
+            ))}
+          </p>
+        </div>
+      </section>
+
+      <section className="rounded-3xl border border-base-300 bg-base-100 p-4 sm:p-5">
+        <h2 className="mb-3 text-lg font-black">Derniers abonnements</h2>
+        {subscriptions.length === 0 ? (
+          <p className="text-sm text-base-content/70">Aucun abonnement pour l&apos;instant.</p>
+        ) : (
+          <div className="-mx-4 overflow-x-auto px-4">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead className="text-start text-xs uppercase text-base-content/60">
+                <tr>
+                  <th className="py-2 text-start">Membre</th>
+                  <th className="py-2 text-start">Formule</th>
+                  <th className="py-2 text-start">Statut</th>
+                  <th className="py-2 text-start">Échéance</th>
+                  <th className="py-2 text-start">Prix / mois</th>
+                </tr>
+              </thead>
+              <tbody>
+                {subscriptions.map((subscription) => (
+                  <tr className="border-t border-base-300" key={subscription.id}>
+                    <td className="py-2">{subscription.user.name || subscription.user.email}</td>
+                    <td className="py-2">{PLAN_LABELS[subscription.plan] ?? subscription.plan}</td>
+                    <td className="py-2">
+                      {subscription.status}
+                      {subscription.cancelAtPeriodEnd && " · résilié"}
+                      {subscription.discountPercent ? ` · -${subscription.discountPercent} %` : ""}
+                    </td>
+                    <td className="py-2">{day(subscription.status === "trialing" ? subscription.trialEnd : subscription.currentPeriodEnd)}</td>
+                    <td className="py-2">{isPlanKey(subscription.plan) ? euros(monthlyRevenueCents([{ ...subscription, status: "active" }])) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-3xl border border-base-300 bg-base-100 p-4 text-sm sm:p-5">
+        <h2 className="mb-2 text-lg font-black">Tarifs actuels</h2>
+        <ul className="space-y-1">
+          {PLAN_KEYS.map((plan) => (
+            <li key={plan}>
+              {PLAN_LABELS[plan]} : <strong>{euros(PLANS[plan].amountCents)}</strong> / {PLANS[plan].interval === "year" ? "an" : "mois"} · essai{" "}
+              {PLANS[plan].trialDays} jours
+              {PLANS[plan].maxStudents !== 0 && ` · ${PLANS[plan].maxStudents === null ? "élèves illimités" : `${PLANS[plan].maxStudents} élèves`}`}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-base-content/70">
+          Pour changer un prix : modifier <code className={CODE}>src/features/billing/model/plans.ts</code>, déployer, puis cliquer sur
+          « Créer / mettre à jour le catalogue Stripe ». Les abonnés actuels gardent leur prix.
+        </p>
+      </section>
+    </div>
+  );
+}

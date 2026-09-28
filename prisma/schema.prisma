@@ -73,6 +73,10 @@ model User {
   // Phones and browsers where the member accepted notifications (Web Push)
   pushSubscriptions PushSubscription[]
 
+  // Paid plans (web): the Stripe customer of the member and their subscriptions, kept in sync by the Stripe webhook
+  stripeCustomerId    String?              @unique
+  stripeSubscriptions StripeSubscription[]
+
   @@map("user")
 }
 
@@ -1014,4 +1018,30 @@ model PushSubscription {
 
   @@index([userId])
   @@map("push_subscriptions")
+}
+
+/// A Stripe subscription of a member (Premium or a coach plan, see src/features/billing/model/plans.ts). Stripe is the
+/// source of truth: the webhook and the return from the checkout copy its state here, the app only reads it.
+model StripeSubscription {
+  /// Stripe subscription id (sub_...)
+  id                String    @id
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customerId        String
+  /// premium_monthly, premium_yearly, coach_starter, coach_pro, coach_elite
+  plan              String
+  priceId           String
+  /// Stripe status: trialing, active, past_due, canceled, unpaid, incomplete, incomplete_expired, paused
+  status            String
+  currentPeriodEnd  DateTime?
+  cancelAtPeriodEnd Boolean   @default(false)
+  trialEnd          DateTime?
+  /// Percent off given at the checkout (the coach Pro / Elite student discount), null without one
+  discountPercent   Int?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([customerId])
+  @@map("stripe_subscriptions")
 }

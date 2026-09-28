@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from "next/server";
+
+import type Stripe from "stripe";
+
+import { syncSubscription } from "@/features/billing/server/sync.server";
+import { getStripe } from "@/features/billing/server/stripe.server";
+import { env } from "@/env";
+
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const SUBSCRIPTION_EVENTS = new Set([
+  "customer.subscription.created",
+  "customer.subscription.updated",
+  "customer.subscription.deleted",
+  "customer.subscription.paused",
+  "customer.subscription.resumed",
+]);
+
+/**
+ * POST /api/stripe/webhook — Stripe events, signed with STRIPE_WEBHOOK_SECRET (refused otherwise). The subscription is
+ * always fetched again from Stripe before it is saved (sync.server.ts). A 500 makes Stripe retry later.
+ * Events to select in the Stripe dashboard: checkout.session.completed and customer.subscription.* (created, updated,
+ * deleted, paused, resumed).
+ */
+export async function POST(req: NextRequest) {
+  const stripe = getStripe();
+  const secret = env.STRIPE_WEBHOOK_SECRET;
+  if (!stripe || !secret) return NextResponse.json({ error: "PAYMENTS_OFF" }, { status: 503 });
+
+  const signature = req.headers.get("stripe-signature");
+  const payload = await req.text();
+  let event: Stripe.Event;
+  try {
+    if (!signature) throw new Error("missing signature");
+    event = stripe.webhooks.constructEvent(payload, signature, secret);
+  } catch {
+    return NextResponse.json({ error: "INVALID_SIGNATURE" }, { status: 400 });
+  }
+
+  try {
+    if (event.type === "checkout.session.completed") {
+      const session = event.data.object;
+      const subscription = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+      if (session.mode === "subscription" && subscription) await syncSubscription(stripe, subscription);
+    } else if (SUBSCRIPTION_EVENTS.has(event.type)) {
+      await syncSubscription(stripe, (event.data.object as Stripe.Subscription).id);
+    }
+    return NextResponse.json({ received: true });
+  } catch (error) {
+    console.error("[billing] webhook failed", event.type, event.id, error);
+    return NextResponse.json({ error: "SYNC_FAILED" }, { status: 500 });
+  }
+}

@@ -32,8 +32,14 @@ export const env = createEnv({
     VAPID_PUBLIC_KEY: z.string().optional(),
     VAPID_PRIVATE_KEY: z.string().optional(),
     VAPID_SUBJECT: z.string().optional(),
-
-
+    // Stripe (Premium and coach subscriptions): secret key (sk_live_... / sk_test_...) and the signing secret of the
+    // webhook endpoint /api/stripe/webhook (whsec_...). Without the key the offers are shown but cannot be bought.
+    STRIPE_SECRET_KEY: z.string().optional(),
+    STRIPE_WEBHOOK_SECRET: z.string().optional(),
+    // "true" once Stripe Tax is activated in the Stripe dashboard: VAT computed per country, inside the prices
+    STRIPE_AUTOMATIC_TAX: booleanString.default("false"),
+    // Local tests only (stripe-mock or a fake server, e.g. http://localhost:12111); ignored in production
+    STRIPE_API_BASE: z.string().url().optional(),
   },
   /**
    * If you add `client` environment variables, you need to add them to

@@ -1,0 +1,96 @@
+import { Prisma } from "@prisma/client";
+
+import { isCoachPlan, isPlanKey, planFromLookupKey } from "../model/plans";
+import { LIVE_STATUSES } from "../model/access";
+
+import type Stripe from "stripe";
+import type { PlanKey } from "../model/plans";
+
+import { prisma } from "@/shared/lib/prisma";
+
+/**
+ * Copies a Stripe subscription into stripe_subscriptions. Always from the subscription as Stripe has it now (fetched
+ * again, never from an event payload), so events received twice or out of order give the same result.
+ */
+
+const toDate = (seconds: number | null | undefined) => (typeof seconds === "number" && seconds > 0 ? new Date(seconds * 1000) : null);
+const idOf = (value: string | { id: string } | null | undefined) => (typeof value === "string" ? value : (value?.id ?? null));
+
+/** The SahaFit plan of a subscription: its price lookup key, else the metadata written at the checkout. */
+export function planOfSubscription(subscription: Stripe.Subscription): PlanKey | null {
+  const price = subscription.items.data[0]?.price;
+  const fromPrice = planFromLookupKey(price?.lookup_key) ?? price?.metadata?.sahafit_plan;
+  if (isPlanKey(fromPrice)) return fromPrice;
+  const fromMetadata = subscription.metadata?.plan;
+  return isPlanKey(fromMetadata) ? fromMetadata : null;
+}
+
+/** The member of a subscription: the customer SahaFit created for them, else the user id written at the checkout. */
+async function userIdOf(subscription: Stripe.Subscription): Promise<string | null> {
+  const customerId = idOf(subscription.customer);
+  if (customerId) {
+    const user = await prisma.user.findUnique({ where: { stripeCustomerId: customerId }, select: { id: true } });
+    if (user) return user.id;
+  }
+  const fromMetadata = subscription.metadata?.userId;
+  if (!fromMetadata) return null;
+  const user = await prisma.user.findUnique({ where: { id: fromMetadata }, select: { id: true } });
+  return user?.id ?? null;
+}
+
+/** A coach plan makes the account a coach account (the coach area, the logo and sending programs follow). */
+async function markAsCoach(userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { onboardingPreferences: true } });
+  const current = user?.onboardingPreferences;
+  const preferences = current && typeof current === "object" && !Array.isArray(current) ? (current as Record<string, unknown>) : {};
+  if (preferences.accountType === "coach") return;
+  await prisma.user.update({
+    where: { id: userId },
+    data: { onboardingPreferences: { ...preferences, accountType: "coach" } as Prisma.InputJsonValue },
+  });
+}
+
+export async function saveSubscription(subscription: Stripe.Subscription): Promise<{ userId: string; plan: PlanKey } | null> {
+  const plan = planOfSubscription(subscription);
+  const userId = await userIdOf(subscription);
+  const customerId = idOf(subscription.customer);
+  const item = subscription.items.data[0];
+  if (!plan || !userId || !customerId || !item) {
+    console.warn("[billing] subscription not linked to a SahaFit plan or member", subscription.id);
+    return null;
+  }
+  const discount = Number(subscription.metadata?.discount);
+  const data = {
+    userId,
+    customerId,
+    plan,
+    priceId: item.price.id,
+    status: subscription.status,
+    currentPeriodEnd: toDate(item.current_period_end),
+    // Cancelled in the portal: at the end of the period (cancel_at_period_end) or at a date (cancel_at)
+    cancelAtPeriodEnd: subscription.cancel_at_period_end || subscription.cancel_at !== null,
+    trialEnd: toDate(subscription.trial_end),
+    discountPercent: Number.isFinite(discount) && discount > 0 ? discount : null,
+  };
+  await prisma.stripeSubscription.upsert({ where: { id: subscription.id }, create: { id: subscription.id, ...data }, update: data });
+  // The customer of a member who paid before SahaFit stored it (created by the checkout itself)
+  await prisma.user.updateMany({ where: { id: userId, stripeCustomerId: null }, data: { stripeCustomerId: customerId } });
+  if (isCoachPlan(plan) && LIVE_STATUSES.includes(subscription.status)) await markAsCoach(userId);
+  return { userId, plan };
+}
+
+/** Fetches the subscription from Stripe and saves it. */
+export async function syncSubscription(stripe: Stripe, subscriptionId: string) {
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  return saveSubscription(subscription);
+}
+
+/** Every subscription of a customer (the return from the checkout, the admin "resync"). */
+export async function syncCustomer(stripe: Stripe, customerId: string) {
+  const saved: Array<{ userId: string; plan: PlanKey }> = [];
+  for await (const subscription of stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 })) {
+    const result = await saveSubscription(subscription);
+    if (result) saved.push(result);
+  }
+  return saved;
+}

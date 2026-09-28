@@ -1,0 +1,88 @@
+/**
+ * What a member may use, from their role, the premium access an administrator gave them and their Stripe subscriptions.
+ * Pure: the server reads the rows (server/access.server.ts), this decides.
+ *
+ * - An administrator has everything (Premium, unlimited students).
+ * - A premium access given by an administrator (isPremium, until premiumUntil or for life) unlocks Premium.
+ * - A Stripe subscription counts while Stripe still expects it to be paid: trialing, active, and past_due (the few days
+ *   Stripe retries a failed card, so that a bank hiccup does not lock a paying member out). Every coach plan includes
+ *   Premium for the coach.
+ */
+import { isCoachPlan, isPlanKey, PLANS } from "./plans";
+
+import type { CoachPlanKey, PlanKey } from "./plans";
+
+export type SubscriptionStatus = "trialing" | "active" | "past_due" | "canceled" | "unpaid" | "incomplete" | "incomplete_expired" | "paused";
+
+export interface SubscriptionState {
+  plan: string;
+  status: string;
+  currentPeriodEnd: Date | null;
+  cancelAtPeriodEnd: boolean;
+  trialEnd: Date | null;
+}
+
+export interface AccessInput {
+  role: string | null | undefined;
+  isPremium: boolean | null | undefined;
+  premiumUntil: Date | null | undefined;
+  subscriptions: readonly SubscriptionState[];
+  now: Date;
+}
+
+export type Tier = "free" | "premium" | CoachPlanKey;
+
+export interface Access {
+  tier: Tier;
+  /** Premium features unlocked. */
+  premium: boolean;
+  source: "admin" | "grant" | "stripe" | null;
+  /** The coach plan in force, null without one. */
+  coachPlan: CoachPlanKey | null;
+  /** Students the coach may follow: 0 without a coach plan, null = unlimited. */
+  maxStudents: number | null;
+  /** The subscription shown in "Mon abonnement" (the best one in force), null without one. */
+  subscription: (SubscriptionState & { plan: PlanKey }) | null;
+}
+
+export const LIVE_STATUSES: readonly string[] = ["trialing", "active", "past_due"];
+
+/** Plans from the most to the least generous: the one shown when a member somehow has two. */
+const RANK: PlanKey[] = ["coach_elite", "coach_pro", "coach_starter", "premium_yearly", "premium_monthly"];
+
+export const FREE_ACCESS: Access = { tier: "free", premium: false, source: null, coachPlan: null, maxStudents: 0, subscription: null };
+
+export function resolveAccess({ role, isPremium, premiumUntil, subscriptions, now }: AccessInput): Access {
+  const live = subscriptions
+    .filter((subscription): subscription is SubscriptionState & { plan: PlanKey } => isPlanKey(subscription.plan))
+    .filter((subscription) => LIVE_STATUSES.includes(subscription.status))
+    .sort((a, b) => RANK.indexOf(a.plan) - RANK.indexOf(b.plan));
+  const best = live[0] ?? null;
+  const coachPlan = best && isCoachPlan(best.plan) ? best.plan : null;
+
+  if (role === "admin") {
+    return { tier: "coach_elite", premium: true, source: "admin", coachPlan: "coach_elite", maxStudents: null, subscription: best };
+  }
+  if (best) {
+    return {
+      tier: coachPlan ?? "premium",
+      premium: true,
+      source: "stripe",
+      coachPlan,
+      maxStudents: coachPlan ? PLANS[coachPlan].maxStudents : 0,
+      subscription: best,
+    };
+  }
+  const granted = Boolean(isPremium) && (!premiumUntil || premiumUntil.getTime() > now.getTime());
+  if (granted) return { ...FREE_ACCESS, tier: "premium", premium: true, source: "grant" };
+  return FREE_ACCESS;
+}
+
+/** A coach on this access may take one more student when they follow `students` already. */
+export function canAddStudent(access: Access, students: number): boolean {
+  if (access.coachPlan === null) return false;
+  return access.maxStudents === null || students < access.maxStudents;
+}
+
+/** The subscription is still billed but ends at the end of the period (cancelled in the portal). */
+export const endsAtPeriodEnd = (subscription: SubscriptionState | null) => Boolean(subscription?.cancelAtPeriodEnd);

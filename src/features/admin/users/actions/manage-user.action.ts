@@ -18,6 +18,7 @@ import {
 import { prisma } from "@/shared/lib/prisma";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
 import { ACCOUNT_TYPES } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { cancelStripeSubscriptions } from "@/features/billing/server/billing.server";
 
 /** Every action here is for admins only; the role is read from the database by the session on each request. */
 const adminActionClient = authenticatedActionClient.use(async ({ next, ctx }) => {
@@ -150,6 +151,11 @@ export const deleteUserAction = adminActionClient
     if (parsedInput.confirmEmail.toLowerCase() !== target.email.toLowerCase()) {
       throw new ActionError("L'adresse saisie ne correspond pas à ce compte.");
     }
+    // A paying member stops being charged first: their Stripe subscriptions are cancelled now, or nothing is deleted
+    await cancelStripeSubscriptions(target.id).catch((error) => {
+      console.error("[billing] cancel before delete failed", error);
+      throw new ActionError("Stripe n'a pas pu résilier l'abonnement de ce compte : rien n'a été supprimé. Réessaie.");
+    });
     // Workout sessions and subscriptions block the deletion (no cascade in the database); the rest follows the user
     // (sessions, runs, programs they own, enrolments, favourites, invitations they sent)
     await prisma.$transaction([
