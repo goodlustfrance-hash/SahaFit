@@ -23,6 +23,11 @@ export function useReasonText(): (reason: ProvenanceReason | null, summary: RunS
         return t("running_history.reasons.moving_gps", { speed: formatSpeedKmh(DEFAULT_ENGINE_CONFIG.movingSpeedMps, locale) });
       case "calories_model":
         return t("running_history.reasons.calories_model", { weight: formatDecimal(summary.calories.weightKg, locale) });
+      case "calories_unobserved":
+        // The weight used, so that a surprising figure can be checked against the profile
+        return summary.calories.weightKg === null
+          ? t("running_history.reasons.calories_unobserved")
+          : t("running_history.reasons.calories_unobserved_weight", { weight: formatDecimal(summary.calories.weightKg, locale) });
       case "steps_coverage":
         return t("running_history.reasons.steps_coverage", { percent: formatRatioPercent(summary.steps.coverage, locale) });
       default:

@@ -5,7 +5,7 @@ import type { CalorieEstimate, RunMode, RunSummary } from "./types";
  *
  * The average pace of several runs is total time / total distance, where each run contributes the time that produced
  * its distance (observedMs for a GPS distance, activeMs for a manual or step based distance), never the mean of the
- * paces. Calories are summed over the runs that have an estimate; the total says when some are missing.
+ * paces. Calories and steps are summed over the runs that have them; the total says when some are missing.
  */
 
 export interface RunListItem {
@@ -29,6 +29,10 @@ export interface RunTotals {
   activeKcal: number | null;
   /** The sum above leaves out runs without an estimate, or includes partial estimates. */
   kcalPartial: boolean;
+  /** Sum of the step counts; null when runs exist and none has one; 0 for no run at all. */
+  steps: number | null;
+  /** The sum above leaves out runs without a step count. */
+  stepsPartial: boolean;
   avgPaceSecPerKm: number | null;
 }
 
@@ -76,6 +80,8 @@ export function totals(items: readonly RunListItem[]): RunTotals {
   let kcal = 0;
   let kcalCount = 0;
   let kcalIncomplete = false;
+  let steps = 0;
+  let stepsCount = 0;
   let paceMs = 0;
   let paceDistanceM = 0;
 
@@ -91,6 +97,11 @@ export function totals(items: readonly RunListItem[]): RunTotals {
       if (item.calorieStatus === "partial") kcalIncomplete = true;
     } else {
       kcalIncomplete = true;
+    }
+
+    if (typeof item.steps === "number" && Number.isFinite(item.steps) && item.steps >= 0) {
+      steps += item.steps;
+      stepsCount++;
     }
 
     const time = paceTimeMs(item);
@@ -110,6 +121,8 @@ export function totals(items: readonly RunListItem[]): RunTotals {
     activeMs,
     activeKcal,
     kcalPartial: activeKcal !== null && kcalIncomplete,
+    steps: items.length > 0 && stepsCount === 0 ? null : steps,
+    stepsPartial: stepsCount > 0 && stepsCount < items.length,
     avgPaceSecPerKm: paceDistanceM >= MIN_PACE_DISTANCE_M ? paceMs / 1000 / (paceDistanceM / 1000) : null,
   };
 }

@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useMemo, useState } from "react";
-import { Clock, Flame, Gauge, ListChecks, Route } from "lucide-react";
+import { Clock, Flame, Footprints, Gauge, ListChecks, Route } from "lucide-react";
 import { rtlLocales } from "locales/types";
 import { useCurrentLocale, useI18n } from "locales/client";
 
@@ -85,6 +85,12 @@ export function RunTotals({ items, chartItems, now }: RunTotalsProps) {
           icon={Flame}
           label={t("running_history.totals.kcal")}
           value={kcalValue}
+        />
+        <Kpi
+          hint={sum.stepsPartial ? t("running_history.totals.steps_partial") : null}
+          icon={Footprints}
+          label={t("running_history.totals.steps")}
+          value={sum.steps === null ? NO_VALUE : formatCount(Math.round(sum.steps), locale)}
         />
       </div>
 

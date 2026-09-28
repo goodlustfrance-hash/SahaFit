@@ -52,11 +52,39 @@ describe("totals", () => {
     expect(totals([noWeight])).toMatchObject({ activeKcal: null, kcalPartial: false });
   });
 
+  it("sums the step counts and flags runs without one", () => {
+    const walk = item({ distanceM: 4000, observedMs: 2_600_000, activeMs: 3_000_000, steps: 5400 });
+    const run = item({ distanceM: 5000, observedMs: 1_500_000, activeMs: 1_500_000, steps: 4100.4 });
+    const noSteps = item({ distanceM: 2000, observedMs: 600_000, activeMs: 600_000, steps: null });
+    expect(totals([walk, run])).toMatchObject({ steps: 9500.4, stepsPartial: false });
+    expect(totals([walk, noSteps])).toMatchObject({ steps: 5400, stepsPartial: true });
+    expect(totals([noSteps])).toMatchObject({ steps: null, stepsPartial: false });
+    expect(totals([item({ steps: Number.NaN }), walk])).toMatchObject({ steps: 5400, stepsPartial: true });
+  });
+
   it("returns zeros without runs and never NaN on corrupt values", () => {
-    expect(totals([])).toEqual({ count: 0, distanceM: 0, activeMs: 0, activeKcal: 0, kcalPartial: false, avgPaceSecPerKm: null });
+    expect(totals([])).toEqual({
+      count: 0,
+      distanceM: 0,
+      activeMs: 0,
+      activeKcal: 0,
+      kcalPartial: false,
+      steps: 0,
+      stepsPartial: false,
+      avgPaceSecPerKm: null,
+    });
     const corrupt = item({ distanceM: Number.NaN, activeMs: Number.POSITIVE_INFINITY, observedMs: -5, activeKcal: Number.NaN, calorieStatus: "estimated" });
     const result = totals([corrupt]);
-    expect(result).toEqual({ count: 1, distanceM: 0, activeMs: 0, activeKcal: null, kcalPartial: false, avgPaceSecPerKm: null });
+    expect(result).toEqual({
+      count: 1,
+      distanceM: 0,
+      activeMs: 0,
+      activeKcal: null,
+      kcalPartial: false,
+      steps: null,
+      stepsPartial: false,
+      avgPaceSecPerKm: null,
+    });
   });
 });
 

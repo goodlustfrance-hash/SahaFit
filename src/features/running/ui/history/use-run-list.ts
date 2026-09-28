@@ -25,6 +25,7 @@ export function toHistoryRun(item: RunHistoryItem): HistoryRun {
     distanceSource: item.distanceSource,
     activeMs: item.activeMs,
     avgPaceSecPerKm: item.avgPaceSecPerKm,
+    steps: item.steps,
     syncState: item.syncState,
     finished: item.status === "finished",
     listItem: item,

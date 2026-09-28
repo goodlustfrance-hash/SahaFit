@@ -5,6 +5,7 @@ import { ChevronRight, Footprints, Repeat, Route } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { SyncBadge } from "../summary/sync-badge";
+import { formatCount } from "../summary/run-numbers";
 import { formatRunDate, formatTimeOfDay } from "../summary/run-dates";
 import { runDetailHref } from "../running-paths";
 import { formatDistance, formatDuration, formatPace, NO_VALUE } from "../../model/format";
@@ -21,6 +22,8 @@ export interface RunRowData {
   distanceSource: RunSummary["distanceSource"];
   activeMs: number;
   avgPaceSecPerKm: number | null;
+  /** Step count of the run, null when it has none. */
+  steps: number | null;
   syncState: SyncState;
   finished: boolean;
 }
@@ -33,7 +36,7 @@ const MODE_ICONS = {
   treadmill: Footprints,
 } as const;
 
-/** One run of a list: date, title, distance, time, pace and where it is saved. The whole row opens the run. */
+/** One run of a list: date, title, distance, time, pace, steps and where it is saved. The whole row opens the run. */
 export function RunRow({ run }: { run: RunRowData }) {
   const t = useI18n();
   const locale = useCurrentLocale();
@@ -74,6 +77,13 @@ export function RunRow({ run }: { run: RunRowData }) {
             <span className="text-slate-600 dark:text-slate-300" dir="ltr">
               {pace}
               {t("running_history.per_km")}
+            </span>
+          ) : null}
+          {run.steps !== null && run.steps > 0 ? (
+            <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
+              <Footprints aria-hidden className="h-3.5 w-3.5 self-center text-amber-500" />
+              <span dir="ltr">{formatCount(Math.round(run.steps), locale)}</span>
+              <span className="sr-only">{t("running_history.totals.steps")}</span>
             </span>
           ) : null}
         </span>

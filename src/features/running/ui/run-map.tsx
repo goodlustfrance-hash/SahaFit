@@ -7,6 +7,7 @@ import { LocateFixed, Maximize2, X } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { RunTraceSvg } from "./run-trace-svg";
+import { TILE_ATTRIBUTION, TILE_MAX_ZOOM, TILE_URL } from "./map-tiles";
 
 import type * as Leaflet from "leaflet";
 
@@ -28,11 +29,7 @@ import { cn } from "@/shared/lib/utils";
  *   or Escape brings it back. The same map is kept (no second tile download): only its box changes.
  */
 
-const DEFAULT_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const DEFAULT_ATTRIBUTION = "&copy; <a href=\"https://www.openstreetmap.org/copyright\" rel=\"noopener noreferrer\" target=\"_blank\">OpenStreetMap</a> contributors";
 const LEAFLET_PREFIX = "<a href=\"https://leafletjs.com\" rel=\"noopener noreferrer\" target=\"_blank\">Leaflet</a>";
-const TILE_URL = process.env.NEXT_PUBLIC_MAP_TILE_URL || DEFAULT_TILE_URL;
-const TILE_ATTRIBUTION = process.env.NEXT_PUBLIC_MAP_ATTRIBUTION || DEFAULT_ATTRIBUTION;
 
 /** Tiles are considered unavailable after this many errors without a single tile loaded... */
 const TILE_ERRORS_BEFORE_FALLBACK = 3;
@@ -149,7 +146,7 @@ export function RunMap({ points, current = null, lapMarkers, follow = false, int
         let tileErrors = 0;
         let tileLoads = 0;
         let tileRequests = 0;
-        const tiles = L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 });
+        const tiles = L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: TILE_MAX_ZOOM });
         tiles.on("tileloadstart", () => {
           tileRequests++;
           if (tileTimer === null) {

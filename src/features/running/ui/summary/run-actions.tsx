@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FileDown, FileSpreadsheet, ImageIcon, LoaderCircle, Share2, ShieldCheck, Trash2 } from "lucide-react";
+import { EyeOff, FileDown, FileSpreadsheet, LoaderCircle, Map as MapIcon, Share2, ShieldCheck, Trash2 } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { formatDistance, formatDuration, formatPace, NO_VALUE } from "../../model/format";
@@ -40,11 +40,15 @@ type Feedback = { tone: "ok" | "error"; text: string } | null;
 
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
 
-/** GPX and CSV files, share (numbers only unless the route is explicitly added), delete. */
+/**
+ * GPX and CSV files, share (numbers only unless the route map is explicitly added, its start and finish hidden unless
+ * the runner shows them too, e.g. for a coach), delete.
+ */
 export function RunActions({ title, displayTitle, mode, summary, track, gpx, localOnly, canDelete, onDelete }: RunActionsProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const [includeTrace, setIncludeTrace] = useState(false);
+  const [hideEnds, setHideEnds] = useState(true);
   // The image is prepared as soon as it is requested: sharing must happen right in the tap (user activation)
   const [image, setImage] = useState<{ state: "idle" | "preparing" | "failed" } | { state: "ready"; file: File; url: string | null }>({
     state: "idle",
@@ -54,8 +58,10 @@ export function RunActions({ title, displayTitle, mode, summary, track, gpx, loc
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const baseName = `sahafit-run-${fileTimestamp(summary.startedAt)}`;
-  const trace = useMemo(() => shareableTrace(track), [track]);
-  const traceAvailable = trace.length > 0;
+  const trimmedTrace = useMemo(() => shareableTrace(track), [track]);
+  const fullTrace = useMemo(() => shareableTrace(track, 0), [track]);
+  const trace = hideEnds ? trimmedTrace : fullTrace;
+  const traceAvailable = fullTrace.length > 0;
   const gpxAvailable = gpx !== null && track.length > 0;
 
   const csvLabels = (): CsvLabels => ({
@@ -111,8 +117,10 @@ export function RunActions({ title, displayTitle, mode, summary, track, gpx, loc
   };
 
   const wantsImage = includeTrace && traceAvailable;
+  // Hiding the ends of a short route can leave nothing to draw: the image waits for the runner to show them
+  const imagePossible = trace.length > 0;
   useEffect(() => {
-    if (!wantsImage) {
+    if (!wantsImage || !imagePossible) {
       setImage({ state: "idle" });
       return;
     }
@@ -129,7 +137,7 @@ export function RunActions({ title, displayTitle, mode, summary, track, gpx, loc
       ],
       footer: t("running_history.share.image_footer"),
       rtl: typeof document !== "undefined" && document.documentElement.dir === "rtl",
-    })
+    }, { map: true, ends: !hideEnds })
       .then((blob) => {
         if (cancelled) return;
         if (!blob) {
@@ -147,7 +155,7 @@ export function RunActions({ title, displayTitle, mode, summary, track, gpx, loc
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [wantsImage, trace, displayTitle, dateText, distanceText, durationText, paceText, baseName]);
+  }, [wantsImage, imagePossible, trace, hideEnds, displayTitle, dateText, distanceText, durationText, paceText, baseName]);
 
   const share = async () => {
     setSharing(true);
@@ -233,14 +241,36 @@ export function RunActions({ title, displayTitle, mode, summary, track, gpx, loc
           />
           <span className="flex flex-col">
             <span className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-100">
-              <ImageIcon aria-hidden className="h-4 w-4 text-amber-500" />
+              <MapIcon aria-hidden className="h-4 w-4 text-amber-500" />
               {t("running_history.share.include_trace")}
             </span>
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              {traceAvailable ? t("running_history.share.include_trace_hint") : t("running_history.share.trace_unavailable")}
+              {traceAvailable ? t("running_history.share.include_trace_hint") : t("running_history.share.no_route")}
             </span>
           </span>
         </label>
+        {wantsImage ? (
+          <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-xl px-1 py-2">
+            <input
+              checked={hideEnds}
+              className="toggle toggle-warning mt-0.5 flex-none"
+              onChange={(event) => setHideEnds(event.target.checked)}
+              type="checkbox"
+            />
+            <span className="flex flex-col">
+              <span className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-100">
+                <EyeOff aria-hidden className="h-4 w-4 text-amber-500" />
+                {t("running_history.share.hide_ends")}
+              </span>
+              <span className={cn("text-xs", hideEnds ? "text-slate-500 dark:text-slate-400" : "text-amber-700 dark:text-amber-300")}>
+                {hideEnds ? t("running_history.share.hide_ends_hint") : t("running_history.share.full_route_hint")}
+              </span>
+            </span>
+          </label>
+        ) : null}
+        {wantsImage && !imagePossible ? (
+          <p className="my-2 text-xs text-red-600 dark:text-red-400">{t("running_history.share.trace_unavailable")}</p>
+        ) : null}
         {wantsImage && image.state === "ready" && image.url ? (
           <img alt={t("running_history.share.preview_alt")} className="mx-auto my-2 max-h-72 rounded-xl border border-slate-200 dark:border-slate-700" src={image.url} />
         ) : null}
