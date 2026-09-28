@@ -204,7 +204,7 @@ export function DiscoverPage() {
                   {t("discover.cta_signup")}
                   <ArrowRight aria-hidden className="h-5 w-5 rtl:rotate-180" />
                 </Link>
-                <Link className={lineButton} href={`/${locale}/workout`}>
+                <Link className={lineButton} href={`/${locale}/seance`}>
                   {t("discover.cta_try")}
                 </Link>
               </motion.div>
@@ -528,7 +528,7 @@ export function DiscoverPage() {
                   <ArrowRight aria-hidden className="h-5 w-5 rtl:rotate-180" />
                 </Link>
                 {/* Not the home page: for a visitor it is this very page */}
-                <Link className={lineButton} href={`/${locale}/workout`}>
+                <Link className={lineButton} href={`/${locale}/seance`}>
                   {t("discover.cta_try")}
                 </Link>
               </div>

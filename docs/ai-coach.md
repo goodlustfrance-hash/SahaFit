@@ -65,7 +65,7 @@ Format du flux (une ligne JSON par événement) :
 ```
 {"type":"start","conversationId":"…","remaining":19}
 {"type":"text","delta":"Aïe, Lina ! "}
-{"type":"module","link":{"module":"workout_builder","href":"/fr/workout","label":"Séance haut du corps"}}
+{"type":"module","link":{"module":"workout_builder","href":"/fr/seance","label":"Séance haut du corps"}}
 {"type":"done","messageId":"…"}
 ```
 

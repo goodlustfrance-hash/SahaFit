@@ -96,7 +96,7 @@ describe("runCoachTurn", () => {
       { text: ["Et pour le dîner, une photo de ton frigo."] },
     ]);
     expect(result.modules).toEqual([
-      { module: "workout_builder", href: "/fr/workout", label: "Créer ma séance" },
+      { module: "workout_builder", href: "/fr/seance", label: "Créer ma séance" },
       { module: "fridge", href: "/fr/tools/fridge", label: "Ouvrir Mon frigo" },
     ]);
     expect(events.filter((event) => event.type === "module")).toHaveLength(2);

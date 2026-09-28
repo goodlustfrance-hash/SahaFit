@@ -8,7 +8,7 @@ export const AI_MODULES = {
   bag_rounds: { path: "/tools/bag-rounds", description: "Guided heavy-bag rounds with voice-called combinations" },
   programs: { path: "/programs", description: "Programmes: guided weeks of fitness and combat, session after session" },
   program_generator: { path: "/programs/generate", description: "Create a personalised program" },
-  workout_builder: { path: "/workout", description: "Séance sur mesure: workout generated in 3 steps (equipment, muscles, exercises)" },
+  workout_builder: { path: "/seance", description: "Séance sur mesure: workout generated in 3 steps (equipment, muscles, exercises)" },
   hiit: { path: "/hiit", description: "HIIT & Tabata: voice-guided intervals with a demo of each move" },
   videos: { path: "/hiit/videos", description: "Séances vidéo: follow-along weight-loss and coach videos" },
   running: { path: "/running", description: "Course: GPS running with pace, goals and history" },

@@ -8,7 +8,7 @@ export const DAILY_CHALLENGES = [
   { key: "run", minutes: 20, href: "/running" },
   { key: "shadow", minutes: 9, href: "/tools/bag-rounds" },
   { key: "walk", minutes: 20, href: "/hiit/videos#walking" },
-  { key: "builder", minutes: 30, href: "/workout" },
+  { key: "builder", minutes: 30, href: "/seance" },
   { key: "no_jump", minutes: 15, href: "/hiit/videos#low_impact" },
 ] as const;
 

@@ -11,7 +11,7 @@ import { isRunningPath, runningHref } from "@/features/running/ui/running-paths"
 import { isHiitPath } from "@/features/hiit/hiit-paths";
 import { useIsAdmin } from "@/features/auth/lib/auth-client";
 
-const isWorkoutBuilderPath = (pathname: string) => /^(\/[a-z]{2}(-[A-Z]{2})?)?\/workout\/?$/.test(pathname);
+const isWorkoutBuilderPath = (pathname: string) => /^(\/[a-z]{2}(-[A-Z]{2})?)?\/seance\/?$/.test(pathname);
 
 export function BottomNavigation() {
   const pathname = usePathname();
@@ -24,7 +24,7 @@ export function BottomNavigation() {
 
   const tabs = [
     {
-      // The home page presents every service; the workout builder (/workout) is its first card and stays under this tab
+      // The home page presents every service; the workout builder (/seance) is its first card and stays under this tab
       id: "home",
       label: t("bottom_navigation.home"),
       shortLabel: t("bottom_navigation.home"),

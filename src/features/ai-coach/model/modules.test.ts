@@ -5,7 +5,7 @@ import { AI_MODULE_IDS, aiModuleHref, isAiModuleId, moduleLink, parseModuleLinks
 describe("AI coach modules", () => {
   it("builds localised links inside the app only", () => {
     expect(aiModuleHref("fridge", "fr")).toBe("/fr/tools/fridge");
-    expect(aiModuleHref("workout_builder", "ar")).toBe("/ar/workout");
+    expect(aiModuleHref("workout_builder", "ar")).toBe("/ar/seance");
     for (const id of AI_MODULE_IDS) expect(aiModuleHref(id, "en")).toMatch(/^\/en\/[a-z]/);
   });
 

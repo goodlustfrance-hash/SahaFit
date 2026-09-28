@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:locale(fr|en|es|pt|ru|zh-CN|ar)/tools/peptide-calculator", destination: "/:locale/tools", permanent: true },
       { source: "/tools/peptide-calculator", destination: "/tools", permanent: true },
+      // The workout builder moved from /workout to /seance: bookmarks, shared links and old app shortcuts follow
+      { source: "/:locale(fr|en|es|pt|ru|zh-CN|ar)/workout", destination: "/:locale/seance", permanent: true },
+      { source: "/workout", destination: "/seance", permanent: true },
     ];
   },
   // Lets phones and other devices on the local network use the dev server (http://<PC address>:3000)

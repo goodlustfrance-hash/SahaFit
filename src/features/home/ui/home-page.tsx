@@ -33,7 +33,7 @@ export async function HomePage({ locale }: { locale: string }) {
   const challenge = dailyChallenge(new Date(), locale);
 
   const tiles: ServiceTile[] = [
-    { key: "builder", href: `/${locale}/workout`, icon: Dumbbell, gradient: "from-amber-500 to-orange-600" },
+    { key: "builder", href: `/${locale}/seance`, icon: Dumbbell, gradient: "from-amber-500 to-orange-600" },
     { key: "ai_coach", href: `/${locale}/ai-coach`, icon: Sparkles, gradient: "from-[#1c1917] via-[#451a03] to-amber-500", isNew: true },
     { key: "hiit", href: hiitHref(locale), icon: Zap, gradient: "from-orange-500 to-rose-600", isNew: true },
     { key: "videos", href: hiitVideosHref(locale), icon: PlayCircle, gradient: "from-rose-500 to-fuchsia-600", isNew: true },
@@ -102,7 +102,7 @@ export async function HomePage({ locale }: { locale: string }) {
         <div className="relative mt-5 flex flex-wrap gap-2">
           <Link
             className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] px-5 text-base font-black text-amber-950 !no-underline shadow-lg shadow-amber-500/30 transition active:scale-[0.98] rtl:bg-gradient-to-l"
-            href={`/${locale}/workout`}
+            href={`/${locale}/seance`}
           >
             <Dumbbell aria-hidden className="h-5 w-5" />
             {t("home.hero_cta")}

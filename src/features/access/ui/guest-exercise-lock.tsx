@@ -13,7 +13,7 @@ import { Link } from "@/components/ui/link";
 export function GuestExerciseLock({ hiddenCount }: { hiddenCount: number }) {
   const t = useI18n();
   const locale = useCurrentLocale();
-  const back = `/${locale}/workout`;
+  const back = `/${locale}/seance`;
 
   return (
     <section

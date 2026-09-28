@@ -1,7 +1,8 @@
 export const paths = {
   root: "/",
   /** The 3-step workout builder (the home page links to it). */
-  workout: "/workout",
+  // The workout builder ("Séance sur mesure"); /workout redirects here (next.config.ts)
+  workout: "/seance",
   signUp: "auth/signup",
   signIn: "auth/signin",
   forgotPassword: "auth/forgot-password",
