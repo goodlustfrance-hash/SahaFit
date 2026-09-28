@@ -11,6 +11,9 @@ import { SiteConfig } from "@/shared/config/site-config";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { recordProgramInvitation } from "@/features/coach/model/program-invitations";
+import { countStudents, isStudentOf } from "@/features/coach/model/coach-seats";
+import { getAccess } from "@/features/billing/server/access.server";
+import { canAddStudent } from "@/features/billing/model/access";
 
 const sendProgramSchema = z.object({
   programId: z.string(),
@@ -28,6 +31,8 @@ const EMAIL_SUBJECT = "Ton coach t'a envoyé un programme SahaFit";
  * - The e-mail cannot be delivered (e.g. SMTP not configured locally): the caller gets the link
  *   back so the coach can copy/paste it manually. An enrolled client always keeps their enrollment
  *   even if the notification e-mail fails to send.
+ * - Sending is part of the coach plans, and a new student needs a free seat in the plan (5, 30 or unlimited): the
+ *   caller gets "locked" otherwise (a student already followed can always receive another program).
  */
 export const sendProgramToClientAction = authenticatedActionClient.schema(sendProgramSchema).action(async ({ parsedInput, ctx }) => {
   const program = await prisma.program.findFirst({
@@ -51,6 +56,12 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
   });
 
   const email = parsedInput.email.trim();
+
+  const access = await getAccess(ctx.user.id);
+  if (access.coachPlan === null) return { status: "locked" as const, reason: "coach_plan" as const, max: 0 };
+  if (!(await isStudentOf(ctx.user.id, { email })) && !canAddStudent(access, await countStudents(ctx.user.id))) {
+    return { status: "locked" as const, reason: "coach_full" as const, max: access.maxStudents ?? 0 };
+  }
 
   const client = await prisma.user.findFirst({
     where: { email: { equals: email, mode: "insensitive" } },

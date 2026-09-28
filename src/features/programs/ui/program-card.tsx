@@ -10,15 +10,18 @@ import { PublicProgram } from "../actions/get-public-programs.action";
 
 import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
 import { getProgramDescription, getProgramSlug, getProgramTitle } from "@/features/programs/lib/translations-mapper";
+import { PremiumBadge } from "@/features/billing/ui/premium-lock";
 
 
 interface ProgramCardProps {
   program: PublicProgram;
   size?: "small" | "medium" | "large";
   locale: Locale;
+  /** A Premium program seen without Premium: a "Premium" badge next to the level. */
+  locked?: boolean;
 }
 
-export async function ProgramCard({ program, size = "medium", locale }: ProgramCardProps) {
+export async function ProgramCard({ program, size = "medium", locale, locked = false }: ProgramCardProps) {
   const t = await getI18n();
   const title = getProgramTitle(program, locale);
   const description = getProgramDescription(program, locale);
@@ -118,6 +121,7 @@ export async function ProgramCard({ program, size = "medium", locale }: ProgramC
               >
                 {t(`levels.${program.level}` as keyof typeof t)}
               </span>
+              {locked && <PremiumBadge className="py-1" />}
             </div>
 
             {/* Emoji */}

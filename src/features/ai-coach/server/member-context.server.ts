@@ -4,7 +4,7 @@ import type { MemberSnapshot } from "../model/prompts";
 
 import { prisma } from "@/shared/lib/prisma";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
-import { hasPremiumAccess } from "@/features/admin/users/model/user-admin";
+import { getAccess } from "@/features/billing/server/access.server";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -27,10 +27,10 @@ function programTitle(program: { title: string; titleEn: string; titleEs: string
 /** Everything the coach knows about the member, read fresh from the database for each message. */
 export async function loadMemberSnapshot(userId: string, locale: string, now = new Date()): Promise<MemberSnapshot> {
   const since = new Date(now.getTime() - 30 * DAY_MS);
-  const [user, context, workoutsTotal, recentWorkouts, lastWorkout, recentRuns, lastRun, enrollments] = await Promise.all([
+  const [user, context, workoutsTotal, recentWorkouts, lastWorkout, recentRuns, lastRun, enrollments, access] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
-      select: { firstName: true, name: true, role: true, isPremium: true, premiumUntil: true, onboardingPreferences: true },
+      select: { firstName: true, name: true, onboardingPreferences: true },
     }),
     prisma.aiMemberContext.findUnique({ where: { userId } }),
     prisma.workoutSession.count({ where: { userId } }),
@@ -66,6 +66,7 @@ export async function loadMemberSnapshot(userId: string, locale: string, now = n
         },
       },
     }),
+    getAccess(userId),
   ]);
 
   const profile = parseFitnessProfile(user?.onboardingPreferences);
@@ -78,7 +79,7 @@ export async function loadMemberSnapshot(userId: string, locale: string, now = n
     locale,
     today: isoDay(now),
     accountType: profile.accountType,
-    premium: user?.role === "admin" || (user ? hasPremiumAccess(user, now) : false),
+    premium: access.premium,
     profile: {
       age: profile.birthYear ? now.getUTCFullYear() - profile.birthYear : null,
       sex: profile.sex,

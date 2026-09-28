@@ -4,6 +4,7 @@ import sharp from "sharp";
 
 import { prisma } from "@/shared/lib/prisma";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { getAccess } from "@/features/billing/server/access.server";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 
 const MAX_LOGO_SIZE = 2 * 1024 * 1024;
@@ -20,6 +21,8 @@ async function requireCoach() {
   const user = await prisma.user.findUnique({ where: { id: sessionUser.id }, select: { onboardingPreferences: true } });
   const accountType = parseFitnessProfile(user?.onboardingPreferences).accountType;
   if (accountType !== "coach") throw new Error("NOT_A_COACH");
+  // The logo is part of the coach plans
+  if ((await getAccess(sessionUser.id)).coachPlan === null) throw new Error("NOT_A_COACH");
 
   return sessionUser;
 }

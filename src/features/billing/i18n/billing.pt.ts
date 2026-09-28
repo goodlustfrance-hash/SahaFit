@@ -1,0 +1,162 @@
+/**
+ * "billing" namespace, European Portuguese (formal register, like the rest of the Portuguese app): offers page, locks on
+ * the Premium features, "My subscription".
+ */
+export const billingPt = {
+  meta_title: "Subscrições SahaFit: Premium e planos para treinadores",
+  meta_description:
+    "SahaFit Premium: todos os programas e vídeos, corrida com GPS, rounds guiados, ferramentas de IA. Planos para treinadores de 5 alunos a ilimitados. Teste gratuito, sem fidelização.",
+  page_title: "Escolha o seu plano",
+  page_subtitle: "Treine sem limites ou faça crescer a sua atividade de treinador com a sua própria marca.",
+  tab_athlete: "Desportista",
+  tab_coach: "Treinador",
+  monthly: "Mensal",
+  yearly: "Anual",
+  yearly_saving: "-{percent}%",
+  per_month: "/ mês",
+  per_year: "/ ano",
+  equivalent: "ou seja, {price} / mês",
+  trial: "{days} dias grátis",
+  no_commitment: "Sem fidelização",
+  popular: "O mais escolhido",
+  plans: {
+    free: { name: "Gratuito", tagline: "Para descobrir o SahaFit" },
+    premium: { name: "Premium", tagline: "Todo o SahaFit, sem limites" },
+    coach_starter: { name: "Coach Starter", tagline: "Para lançar a sua atividade", students: "Até 5 alunos" },
+    coach_pro: { name: "Coach Pro", tagline: "Para treinadores de ginásio", students: "Até 30 alunos" },
+    coach_elite: { name: "Coach Elite", tagline: "Clubes, ginásios e influenciadores", students: "Alunos ilimitados" },
+    premium_monthly: "Premium mensal",
+    premium_yearly: "Premium anual",
+  },
+  features: {
+    free_workout: "Treino à medida e registo das suas séries",
+    free_timers: "Temporizadores Tabata, HIIT e de rounds",
+    free_calculators: "Calculadoras: IMC, calorias, 1RM, zonas cardíacas",
+    free_beginner: "Programas e vídeos de nível Principiante",
+    free_ai: "2 análises de fotografias com IA oferecidas, coach IA com 20 mensagens por dia",
+    premium_levels: "Todos os programas e vídeos, todos os níveis: fitness, boxe, MMA, muay thai, grappling",
+    premium_gps: "Corrida com GPS: percurso, ritmo, passos e calorias",
+    premium_rounds: "Rounds guiados no saco e em shadow boxing, todos os níveis",
+    premium_fridge: "O meu frigorífico com IA ilimitado: receitas e macros a partir de uma fotografia",
+    premium_heart: "Pulso medido com a câmara do telemóvel",
+    premium_ai: "Coach IA: 60 mensagens por dia",
+    coach_premium: "Premium incluído para si",
+    coach_logo: "O seu logótipo nos seus programas e e-mails",
+    coach_programs: "Programas personalizados enviados aos seus alunos",
+    coach_alerts: "Alertas do coach IA sobre os seus alunos (dores, motivação)",
+    coach_discount: "-20% no Premium para os seus alunos",
+  },
+  cta_trial: "Experimentar {days} dias grátis",
+  cta_subscribe: "Subscrever",
+  cta_current: "O seu plano atual",
+  cta_change: "Mudar de plano",
+  cta_signup: "Criar a minha conta para começar",
+  cta_free: "Começar gratuitamente",
+  consent_terms: "Aceito as {link} do SahaFit.",
+  consent_terms_link: "condições gerais de venda",
+  consent_withdrawal: "Peço o acesso imediato e renuncio ao meu direito de livre resolução de 14 dias.",
+  consent_required: "Assinale as duas caixas para continuar.",
+  payments_off: "O pagamento online fica disponível muito em breve.",
+  error_checkout: "Não foi possível iniciar o pagamento. Tente novamente dentro de momentos.",
+  redirecting: "A redirecionar para o pagamento seguro…",
+  secure: "Pagamento seguro com Stripe (cartão, Apple Pay, Google Pay). Cancele a qualquer momento em poucos cliques. Impostos incluídos.",
+  student_discount: "O seu treinador oferece-lhe -{percent}% no Premium: o desconto é aplicado no pagamento.",
+  current: {
+    title: "A minha subscrição",
+    free: "Está a utilizar a versão gratuita do SahaFit.",
+    plan: "Plano: {plan}",
+    trial_until: "Teste gratuito até {date}",
+    renews: "Renovação a {date}",
+    ends: "A sua subscrição termina a {date}",
+    past_due: "O último pagamento falhou: atualize o seu cartão para manter o acesso.",
+    grant: "Acesso Premium oferecido pelo SahaFit",
+    grant_until: "Acesso Premium oferecido até {date}",
+    admin: "Conta de administrador: está tudo desbloqueado.",
+    manage: "Gerir a minha subscrição",
+    manage_hint: "Mudar de plano ou de cartão, faturas, cancelamento.",
+    see_offers: "Ver os planos",
+    students: "Alunos: {used} / {max}",
+    students_unlimited: "Alunos: {used} (ilimitado)",
+  },
+  success: {
+    title: "Boas-vindas ao SahaFit {plan}!",
+    text: "O seu acesso está ativo. A Stripe envia-lhe o recibo por e-mail.",
+    pending: "Pagamento recebido: o seu acesso fica ativo dentro de segundos. Recarregue a página, se necessário.",
+  },
+  cancelled: "Pagamento cancelado: não foi cobrado nada.",
+  faq_title: "Perguntas frequentes",
+  faq: {
+    cancel_q: "Posso cancelar quando quiser?",
+    cancel_a: "Sim, em poucos cliques a partir de «Gerir a minha subscrição». Mantém o acesso até ao fim do período pago.",
+    trial_q: "Como funciona o teste gratuito?",
+    trial_a: "Não paga nada durante o teste. Se cancelar antes do fim, não é cobrado nada. Um único teste por conta.",
+    coach_q: "O que acontece quando atinjo o limite de alunos?",
+    coach_a: "Os seus alunos atuais mantêm os respetivos programas. Para adicionar mais, passe para o plano seguinte com um clique.",
+    student_q: "Sou aluno de um treinador, tenho desconto?",
+    student_a: "Sim: se o seu treinador tiver o plano Pro ou Elite, tem -20% no Premium, aplicado automaticamente no pagamento.",
+  },
+  lock: {
+    badge: "Premium",
+    cta: "Desbloquear com o Premium",
+    cta_coach: "Ver os planos para treinadores",
+    close: "Fechar",
+    gps: {
+      title: "A corrida com GPS é exclusiva do Premium",
+      text: "Percurso no mapa, ritmo, passos, calorias e histórico completo: experimente o Premium gratuitamente.",
+    },
+    heart_live: {
+      title: "A medição pela câmara é exclusiva do Premium",
+      text: "Na versão gratuita, toque ao ritmo do pulso ou introduza-o. O Premium mede o seu coração com a câmara.",
+    },
+    bag_levels: {
+      title: "Níveis intermédio e avançado: Premium",
+      text: "O nível Principiante é gratuito. O Premium desbloqueia todas as combinações guiadas no saco e em shadow boxing.",
+    },
+    videos: {
+      title: "Este vídeo é exclusivo do Premium",
+      text: "Os treinos de nível Principiante são gratuitos. O Premium desbloqueia todos os treinos, de todos os níveis.",
+    },
+    programs: {
+      title: "Este programa é exclusivo do Premium",
+      text: "Os programas de nível Principiante são gratuitos. O Premium desbloqueia todos os programas de fitness e de combate.",
+    },
+    fridge: {
+      title: "Já usou as suas análises oferecidas",
+      text: "Com o Premium, O meu frigorífico fica ilimitado: fotografias, receitas, menus e macros.",
+    },
+    coach: {
+      title: "Escolha o seu plano de treinador",
+      text: "O seu logótipo, o envio de programas aos seus alunos e os alertas do coach IA estão incluídos nos planos para treinadores, com 14 dias grátis.",
+    },
+    coach_seats: {
+      title: "Limite de alunos atingido",
+      text: "O seu plano inclui {max} alunos. Passe para o plano seguinte para acompanhar mais alunos.",
+    },
+    coach_full: "Este treinador atingiu o limite de alunos do respetivo plano. Peça-lhe que passe para o plano seguinte.",
+  },
+  terms: {
+    title: "Condições gerais de venda",
+    updated: "Última atualização: 28 de setembro de 2026",
+    seller:
+      "As subscrições SahaFit são vendidas pela Software4u LLC, editora do SahaFit (saha-fit.com). Contacto: através do formulário de contacto da aplicação.",
+    offers:
+      "Ofertas: SahaFit Premium (mensal ou anual) e planos Coach Starter, Pro e Elite (mensais). O conteúdo de cada oferta está descrito na página das subscrições. Os preços incluem impostos.",
+    payment:
+      "Pagamento: por cartão, Apple Pay ou Google Pay, através da Stripe. O SahaFit nunca vê nem guarda os dados do seu cartão. A subscrição é paga antecipadamente para cada período.",
+    renewal:
+      "Duração e renovação: a subscrição renova-se automaticamente no fim de cada período (mês ou ano) até ser cancelada. É enviado um lembrete antes da renovação anual.",
+    trial:
+      "Teste gratuito: os novos subscritores beneficiam de um teste gratuito (7 dias para o Premium, 14 dias para os planos para treinadores), uma única vez por conta. Sem cancelamento antes do fim do teste, o primeiro período é cobrado.",
+    cancel:
+      "Cancelamento: a qualquer momento, em poucos cliques, a partir de «Gerir a minha subscrição». O acesso mantém-se até ao fim do período já pago; um período iniciado não é reembolsado proporcionalmente.",
+    withdrawal:
+      "Direito de livre resolução: o acesso aos conteúdos digitais começa no momento do pagamento. Ao assinalar a caixa apresentada antes do pagamento, pede este acesso imediato e renuncia expressamente ao seu direito de livre resolução de 14 dias (artigo L221-28 do Código do Consumo francês).",
+    student:
+      "Desconto para alunos: o aluno de um treinador com o plano Pro ou Elite beneficia de 20% de desconto no Premium, aplicado no pagamento, durante toda a vigência da sua subscrição.",
+    coach:
+      "Planos para treinadores: cada plano fixa um número máximo de alunos (5, 30 ou ilimitado). Um aluno é contabilizado a partir do momento em que segue um dos programas do treinador ou em que lhe é enviado um convite.",
+    changes:
+      "Alteração de preços: um novo preço nunca se aplica a uma subscrição em curso sem ter sido anunciado por e-mail com pelo menos 30 dias de antecedência, com a possibilidade de cancelar.",
+    law: "Lei aplicável: estas condições estão sujeitas à lei francesa para os consumidores residentes em França. Em caso de litígio, pode recorrer gratuitamente a um mediador de consumo.",
+  },
+} as const;

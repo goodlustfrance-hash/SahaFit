@@ -13,6 +13,8 @@ import { getProgramDescription, getProgramTitle } from "@/features/programs/lib/
 import { generateProgramSEOKeywords } from "@/features/programs/lib/program-metadata";
 import { getProgramBySlug } from "@/features/programs/actions/get-program-by-slug.action";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { programSessionGate } from "@/features/billing/server/program-access.server";
+import { getAccess } from "@/features/billing/server/access.server";
 import { auth } from "@/features/auth/lib/better-auth";
 
 interface ProgramDetailPageProps {
@@ -69,6 +71,11 @@ export default async function ProgramDetailPageRoute({ params }: ProgramDetailPa
   const ownerId = session?.user?.id && session.user.id === program.ownerId ? session.user.id : null;
   const owner = ownerId ? await prisma.user.findUnique({ where: { id: ownerId }, select: { onboardingPreferences: true } }) : null;
   const canSendProgram = owner !== null && parseFitnessProfile(owner.onboardingPreferences).accountType === "coach";
+  // Sending programs is part of the coach plans; the catalogue beyond the beginner level is Premium
+  const [coachPlanActive, gate] = await Promise.all([
+    canSendProgram && ownerId ? getAccess(ownerId).then((access) => access.coachPlan !== null) : Promise.resolve(false),
+    programSessionGate(session?.user?.id, program),
+  ]);
 
   // Generate Course structured data
   const localizedTitle = getProgramTitle(program, locale);
@@ -103,7 +110,13 @@ export default async function ProgramDetailPageRoute({ params }: ProgramDetailPa
   return (
     <>
       <StructuredDataScript data={courseStructuredData} />
-      <ProgramDetailPage canSendProgram={canSendProgram} isAuthenticated={!!session} program={program} />
+      <ProgramDetailPage
+        canSendProgram={canSendProgram}
+        coachPlanActive={coachPlanActive}
+        isAuthenticated={!!session}
+        locked={gate === "premium"}
+        program={program}
+      />
     </>
   );
 }

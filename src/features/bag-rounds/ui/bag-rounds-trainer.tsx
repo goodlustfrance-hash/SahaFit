@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
+import { Crown, Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { TECHNIQUES, techniquesOf } from "../model/techniques";
@@ -26,6 +26,8 @@ import type { WorkoutSession } from "@/shared/lib/workout-session/types/workout-
 
 import { workoutSessionLocal } from "@/shared/lib/workout-session/workout-session.local";
 import { cn } from "@/shared/lib/utils";
+import { useAccess } from "@/features/billing/ui/use-access";
+import { PremiumDialog } from "@/features/billing/ui/premium-lock";
 
 type Mode = "bag" | "shadow";
 type Phase = "setup" | "prepare" | "round" | "rest" | "done";
@@ -76,6 +78,8 @@ interface BagRoundsTrainerProps {
 export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
+  const { premium } = useAccess();
+  const [paywall, setPaywall] = useState(false);
 
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
   const [phase, setPhase] = useState<Phase>("setup");
@@ -109,6 +113,11 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
   );
 
   const start = async () => {
+    // A level chosen while Premium (saved in this browser) stays locked after it ends
+    if (!premium && settings.level !== "beginner") {
+      setPaywall(true);
+      return;
+    }
     audio.current ??= new AudioContext();
     await audio.current.resume();
     try {
@@ -292,8 +301,15 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
           <p className={legend}>{t("fitness_profile.level")}</p>
           <div className="flex flex-wrap gap-2">
             {BAG_LEVELS.map((l) => (
-              <button className={chip(settings.level === l)} key={l} onClick={() => update("level", l)} type="button">
+              <button
+                className={chip(settings.level === l)}
+                key={l}
+                // The beginner level is free, the others are Premium
+                onClick={() => (premium || l === "beginner" ? update("level", l) : setPaywall(true))}
+                type="button"
+              >
                 {levelLabels[l]}
+                {!premium && l !== "beginner" && <Crown aria-hidden className="ms-1 inline h-3.5 w-3.5 text-amber-500" />}
               </button>
             ))}
           </div>
@@ -350,6 +366,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
         </button>
         <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t("bag_rounds.legend")}</p>
         <TechniqueDialog onClose={() => setTechnique(null)} token={technique} videoIds={videoIds} />
+        <PremiumDialog feature="bag_levels" onOpenChange={setPaywall} open={paywall} />
       </div>
     );
   }

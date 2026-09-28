@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Camera, Check, ChefHat, Clock, ImagePlus, Loader2, Lock, Plus, RotateCcw, ShoppingBasket, Sparkles, Trash2, X } from "lucide-react";
+import { Camera, Check, ChefHat, Clock, ImagePlus, Loader2, Plus, RotateCcw, ShoppingBasket, Sparkles, Trash2, X } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { FRIDGE_DIETS, FRIDGE_GOALS, FRIDGE_LIMITS, FRIDGE_LOCALES } from "../model/fridge-schema";
@@ -16,6 +16,7 @@ import type { FridgeAllowance } from "../model/fridge-quota";
 import type { PreparedPhoto } from "./resize-photo";
 
 import { cn } from "@/shared/lib/utils";
+import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { useSession } from "@/features/auth/lib/auth-client";
 
 type Step = "photos" | "ingredients" | "results";
@@ -360,16 +361,11 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
       </p>
     ) : null;
   const quotaCard = (
-    <div
-      className="mt-4 rounded-2xl border border-amber-400/50 bg-gradient-to-br from-amber-50 to-orange-50 p-4 text-amber-950 dark:from-amber-500/10 dark:to-orange-500/10 dark:text-amber-100"
-      role="status"
-    >
-      <p className="flex items-center gap-2 font-black">
-        <Lock aria-hidden className="h-5 w-5 flex-none text-amber-600 dark:text-amber-300" />
-        {t("fridge.quota_done_title")}
-      </p>
-      <p className="mt-1 text-sm leading-relaxed">{t("fridge.quota_done_text", { total: FREE_FRIDGE_USES.analyses })}</p>
-    </div>
+    <PremiumLockCard
+      className="mt-4"
+      feature="fridge"
+      text={t("fridge.quota_done_text", { total: FREE_FRIDGE_USES.analyses })}
+    />
   );
 
   return (

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/shared/lib/prisma";
 import { setupAnalytics } from "@/shared/lib/analytics/server";
 import { LogEvents } from "@/shared/lib/analytics/events";
+import { programEnrollGate } from "@/features/billing/server/program-access.server";
 import { auth } from "@/features/auth/lib/better-auth";
 import { env } from "@/env";
 
@@ -35,8 +36,14 @@ export async function enrollInProgram(programId: string) {
   });
 
   if (existingEnrollment) {
-    return { enrollment: existingEnrollment, isNew: false };
+    return { enrollment: existingEnrollment, isNew: false, locked: null };
   }
+
+  // Premium catalogue program, or a coach without a free seat: returned (a thrown message would not reach the client)
+  const program = await prisma.program.findUnique({ where: { id: programId }, select: { ownerId: true, level: true } });
+  if (!program) throw new Error("Program not found");
+  const gate = await programEnrollGate(userId, program);
+  if (gate !== "ok") return { enrollment: null, isNew: false, locked: gate };
 
   // Create new enrollment
   const enrollment = await prisma.userProgramEnrollment.create({
@@ -75,5 +82,5 @@ export async function enrollInProgram(programId: string) {
     });
   }
 
-  return { enrollment, isNew: true };
+  return { enrollment, isNew: true, locked: null };
 }

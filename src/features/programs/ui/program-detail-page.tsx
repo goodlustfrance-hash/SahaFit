@@ -38,6 +38,7 @@ import {
   getWeekTitle,
 } from "@/features/programs/lib/translations-mapper";
 import { SendProgramForm } from "@/features/coach/ui/send-program-form";
+import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { useSession } from "@/features/auth/lib/auth-client";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 
@@ -47,9 +48,19 @@ interface ProgramDetailPageProps {
   isAuthenticated: boolean;
   /** The viewer is the program's owner and a coach: they can send it to clients by e-mail. */
   canSendProgram?: boolean;
+  /** ...and has a coach plan (without one, the offers are shown instead of the form). */
+  coachPlanActive?: boolean;
+  /** A Premium program seen without Premium: the offer above the description. */
+  locked?: boolean;
 }
 
-export function ProgramDetailPage({ program, isAuthenticated, canSendProgram = false }: ProgramDetailPageProps) {
+export function ProgramDetailPage({
+  program,
+  isAuthenticated,
+  canSendProgram = false,
+  coachPlanActive = false,
+  locked = false,
+}: ProgramDetailPageProps) {
   const [tab, setTab] = useQueryState("tab", parseAsString.withDefault("about"));
   const [selectedWeek, setSelectedWeek] = useQueryState("week", parseAsInteger.withDefault(1));
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
@@ -344,8 +355,12 @@ export function ProgramDetailPage({ program, isAuthenticated, canSendProgram = f
                   <p className="text-gray-700 dark:text-gray-300 text-center">{programDescription}</p>
                 </div>
 
+                {locked && <PremiumLockCard feature="programs" />}
+
                 {/* Owner tools: a coach sends the program to a client (never an individual, who follows programs) */}
-                {isOwner && canSendProgram && <SendProgramForm programId={program.id} programSlug={program.slug} />}
+                {isOwner &&
+                  canSendProgram &&
+                  (coachPlanActive ? <SendProgramForm programId={program.id} programSlug={program.slug} /> : <PremiumLockCard feature="coach" />)}
 
                 {/* Gamified Coaches Section */}
                 {program.coaches.length > 0 && (

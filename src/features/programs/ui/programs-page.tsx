@@ -10,6 +10,7 @@ import { DeleteProgramButton } from "@/features/program-generator/ui/delete-prog
 import { VideoRoutinesLink } from "@/features/hiit/ui/videos/video-routines-link";
 import { hiitVideosHref } from "@/features/hiit/hiit-paths";
 import { getReceivedPrograms } from "@/features/coach/model/get-received-programs";
+import { hasPremium } from "@/features/billing/server/access.server";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 import { Link } from "@/components/ui/link";
 
@@ -22,10 +23,11 @@ const DISCIPLINE_ORDER = ["fitness", "boxing", "muay_thai", "mma", "grappling"] 
 export async function ProgramsPage({ locale }: ProgramsPageProps) {
   const t = await getI18n();
   const user = await serverAuth();
-  const [programs, ownedPrograms, receivedPrograms] = await Promise.all([
+  const [programs, ownedPrograms, receivedPrograms, premium] = await Promise.all([
     getPublicPrograms(),
     user ? getOwnedPrograms(user.id) : Promise.resolve([]),
     user ? getReceivedPrograms(user.id) : Promise.resolve([]),
+    hasPremium(user?.id),
   ]);
 
   const disciplineLabels: Record<string, string> = {
@@ -135,7 +137,7 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
               <div aria-label={disciplineLabels[key] ?? t("programs.available_programs")} className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6" role="list">
                 {list.map((program) => (
                   <article key={program.id} role="listitem">
-                    <ProgramCard locale={locale} program={program} size="medium" />
+                    <ProgramCard locale={locale} locked={!premium && program.level !== "BEGINNER"} program={program} size="medium" />
                   </article>
                 ))}
               </div>

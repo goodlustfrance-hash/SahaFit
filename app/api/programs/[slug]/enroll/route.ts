@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/shared/lib/prisma";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { programEnrollGate } from "@/features/billing/server/program-access.server";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
 
     const program = await prisma.program.findUnique({
       where: { slug },
-      select: { id: true, participantCount: true },
+      select: { id: true, participantCount: true, ownerId: true, level: true },
     });
 
     if (!program) {
@@ -35,6 +36,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
         isNew: false,
         totalEnrollments: program.participantCount,
       });
+    }
+
+    // Premium catalogue program, or a coach without a free seat (402: the app shows the offers)
+    const gate = await programEnrollGate(userId, program);
+    if (gate !== "ok") {
+      return NextResponse.json(
+        { error: gate === "premium" ? "Premium required" : "Coach student limit reached", code: gate === "premium" ? "PREMIUM_REQUIRED" : "COACH_FULL" },
+        { status: 402 },
+      );
     }
 
     // Create enrollment + increment participant count

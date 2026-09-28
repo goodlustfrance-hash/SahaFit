@@ -18,6 +18,7 @@ import { formatSuggestedSets } from "@/features/programs/lib/format-suggested-se
 import { startProgramSession } from "@/features/programs/actions/start-program-session.action";
 import { enrollInProgram } from "@/features/programs/actions/enroll-program.action";
 import { completeProgramSession } from "@/features/programs/actions/complete-program-session.action";
+import { PremiumDialog } from "@/features/billing/ui/premium-lock";
 import { ProgramSessionWithExercises } from "@/entities/program-session/types/program-session.types";
 import { ProgramI18nReference } from "@/entities/program/types/program.types";
 import { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.types";
@@ -68,6 +69,8 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
   const [showCongrats, setShowCongrats] = useState(false);
   const [hasStartedWorkout, setHasStartedWorkout] = useState(false);
   const [openExercise, setOpenExercise] = useState<ExerciseWithAttributes | null>(null);
+  // Premium program without Premium, or a coach without a free seat: the offer instead of the session
+  const [locked, setLocked] = useState<"premium" | "coach_full" | null>(null);
 
   const programTitle = getProgramTitle(program, locale);
   const programSessionTitle = getSessionTitle(session, locale);
@@ -86,11 +89,21 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
     setIsLoading(true);
     try {
       // Ensure user is enrolled
-      const { enrollment } = await enrollInProgram(program.id);
+      const joined = await enrollInProgram(program.id);
+      if (!joined.enrollment) {
+        setLocked(joined.locked === "coach_full" ? "coach_full" : "premium");
+        return;
+      }
+      const { enrollment } = joined;
       setEnrollmentId(enrollment.id);
 
       // Start or resume session
-      const { sessionProgress } = await startProgramSession(enrollment.id, session.id);
+      const started = await startProgramSession(enrollment.id, session.id);
+      if (!started.sessionProgress) {
+        setLocked("premium");
+        return;
+      }
+      const { sessionProgress } = started;
       setSessionProgressId(sessionProgress.id);
 
       // Convert program exercises to workout format
@@ -323,6 +336,12 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
           </div>
         </main>
       </div>
+      <PremiumDialog feature="programs" onOpenChange={(open) => setLocked(open ? "premium" : null)} open={locked === "premium"} />
+      {locked === "coach_full" && (
+        <p className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-2xl bg-slate-900 p-4 text-center text-sm font-semibold text-white shadow-xl" role="alert">
+          {t("billing.lock.coach_full")}
+        </p>
+      )}
     </SessionAccessGuard>
   );
 }

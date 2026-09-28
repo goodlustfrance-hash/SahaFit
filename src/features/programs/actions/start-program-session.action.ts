@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/shared/lib/prisma";
+import { programSessionGate } from "@/features/billing/server/program-access.server";
 import { auth } from "@/features/auth/lib/better-auth";
 
 export async function startProgramSession(enrollmentId: string, sessionId: string) {
@@ -36,6 +37,10 @@ export async function startProgramSession(enrollmentId: string, sessionId: strin
     throw new Error("Enrollment not found");
   }
 
+  // Joined while it was free, or while Premium: the sessions of a Premium program need Premium
+  const gate = await programSessionGate(userId, enrollment.program);
+  if (gate !== "ok") return { sessionProgress: null, isNew: false, locked: gate };
+
   // Check if session already started
   const existingProgress = await prisma.userSessionProgress.findUnique({
     where: {
@@ -47,7 +52,7 @@ export async function startProgramSession(enrollmentId: string, sessionId: strin
   });
 
   if (existingProgress) {
-    return { sessionProgress: existingProgress, isNew: false };
+    return { sessionProgress: existingProgress, isNew: false, locked: null };
   }
 
   // Get session details to update current week/session
@@ -103,5 +108,6 @@ export async function startProgramSession(enrollmentId: string, sessionId: strin
     sessionProgress,
     isNew: true,
     sessionData: programSession,
+    locked: null,
   };
 }

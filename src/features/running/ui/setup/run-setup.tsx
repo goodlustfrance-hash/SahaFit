@@ -23,6 +23,8 @@ import { startWithMotionPermission } from "../motion-permission";
 import type { SessionOwner } from "./use-setup-data";
 import type { SetupError } from "./setup-model";
 
+import { useAccess } from "@/features/billing/ui/use-access";
+import { PremiumBadge, PremiumDialog } from "@/features/billing/ui/premium-lock";
 import { Link } from "@/components/ui/link";
 
 /**
@@ -39,6 +41,9 @@ export function RunSetup({ owner }: { owner: SessionOwner }) {
   const stepSupport = useStepSupport();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Recording a run is a Premium feature; the history of the runs already recorded stays open to everyone
+  const { premium } = useAccess();
+  const [paywall, setPaywall] = useState(false);
 
   const built = buildRunConfig(prefs, { weightKg: weight.weightKg, stepLengthM: stepLength?.stepLengthM ?? null });
   const treadmill = prefs.mode === "treadmill";
@@ -63,6 +68,10 @@ export function RunSetup({ owner }: { owner: SessionOwner }) {
 
   const onContinue = () => {
     if (disabled || !built.ok) return;
+    if (!premium) {
+      setPaywall(true);
+      return;
+    }
     const tracker = getRunTracker();
     const config = built.config;
     setError(null);
@@ -179,7 +188,9 @@ export function RunSetup({ owner }: { owner: SessionOwner }) {
             <MapPin aria-hidden className="h-6 w-6" />
           )}
           {loading ? t("running.setup.loading") : treadmill ? t("running.setup.start_treadmill") : t("running.setup.prepare_gps")}
+          {!premium && !loading && <PremiumBadge />}
         </button>
+        <PremiumDialog feature="gps" onOpenChange={setPaywall} open={paywall} />
         {!treadmill && location.support.supported && location.permission !== "granted" && location.permission !== "denied" && (
           <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t("running.setup.permission_next")}</p>
         )}

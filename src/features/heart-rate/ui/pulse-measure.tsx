@@ -12,6 +12,9 @@ import { PulseCameraError, startPulseCamera } from "../lib/pulse-camera";
 import type { PulseProgress } from "../model/pulse-measurement";
 import type { PulseCameraErrorCode } from "../lib/pulse-camera";
 
+import { useAccess } from "@/features/billing/ui/use-access";
+import { PremiumBadge, PremiumDialog } from "@/features/billing/ui/premium-lock";
+
 export type PulseKind = "rest" | "effort";
 type Mode = "idle" | "camera" | "tap";
 type Notice = { kind: "error"; code: PulseCameraErrorCode } | { kind: "failed" | "tap_irregular" | "tap_restart" } | null;
@@ -50,6 +53,8 @@ export function PulseMeasure({
   onChange: (bpm: number | null, measured?: boolean) => void;
 }) {
   const t = useI18n();
+  const { premium } = useAccess();
+  const [paywall, setPaywall] = useState(false);
   const [mode, setMode] = useState<Mode>("idle");
   const [attempt, setAttempt] = useState(0);
   const [notice, setNotice] = useState<Notice>(null);
@@ -129,6 +134,11 @@ export function PulseMeasure({
   }, [mode, attempt]);
 
   const startCamera = () => {
+    // The camera measure is a Premium feature; tapping and typing stay free
+    if (!premium) {
+      setPaywall(true);
+      return;
+    }
     setNotice(null);
     setMode("camera");
     setAttempt((count) => count + 1);
@@ -282,7 +292,9 @@ export function PulseMeasure({
           <button className={primaryButton} onClick={startCamera} type="button">
             {notice?.kind === "failed" ? <RotateCcw aria-hidden className="h-5 w-5" /> : <Camera aria-hidden className="h-5 w-5" />}
             {notice?.kind === "failed" ? t("heart_rate.retry") : t("heart_rate.camera_start")}
+            {!premium && <PremiumBadge />}
           </button>
+          <PremiumDialog feature="heart_live" onOpenChange={setPaywall} open={paywall} />
           <button className={secondaryButton} onClick={startTap} type="button">
             <Hand aria-hidden className="h-5 w-5" />
             {t("heart_rate.tap_start")}

@@ -6,6 +6,7 @@ import { useI18n } from "locales/client";
 
 import { sendProgramToClientAction } from "../model/send-program.action";
 
+import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -18,7 +19,8 @@ type Result =
   | { status: "idle" | "sending" | "error" }
   | { status: "enrolled"; name: string; url: string }
   | { status: "invited"; email: string }
-  | { status: "no_account"; url: string };
+  | { status: "no_account"; url: string }
+  | { status: "locked"; reason: "coach_plan" | "coach_full"; max: number };
 
 /** Card on the program detail page letting a coach send that program to a client by e-mail. */
 export function SendProgramForm({ programId, programSlug }: SendProgramFormProps) {
@@ -41,7 +43,9 @@ export function SendProgramForm({ programId, programSlug }: SendProgramFormProps
       setResult({ status: "error" });
       return;
     }
-    if (data.status === "enrolled") {
+    if (data.status === "locked") {
+      setResult({ status: "locked", reason: data.reason, max: data.max });
+    } else if (data.status === "enrolled") {
       setResult({ status: "enrolled", name: data.name, url: data.url });
     } else if (data.status === "invited") {
       setResult({ status: "invited", email: trimmedEmail });
@@ -93,6 +97,13 @@ export function SendProgramForm({ programId, programSlug }: SendProgramFormProps
         </div>
       )}
       {result.status === "error" && <p className="mt-2 text-sm text-red-600">{t("coach_tools.send_error")}</p>}
+      {result.status === "locked" && (
+        <PremiumLockCard
+          className="mt-3"
+          feature="coach"
+          text={result.reason === "coach_full" ? t("billing.lock.coach_seats.text", { max: result.max }) : undefined}
+        />
+      )}
     </div>
   );
 }

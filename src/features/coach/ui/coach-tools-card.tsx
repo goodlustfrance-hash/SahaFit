@@ -8,6 +8,9 @@ import { prisma } from "@/shared/lib/prisma";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { countOpenSignalsForCoach } from "@/features/coach-alerts/server/list-signals";
 import { getCoachClients } from "@/features/coach/model/get-coach-clients";
+import { countStudents } from "@/features/coach/model/coach-seats";
+import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
+import { getAccess } from "@/features/billing/server/access.server";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 
 /** Coach-only area of the profile page: logo upload and the list of clients following their programs. */
@@ -22,10 +25,12 @@ export async function CoachToolsCard() {
   const accountType = parseFitnessProfile(user?.onboardingPreferences).accountType;
   if (accountType !== "coach") return null;
 
-  const [t, clients, openAlerts] = await Promise.all([
+  const [t, clients, openAlerts, access, students] = await Promise.all([
     getI18n(),
     getCoachClients(sessionUser.id),
     countOpenSignalsForCoach(sessionUser.id).catch(() => 0),
+    getAccess(sessionUser.id),
+    countStudents(sessionUser.id),
   ]);
 
   return (
@@ -54,7 +59,19 @@ export async function CoachToolsCard() {
         <ChevronRight aria-hidden className="h-5 w-5 flex-none text-slate-400 rtl:rotate-180" />
       </Link>
 
-      <CoachLogoCard initialLogo={user?.coachLogo ?? null} />
+      {/* The logo and sending programs come with a coach plan; the seats used against the plan's limit */}
+      {access.coachPlan ? (
+        <>
+          <p className="rounded-2xl bg-amber-400/10 px-4 py-2 text-sm font-semibold text-amber-800 dark:text-amber-200">
+            {access.maxStudents === null
+              ? t("billing.current.students_unlimited", { used: students })
+              : t("billing.current.students", { used: students, max: access.maxStudents })}
+          </p>
+          <CoachLogoCard initialLogo={user?.coachLogo ?? null} />
+        </>
+      ) : (
+        <PremiumLockCard feature="coach" />
+      )}
 
       <div className="rounded-2xl border border-amber-300/60 bg-amber-50 p-4 dark:border-amber-700/40 dark:bg-amber-900/10">
         <h4 className="text-base font-bold text-slate-900 dark:text-white">{t("coach_tools.clients_title")}</h4>
