@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { LogIn, UserPlus, LogOut, User, Activity, Footprints, Share2, ShieldCheck } from "lucide-react";
+import { Activity, Crown, Footprints, LogIn, LogOut, Share2, ShieldCheck, User, UserPlus } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import Logo from "@public/sahafit-icon.png";
 
@@ -129,6 +129,12 @@ export const Header = () => {
                 <Link className="!no-underline font-semibold" href={`/${locale}/ai-coach`} size="base" variant="nav">
                   <CoachAvatar className="h-5 w-5" size={20} />
                   {t("ai_coach.title")}
+                </Link>
+              </li>
+              <li>
+                <Link className="!no-underline font-semibold text-amber-700 dark:text-amber-300" href={`/${locale}/abonnement`} size="base" variant="nav">
+                  <Crown className="w-4 h-4" />
+                  {t("billing.current.title")}
                 </Link>
               </li>
               <li>

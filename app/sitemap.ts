@@ -88,6 +88,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
     ),
 
+    // Offers (Premium and coach plans) and their terms of sale
+    ...locales.flatMap((locale) =>
+      [`${baseUrl}/${locale}/abonnement`, `${baseUrl}/${locale}/legal/sales`].map((url, index) => ({
+        url,
+        lastModified: currentDate,
+        changeFrequency: "monthly" as const,
+        priority: index === 0 ? 0.8 : 0.3,
+      })),
+    ),
+
     // The presentation page (/decouvrir) is the visitors' home page: listed through the home page only
     // One-rep max (1RM) calculator
     ...locales.map((locale) => ({

@@ -16,9 +16,11 @@ import { Button } from "@/components/ui/button";
 interface ProfilePageClientProps {
   /** Server-rendered coach area (logo + clients list), passed in so it can be fetched server-side. */
   coachTools: ReactNode;
+  /** Server-rendered "Mon abonnement" card. */
+  subscription: ReactNode;
 }
 
-export function ProfilePageClient({ coachTools }: ProfilePageClientProps) {
+export function ProfilePageClient({ coachTools, subscription }: ProfilePageClientProps) {
   const router = useRouter();
   const t = useI18n();
   const { data: sessions = [] } = useWorkoutSessions();
@@ -44,6 +46,7 @@ export function ProfilePageClient({ coachTools }: ProfilePageClientProps) {
             <h2 className="text-2xl font-bold">Hello, {session.user?.name} 👋</h2>
           </div>
           <FitnessProfileCard />
+          {subscription}
           {coachTools}
         </div>
       )}

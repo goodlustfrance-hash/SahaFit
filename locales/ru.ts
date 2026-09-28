@@ -7,6 +7,7 @@ import { heartRateRu } from "@/features/heart-rate/i18n/heart-rate.ru";
 import { fridgeRu } from "@/features/fridge/i18n/fridge.ru";
 import { discoverRu } from "@/features/discover/i18n/discover.ru";
 import { coachAlertsRu } from "@/features/coach-alerts/i18n/coach-alerts.ru";
+import { billingRu } from "@/features/billing/i18n/billing.ru";
 import { aiCoachRu } from "@/features/ai-coach/i18n/ai-coach.ru";
 import { accessRu } from "@/features/access/i18n/access.ru";
 
@@ -1825,4 +1826,5 @@ export default {
   ai_coach: aiCoachRu,
   coach_alerts: coachAlertsRu,
   discover: discoverRu,
+  billing: billingRu,
 } as const;

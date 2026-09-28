@@ -7,6 +7,7 @@ import { heartRateEn } from "@/features/heart-rate/i18n/heart-rate.en";
 import { fridgeEn } from "@/features/fridge/i18n/fridge.en";
 import { discoverEn } from "@/features/discover/i18n/discover.en";
 import { coachAlertsEn } from "@/features/coach-alerts/i18n/coach-alerts.en";
+import { billingEn } from "@/features/billing/i18n/billing.en";
 import { aiCoachEn } from "@/features/ai-coach/i18n/ai-coach.en";
 import { accessEn } from "@/features/access/i18n/access.en";
 
@@ -1857,4 +1858,5 @@ export default {
   ai_coach: aiCoachEn,
   coach_alerts: coachAlertsEn,
   discover: discoverEn,
+  billing: billingEn,
 } as const;

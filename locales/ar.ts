@@ -8,6 +8,7 @@ import { heartRateAr } from "@/features/heart-rate/i18n/heart-rate.ar";
 import { fridgeAr } from "@/features/fridge/i18n/fridge.ar";
 import { discoverAr } from "@/features/discover/i18n/discover.ar";
 import { coachAlertsAr } from "@/features/coach-alerts/i18n/coach-alerts.ar";
+import { billingAr } from "@/features/billing/i18n/billing.ar";
 import { aiCoachAr } from "@/features/ai-coach/i18n/ai-coach.ar";
 import { accessAr } from "@/features/access/i18n/access.ar";
 
@@ -1806,4 +1807,5 @@ export default {
   ai_coach: aiCoachAr,
   coach_alerts: coachAlertsAr,
   discover: discoverAr,
+  billing: billingAr,
 } as const;

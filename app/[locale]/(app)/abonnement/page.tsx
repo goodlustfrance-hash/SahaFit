@@ -1,0 +1,97 @@
+import { getI18n } from "locales/server";
+
+import type { Metadata } from "next";
+
+import { prisma } from "@/shared/lib/prisma";
+import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { countStudents } from "@/features/coach/model/coach-seats";
+import { SubscriptionScreen } from "@/features/billing/ui/subscription-screen";
+import { syncSubscription } from "@/features/billing/server/sync.server";
+import { getStripe } from "@/features/billing/server/stripe.server";
+import { hasStudentDiscount } from "@/features/billing/server/billing.server";
+import { getAccess } from "@/features/billing/server/access.server";
+import { isPlanKey, PLANS } from "@/features/billing/model/plans";
+import { serverAuth } from "@/entities/user/model/get-server-session-user";
+
+export const dynamic = "force-dynamic";
+
+interface PageProps {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ checkout?: string; session_id?: string; tab?: string; plan?: string; from?: string }>;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getI18n();
+  return { title: t("billing.meta_title"), description: t("billing.meta_description") };
+}
+
+/**
+ * Back from Stripe Checkout: the subscription is copied at once from the session (the webhook may come a few seconds
+ * later), after checking that the session belongs to the member. "pending" when it cannot be read yet.
+ */
+async function checkoutReturn(userId: string, sessionId: string): Promise<"success" | "pending"> {
+  const stripe = getStripe();
+  if (!stripe) return "pending";
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    const subscription = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+    if (session.client_reference_id !== userId || !subscription) return "pending";
+    await syncSubscription(stripe, subscription);
+    return "success";
+  } catch (error) {
+    console.error("[billing] checkout return", error);
+    return "pending";
+  }
+}
+
+/** Offers (athlete and coach), the member's subscription, and the return from the payment. */
+export default async function SubscriptionPage({ searchParams }: PageProps) {
+  const query = await searchParams;
+  const user = await serverAuth();
+
+  let checkout: "success" | "pending" | "cancel" | null = null;
+  if (query.checkout === "cancel") checkout = "cancel";
+  else if (query.checkout === "success" && user && query.session_id) checkout = await checkoutReturn(user.id, query.session_id);
+
+  const [access, record, discount] = await Promise.all([
+    getAccess(user?.id),
+    user
+      ? prisma.user.findUnique({
+          where: { id: user.id },
+          select: { premiumUntil: true, onboardingPreferences: true, stripeSubscriptions: { select: { id: true }, take: 1 } },
+        })
+      : Promise.resolve(null),
+    user ? hasStudentDiscount(user.id) : Promise.resolve(false),
+  ]);
+  const students = user && access.coachPlan ? await countStudents(user.id) : null;
+  const isCoach = parseFitnessProfile(record?.onboardingPreferences).accountType === "coach";
+  const wanted = isPlanKey(query.plan) ? PLANS[query.plan] : null;
+  const initialTab = query.tab === "coach" || wanted?.audience === "coach" || (query.tab !== "athlete" && isCoach) ? "coach" : "athlete";
+  const subscription = access.subscription
+    ? {
+        plan: access.subscription.plan,
+        status: access.subscription.status,
+        currentPeriodEnd: access.subscription.currentPeriodEnd?.toISOString() ?? null,
+        cancelAtPeriodEnd: access.subscription.cancelAtPeriodEnd,
+        trialEnd: access.subscription.trialEnd?.toISOString() ?? null,
+      }
+    : null;
+
+  return (
+    <SubscriptionScreen
+      checkout={checkout}
+      initialInterval={wanted?.interval === "month" ? "month" : "year"}
+      initialTab={initialTab}
+      maxStudents={access.maxStudents}
+      payments={getStripe() !== null}
+      premiumUntil={record?.premiumUntil?.toISOString() ?? null}
+      signedIn={Boolean(user)}
+      source={access.source}
+      studentDiscount={discount}
+      students={students}
+      subscription={subscription}
+      tier={access.tier}
+      trialEligible={!record || record.stripeSubscriptions.length === 0}
+    />
+  );
+}

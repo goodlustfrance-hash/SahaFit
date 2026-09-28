@@ -8,6 +8,7 @@ import { heartRatePt } from "@/features/heart-rate/i18n/heart-rate.pt";
 import { fridgePt } from "@/features/fridge/i18n/fridge.pt";
 import { discoverPt } from "@/features/discover/i18n/discover.pt";
 import { coachAlertsPt } from "@/features/coach-alerts/i18n/coach-alerts.pt";
+import { billingPt } from "@/features/billing/i18n/billing.pt";
 import { aiCoachPt } from "@/features/ai-coach/i18n/ai-coach.pt";
 import { accessPt } from "@/features/access/i18n/access.pt";
 
@@ -1835,4 +1836,5 @@ export default {
   ai_coach: aiCoachPt,
   coach_alerts: coachAlertsPt,
   discover: discoverPt,
+  billing: billingPt,
 } as const;

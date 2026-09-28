@@ -1,6 +1,6 @@
 # SahaFit — Plan de développement
 
-Dernière mise à jour : 22 septembre 2026
+Dernière mise à jour : 28 septembre 2026
 
 ## 1. Point de départ
 
@@ -28,11 +28,27 @@ Ces deux décisions changent le plan. Tant qu'elles ne sont pas prises, le déve
 - L'application native arrive au jalon 6, quand les fonctions sont stabilisées. Elle apporte ce que le web ne sait pas faire : Apple Santé, Google Fit / Health Connect, notifications fiables sur iOS, présence dans les boutiques.
 - Coûts à prévoir pour les boutiques : compte Apple Developer (99 USD par an), compte Google Play (25 USD une fois).
 
-### 2.2 Gratuit ou freemium
+### 2.2 Gratuit ou freemium — décidé le 28 septembre 2026 : freemium
 
-- En septembre 2026, le propriétaire a demandé une application 100 % gratuite. Stripe, les abonnements, la publicité et tous les paywalls ont été retirés.
-- Le cahier des charges demande maintenant un modèle freemium et la vente de programmes par les coachs. Les deux sont incompatibles.
-- **Hypothèse retenue : l'application reste gratuite pour les particuliers.** Le jalon 7 (monétisation) n'est lancé que sur décision explicite. La vente par les coachs est la piste la plus cohérente : elle ne retire rien aux utilisateurs gratuits.
+Le propriétaire a choisi le freemium, avec des abonnements payés par Stripe (paiement web, application installable).
+Grille en place (`src/features/billing/model/plans.ts`, source unique des prix) :
+
+| Offre | Prix TTC | Essai | Contenu |
+|---|---|---|---|
+| Gratuit | 0 € | — | Séance sur mesure, minuteurs Tabata / HIIT / rounds, calculateurs, programmes et vidéos Débutant, 2 analyses « Mon frigo », coach IA 20 messages / jour |
+| Premium mensuel | 12,99 € / mois | 7 jours | Tous niveaux, course GPS, rounds guidés tous niveaux, frigo IA illimité, pouls par caméra, coach IA 60 messages / jour |
+| Premium annuel | 89,99 € / an | 7 jours | Idem (-42 %) |
+| Coach Starter | 29,99 € / mois | 14 jours | Premium inclus, logo, envoi de programmes, alertes du coach IA, 5 élèves |
+| Coach Pro | 59,99 € / mois | 14 jours | Idem, 30 élèves, -20 % sur Premium pour les élèves |
+| Coach Elite | 119,99 € / mois | 14 jours | Idem, élèves illimités, -20 % pour les élèves |
+
+- Paiement et résiliation : pages hébergées par Stripe (Checkout, portail client). Le webhook `/api/stripe/webhook` tient
+  à jour la table `stripe_subscriptions` ; l'app ne décide jamais seule qu'un paiement a eu lieu.
+- Mise en place : page Administration → Paiements (clés, webhook, création du catalogue, abonnés, revenu mensuel).
+- Pas encore construit (à ne pas vendre) : suivi des calories des élèves par leurs photos, statistiques GPS des élèves
+  pour le coach (demande le consentement de l'élève).
+- Application native (jalon 6) : Apple et Google imposent leurs propres achats intégrés pour un abonnement numérique ;
+  les tables `subscriptions` / RevenueCat existantes serviront à ce moment-là.
 
 ## 3. Jalons
 
@@ -104,11 +120,11 @@ Cahier des charges initial :
 - Notifications push, mode hors connexion pour la séance en cours.
 - Tests alpha (équipe), bêta fermée (TestFlight, test interne Google Play), puis publication.
 
-### Jalon 7 — Monétisation (sur décision, 2 semaines)
+### Jalon 7 — Monétisation
 
-- Vente de programmes et de séminaires par les coachs, avec commission de la plateforme.
-- Paiement par Stripe Connect. Obligations : statut juridique, CGV, facturation, TVA.
-- Abonnement premium uniquement si le propriétaire confirme l'abandon du « 100 % gratuit ».
+- Abonnements Premium et coach : livrés le 28 septembre 2026 (voir 2.2). CGV : `/legal/sales`.
+- Reste : vente de programmes et de séminaires par les coachs avec commission (Stripe Connect), TVA (Stripe Tax et
+  enregistrement OSS), médiateur de la consommation à désigner dans les CGV.
 
 ## 4. Conformité et sécurité (en continu)
 

@@ -7,6 +7,7 @@ import { heartRateZhCn } from "@/features/heart-rate/i18n/heart-rate.zh-CN";
 import { fridgeZhCn } from "@/features/fridge/i18n/fridge.zh-CN";
 import { discoverZhCn } from "@/features/discover/i18n/discover.zh-CN";
 import { coachAlertsZhCn } from "@/features/coach-alerts/i18n/coach-alerts.zh-CN";
+import { billingZhCN } from "@/features/billing/i18n/billing.zh-CN";
 import { aiCoachZhCn } from "@/features/ai-coach/i18n/ai-coach.zh-CN";
 import { accessZhCn } from "@/features/access/i18n/access.zh-CN";
 
@@ -1775,4 +1776,5 @@ export default {
   ai_coach: aiCoachZhCn,
   coach_alerts: coachAlertsZhCn,
   discover: discoverZhCn,
+  billing: billingZhCN,
 } as const;
