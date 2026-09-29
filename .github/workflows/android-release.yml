@@ -1,0 +1,74 @@
+name: android-release
+
+# The Android App Bundle (AAB) to upload to Google Play, signed with the upload key kept in the repository secrets
+# (never in the code). Started by hand: Actions → android-release → Run workflow. See docs/app-android.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version shown in Google Play (e.g. 1.0.0)"
+        required: true
+        default: "1.0.0"
+
+jobs:
+  release-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        if: ${{ env.GOOGLE_SERVICES_JSON != '' }}
+        run: printf '%s' "$GOOGLE_SERVICES_JSON" > mobile/android/app/google-services.json
+
+      - name: Upload key
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.SAHAFIT_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$UPLOAD_KEYSTORE_BASE64" ]; then
+            echo "The SAHAFIT_UPLOAD_KEYSTORE_BASE64 secret is missing (docs/app-android.md, step 'Clé d'envoi')." >&2
+            exit 1
+          fi
+          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: Sync the web assets and plugins
+        run: pnpm mobile:sync
+
+      - name: Build the signed bundle
+        working-directory: mobile/android
+        env:
+          SAHAFIT_UPLOAD_KEYSTORE: ${{ runner.temp }}/upload.jks
+          SAHAFIT_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.SAHAFIT_UPLOAD_KEYSTORE_PASSWORD }}
+          SAHAFIT_UPLOAD_KEY_ALIAS: ${{ secrets.SAHAFIT_UPLOAD_KEY_ALIAS }}
+          SAHAFIT_UPLOAD_KEY_PASSWORD: ${{ secrets.SAHAFIT_UPLOAD_KEY_PASSWORD }}
+          # Each upload to Google Play needs a higher number: this run's number
+          SAHAFIT_VERSION_CODE: ${{ github.run_number }}
+          SAHAFIT_VERSION_NAME: ${{ inputs.version_name }}
+        run: ./gradlew bundleRelease --no-daemon --stacktrace
+
+      - name: Upload the bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: sahafit-android-release-${{ inputs.version_name }}-${{ github.run_number }}
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
