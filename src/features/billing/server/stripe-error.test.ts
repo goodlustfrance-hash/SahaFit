@@ -7,13 +7,13 @@ describe("describeStripeError", () => {
   it("names the missing permission of a restricted key and masks the key", () => {
     const error = new Stripe.errors.StripePermissionError({
       message:
-        "The provided key 'rk_test_51Abc***xyz' does not have the required permissions for this endpoint on account 'acct_1'. " +
-        "Having the 'rak_product_write' permission would allow this request to continue.",
+        "Permission denied. The provided key 'rk_test_...lsja' does not have the required permissions for this endpoint on account " +
+        "'acct_1'. Enabling Products Write ('product_write') permissions on this key would allow this request to continue.",
       statusCode: 403,
       requestId: "req_42",
     });
     const text = describeStripeError(error);
-    expect(text).toContain("(rak_product_write)");
+    expect(text).toContain("(product_write)");
     expect(text).toContain("Customer portal");
     expect(text).toContain("req_42");
     expect(text).not.toContain("rk_test_");
