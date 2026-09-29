@@ -35,7 +35,7 @@ export const billingEn = {
     premium_levels: "Every program and video, all levels: fitness, boxing, MMA, Muay Thai, grappling",
     premium_gps: "GPS running: route, pace, steps and calories",
     premium_rounds: "Guided bag and shadow rounds, all levels",
-    premium_fridge: "Unlimited AI fridge: recipes and macros from a photo",
+    premium_fridge: "Unlimited AI Chef: recipes and macros from a photo",
     premium_heart: "Pulse measured with the phone camera",
     premium_ai: "AI coach: 60 messages a day",
     coach_premium: "Premium included for you",
@@ -121,11 +121,11 @@ export const billingEn = {
     },
     fridge: {
       title: "Your free analyses are used",
-      text: "Premium makes My fridge unlimited: photos, recipes, menus and macros.",
+      text: "Premium makes the AI Chef unlimited: photos, recipes, menus and macros.",
     },
     coach: {
       title: "Choose your coach plan",
-      text: "Your logo, sending programs to your students and AI coach alerts come with the coach plans, 14 days free.",
+      text: "Your logo, sending programs to your students and AI coach alerts come with the coach plans.",
     },
     coach_seats: {
       title: "Student limit reached",

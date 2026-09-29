@@ -35,7 +35,7 @@ export const billingEs = {
     premium_levels: "Todos los programas y vídeos, todos los niveles: fitness, boxeo, MMA, muay thai, grappling",
     premium_gps: "Carrera con GPS: recorrido, ritmo, pasos y calorías",
     premium_rounds: "Asaltos guiados en el saco y de sombra, todos los niveles",
-    premium_fridge: "Mi nevera con IA ilimitada: recetas y macros a partir de una foto",
+    premium_fridge: "Chef IA ilimitado: recetas y macros a partir de una foto",
     premium_heart: "Pulso medido con la cámara del móvil",
     premium_ai: "Coach IA: 60 mensajes al día",
     coach_premium: "Premium incluido para ti",
@@ -121,11 +121,11 @@ export const billingEs = {
     },
     fridge: {
       title: "Ya has usado tus análisis gratuitos",
-      text: "Con Premium, Mi nevera es ilimitada: fotos, recetas, menús y macros.",
+      text: "Con Premium, el Chef IA es ilimitado: fotos, recetas, menús y macros.",
     },
     coach: {
       title: "Elige tu plan de entrenador",
-      text: "Tu logo, el envío de programas a tus alumnos y las alertas del coach IA vienen con los planes para entrenadores, con 14 días gratis.",
+      text: "Tu logo, el envío de programas a tus alumnos y las alertas del coach IA vienen con los planes para entrenadores.",
     },
     coach_seats: {
       title: "Límite de alumnos alcanzado",

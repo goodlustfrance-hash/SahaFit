@@ -35,7 +35,7 @@ export const billingZhCN = {
     premium_levels: "所有级别的全部训练计划和视频：健身、拳击、MMA、泰拳、缠斗",
     premium_gps: "GPS 跑步：路线、配速、步数和热量",
     premium_rounds: "引导式沙袋和空击回合，所有级别",
-    premium_fridge: "“我的冰箱”AI 功能无限使用：拍张照就能得到菜谱和三大营养素",
+    premium_fridge: "“AI 大厨”无限使用：拍张照就能得到菜谱和三大营养素",
     premium_heart: "用手机摄像头测量脉搏",
     premium_ai: "AI 教练：每天 60 条消息",
     coach_premium: "你本人即享 Premium",
@@ -121,11 +121,11 @@ export const billingZhCN = {
     },
     fridge: {
       title: "免费识别次数已用完",
-      text: "Premium 让“我的冰箱”无限使用：照片、菜谱、菜单和三大营养素。",
+      text: "Premium 让“AI 大厨”无限使用：照片、菜谱、菜单和三大营养素。",
     },
     coach: {
       title: "选择你的教练方案",
-      text: "你的 Logo、向学员发送训练计划以及 AI 教练提醒，都包含在教练方案中，可免费试用 14 天。",
+      text: "你的 Logo、向学员发送训练计划以及 AI 教练提醒，都包含在教练方案中。",
     },
     coach_seats: {
       title: "学员人数已达上限",
