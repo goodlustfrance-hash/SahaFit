@@ -1,20 +1,22 @@
+import { createNativeLocationProvider } from "./native-location-provider";
+
 import type { RawFix } from "../model/types";
+
+import { isNativeApp } from "@/shared/lib/native/native-app";
 
 /**
  * Source of GPS positions for the run tracker.
  *
- * Web implementation (the only one today): ONE navigator.geolocation.watchPosition per provider, with
+ * Web implementation: ONE navigator.geolocation.watchPosition per provider, with
  * { enableHighAccuracy: true, maximumAge: 0, timeout: 15 s }. These options are requests, not guarantees: the browser
  * decides the accuracy and the rate (often 1 Hz, sometimes much less, and nothing at all when the page is hidden or
  * the screen is locked). maximumAge 0 asks for fresh positions; cached ones can still arrive and are rejected by the
  * engine ("stale"). After repeated TIMEOUT errors with no position for 2 × timeout, the watch is restarted
  * (clearWatch first: there are never two watches). A denied permission ends the watch.
  *
- * Native adapter (not implemented, nothing in the app pretends it exists): an iOS app would use Core Location
- * (CLLocationManager, allowsBackgroundLocationUpdates, activityType .fitness) and an Android app a foreground
- * service with FusedLocationProvider and a persistent notification. Acquisition AND persistence of the records must
- * then live in native code, independent of the WebView JavaScript (which the system suspends when the screen is
- * locked); the WebView would only read the native log. The interface below is what such an adapter must provide.
+ * Native implementation (the store app, native-location-provider.ts): @capgo/background-geolocation, a foreground
+ * service with a notification on Android and the "location" background mode on iOS, so positions keep coming with the
+ * screen locked. getLocationProvider() picks it inside the app. The interface below is what both provide.
  */
 
 export interface LocationError {
@@ -174,8 +176,8 @@ export function createWebLocationProvider(environment?: () => WebLocationEnviron
 
 let provider: LocationProvider | null = null;
 
-/** The web provider (one per page). A native adapter would be returned here once it exists. */
+/** One provider per page: the native one inside the store app, the browser's everywhere else. */
 export function getLocationProvider(): LocationProvider {
-  if (!provider) provider = createWebLocationProvider();
+  if (!provider) provider = isNativeApp() ? createNativeLocationProvider() : createWebLocationProvider();
   return provider;
 }

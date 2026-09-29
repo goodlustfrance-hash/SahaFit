@@ -4,13 +4,17 @@ import { Smartphone } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
+import { useIsNativeApp } from "@/shared/lib/native/native-app";
 
 /**
  * The limit of the web version, shown before every run: a locked screen or another app in front can stop the GPS of a
- * web page. The text is the exact wording validated for the French version.
+ * web page. The text is the exact wording validated for the French version. Not in the store app, whose GPS keeps
+ * recording with the screen locked.
  */
 export function WebNotice({ className, compact = false }: { className?: string; compact?: boolean }) {
   const t = useI18n();
+  const inApp = useIsNativeApp();
+  if (inApp) return null;
   return (
     <div
       className={cn(
