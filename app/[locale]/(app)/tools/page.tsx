@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
-import { CalculatorIcon, HeartIcon, DumbbellIcon, Refrigerator, RepeatIcon, Sparkles, ZapIcon } from "lucide-react";
+import { CalculatorIcon, ChefHat, HeartIcon, DumbbellIcon, RepeatIcon, Sparkles, ZapIcon } from "lucide-react";
 import { getI18n } from "locales/server";
 
 import { hiitHref } from "@/features/hiit/hiit-paths";
@@ -36,11 +36,11 @@ const fitnessTools: FitnessTool[] = [
   },
   {
     id: "fridge-chef",
-    icon: <Refrigerator className="w-8 h-8" />,
+    icon: <ChefHat className="w-8 h-8" />,
     emoji: "SahaFitChief.png",
     gradientFrom: "from-[#10b981]",
     gradientTo: "to-[#f59e0b]",
-    href: "/tools/fridge",
+    href: "/tools/chef-ia",
   },
   {
     id: "heart-rate-calculator",

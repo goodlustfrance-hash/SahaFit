@@ -3,7 +3,7 @@
  * link is built here, so it can never send someone to an address outside the app.
  */
 export const AI_MODULES = {
-  fridge: { path: "/tools/fridge", description: "Mon frigo: photo of the fridge → foods, dishes and menus with calories" },
+  fridge: { path: "/tools/chef-ia", description: "Chef IA (AI Chef): photo of the ingredients → foods, dishes and menus with calories" },
   combat: { path: "/combat", description: "Combat: boxing, Muay Thai, MMA and grappling workouts and technique" },
   bag_rounds: { path: "/tools/bag-rounds", description: "Guided heavy-bag rounds with voice-called combinations" },
   programs: { path: "/programs", description: "Programmes: guided weeks of fitness and combat, session after session" },

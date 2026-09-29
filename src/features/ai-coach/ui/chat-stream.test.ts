@@ -48,7 +48,7 @@ describe("readEventStream", () => {
 
 describe("applyToAnswer", () => {
   it("appends the text, adds each module once and ends on done", () => {
-    const link = { module: "fridge", href: "/fr/tools/fridge", label: "Mon frigo" } as const;
+    const link = { module: "fridge", href: "/fr/tools/chef-ia", label: "Chef IA" } as const;
     let entry = applyToAnswer(answer(), { type: "text", delta: "Bon" });
     expect(entry).toMatchObject({ content: "Bon", status: "streaming" });
     entry = applyToAnswer(entry, { type: "text", delta: "jour" });
@@ -80,7 +80,7 @@ describe("errorFromResponse", () => {
 
 describe("isInternalHref", () => {
   it("accepts app paths only", () => {
-    expect(isInternalHref("/fr/tools/fridge")).toBe(true);
+    expect(isInternalHref("/fr/tools/chef-ia")).toBe(true);
     expect(isInternalHref("//evil.example")).toBe(false);
     expect(isInternalHref("/\\evil.example")).toBe(false);
     expect(isInternalHref("https://evil.example")).toBe(false);

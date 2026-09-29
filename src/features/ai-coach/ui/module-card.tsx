@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  ChefHat,
   Calculator,
   ChartColumn,
   ChevronRight,
@@ -10,7 +11,6 @@ import {
   HeartPulse,
   History,
   LayoutGrid,
-  Refrigerator,
   Scale,
   Sparkles,
   Swords,
@@ -28,7 +28,7 @@ import type { AiModuleId, AiModuleLink } from "../model/modules";
 
 /** One icon per module the coach can open (same pictures as the home tiles and the bottom navigation where they exist). */
 const MODULE_ICONS: Record<AiModuleId, LucideIcon> = {
-  fridge: Refrigerator,
+  fridge: ChefHat,
   combat: Swords,
   bag_rounds: Target,
   programs: LayoutGrid,

@@ -259,7 +259,7 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
         <ChefHat aria-hidden className="mx-auto h-12 w-12 text-emerald-500" />
         <h2 className="mt-3 text-xl font-black text-slate-900 dark:text-white">{t("fridge.login_title")}</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-slate-600 dark:text-slate-300">{t("fridge.login_text")}</p>
-        <Link className={cn(primaryButton, "mx-auto mt-5 max-w-xs !no-underline")} href={`/${currentLocale}/auth/signin?callbackUrl=/${currentLocale}/tools/fridge`}>
+        <Link className={cn(primaryButton, "mx-auto mt-5 max-w-xs !no-underline")} href={`/${currentLocale}/auth/signin?callbackUrl=/${currentLocale}/tools/chef-ia`}>
           {t("fridge.login_cta")}
         </Link>
       </div>

@@ -196,7 +196,7 @@ export function UserManagePanel({ user, lockedReason }: UserManagePanelProps) {
           {premium.kind === "expired" && `Accès premium terminé le ${longDate(premium.until.toISOString())}.`}
         </p>
         <p className="mt-1 text-xs text-base-content/60">
-          Débloque aujourd&apos;hui « Mon frigo » sans limite (analyses photo et menus). Les prochaines fonctions payantes utiliseront le
+          Débloque aujourd&apos;hui le « Chef IA » sans limite (analyses photo et menus). Les prochaines fonctions payantes utiliseront le
           même accès. Une durée part d&apos;aujourd&apos;hui.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">

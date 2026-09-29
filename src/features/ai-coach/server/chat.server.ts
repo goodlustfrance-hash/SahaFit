@@ -8,7 +8,7 @@ import { loadRecentActivity } from "./member-context.server";
 import type { AiErrorCode, AiStreamEvent } from "../model/protocol";
 
 /**
- * The conversation with Claude, streamed. Claude Haiku 4.5, as for "What's in my fridge": the owner chose the cheapest
+ * The conversation with Claude, streamed. Claude Haiku 4.5, as for the Chef IA: the owner chose the cheapest
  * model for the app's AI features; the coaching answers are short and the tools do the app-specific work. No extended
  * thinking (cost and latency on a phone).
  */
@@ -67,7 +67,7 @@ const TOOLS: Anthropic.Tool[] = [
       type: "object",
       properties: {
         module: { type: "string", enum: [...AI_MODULE_IDS], description: "Module id from the list" },
-        label: { type: "string", description: "Button text in the member's language, 2 to 5 words, e.g. « Ouvrir Mon frigo »" },
+        label: { type: "string", description: "Button text in the member's language, 2 to 5 words, e.g. « Ouvrir le Chef IA »" },
       },
       required: ["module", "label"],
     },

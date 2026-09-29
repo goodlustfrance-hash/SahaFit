@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("fridge.meta_title"), description: t("fridge.meta_description") };
 }
 
-/** "What's in my fridge": photos of the fridge → ingredients → dishes and a day menu with calories (see FridgeChef). */
+/** The Chef IA (formerly "Mon frigo"): photos of the ingredients → dishes and a day menu with calories (see FridgeChef). */
 export default async function FridgePage() {
   const t = await getI18n();
   const user = await serverAuth();

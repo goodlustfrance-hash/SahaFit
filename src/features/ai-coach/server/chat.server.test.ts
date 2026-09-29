@@ -89,22 +89,22 @@ describe("runCoachTurn", () => {
         tools: [
           { name: "open_module", input: { module: "workout_builder", label: "Créer ma séance" } },
           { name: "open_module", input: { module: "https://evil.example", label: "Clique" } },
-          { name: "open_module", input: { module: "fridge", label: "Ouvrir Mon frigo" } },
+          { name: "open_module", input: { module: "fridge", label: "Ouvrir le Chef IA" } },
           { name: "open_module", input: { module: "hiit", label: "HIIT" } },
         ],
       },
-      { text: ["Et pour le dîner, une photo de ton frigo."] },
+      { text: ["Et pour le dîner, une photo de tes ingrédients."] },
     ]);
     expect(result.modules).toEqual([
       { module: "workout_builder", href: "/fr/seance", label: "Créer ma séance" },
-      { module: "fridge", href: "/fr/tools/fridge", label: "Ouvrir Mon frigo" },
+      { module: "fridge", href: "/fr/tools/chef-ia", label: "Ouvrir le Chef IA" },
     ]);
     expect(events.filter((event) => event.type === "module")).toHaveLength(2);
     // The second model call got one result per tool call, the invalid and the third one as errors
     const toolResults = (calls[1].messages as Anthropic.MessageParam[]).at(-1)?.content as Anthropic.ToolResultBlockParam[];
     expect(toolResults.map((item) => Boolean(item.is_error))).toEqual([false, true, false, true]);
     // Text after the tool call is a new paragraph of the same answer
-    expect(result.text).toBe("Pour ce soir, génère une séance courte.\n\nEt pour le dîner, une photo de ton frigo.");
+    expect(result.text).toBe("Pour ce soir, génère une séance courte.\n\nEt pour le dîner, une photo de tes ingrédients.");
   });
 
   it("reads the member's activity for get_recent_activity, only theirs", async () => {

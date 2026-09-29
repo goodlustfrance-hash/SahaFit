@@ -75,9 +75,9 @@ de session.
 
 ## Modèle, coûts et configuration
 
-- Modèle : Claude Haiku 4.5 (`claude-haiku-4-5`), comme pour « Mon frigo » : le moins cher de la gamme. Constante
+- Modèle : Claude Haiku 4.5 (`claude-haiku-4-5`), comme pour le « Chef IA » : le moins cher de la gamme. Constante
   `AI_COACH_MODEL` dans `server/chat.server.ts`.
-- Variable : `ANTHROPIC_API_KEY`, déjà utilisée par « Mon frigo ». Sans elle, le chat affiche qu'il n'est pas disponible.
+- Variable : `ANTHROPIC_API_KEY`, déjà utilisée par le « Chef IA ». Sans elle, le chat affiche qu'il n'est pas disponible.
 - Coût indicatif : environ 2 000 à 4 000 jetons en entrée et 150 à 300 en sortie par message, plus l'analyse, soit
   quelques dixièmes de centime par message. Les jetons de chaque appel sont dans les logs Vercel (`[ai-coach]`) et
   cumulés par membre dans `ai_usage_days` (fiche admin du membre).

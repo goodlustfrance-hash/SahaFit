@@ -37,8 +37,8 @@ site affiche ses prix aussitôt, et les abonnés en cours gardent le leur. La m�
 
 | Offre | Prix TTC | Essai | Contenu |
 |---|---|---|---|
-| Gratuit | 0 € | — | Séance sur mesure, minuteurs Tabata / HIIT / rounds, calculateurs, programmes et vidéos Débutant, 2 analyses « Mon frigo », coach IA 20 messages / jour |
-| Premium mensuel | 12,99 € / mois | 7 jours (réglable) | Tous niveaux, course GPS, rounds guidés tous niveaux, frigo IA illimité, pouls par caméra, coach IA 60 messages / jour |
+| Gratuit | 0 € | — | Séance sur mesure, minuteurs Tabata / HIIT / rounds, calculateurs, programmes et vidéos Débutant, 2 analyses « Chef IA », coach IA 20 messages / jour |
+| Premium mensuel | 12,99 € / mois | 7 jours (réglable) | Tous niveaux, course GPS, rounds guidés tous niveaux, Chef IA illimité, pouls par caméra, coach IA 60 messages / jour |
 | Premium annuel | 89,99 € / an | 7 jours (réglable) | Idem (-42 %) |
 | Coach Starter | 29,99 € / mois | 7 jours (réglable) | Premium inclus, logo, envoi de programmes, alertes du coach IA, 5 élèves |
 | Coach Pro | 59,99 € / mois | 7 jours (réglable) | Idem, 30 élèves, -20 % sur Premium pour les élèves |

@@ -6,13 +6,13 @@ describe("members-only access", () => {
   it("reads the locale and the section of a path, with or without the locale", () => {
     expect(splitLocalePath("/fr/hiit/videos")).toEqual({ locale: "fr", section: "hiit", page: "videos" });
     expect(splitLocalePath("/zh-CN/running")).toEqual({ locale: "zh-CN", section: "running", page: null });
-    expect(splitLocalePath("/tools/fridge")).toEqual({ locale: null, section: "tools", page: "fridge" });
+    expect(splitLocalePath("/tools/chef-ia")).toEqual({ locale: null, section: "tools", page: "chef-ia" });
     expect(splitLocalePath("/fr")).toEqual({ locale: "fr", section: null, page: null });
     expect(splitLocalePath("/")).toEqual({ locale: null, section: null, page: null });
   });
 
   it("reserves the training sections, not the home page, the custom workout, sign-up or legal pages", () => {
-    for (const path of ["/fr/hiit", "/en/hiit/videos", "/running/history", "/ar/combat", "/fr/programs/abc", "/fr/tools/fridge", "/tools/fridge", "/fr/tools/bag-rounds", "/statistics", "/fr/leaderboard", "/fr/profile", "/fr/ai-coach", "/coach/alerts"]) {
+    for (const path of ["/fr/hiit", "/en/hiit/videos", "/running/history", "/ar/combat", "/fr/programs/abc", "/fr/tools/chef-ia", "/tools/chef-ia", "/fr/tools/bag-rounds", "/statistics", "/fr/leaderboard", "/fr/profile", "/fr/ai-coach", "/coach/alerts"]) {
       expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: true });
     }
     for (const path of ["/", "/fr", "/fr/seance", "/seance", "/fr/auth/signup", "/fr/auth/signin", "/fr/legal/terms", "/fr/about", "/fr/share", "/fr/hiit-like-page", "/fr/decouvrir", "/decouvrir"]) {

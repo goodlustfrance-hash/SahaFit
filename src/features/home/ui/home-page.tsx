@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Activity, BarChart3, Calculator, ChevronRight, Dumbbell, Footprints, Grid, PlayCircle, Refrigerator, Share2, Sparkles, Swords, Target, Trophy, User, Zap } from "lucide-react";
+import { Activity, BarChart3, Calculator, ChefHat, ChevronRight, Dumbbell, Footprints, Grid, PlayCircle, Share2, Sparkles, Swords, Target, Trophy, User, Zap } from "lucide-react";
 import { getI18n } from "locales/server";
 
 import { dailyChallenge } from "../lib/daily-challenge";
@@ -37,7 +37,7 @@ export async function HomePage({ locale }: { locale: string }) {
     { key: "ai_coach", href: `/${locale}/ai-coach`, icon: Sparkles, gradient: "from-[#1c1917] via-[#451a03] to-amber-500", isNew: true },
     { key: "hiit", href: hiitHref(locale), icon: Zap, gradient: "from-orange-500 to-rose-600", isNew: true },
     { key: "videos", href: hiitVideosHref(locale), icon: PlayCircle, gradient: "from-rose-500 to-fuchsia-600", isNew: true },
-    { key: "fridge", href: `/${locale}/tools/fridge`, icon: Refrigerator, gradient: "from-emerald-500 to-amber-600", isNew: true },
+    { key: "fridge", href: `/${locale}/tools/chef-ia`, icon: ChefHat, gradient: "from-emerald-500 to-amber-600", isNew: true },
     { key: "running", href: `/${locale}/running`, icon: Footprints, gradient: "from-emerald-500 to-teal-700" },
     { key: "combat", href: `/${locale}/combat`, icon: Swords, gradient: "from-red-600 to-slate-900" },
     { key: "programs", href: `/${locale}/programs`, icon: Grid, gradient: "from-sky-500 to-indigo-700" },

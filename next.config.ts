@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
       // The workout builder moved from /workout to /seance: bookmarks, shared links and old app shortcuts follow
       { source: "/:locale(fr|en|es|pt|ru|zh-CN|ar)/workout", destination: "/:locale/seance", permanent: true },
       { source: "/workout", destination: "/seance", permanent: true },
+      // "Mon frigo" became the Chef IA: /tools/fridge moved to /tools/chef-ia
+      { source: "/:locale(fr|en|es|pt|ru|zh-CN|ar)/tools/fridge", destination: "/:locale/tools/chef-ia", permanent: true },
+      { source: "/tools/fridge", destination: "/tools/chef-ia", permanent: true },
     ];
   },
   // Lets phones and other devices on the local network use the dev server (http://<PC address>:3000)
