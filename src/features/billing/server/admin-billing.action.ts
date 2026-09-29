@@ -5,6 +5,7 @@ import { UserRole } from "@prisma/client";
 
 import { syncCustomer } from "./sync.server";
 import { getStripe } from "./stripe.server";
+import { describeStripeError } from "./stripe-error";
 import { setupCatalog } from "./catalog.server";
 
 import { prisma } from "@/shared/lib/prisma";
@@ -22,9 +23,22 @@ const requireStripe = () => {
   return stripe;
 };
 
+/** Runs a Stripe step; a Stripe failure reaches the admin with its reason (the generic server error would hide it). */
+async function withStripeReason<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    const reason = describeStripeError(error);
+    if (!reason) throw error;
+    console.error("Stripe admin action failed:", error);
+    throw new ActionError(reason);
+  }
+}
+
 /** Creates or updates the Stripe products, prices, student coupon and customer portal from billing/model/plans.ts. */
 export const setupStripeCatalogAction = adminActionClient.action(async () => {
-  const report = await setupCatalog(requireStripe(), env.NEXT_PUBLIC_APP_URL.replace(/\/$/, ""));
+  const stripe = requireStripe();
+  const report = await withStripeReason(() => setupCatalog(stripe, env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "")));
   revalidatePath("/[locale]/admin/billing", "page");
   const created = [
     ...report.products.filter((product) => product.created).map((product) => `produit ${product.key}`),
@@ -41,7 +55,7 @@ export const resyncSubscriptionsAction = adminActionClient.action(async () => {
   const customers = await prisma.user.findMany({ where: { stripeCustomerId: { not: null } }, select: { stripeCustomerId: true } });
   let subscriptions = 0;
   for (const { stripeCustomerId } of customers) {
-    if (stripeCustomerId) subscriptions += (await syncCustomer(stripe, stripeCustomerId)).length;
+    if (stripeCustomerId) subscriptions += (await withStripeReason(() => syncCustomer(stripe, stripeCustomerId))).length;
   }
   revalidatePath("/[locale]/admin/billing", "page");
   return { customers: customers.length, subscriptions };

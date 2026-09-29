@@ -5,6 +5,7 @@ import { UserRole } from "@prisma/client";
 import { prisma } from "@/shared/lib/prisma";
 import { AdminBillingActions } from "@/features/billing/ui/admin-billing-actions";
 import { getStripe } from "@/features/billing/server/stripe.server";
+import { STRIPE_KEY_PERMISSIONS } from "@/features/billing/server/stripe-error";
 import { findPortalConfiguration } from "@/features/billing/server/catalog.server";
 import { monthlyRevenueCents } from "@/features/billing/model/revenue";
 import { isPlanKey, PLAN_KEYS, PLANS, priceLookupKey } from "@/features/billing/model/plans";
@@ -100,6 +101,7 @@ export default async function AdminBillingPage() {
           <Check ok={Boolean(env.STRIPE_SECRET_KEY)}>
             Clé secrète <code className={CODE}>STRIPE_SECRET_KEY</code> sur Vercel
             {catalog?.mode && <span className="ms-1 font-semibold">({catalog.mode === "live" ? "mode réel" : "mode test"})</span>}
+            <span className="block text-base-content/70">Clé restreinte : « Écriture » sur {STRIPE_KEY_PERMISSIONS.join(", ")}.</span>
           </Check>
           <Check ok={Boolean(env.STRIPE_WEBHOOK_SECRET)}>
             Webhook <code className={CODE}>{appUrl}/api/stripe/webhook</code> et son secret <code className={CODE}>STRIPE_WEBHOOK_SECRET</code>
