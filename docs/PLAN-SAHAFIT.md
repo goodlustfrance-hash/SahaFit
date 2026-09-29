@@ -31,16 +31,18 @@ Ces deux décisions changent le plan. Tant qu'elles ne sont pas prises, le déve
 ### 2.2 Gratuit ou freemium — décidé le 28 septembre 2026 : freemium
 
 Le propriétaire a choisi le freemium, avec des abonnements payés par Stripe (paiement web, application installable).
-Grille en place (`src/features/billing/model/plans.ts`, source unique des prix) :
+Grille de départ (`src/features/billing/model/plans.ts`). Depuis le 29 septembre 2026, les prix et la durée d'essai
+(aucun, 24 h ou 2 à 7 jours) se changent sur la page Administration → Paiements : Stripe devient la source des prix, le
+site affiche ses prix aussitôt, et les abonnés en cours gardent le leur. La même page crée les codes promo.
 
 | Offre | Prix TTC | Essai | Contenu |
 |---|---|---|---|
 | Gratuit | 0 € | — | Séance sur mesure, minuteurs Tabata / HIIT / rounds, calculateurs, programmes et vidéos Débutant, 2 analyses « Mon frigo », coach IA 20 messages / jour |
-| Premium mensuel | 12,99 € / mois | 7 jours | Tous niveaux, course GPS, rounds guidés tous niveaux, frigo IA illimité, pouls par caméra, coach IA 60 messages / jour |
-| Premium annuel | 89,99 € / an | 7 jours | Idem (-42 %) |
-| Coach Starter | 29,99 € / mois | 14 jours | Premium inclus, logo, envoi de programmes, alertes du coach IA, 5 élèves |
-| Coach Pro | 59,99 € / mois | 14 jours | Idem, 30 élèves, -20 % sur Premium pour les élèves |
-| Coach Elite | 119,99 € / mois | 14 jours | Idem, élèves illimités, -20 % pour les élèves |
+| Premium mensuel | 12,99 € / mois | 7 jours (réglable) | Tous niveaux, course GPS, rounds guidés tous niveaux, frigo IA illimité, pouls par caméra, coach IA 60 messages / jour |
+| Premium annuel | 89,99 € / an | 7 jours (réglable) | Idem (-42 %) |
+| Coach Starter | 29,99 € / mois | 7 jours (réglable) | Premium inclus, logo, envoi de programmes, alertes du coach IA, 5 élèves |
+| Coach Pro | 59,99 € / mois | 7 jours (réglable) | Idem, 30 élèves, -20 % sur Premium pour les élèves |
+| Coach Elite | 119,99 € / mois | 7 jours (réglable) | Idem, élèves illimités, -20 % pour les élèves |
 
 - Paiement et résiliation : pages hébergées par Stripe (Checkout, portail client). Le webhook `/api/stripe/webhook` tient
   à jour la table `stripe_subscriptions` ; l'app ne décide jamais seule qu'un paiement a eu lieu.

@@ -3,6 +3,7 @@ import { LIVE_STATUSES } from "../model/access";
 import { forgetCustomer } from "./sync.server";
 import { getStripe } from "./stripe.server";
 import { isStripeMissing } from "./stripe-error";
+import { getOffers } from "./offer.server";
 import { findPortalConfiguration, findPrice } from "./catalog.server";
 import { getAccess } from "./access.server";
 
@@ -124,8 +125,9 @@ export async function createCheckoutUrl(stripe: Stripe, request: CheckoutRequest
   if (!price) throw new BillingError("price_missing");
   const definition = PLANS[plan];
   const discount = definition.product === "premium" && (await hasStudentDiscount(userId));
-  // One free trial per member
-  const trial = previous.length === 0 && definition.trialDays > 0;
+  // One free trial per member, of the length the admin set (0 = none, 1 = 24 hours)
+  const trialDays = (await getOffers())[plan].trialDays;
+  const trial = previous.length === 0 && trialDays > 0;
   const automaticTax = env.STRIPE_AUTOMATIC_TAX;
   const metadata = {
     userId,
@@ -139,7 +141,7 @@ export async function createCheckoutUrl(stripe: Stripe, request: CheckoutRequest
     customer,
     client_reference_id: userId,
     line_items: [{ price: price.id, quantity: 1 }],
-    subscription_data: { metadata, ...(trial ? { trial_period_days: definition.trialDays } : {}) },
+    subscription_data: { metadata, ...(trial ? { trial_period_days: trialDays } : {}) },
     metadata,
     // Stripe refuses a coupon and promotion codes together
     ...(discount ? { discounts: [{ coupon: STUDENT_COUPON_ID }] } : { allow_promotion_codes: true }),

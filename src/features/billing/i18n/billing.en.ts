@@ -14,6 +14,7 @@ export const billingEn = {
   per_year: "/ year",
   equivalent: "that is {price} / month",
   trial: "{days} days free",
+  trial_24h: "24 hours free",
   no_commitment: "No commitment",
   popular: "Most popular",
   plans: {
@@ -44,6 +45,7 @@ export const billingEn = {
     coach_discount: "-20% on Premium for your students",
   },
   cta_trial: "Try {days} days free",
+  cta_trial_24h: "Try 24 hours free",
   cta_subscribe: "Subscribe",
   cta_current: "Your current plan",
   cta_change: "Change plan",
@@ -142,7 +144,7 @@ export const billingEn = {
     renewal:
       "Term and renewal: the subscription renews automatically at the end of each period (month or year) until it is cancelled. A reminder is sent before a yearly renewal.",
     trial:
-      "Free trial: new subscribers get a free trial (7 days for Premium, 14 days for the coach plans), once per account. Without cancellation before the trial ends, the first period is charged.",
+      "Free trial: when an offer includes a free trial, its length (from 24 hours to 7 days) is shown on the subscriptions page and before payment. It is granted once per account. Without cancellation before the trial ends, the first period is charged.",
     cancel:
       "Cancellation: at any time, in a few clicks, from “Manage my subscription”. Access stays open until the end of the period already paid; a period started is not refunded pro rata.",
     withdrawal:

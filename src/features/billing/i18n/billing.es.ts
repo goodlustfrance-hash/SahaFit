@@ -14,6 +14,7 @@ export const billingEs = {
   per_year: "/ año",
   equivalent: "equivale a {price} / mes",
   trial: "{days} días gratis",
+  trial_24h: "24 h gratis",
   no_commitment: "Sin permanencia",
   popular: "El más elegido",
   plans: {
@@ -44,6 +45,7 @@ export const billingEs = {
     coach_discount: "-20 % en Premium para tus alumnos",
   },
   cta_trial: "Probar {days} días gratis",
+  cta_trial_24h: "Probar 24 h gratis",
   cta_subscribe: "Suscribirme",
   cta_current: "Tu plan actual",
   cta_change: "Cambiar de plan",
@@ -143,7 +145,7 @@ export const billingEs = {
     renewal:
       "Duración y renovación: la suscripción se renueva automáticamente al final de cada periodo (mes o año) hasta que se cancele. Se envía un recordatorio antes de la renovación anual.",
     trial:
-      "Prueba gratuita: los nuevos suscriptores disfrutan de una prueba gratuita (7 días para Premium, 14 días para los planes para entrenadores), una sola vez por cuenta. Si no se cancela antes de que termine la prueba, se cobra el primer periodo.",
+      "Prueba gratuita: cuando una oferta incluye una prueba gratuita, su duración (de 24 horas a 7 días) se indica en la página de suscripciones y antes del pago. Solo se concede una vez por cuenta. Si no cancelas antes del final de la prueba, se cobra el primer periodo.",
     cancel:
       "Cancelación: en cualquier momento, en pocos clics, desde «Gestionar mi suscripción». El acceso sigue abierto hasta el final del periodo ya pagado; un periodo iniciado no se reembolsa a prorrata.",
     withdrawal:

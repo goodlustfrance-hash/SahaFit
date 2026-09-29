@@ -10,7 +10,7 @@ export interface SubscriptionConfirmedEmailProps {
   planName: string;
   /** "12,99 € / mois", with the student discount already applied */
   price: string;
-  /** Last day of the free trial, "5 octobre 2026"; null without a trial */
+  /** End of the free trial, "5 octobre 2026 à 14:00"; null without a trial */
   trialEnd: string | null;
   /** Next payment, "5 novembre 2026"; null when Stripe has not given it */
   nextPayment: string | null;

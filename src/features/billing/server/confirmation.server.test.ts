@@ -8,7 +8,7 @@ import { confirmationDetails } from "./confirmation.server";
 
 import type Stripe from "stripe";
 
-// 5 October 2026, 12:00 UTC, and 5 November 2026
+// 5 October 2026, 12:00 UTC (14:00 in Paris), and 5 November 2026
 const OCT_5 = Date.UTC(2026, 9, 5, 12) / 1000;
 const NOV_5 = Date.UTC(2026, 10, 5, 12) / 1000;
 
@@ -25,7 +25,7 @@ describe("confirmationDetails", () => {
     const details = confirmationDetails("premium_yearly", subscription("trialing", 8999, "year"));
     expect(details.planName).toBe("SahaFit Premium annuel");
     expect(details.price.replace(/\s/g, " ")).toBe("89,99 € / an");
-    expect(details.trialEnd).toBe("5 octobre 2026");
+    expect(details.trialEnd).toBe("5 octobre 2026 à 14:00");
     expect(details.nextPayment).toBeNull();
   });
 

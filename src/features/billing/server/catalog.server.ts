@@ -1,13 +1,15 @@
 import { COACH_PLAN_ORDER, CURRENCY, PLAN_KEYS, PLANS, priceLookupKey, STRIPE_PRODUCT_ID, STUDENT_COUPON_ID, STUDENT_DISCOUNT_PERCENT } from "../model/plans";
+import { TRIAL_AUDIENCE_PRODUCTS, TRIAL_METADATA_KEY } from "../model/offers";
 import { isStripeMissing } from "./stripe-error";
 
 import type Stripe from "stripe";
 import type { PlanKey, ProductKey } from "../model/plans";
+import type { TrialAudience } from "../model/offers";
 
 /**
- * The Stripe catalogue of SahaFit, created and updated from model/plans.ts by the admin "Paiements" page. Every step
- * finds what exists first (fixed product ids, price lookup keys, coupon id, portal metadata), so it can run again at any
- * time: it only creates what is missing or changed.
+ * The Stripe catalogue of SahaFit, created from model/plans.ts by the admin "Paiements" page. Every step finds what
+ * exists first (fixed product ids, price lookup keys, coupon id, portal metadata), so it can run again at any time: it
+ * only creates what is missing, and keeps the prices and trials the admin set.
  */
 
 const PRODUCT_NAMES: Record<ProductKey, { name: string; description: string }> = {
@@ -63,27 +65,35 @@ export async function findPrice(stripe: Stripe, plan: PlanKey): Promise<Stripe.P
   return data[0] ?? null;
 }
 
-async function ensurePrice(stripe: Stripe, plan: PlanKey): Promise<{ id: string; created: boolean }> {
+/** A new price for a plan; it takes the lookup key over: new subscribers pay it, current ones keep their price. */
+function createPrice(stripe: Stripe, plan: PlanKey, amountCents: number) {
   const wanted = PLANS[plan];
-  const existing = await findPrice(stripe, plan);
-  const same =
-    existing &&
-    existing.unit_amount === wanted.amountCents &&
-    existing.currency === CURRENCY &&
-    existing.recurring?.interval === wanted.interval &&
-    existing.product === STRIPE_PRODUCT_ID[wanted.product];
-  if (existing && same) return { id: existing.id, created: false };
-  // A new price takes the lookup key over: new subscribers pay it, current ones keep their price
-  const price = await stripe.prices.create({
+  return stripe.prices.create({
     product: STRIPE_PRODUCT_ID[wanted.product],
     currency: CURRENCY,
-    unit_amount: wanted.amountCents,
+    unit_amount: amountCents,
     recurring: { interval: wanted.interval },
     tax_behavior: "inclusive",
     lookup_key: priceLookupKey(plan),
     transfer_lookup_key: true,
     metadata: { sahafit_plan: plan },
   });
+}
+
+/**
+ * The price of a plan, created at the default amount when missing. An existing price keeps its amount (the admin may
+ * have changed it): only a wrong currency, interval or product makes a new one.
+ */
+async function ensurePrice(stripe: Stripe, plan: PlanKey): Promise<{ id: string; created: boolean }> {
+  const wanted = PLANS[plan];
+  const existing = await findPrice(stripe, plan);
+  const fits =
+    existing &&
+    existing.currency === CURRENCY &&
+    existing.recurring?.interval === wanted.interval &&
+    existing.product === STRIPE_PRODUCT_ID[wanted.product];
+  if (existing && fits) return { id: existing.id, created: false };
+  const price = await createPrice(stripe, plan, existing?.unit_amount ?? wanted.amountCents);
   return { id: price.id, created: true };
 }
 
@@ -148,6 +158,38 @@ async function ensurePortal(stripe: Stripe, appUrl: string, prices: Record<PlanK
   }
   const created = await stripe.billingPortal.configurations.create({ ...config, metadata: { [PORTAL_METADATA_KEY]: "1" } });
   return { id: created.id, created: true };
+}
+
+/** The portal offers the current price of every plan (after a price change, for example). */
+async function refreshPortal(stripe: Stripe, appUrl: string) {
+  const prices = {} as Record<PlanKey, string>;
+  for (const plan of PLAN_KEYS) {
+    const price = await findPrice(stripe, plan);
+    if (!price) return;
+    prices[plan] = price.id;
+  }
+  await ensurePortal(stripe, appUrl, prices);
+}
+
+/**
+ * Admin: the new price of a plan, in cents. New subscribers pay it at once; current subscribers keep their price (the
+ * old one is archived: Stripe goes on billing it to them). Returns false when the price was already this one.
+ */
+export async function changePlanPrice(stripe: Stripe, appUrl: string, plan: PlanKey, amountCents: number): Promise<boolean> {
+  const previous = await findPrice(stripe, plan);
+  if (previous?.unit_amount === amountCents) return false;
+  await createPrice(stripe, plan, amountCents);
+  await refreshPortal(stripe, appUrl);
+  if (previous) await stripe.prices.update(previous.id, { active: false });
+  return true;
+}
+
+/** Admin: the free trial of the Premium plans or of the coach plans, in days (0 = none, 1 = 24 hours). */
+export async function setTrialDays(stripe: Stripe, audience: TrialAudience, days: number) {
+  for (const product of TRIAL_AUDIENCE_PRODUCTS[audience]) {
+    await ensureProduct(stripe, product);
+    await stripe.products.update(STRIPE_PRODUCT_ID[product], { metadata: { [TRIAL_METADATA_KEY]: String(days) } });
+  }
 }
 
 export async function setupCatalog(stripe: Stripe, appUrl: string): Promise<CatalogReport> {

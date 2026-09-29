@@ -14,6 +14,7 @@ export const billingFr = {
   per_year: "/ an",
   equivalent: "soit {price} / mois",
   trial: "{days} jours gratuits",
+  trial_24h: "24 h gratuites",
   no_commitment: "Sans engagement",
   popular: "Le plus choisi",
   plans: {
@@ -44,6 +45,7 @@ export const billingFr = {
     coach_discount: "-20 % sur Premium pour tes élèves",
   },
   cta_trial: "Essayer {days} jours gratuits",
+  cta_trial_24h: "Essayer 24 h gratuitement",
   cta_subscribe: "M'abonner",
   cta_current: "Ta formule actuelle",
   cta_change: "Changer de formule",
@@ -143,7 +145,7 @@ export const billingFr = {
     renewal:
       "Durée et renouvellement : l'abonnement se renouvelle automatiquement à la fin de chaque période (mois ou année) tant qu'il n'est pas résilié. Un rappel est envoyé avant le renouvellement annuel.",
     trial:
-      "Essai gratuit : les nouveaux abonnés bénéficient d'un essai gratuit (7 jours pour Premium, 14 jours pour les formules coach), une seule fois par compte. Sans résiliation avant la fin de l'essai, la première période est débitée.",
+      "Essai gratuit : quand une offre propose un essai gratuit, sa durée (de 24 heures à 7 jours) est indiquée sur la page des abonnements et avant le paiement. Il n'est accordé qu'une fois par compte. Sans résiliation avant la fin de l'essai, la première période est débitée.",
     cancel:
       "Résiliation : à tout moment et en quelques clics depuis « Gérer mon abonnement ». L'accès reste ouvert jusqu'à la fin de la période déjà payée ; aucune période commencée n'est remboursée au prorata.",
     withdrawal:

@@ -9,6 +9,7 @@ import { COACH_PLAN_ORDER, discountedCents, monthlyEquivalentCents, PLANS, STUDE
 import { useResetAccessOnMount } from "./use-access";
 
 import type { CoachPlanKey, PlanKey } from "../model/plans";
+import type { Offers, PlanOffer } from "../model/offers";
 import type { Tier } from "../model/access";
 
 import { cn } from "@/shared/lib/utils";
@@ -38,11 +39,20 @@ export interface SubscriptionScreenProps {
   checkout: "success" | "pending" | "cancel" | null;
   initialTab: "athlete" | "coach";
   initialInterval: "month" | "year";
+  /** Current prices and trial lengths, from Stripe (set on the admin "Paiements" page). */
+  offers: Offers;
 }
 
 type Busy = { kind: "checkout"; plan: PlanKey } | { kind: "portal" } | null;
 
 const LIVE = ["trialing", "active", "past_due"];
+
+/** "7 jours gratuits", or "24 h gratuites" for a one-day trial; the button wording with `cta`. */
+function useTrialLabel() {
+  const t = useI18n();
+  return (days: number, cta = false) =>
+    days === 1 ? t(cta ? "billing.cta_trial_24h" : "billing.trial_24h") : t(cta ? "billing.cta_trial" : "billing.trial", { days });
+}
 
 /** The offers (athlete and coach), the member's subscription, and the way to Stripe Checkout or the customer portal. */
 export function SubscriptionScreen(props: SubscriptionScreenProps) {
@@ -53,11 +63,17 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
   const [confirming, setConfirming] = useState<PlanKey | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
+  const trialLabel = useTrialLabel();
   useResetAccessOnMount(props.checkout === "success" || props.checkout === "pending");
 
   const money = useMemo(() => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }), [locale]);
   const euros = (cents: number) => money.format(cents / 100);
   const dateText = (iso: string | null) => (iso ? new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(iso)) : "");
+  // A trial can last 24 hours: its end shows the time too
+  const dateTimeText = (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(new Date(iso));
+  /** A plan with its current price and trial. */
+  const offerOf = (plan: PlanKey) => ({ ...PLANS[plan], ...props.offers[plan] });
+  const hasTrial = (plan: PlanKey) => props.trialEligible && props.offers[plan].trialDays > 0;
 
   const live = props.subscription && LIVE.includes(props.subscription.status) ? props.subscription : null;
   const planName = (plan: string) =>
@@ -123,13 +139,14 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
     return (
       <button className={base} disabled={!props.payments || busy !== null} onClick={() => setConfirming(plan)} type="button">
         {loading ? <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" /> : <Crown aria-hidden className="h-4 w-4" />}
-        {props.trialEligible ? t("billing.cta_trial", { days: PLANS[plan].trialDays }) : t("billing.cta_subscribe")}
+        {hasTrial(plan) ? trialLabel(props.offers[plan].trialDays, true) : t("billing.cta_subscribe")}
       </button>
     );
   };
 
   const premiumPlan: PlanKey = interval === "year" ? "premium_yearly" : "premium_monthly";
-  const premium = PLANS[premiumPlan];
+  const premium = offerOf(premiumPlan);
+  const yearlySaving = yearlySavingPercent(props.offers.premium_monthly.amountCents, props.offers.premium_yearly.amountCents);
   const premiumPrice = props.studentDiscount ? { ...premium, amountCents: discountedCents(premium.amountCents) } : premium;
 
   return (
@@ -175,7 +192,7 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
             {live && (
               <>
                 <p className="font-bold">{t("billing.current.plan", { plan: planName(live.plan) })}</p>
-                {live.status === "trialing" && live.trialEnd && <p>{t("billing.current.trial_until", { date: dateText(live.trialEnd) })}</p>}
+                {live.status === "trialing" && live.trialEnd && <p>{t("billing.current.trial_until", { date: dateTimeText(live.trialEnd) })}</p>}
                 {live.status === "past_due" && <p className="font-semibold text-red-600 dark:text-red-400">{t("billing.current.past_due")}</p>}
                 {live.cancelAtPeriodEnd && live.currentPeriodEnd ? (
                   <p>{t("billing.current.ends", { date: dateText(live.currentPeriodEnd) })}</p>
@@ -259,9 +276,9 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                 type="button"
               >
                 {value === "month" ? t("billing.monthly") : t("billing.yearly")}
-                {value === "year" && (
+                {value === "year" && yearlySaving > 0 && (
                   <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[11px] font-black text-white">
-                    {t("billing.yearly_saving", { percent: yearlySavingPercent() })}
+                    {t("billing.yearly_saving", { percent: yearlySaving })}
                   </span>
                 )}
               </button>
@@ -309,9 +326,9 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                   </h2>
                   <p className="text-sm text-white/70">{t("billing.plans.premium.tagline")}</p>
                 </div>
-                {props.trialEligible && (
+                {hasTrial(premiumPlan) && (
                   <span className="rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-black uppercase text-amber-950">
-                    {t("billing.trial", { days: premium.trialDays })}
+                    {trialLabel(premium.trialDays)}
                   </span>
                 )}
               </div>
@@ -347,7 +364,7 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
       ) : (
         <section className="grid gap-4 md:grid-cols-3">
           {COACH_PLAN_ORDER.map((plan: CoachPlanKey) => {
-            const definition = PLANS[plan];
+            const definition = offerOf(plan);
             const highlight = plan === "coach_pro";
             return (
               <article
@@ -382,11 +399,10 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                   ]}
                 />
                 <div className="mt-5">{planAction(plan, highlight)}</div>
-                {props.trialEligible && (
-                  <p className={cn("mt-2 text-center text-xs", highlight ? "text-white/60" : "text-slate-500 dark:text-slate-400")}>
-                    {t("billing.trial", { days: definition.trialDays })} · {t("billing.no_commitment")}
-                  </p>
-                )}
+                <p className={cn("mt-2 text-center text-xs", highlight ? "text-white/60" : "text-slate-500 dark:text-slate-400")}>
+                  {hasTrial(plan) ? `${trialLabel(definition.trialDays)} · ` : ""}
+                  {t("billing.no_commitment")}
+                </p>
               </article>
             );
           })}
@@ -422,10 +438,11 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
           discount={props.studentDiscount}
           euros={euros}
           key={confirming}
+          offer={props.offers[confirming]}
           onClose={() => setConfirming(null)}
           onConfirm={(plan) => checkout(plan)}
           plan={confirming}
-          trial={props.trialEligible}
+          trial={hasTrial(confirming)}
         />
       )}
     </main>
@@ -473,6 +490,7 @@ function FeatureList({ items, dark = false }: { items: string[]; dark?: boolean 
  */
 function ConfirmCheckout({
   plan,
+  offer,
   trial,
   discount,
   busy,
@@ -481,6 +499,9 @@ function ConfirmCheckout({
   onConfirm,
 }: {
   plan: PlanKey;
+  /** Current price and trial of the plan. */
+  offer: PlanOffer;
+  /** The member gets the free trial (first subscription, and the plan has one). */
   trial: boolean;
   discount: boolean;
   busy: boolean;
@@ -492,8 +513,9 @@ function ConfirmCheckout({
   const locale = useCurrentLocale();
   const [terms, setTerms] = useState(false);
   const [withdrawal, setWithdrawal] = useState(false);
+  const trialLabel = useTrialLabel();
   const definition = PLANS[plan];
-  const amount = discount && definition.product === "premium" ? discountedCents(definition.amountCents) : definition.amountCents;
+  const amount = discount && definition.product === "premium" ? discountedCents(offer.amountCents) : offer.amountCents;
   const name =
     plan === "premium_monthly" || plan === "premium_yearly" ? t(`billing.plans.${plan}`) : t(`billing.plans.${plan as CoachPlanKey}.name`);
 
@@ -509,7 +531,7 @@ function ConfirmCheckout({
         <p className="text-3xl font-black">
           {euros(amount)} <span className="text-sm font-semibold text-slate-500">{definition.interval === "year" ? t("billing.per_year") : t("billing.per_month")}</span>
         </p>
-        {trial && <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{t("billing.trial", { days: definition.trialDays })}</p>}
+        {trial && <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{trialLabel(offer.trialDays)}</p>}
         <label className="flex items-start gap-3 text-sm">
           <input checked={terms} className="checkbox checkbox-warning mt-0.5" onChange={(event) => setTerms(event.target.checked)} type="checkbox" />
           <span>
@@ -534,7 +556,7 @@ function ConfirmCheckout({
           type="button"
         >
           {busy ? <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" /> : <ShieldCheck aria-hidden className="h-4 w-4" />}
-          {busy ? t("billing.redirecting") : trial ? t("billing.cta_trial", { days: definition.trialDays }) : t("billing.cta_subscribe")}
+          {busy ? t("billing.redirecting") : trial ? trialLabel(offer.trialDays, true) : t("billing.cta_subscribe")}
         </button>
         <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t("billing.secure")}</p>
       </DialogContent>

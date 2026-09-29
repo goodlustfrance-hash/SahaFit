@@ -7,6 +7,7 @@ import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-pr
 import { countStudents } from "@/features/coach/model/coach-seats";
 import { SubscriptionScreen } from "@/features/billing/ui/subscription-screen";
 import { getStripe } from "@/features/billing/server/stripe.server";
+import { getOffers } from "@/features/billing/server/offer.server";
 import { syncSubscriptionAndConfirm } from "@/features/billing/server/confirmation.server";
 import { hasStudentDiscount } from "@/features/billing/server/billing.server";
 import { getAccess } from "@/features/billing/server/access.server";
@@ -53,7 +54,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps) {
   if (query.checkout === "cancel") checkout = "cancel";
   else if (query.checkout === "success" && user && query.session_id) checkout = await checkoutReturn(user.id, query.session_id);
 
-  const [access, record, discount] = await Promise.all([
+  const [access, record, discount, offers] = await Promise.all([
     getAccess(user?.id),
     user
       ? prisma.user.findUnique({
@@ -62,6 +63,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps) {
         })
       : Promise.resolve(null),
     user ? hasStudentDiscount(user.id) : Promise.resolve(false),
+    getOffers(),
   ]);
   const students = user && access.coachPlan ? await countStudents(user.id) : null;
   const isCoach = parseFitnessProfile(record?.onboardingPreferences).accountType === "coach";
@@ -83,6 +85,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps) {
       initialInterval={wanted?.interval === "month" ? "month" : "year"}
       initialTab={initialTab}
       maxStudents={access.maxStudents}
+      offers={offers}
       payments={getStripe() !== null}
       premiumUntil={record?.premiumUntil?.toISOString() ?? null}
       signedIn={Boolean(user)}

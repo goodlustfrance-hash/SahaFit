@@ -2,13 +2,21 @@ import { redirect } from "next/navigation";
 import { CheckCircle2, CircleAlert, CreditCard } from "lucide-react";
 import { UserRole } from "@prisma/client";
 
+import type Stripe from "stripe";
+import type { PromoView } from "@/features/billing/server/promo.server";
+import type { PaidPrice } from "@/features/billing/model/revenue";
+
 import { prisma } from "@/shared/lib/prisma";
+import { AdminPromoCodes } from "@/features/billing/ui/admin-promo-codes";
+import { AdminOffers } from "@/features/billing/ui/admin-offers";
 import { AdminBillingActions } from "@/features/billing/ui/admin-billing-actions";
 import { getStripe } from "@/features/billing/server/stripe.server";
 import { STRIPE_KEY_PERMISSIONS } from "@/features/billing/server/stripe-error";
+import { listPromotionCodes } from "@/features/billing/server/promo.server";
+import { getOffers } from "@/features/billing/server/offer.server";
 import { findPortalConfiguration } from "@/features/billing/server/catalog.server";
 import { monthlyRevenueCents } from "@/features/billing/model/revenue";
-import { isPlanKey, PLAN_KEYS, PLANS, priceLookupKey } from "@/features/billing/model/plans";
+import { isPlanKey, PLAN_KEYS, priceLookupKey } from "@/features/billing/model/plans";
 import { LIVE_STATUSES } from "@/features/billing/model/access";
 import { env } from "@/env";
 import { serverRequiredUser } from "@/entities/user/model/get-server-session-user";
@@ -48,6 +56,27 @@ async function catalogState() {
   }
 }
 
+/** The price each subscriber pays (a subscriber keeps an older price), for the revenue. */
+async function paidPrices(stripe: Stripe | null, priceIds: string[]): Promise<Map<string, PaidPrice>> {
+  const prices = new Map<string, PaidPrice>();
+  if (!stripe) return prices;
+  await Promise.all(
+    [...new Set(priceIds)].map(async (id) => {
+      const price = await stripe.prices.retrieve(id).catch(() => null);
+      if (price?.unit_amount != null) prices.set(id, { amountCents: price.unit_amount, interval: price.recurring?.interval === "year" ? "year" : "month" });
+    }),
+  );
+  return prices;
+}
+
+async function promoCodes(stripe: Stripe | null): Promise<PromoView[]> {
+  if (!stripe) return [];
+  return listPromotionCodes(stripe).catch((error) => {
+    console.error("[billing] promo codes not read", error);
+    return [];
+  });
+}
+
 function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   const Icon = ok ? CheckCircle2 : CircleAlert;
   return (
@@ -63,7 +92,8 @@ export default async function AdminBillingPage() {
   const admin = await serverRequiredUser();
   if (admin.role !== UserRole.admin) redirect("/");
 
-  const [catalog, subscriptions] = await Promise.all([
+  const stripe = getStripe();
+  const [catalog, subscriptions, offers, codes] = await Promise.all([
     catalogState(),
     prisma.stripeSubscription.findMany({
       orderBy: { updatedAt: "desc" },
@@ -76,13 +106,20 @@ export default async function AdminBillingPage() {
         cancelAtPeriodEnd: true,
         trialEnd: true,
         discountPercent: true,
+        priceId: true,
         user: { select: { email: true, name: true } },
       },
     }),
+    getOffers(),
+    promoCodes(stripe),
   ]);
   const live = subscriptions.filter((subscription) => LIVE_STATUSES.includes(subscription.status));
   const byPlan = PLAN_KEYS.map((plan) => ({ plan, count: live.filter((subscription) => subscription.plan === plan).length }));
-  const revenue = monthlyRevenueCents(live);
+  const prices = await paidPrices(
+    stripe,
+    subscriptions.map((subscription) => subscription.priceId),
+  );
+  const revenue = monthlyRevenueCents(live, prices);
   const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
 
   return (
@@ -169,7 +206,7 @@ export default async function AdminBillingPage() {
                       {subscription.discountPercent ? ` · -${subscription.discountPercent} %` : ""}
                     </td>
                     <td className="py-2">{day(subscription.status === "trialing" ? subscription.trialEnd : subscription.currentPeriodEnd)}</td>
-                    <td className="py-2">{isPlanKey(subscription.plan) ? euros(monthlyRevenueCents([{ ...subscription, status: "active" }])) : "—"}</td>
+                    <td className="py-2">{isPlanKey(subscription.plan) ? euros(monthlyRevenueCents([{ ...subscription, status: "active" }], prices)) : "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -178,22 +215,9 @@ export default async function AdminBillingPage() {
         )}
       </section>
 
-      <section className="rounded-3xl border border-base-300 bg-base-100 p-4 text-sm sm:p-5">
-        <h2 className="mb-2 text-lg font-black">Tarifs actuels</h2>
-        <ul className="space-y-1">
-          {PLAN_KEYS.map((plan) => (
-            <li key={plan}>
-              {PLAN_LABELS[plan]} : <strong>{euros(PLANS[plan].amountCents)}</strong> / {PLANS[plan].interval === "year" ? "an" : "mois"} · essai{" "}
-              {PLANS[plan].trialDays} jours
-              {PLANS[plan].maxStudents !== 0 && ` · ${PLANS[plan].maxStudents === null ? "élèves illimités" : `${PLANS[plan].maxStudents} élèves`}`}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-base-content/70">
-          Pour changer un prix : modifier <code className={CODE}>src/features/billing/model/plans.ts</code>, déployer, puis cliquer sur
-          « Créer / mettre à jour le catalogue Stripe ». Les abonnés actuels gardent leur prix.
-        </p>
-      </section>
+      <AdminOffers disabled={!stripe || !catalog?.mode} offers={offers} />
+
+      <AdminPromoCodes codes={codes} disabled={!stripe || !catalog?.mode} />
     </div>
   );
 }

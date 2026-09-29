@@ -3,12 +3,12 @@
  * "Paiements" page creates the Stripe products and prices from this list).
  *
  * - Athletes: Premium, monthly or yearly, 7 days free.
- * - Coaches: Starter (5 students), Pro (30), Elite (unlimited), monthly, 14 days free. Every coach plan includes Premium
+ * - Coaches: Starter (5 students), Pro (30), Elite (unlimited), monthly, 7 days free. Every coach plan includes Premium
  *   for the coach, and Pro and Elite give their students -20 % on Premium (they become the app's ambassadors).
  *
- * Amounts are in cents, taxes included (the Stripe prices are created "inclusive"). Changing an amount here and running
- * the setup again creates a new Stripe price and moves the lookup key to it: new subscribers pay the new price, current
- * subscribers keep theirs.
+ * Amounts are in cents, taxes included (the Stripe prices are created "inclusive"). They are the defaults of a new Stripe
+ * catalogue only: the admin "Paiements" page changes the prices and the trial length afterwards, in Stripe, and the site
+ * shows what Stripe has (model/offers.ts). New subscribers pay a new price, current subscribers keep theirs.
  */
 
 export type PlanKey = "premium_monthly" | "premium_yearly" | "coach_starter" | "coach_pro" | "coach_elite";
@@ -58,7 +58,7 @@ export const PLANS: Record<PlanKey, Plan> = {
     audience: "coach",
     amountCents: 2999,
     interval: "month",
-    trialDays: 14,
+    trialDays: 7,
     maxStudents: 5,
     studentDiscount: false,
   },
@@ -68,7 +68,7 @@ export const PLANS: Record<PlanKey, Plan> = {
     audience: "coach",
     amountCents: 5999,
     interval: "month",
-    trialDays: 14,
+    trialDays: 7,
     maxStudents: 30,
     studentDiscount: true,
   },
@@ -78,7 +78,7 @@ export const PLANS: Record<PlanKey, Plan> = {
     audience: "coach",
     amountCents: 11999,
     interval: "month",
-    trialDays: 14,
+    trialDays: 7,
     maxStudents: null,
     studentDiscount: true,
   },
@@ -108,12 +108,16 @@ export function planFromLookupKey(lookupKey: string | null | undefined): PlanKey
 }
 
 /** Monthly equivalent of a yearly price, in cents, rounded down (89.99 € / year = 7.49 € / month). */
-export const monthlyEquivalentCents = (plan: Plan) => (plan.interval === "year" ? Math.floor(plan.amountCents / 12) : plan.amountCents);
+export const monthlyEquivalentCents = (plan: Pick<Plan, "interval" | "amountCents">) =>
+  plan.interval === "year" ? Math.floor(plan.amountCents / 12) : plan.amountCents;
 
-/** Saving of the yearly Premium against twelve months, in percent (42 %). */
-export function yearlySavingPercent(): number {
-  const twelveMonths = PLANS.premium_monthly.amountCents * 12;
-  return Math.round((1 - PLANS.premium_yearly.amountCents / twelveMonths) * 100);
+/** Saving of the yearly Premium against twelve months, in percent (42 % with the default prices). */
+export function yearlySavingPercent(
+  monthlyCents = PLANS.premium_monthly.amountCents,
+  yearlyCents = PLANS.premium_yearly.amountCents,
+): number {
+  const twelveMonths = monthlyCents * 12;
+  return twelveMonths > 0 ? Math.max(0, Math.round((1 - yearlyCents / twelveMonths) * 100)) : 0;
 }
 
 /** Amount after the student discount, in cents (rounded to the cent like Stripe). */

@@ -22,9 +22,11 @@ const PLAN_NAMES: Record<PlanKey, string> = {
 };
 
 const euros = (cents: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
-const longDay = (seconds: number | null | undefined) =>
+const longDay = (seconds: number | null | undefined, withTime = false) =>
   typeof seconds === "number" && seconds > 0
-    ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(new Date(seconds * 1000))
+    ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", ...(withTime ? { timeStyle: "short" as const } : {}), timeZone: "Europe/Paris" }).format(
+        new Date(seconds * 1000),
+      )
     : null;
 
 /** What the confirmation e-mail says about the subscription, as Stripe has it (price paid, trial, next payment). */
@@ -38,7 +40,8 @@ export function confirmationDetails(plan: PlanKey, subscription: Stripe.Subscrip
   return {
     planName: PLAN_NAMES[plan],
     price: `${euros(discountPercent ? discountedCents(amount) : amount)} / ${interval}`,
-    trialEnd: trialing ? longDay(subscription.trial_end) : null,
+    // A trial can last 24 hours: its end shows the time too
+    trialEnd: trialing ? longDay(subscription.trial_end, true) : null,
     nextPayment: trialing ? null : longDay(item?.current_period_end),
     discountPercent,
   } satisfies Partial<SubscriptionConfirmedEmailProps>;

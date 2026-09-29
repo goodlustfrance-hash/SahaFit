@@ -14,6 +14,7 @@ export const billingZhCN = {
   per_year: "/ 年",
   equivalent: "相当于 {price} / 月",
   trial: "免费 {days} 天",
+  trial_24h: "免费 24 小时",
   no_commitment: "无需绑定",
   popular: "最受欢迎",
   plans: {
@@ -44,6 +45,7 @@ export const billingZhCN = {
     coach_discount: "你的学员开通 Premium 立减 20%",
   },
   cta_trial: "免费试用 {days} 天",
+  cta_trial_24h: "免费试用 24 小时",
   cta_subscribe: "立即订阅",
   cta_current: "你当前的方案",
   cta_change: "更换方案",
@@ -141,7 +143,7 @@ export const billingZhCN = {
       "付款：通过 Stripe 使用银行卡、Apple Pay 或 Google Pay 支付。SahaFit 绝不会查看或保存你的银行卡信息。订阅费用按每个周期预先支付。",
     renewal: "期限与续订：订阅在每个周期（月或年）结束时自动续订，直至被取消。年度续订前会发送提醒。",
     trial:
-      "免费试用：新订阅用户可享受免费试用（Premium 为 7 天，教练方案为 14 天），每个账户仅限一次。如未在试用结束前取消，将收取第一个周期的费用。",
+      "免费试用：如某项方案包含免费试用，其时长（24 小时至 7 天）会在订阅页面及付款前显示。每个账户仅可享受一次。如在试用结束前未取消，将收取第一个周期的费用。",
     cancel: "取消：可随时在“管理我的订阅”中几步完成取消。访问权限保留至已付费周期结束；已开始的周期不按比例退款。",
     withdrawal:
       "撤回权：数字内容的访问自付款时开始。勾选付款前显示的复选框，即表示你要求立即获得访问权限，并明确放弃 14 天撤回权（《法国消费法典》第 L221-28 条）。",
