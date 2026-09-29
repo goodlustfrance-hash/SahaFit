@@ -8,6 +8,7 @@ import { fridgeFr } from "@/features/fridge/i18n/fridge.fr";
 import { discoverFr } from "@/features/discover/i18n/discover.fr";
 import { coachAlertsFr } from "@/features/coach-alerts/i18n/coach-alerts.fr";
 import { billingFr } from "@/features/billing/i18n/billing.fr";
+import { accountFr } from "@/features/account/i18n/account.fr";
 import { aiCoachFr } from "@/features/ai-coach/i18n/ai-coach.fr";
 import { accessFr } from "@/features/access/i18n/access.fr";
 
@@ -1883,4 +1884,5 @@ export default {
   coach_alerts: coachAlertsFr,
   discover: discoverFr,
   billing: billingFr,
+  account: accountFr,
 } as const;

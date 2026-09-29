@@ -18,9 +18,11 @@ interface ProfilePageClientProps {
   coachTools: ReactNode;
   /** Server-rendered "Mon abonnement" card. */
   subscription: ReactNode;
+  /** Server-rendered account deletion (with what happens to the subscription). */
+  deleteAccount: ReactNode;
 }
 
-export function ProfilePageClient({ coachTools, subscription }: ProfilePageClientProps) {
+export function ProfilePageClient({ coachTools, subscription, deleteAccount }: ProfilePageClientProps) {
   const router = useRouter();
   const t = useI18n();
   const { data: sessions = [] } = useWorkoutSessions();
@@ -61,6 +63,7 @@ export function ProfilePageClient({ coachTools, subscription }: ProfilePageClien
           {t("profile.new_workout")}
         </Button>
       </div>
+      {session && deleteAccount}
     </div>
   );
 }

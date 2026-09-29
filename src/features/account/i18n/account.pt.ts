@@ -1,0 +1,40 @@
+/** "account" namespace, Portuguese: deleting one's account (profile card and public page). */
+export const accountPt = {
+  delete: {
+    title: "Eliminar a minha conta",
+    hint: "Apaga definitivamente a sua conta e os seus dados.",
+    button: "Eliminar a minha conta",
+    dialog_title: "Eliminar a sua conta?",
+    what: "O seu perfil, treinos, corridas, programas, acompanhamento e definições são eliminados definitivamente. Não é possível anular.",
+    web_subscription: "A sua assinatura feita no site é cancelada de imediato.",
+    store_subscription: "A sua assinatura {store} não é cancelada automaticamente: cancele-a na {store}; caso contrário, continua a ser cobrada.",
+    store_manage: "Cancelar na {store}",
+    confirm_label: "Para confirmar, escreva o seu endereço de e-mail: {email}",
+    cancel: "Cancelar",
+    confirm: "Eliminar definitivamente",
+    deleting: "A eliminar…",
+    error_email: "Este endereço não corresponde à sua conta.",
+    error_admin: "Uma conta de administrador não se pode eliminar a si própria.",
+    error_billing: "Não foi possível cancelar a sua assinatura: nada foi eliminado. Tente de novo dentro de instantes.",
+    error: "A eliminação falhou. Tente de novo.",
+  },
+  deletion_page: {
+    title: "Eliminar a sua conta SahaFit",
+    intro: "Pode eliminar a sua conta e os seus dados a qualquer momento, na aplicação ou no site.",
+    steps_title: "Na aplicação ou em saha-fit.com",
+    step_1: "Inicie sessão na sua conta.",
+    step_2: "Abra o seu perfil.",
+    step_3: "Toque em «Eliminar a minha conta», escreva o seu e-mail e confirme.",
+    no_access_title: "Sem acesso à sua conta",
+    no_access: "Escreva-nos para {email} a partir do endereço da sua conta: eliminamos a sua conta no prazo de 30 dias e confirmamos-lho.",
+    deleted_title: "O que é eliminado, de imediato",
+    deleted:
+      "O seu perfil e todos os dados ligados à sua conta: treinos e séries, corridas, programas, favoritos, acompanhamento, conversas com o coach IA, definições e notificações.",
+    kept_title: "O que é conservado",
+    kept:
+      "As faturas dos pagamentos, que a lei obriga a conservar, junto do nosso prestador de pagamentos. As compras feitas na Google Play ou na App Store continuam no histórico da sua conta Google ou Apple. As cópias de segurança técnicas desaparecem sozinhas no prazo de 30 dias.",
+    subscription_title: "E a sua assinatura?",
+    subscription:
+      "Uma assinatura feita no site é cancelada automaticamente. Uma assinatura feita na aplicação cancela-se na Google Play ou na App Store.",
+  },
+} as const;

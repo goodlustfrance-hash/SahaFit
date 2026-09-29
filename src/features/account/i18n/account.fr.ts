@@ -1,0 +1,41 @@
+/** "account" namespace, French, informal "tu": deleting one's account (profile card and public page). */
+export const accountFr = {
+  delete: {
+    title: "Supprimer mon compte",
+    hint: "Efface définitivement ton compte et tes données.",
+    button: "Supprimer mon compte",
+    dialog_title: "Supprimer ton compte ?",
+    what: "Ton profil, tes séances, tes courses, tes programmes, ton suivi et tes réglages sont supprimés définitivement. C'est irréversible.",
+    web_subscription: "Ton abonnement pris sur le site est résilié tout de suite.",
+    store_subscription:
+      "Ton abonnement {store} n'est pas résilié automatiquement : résilie-le dans {store}, sinon il continue d'être facturé.",
+    store_manage: "Résilier dans {store}",
+    confirm_label: "Pour confirmer, tape ton adresse e-mail : {email}",
+    cancel: "Annuler",
+    confirm: "Supprimer définitivement",
+    deleting: "Suppression…",
+    error_email: "Cette adresse ne correspond pas à ton compte.",
+    error_admin: "Un compte administrateur ne peut pas se supprimer lui-même.",
+    error_billing: "Ton abonnement n'a pas pu être résilié : rien n'a été supprimé. Réessaie dans un instant.",
+    error: "La suppression a échoué. Réessaie.",
+  },
+  deletion_page: {
+    title: "Supprimer ton compte SahaFit",
+    intro: "Tu peux supprimer ton compte et tes données à tout moment, depuis l'application ou le site.",
+    steps_title: "Depuis l'application ou saha-fit.com",
+    step_1: "Connecte-toi à ton compte.",
+    step_2: "Ouvre ton profil.",
+    step_3: "Touche « Supprimer mon compte », tape ton adresse e-mail et confirme.",
+    no_access_title: "Sans accès à ton compte",
+    no_access: "Écris-nous à {email} depuis l'adresse de ton compte : nous supprimons ton compte sous 30 jours et te le confirmons.",
+    deleted_title: "Ce qui est supprimé, tout de suite",
+    deleted:
+      "Ton profil et toutes les données liées à ton compte : séances et séries, courses, programmes, favoris, suivi, conversations avec le coach IA, réglages et notifications.",
+    kept_title: "Ce qui est conservé",
+    kept:
+      "Les factures des paiements, que la loi impose de garder, chez notre prestataire de paiement. Les achats faits dans Google Play ou l'App Store restent dans l'historique de ton compte Google ou Apple. Les sauvegardes techniques disparaissent d'elles-mêmes sous 30 jours.",
+    subscription_title: "Et ton abonnement ?",
+    subscription:
+      "Un abonnement pris sur le site est résilié automatiquement. Un abonnement pris dans l'application se résilie dans Google Play ou l'App Store.",
+  },
+} as const;

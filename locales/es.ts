@@ -8,6 +8,7 @@ import { fridgeEs } from "@/features/fridge/i18n/fridge.es";
 import { discoverEs } from "@/features/discover/i18n/discover.es";
 import { coachAlertsEs } from "@/features/coach-alerts/i18n/coach-alerts.es";
 import { billingEs } from "@/features/billing/i18n/billing.es";
+import { accountEs } from "@/features/account/i18n/account.es";
 import { aiCoachEs } from "@/features/ai-coach/i18n/ai-coach.es";
 import { accessEs } from "@/features/access/i18n/access.es";
 
@@ -1837,4 +1838,5 @@ export default {
   coach_alerts: coachAlertsEs,
   discover: discoverEs,
   billing: billingEs,
+  account: accountEs,
 } as const;
