@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 
 import { isCoachPlan, isPlanKey, planFromLookupKey } from "../model/plans";
 import { LIVE_STATUSES } from "../model/access";
+import { isStripeMissing } from "./stripe-error";
 
 import type Stripe from "stripe";
 import type { PlanKey } from "../model/plans";
@@ -85,12 +86,30 @@ export async function syncSubscription(stripe: Stripe, subscriptionId: string) {
   return saveSubscription(subscription);
 }
 
-/** Every subscription of a customer (the return from the checkout, the admin "resync"). */
+/**
+ * Drops a customer the current Stripe key does not know: made in test mode before the switch to live payments, or on
+ * another Stripe account. Its subscriptions are not billed here, so they must neither give access nor use the trial up.
+ */
+export async function forgetCustomer(customerId: string) {
+  await prisma.stripeSubscription.deleteMany({ where: { customerId } });
+  await prisma.user.updateMany({ where: { stripeCustomerId: customerId }, data: { stripeCustomerId: null } });
+}
+
+/**
+ * Every subscription of a customer (the admin "resync"). A customer unknown to the current key is forgotten:
+ * `forgotten` is then true.
+ */
 export async function syncCustomer(stripe: Stripe, customerId: string) {
   const saved: Array<{ userId: string; plan: PlanKey }> = [];
-  for await (const subscription of stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 })) {
-    const result = await saveSubscription(subscription);
-    if (result) saved.push(result);
+  try {
+    for await (const subscription of stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 })) {
+      const result = await saveSubscription(subscription);
+      if (result) saved.push(result);
+    }
+  } catch (error) {
+    if (!isStripeMissing(error)) throw error;
+    await forgetCustomer(customerId);
+    return { saved, forgotten: true };
   }
-  return saved;
+  return { saved, forgotten: false };
 }

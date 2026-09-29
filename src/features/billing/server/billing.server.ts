@@ -1,6 +1,8 @@
 import { PLANS, STUDENT_COUPON_ID, STUDENT_DISCOUNT_PERCENT } from "../model/plans";
 import { LIVE_STATUSES } from "../model/access";
+import { forgetCustomer } from "./sync.server";
 import { getStripe } from "./stripe.server";
+import { isStripeMissing } from "./stripe-error";
 import { findPortalConfiguration, findPrice } from "./catalog.server";
 import { getAccess } from "./access.server";
 
@@ -31,6 +33,22 @@ export function stripeLocale(locale: string): "fr" | "en" | "es" | "pt" | "ru" |
 const appUrl = () => env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
 export const subscriptionPageUrl = (locale: string, query = "") => `${appUrl()}/${locale}/abonnement${query}`;
 
+/**
+ * The Stripe customer SahaFit stored for the member, when the current key knows it. One made with another key (test mode
+ * before the live payments, another Stripe account) is forgotten with its subscriptions, and null is returned.
+ */
+async function knownCustomer(stripe: Stripe, customerId: string | null): Promise<string | null> {
+  if (!customerId) return null;
+  try {
+    const customer = await stripe.customers.retrieve(customerId);
+    if (!customer.deleted) return customerId;
+  } catch (error) {
+    if (!isStripeMissing(error)) throw error;
+  }
+  await forgetCustomer(customerId);
+  return null;
+}
+
 /** The Stripe customer of a member, created once (the idempotency key stops a double click from making two). */
 export async function ensureCustomer(stripe: Stripe, userId: string): Promise<string> {
   const user = await prisma.user.findUnique({
@@ -38,10 +56,13 @@ export async function ensureCustomer(stripe: Stripe, userId: string): Promise<st
     select: { id: true, email: true, name: true, stripeCustomerId: true },
   });
   if (!user) throw new BillingError("user_missing");
-  if (user.stripeCustomerId) return user.stripeCustomerId;
+  const known = await knownCustomer(stripe, user.stripeCustomerId);
+  if (known) return known;
+  // A new key after a forgotten customer: the first key would give that one back for 24 hours
+  const idempotencyKey = `sahafit-customer-${user.id}${user.stripeCustomerId ? `-after-${user.stripeCustomerId}` : ""}`;
   const customer = await stripe.customers.create(
     { email: user.email, name: user.name || undefined, metadata: { userId: user.id } },
-    { idempotencyKey: `sahafit-customer-${user.id}` },
+    { idempotencyKey },
   );
   await prisma.user.updateMany({ where: { id: user.id, stripeCustomerId: null }, data: { stripeCustomerId: customer.id } });
   const saved = await prisma.user.findUnique({ where: { id: user.id }, select: { stripeCustomerId: true } });
@@ -92,13 +113,15 @@ export interface CheckoutRequest {
  */
 export async function createCheckoutUrl(stripe: Stripe, request: CheckoutRequest): Promise<{ url: string; kind: "checkout" | "portal" }> {
   const { userId, plan, locale } = request;
+  // First: it forgets the subscriptions made with another key (test mode), which must not send the member to the portal
+  // nor use their trial up
+  const customer = await ensureCustomer(stripe, userId);
   const previous = await prisma.stripeSubscription.findMany({ where: { userId }, select: { status: true } });
   if (previous.some((subscription) => LIVE_STATUSES.includes(subscription.status))) {
     return { url: await createPortalUrl(stripe, userId, locale), kind: "portal" };
   }
   const price = await findPrice(stripe, plan);
   if (!price) throw new BillingError("price_missing");
-  const customer = await ensureCustomer(stripe, userId);
   const definition = PLANS[plan];
   const discount = definition.product === "premium" && (await hasStudentDiscount(userId));
   // One free trial per member

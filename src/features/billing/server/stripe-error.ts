@@ -1,6 +1,12 @@
 /** What the Stripe key needs, as the "restricted key" form of the Stripe dashboard names it (all on "Write"). */
 export const STRIPE_KEY_PERMISSIONS = ["Customers", "Products", "Prices", "Coupons", "Checkout Sessions", "Subscriptions", "Customer portal"];
 
+/** Stripe does not know this object (never created with this key, or deleted). */
+export const isStripeMissing = (error: unknown) => {
+  const { code, statusCode } = (error ?? {}) as { code?: unknown; statusCode?: unknown };
+  return code === "resource_missing" || statusCode === 404;
+};
+
 const KEY_VALUE = /\b(?:sk|rk|pk)_(?:test|live)_[A-Za-z0-9*.]+/g;
 
 /**

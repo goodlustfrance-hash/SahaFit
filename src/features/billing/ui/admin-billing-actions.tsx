@@ -32,7 +32,9 @@ export function AdminBillingActions({ disabled }: { disabled: boolean }) {
     setNotice(null);
     const result = await resyncSubscriptionsAction().catch(() => undefined);
     if (result?.data) {
-      setNotice({ tone: "ok", text: `${result.data.subscriptions} abonnement(s) recopié(s) pour ${result.data.customers} client(s).` });
+      const { subscriptions, customers, forgotten } = result.data;
+      const cleaned = forgotten ? ` ${forgotten} client(s) inconnu(s) de cette clé Stripe (achats de test) retiré(s).` : "";
+      setNotice({ tone: "ok", text: `${subscriptions} abonnement(s) recopié(s) pour ${customers} client(s).${cleaned}` });
       startTransition(() => router.refresh());
     } else setNotice({ tone: "error", text: result?.serverError ?? "La synchronisation a échoué." });
     setRunning(null);

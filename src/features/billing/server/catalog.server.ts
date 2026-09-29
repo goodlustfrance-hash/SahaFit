@@ -1,4 +1,5 @@
 import { COACH_PLAN_ORDER, CURRENCY, PLAN_KEYS, PLANS, priceLookupKey, STRIPE_PRODUCT_ID, STUDENT_COUPON_ID, STUDENT_DISCOUNT_PERCENT } from "../model/plans";
+import { isStripeMissing } from "./stripe-error";
 
 import type Stripe from "stripe";
 import type { PlanKey, ProductKey } from "../model/plans";
@@ -30,8 +31,6 @@ export interface CatalogReport {
   portal: { id: string; created: boolean };
 }
 
-const isMissing = (error: unknown) => (error as { code?: string; statusCode?: number })?.code === "resource_missing" || (error as { statusCode?: number })?.statusCode === 404;
-
 async function ensureProduct(stripe: Stripe, key: ProductKey): Promise<{ id: string; created: boolean }> {
   const id = STRIPE_PRODUCT_ID[key];
   try {
@@ -47,7 +46,7 @@ async function ensureProduct(stripe: Stripe, key: ProductKey): Promise<{ id: str
     }
     return { id, created: false };
   } catch (error) {
-    if (!isMissing(error)) throw error;
+    if (!isStripeMissing(error)) throw error;
     await stripe.products.create({
       id,
       ...PRODUCT_NAMES[key],
@@ -93,7 +92,7 @@ async function ensureCoupon(stripe: Stripe): Promise<{ id: string; created: bool
     await stripe.coupons.retrieve(STUDENT_COUPON_ID);
     return { id: STUDENT_COUPON_ID, created: false };
   } catch (error) {
-    if (!isMissing(error)) throw error;
+    if (!isStripeMissing(error)) throw error;
     await stripe.coupons.create({
       id: STUDENT_COUPON_ID,
       name: `Élève d'un coach SahaFit -${STUDENT_DISCOUNT_PERCENT} %`,

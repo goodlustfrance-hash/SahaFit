@@ -49,14 +49,21 @@ export const setupStripeCatalogAction = adminActionClient.action(async () => {
   return { created, portal: report.portal.id };
 });
 
-/** Copies again every subscription of the customers SahaFit knows (after a missed webhook, for example). */
+/**
+ * Copies again every subscription of the customers SahaFit knows (after a missed webhook, for example). Customers the
+ * current key does not know (test purchases, after the switch to live payments) are forgotten with their subscriptions.
+ */
 export const resyncSubscriptionsAction = adminActionClient.action(async () => {
   const stripe = requireStripe();
   const customers = await prisma.user.findMany({ where: { stripeCustomerId: { not: null } }, select: { stripeCustomerId: true } });
   let subscriptions = 0;
+  let forgotten = 0;
   for (const { stripeCustomerId } of customers) {
-    if (stripeCustomerId) subscriptions += (await withStripeReason(() => syncCustomer(stripe, stripeCustomerId))).length;
+    if (!stripeCustomerId) continue;
+    const result = await withStripeReason(() => syncCustomer(stripe, stripeCustomerId));
+    subscriptions += result.saved.length;
+    if (result.forgotten) forgotten += 1;
   }
   revalidatePath("/[locale]/admin/billing", "page");
-  return { customers: customers.length, subscriptions };
+  return { customers: customers.length - forgotten, subscriptions, forgotten };
 });
