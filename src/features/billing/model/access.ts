@@ -7,6 +7,8 @@
  * - A Stripe subscription counts while Stripe still expects it to be paid: trialing, active, and past_due (the few days
  *   Stripe retries a failed card, so that a bank hiccup does not lock a paying member out). Every coach plan includes
  *   Premium for the coach.
+ * - A subscription bought in the store app (Google Play, App Store, through RevenueCat: model/store.ts) counts the same
+ *   way; `provider` tells where it is managed.
  */
 import { isCoachPlan, isPlanKey, PLANS } from "./plans";
 
@@ -16,6 +18,11 @@ export type SubscriptionStatus = "trialing" | "active" | "past_due" | "canceled"
 
 export interface SubscriptionState {
   plan: string;
+  /** Where it was bought and is managed: Stripe (the website) or a store (the app). Stripe when not given. */
+  provider?: "stripe" | "store";
+  /** Store subscriptions: RevenueCat's store (play_store, app_store) and the store product (to change plan). */
+  store?: string | null;
+  productId?: string | null;
   status: string;
   currentPeriodEnd: Date | null;
   cancelAtPeriodEnd: boolean;
@@ -36,7 +43,7 @@ export interface Access {
   tier: Tier;
   /** Premium features unlocked. */
   premium: boolean;
-  source: "admin" | "grant" | "stripe" | null;
+  source: "admin" | "grant" | "stripe" | "store" | null;
   /** The coach plan in force, null without one. */
   coachPlan: CoachPlanKey | null;
   /** Students the coach may follow: 0 without a coach plan, null = unlimited. */
@@ -67,7 +74,7 @@ export function resolveAccess({ role, isPremium, premiumUntil, subscriptions, no
     return {
       tier: coachPlan ?? "premium",
       premium: true,
-      source: "stripe",
+      source: best.provider === "store" ? "store" : "stripe",
       coachPlan,
       maxStudents: coachPlan ? PLANS[coachPlan].maxStudents : 0,
       subscription: best,

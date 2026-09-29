@@ -1,16 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Check, CheckCircle2, Crown, LoaderCircle, ShieldCheck, Sparkles, Users, X } from "lucide-react";
+import { Check, CheckCircle2, Crown, LoaderCircle, RotateCcw, ShieldCheck, Sparkles, Users, X } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
+import { storeYearlySavingPercent } from "../model/store-offers";
 import { COACH_PLAN_ORDER, discountedCents, monthlyEquivalentCents, PLANS, STUDENT_DISCOUNT_PERCENT, yearlySavingPercent } from "../model/plans";
-import { useResetAccessOnMount } from "./use-access";
+import { storeName, useStorePurchases } from "./use-store-purchases";
+import { useResetAccess, useResetAccessOnMount } from "./use-access";
 
 import type { CoachPlanKey, PlanKey } from "../model/plans";
 import type { Offers, PlanOffer } from "../model/offers";
 import type { Tier } from "../model/access";
+import type { StoreContext } from "./use-store-purchases";
 
 import { cn } from "@/shared/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -21,12 +25,17 @@ export interface SubscriptionView {
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   trialEnd: string | null;
+  /** Bought on the website (Stripe) or in the store app. */
+  provider: "stripe" | "store";
+  /** Store subscriptions: the store (play_store, app_store) and the product, to change plan in the store. */
+  store: string | null;
+  productId: string | null;
 }
 
 export interface SubscriptionScreenProps {
   signedIn: boolean;
   tier: Tier;
-  source: "admin" | "grant" | "stripe" | null;
+  source: "admin" | "grant" | "stripe" | "store" | null;
   premiumUntil: string | null;
   subscription: SubscriptionView | null;
   /** The member never had a subscription: the free trial applies. */
@@ -41,9 +50,14 @@ export interface SubscriptionScreenProps {
   initialInterval: "month" | "year";
   /** Current prices and trial lengths, from Stripe (set on the admin "Paiements" page). */
   offers: Offers;
+  /**
+   * The page runs in the store app: the offers are the store's (Google Play, App Store, through RevenueCat) and nothing
+   * leads to Stripe. Null on the website.
+   */
+  store: StoreContext | null;
 }
 
-type Busy = { kind: "checkout"; plan: PlanKey } | { kind: "portal" } | null;
+type Busy = { kind: "checkout"; plan: PlanKey } | { kind: "portal" } | { kind: "store"; plan: PlanKey } | { kind: "restore" } | null;
 
 const LIVE = ["trialing", "active", "past_due"];
 
@@ -65,6 +79,12 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
   const [error, setError] = useState<string | null>(null);
   const trialLabel = useTrialLabel();
   useResetAccessOnMount(props.checkout === "success" || props.checkout === "pending");
+  const router = useRouter();
+  const resetAccess = useResetAccess();
+  const storeApp = useStorePurchases(props.store);
+  const inStore = props.store !== null;
+  const store = props.store ? storeName(props.store.platform) : "";
+  const [storeNotice, setStoreNotice] = useState<string | null>(null);
 
   const money = useMemo(() => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }), [locale]);
   const euros = (cents: number) => money.format(cents / 100);
@@ -73,9 +93,19 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
   const dateTimeText = (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(new Date(iso));
   /** A plan with its current price and trial. */
   const offerOf = (plan: PlanKey) => ({ ...PLANS[plan], ...props.offers[plan] });
-  const hasTrial = (plan: PlanKey) => props.trialEligible && props.offers[plan].trialDays > 0;
+  /** Free trial of the plan for this member: the store's offer in the app, the admin's setting on the website. */
+  const trialDaysOf = (plan: PlanKey) => {
+    if (inStore) return storeApp.offers[plan]?.trialDays ?? 0;
+    return props.trialEligible ? props.offers[plan].trialDays : 0;
+  };
+  const hasTrial = (plan: PlanKey) => trialDaysOf(plan) > 0;
+  /** Where a store subscription is managed, from its store (the app's store when unknown). */
+  const storeOf = (subscription: SubscriptionView) =>
+    subscription.store === "app_store" ? "App Store" : subscription.store === "play_store" ? "Google Play" : store || "Google Play";
 
   const live = props.subscription && LIVE.includes(props.subscription.status) ? props.subscription : null;
+  const manageClass =
+    "inline-flex min-h-11 items-center gap-2 rounded-2xl border border-amber-400/60 px-4 text-sm font-bold text-amber-700 !no-underline transition hover:bg-amber-50 disabled:opacity-50 dark:text-amber-300 dark:hover:bg-amber-400/10";
   const planName = (plan: string) =>
     plan === "premium_monthly" || plan === "premium_yearly"
       ? t(`billing.plans.${plan}`)
@@ -101,6 +131,35 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
   };
 
   const openPortal = () => redirectTo("/api/billing/portal", { locale }, { kind: "portal" });
+
+  /** In the app: the store's purchase sheet, then the access read again. A plan change replaces the store product. */
+  const buyInStore = async (plan: PlanKey) => {
+    setBusy({ kind: "store", plan });
+    setError(null);
+    setStoreNotice(null);
+    const outcome = await storeApp.buy(plan, live?.provider === "store" ? live.productId : null);
+    setBusy(null);
+    if (outcome === "done") {
+      setStoreNotice(t("billing.store.success"));
+      resetAccess();
+      router.refresh();
+    } else if (outcome === "pending") setStoreNotice(t("billing.store.pending", { store }));
+    else if (outcome === "error") setError(t("billing.store.error"));
+  };
+
+  const restoreInStore = async () => {
+    setBusy({ kind: "restore" });
+    setError(null);
+    setStoreNotice(null);
+    const outcome = await storeApp.restore();
+    setBusy(null);
+    if (outcome === "done") {
+      setStoreNotice(t("billing.store.restored"));
+      resetAccess();
+      router.refresh();
+    } else if (outcome === "nothing") setStoreNotice(t("billing.store.nothing_to_restore", { store }));
+    else setError(t("billing.store.error"));
+  };
   const checkout = (plan: PlanKey) =>
     redirectTo("/api/billing/checkout", { plan, locale, acceptTerms: true, waiveWithdrawal: true }, { kind: "checkout", plan });
 
@@ -128,6 +187,31 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
         </button>
       );
     }
+    if (inStore) {
+      // A subscription taken on the website is changed there; a store one is replaced in the store
+      if (live && live.provider !== "store") {
+        return (
+          <button className={base} disabled type="button">
+            {t("billing.cta_change")}
+          </button>
+        );
+      }
+      const offer = storeApp.offers[plan];
+      const loading = busy?.kind === "store" && busy.plan === plan;
+      return (
+        <button className={base} disabled={!offer || busy !== null} onClick={() => buyInStore(plan)} type="button">
+          {loading ? <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" /> : <Crown aria-hidden className="h-4 w-4" />}
+          {live ? t("billing.cta_change") : hasTrial(plan) ? trialLabel(trialDaysOf(plan), true) : t("billing.cta_subscribe")}
+        </button>
+      );
+    }
+    if (live?.provider === "store") {
+      return (
+        <button className={base} disabled type="button">
+          {t("billing.store.managed_in_store", { store: storeOf(live) })}
+        </button>
+      );
+    }
     if (live) {
       return (
         <button className={base} disabled={!props.payments || busy !== null} onClick={openPortal} type="button">
@@ -139,15 +223,19 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
     return (
       <button className={base} disabled={!props.payments || busy !== null} onClick={() => setConfirming(plan)} type="button">
         {loading ? <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" /> : <Crown aria-hidden className="h-4 w-4" />}
-        {hasTrial(plan) ? trialLabel(props.offers[plan].trialDays, true) : t("billing.cta_subscribe")}
+        {hasTrial(plan) ? trialLabel(trialDaysOf(plan), true) : t("billing.cta_subscribe")}
       </button>
     );
   };
 
   const premiumPlan: PlanKey = interval === "year" ? "premium_yearly" : "premium_monthly";
   const premium = offerOf(premiumPlan);
-  const yearlySaving = yearlySavingPercent(props.offers.premium_monthly.amountCents, props.offers.premium_yearly.amountCents);
-  const premiumPrice = props.studentDiscount ? { ...premium, amountCents: discountedCents(premium.amountCents) } : premium;
+  const yearlySaving = inStore
+    ? storeYearlySavingPercent(storeApp.offers)
+    : yearlySavingPercent(props.offers.premium_monthly.amountCents, props.offers.premium_yearly.amountCents);
+  // The coach's -20 % for students is a website offer (Stripe coupon)
+  const studentDiscount = props.studentDiscount && !inStore;
+  const premiumPrice = studentDiscount ? { ...premium, amountCents: discountedCents(premium.amountCents) } : premium;
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-3 pb-10 pt-3 sm:px-6">
@@ -214,30 +302,65 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
               </p>
             )}
           </div>
-          {props.subscription && props.payments && (
+          {props.subscription?.provider === "store" ? (
             <div className="mt-4">
-              <button
-                className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-amber-400/60 px-4 text-sm font-bold text-amber-700 transition hover:bg-amber-50 disabled:opacity-50 dark:text-amber-300 dark:hover:bg-amber-400/10"
-                disabled={busy !== null}
-                onClick={openPortal}
-                type="button"
-              >
-                {busy?.kind === "portal" && <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" />}
-                {t("billing.current.manage")}
-              </button>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("billing.current.manage_hint")}</p>
+              {inStore && storeApp.managementUrl ? (
+                <a className={manageClass} href={storeApp.managementUrl} rel="noopener noreferrer" target="_blank">
+                  {t("billing.store.manage", { store: storeOf(props.subscription) })}
+                </a>
+              ) : (
+                <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                  {t("billing.store.managed_in_store", { store: storeOf(props.subscription) })}
+                </p>
+              )}
             </div>
+          ) : props.subscription && inStore ? (
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{t("billing.store.managed_on_web")}</p>
+          ) : (
+            props.subscription &&
+            props.payments && (
+              <div className="mt-4">
+                <button className={manageClass} disabled={busy !== null} onClick={openPortal} type="button">
+                  {busy?.kind === "portal" && <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" />}
+                  {t("billing.current.manage")}
+                </button>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("billing.current.manage_hint")}</p>
+              </div>
+            )
+          )}
+          {inStore && (
+            <button
+              className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-slate-600 underline-offset-2 hover:underline disabled:opacity-50 dark:text-slate-300"
+              disabled={busy !== null || !props.store?.apiKey}
+              onClick={restoreInStore}
+              type="button"
+            >
+              {busy?.kind === "restore" ? <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" /> : <RotateCcw aria-hidden className="h-4 w-4" />}
+              {t("billing.store.restore")}
+            </button>
           )}
         </section>
       )}
 
+      {storeNotice && (
+        <p className="flex items-start gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-50 p-4 text-sm text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100" role="status">
+          <Sparkles aria-hidden className="mt-0.5 h-5 w-5 flex-none" />
+          {storeNotice}
+        </p>
+      )}
       {error && (
         <p className="rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700 dark:bg-red-500/10 dark:text-red-300" role="alert">
           {error}
         </p>
       )}
-      {!props.payments && (
+      {!inStore && !props.payments && (
         <p className="rounded-2xl bg-amber-50 p-3 text-center text-sm font-semibold text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">{t("billing.payments_off")}</p>
+      )}
+      {inStore && props.signedIn && storeApp.status !== "ready" && (
+        <p className="flex items-center justify-center gap-2 rounded-2xl bg-amber-50 p-3 text-center text-sm font-semibold text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
+          {storeApp.status === "loading" && <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" />}
+          {storeApp.status === "loading" ? t("billing.store.loading", { store }) : t("billing.store.unavailable", { store })}
+        </p>
       )}
 
       {/* Athlete / coach */}
@@ -285,7 +408,7 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
             ))}
           </div>
 
-          {props.studentDiscount && (
+          {studentDiscount && (
             <p className="rounded-2xl border border-emerald-400/40 bg-emerald-50 p-3 text-center text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">
               {t("billing.student_discount", { percent: STUDENT_DISCOUNT_PERCENT })}
             </p>
@@ -328,17 +451,24 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                 </div>
                 {hasTrial(premiumPlan) && (
                   <span className="rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-black uppercase text-amber-950">
-                    {trialLabel(premium.trialDays)}
+                    {trialLabel(trialDaysOf(premiumPlan))}
                   </span>
                 )}
               </div>
-              <Price
-                amount={premium.amountCents}
-                discounted={props.studentDiscount ? discountedCents(premium.amountCents) : null}
-                euros={euros}
-                suffix={premium.interval === "year" ? t("billing.per_year") : t("billing.per_month")}
-              />
-              {premium.interval === "year" && (
+              {inStore ? (
+                <StorePrice
+                  suffix={premium.interval === "year" ? t("billing.per_year") : t("billing.per_month")}
+                  text={storeApp.offers[premiumPlan]?.priceString ?? null}
+                />
+              ) : (
+                <Price
+                  amount={premium.amountCents}
+                  discounted={studentDiscount ? discountedCents(premium.amountCents) : null}
+                  euros={euros}
+                  suffix={premium.interval === "year" ? t("billing.per_year") : t("billing.per_month")}
+                />
+              )}
+              {!inStore && premium.interval === "year" && (
                 <p className="text-sm font-semibold text-amber-300">
                   {t("billing.equivalent", {
                     price: euros(monthlyEquivalentCents(premiumPrice)),
@@ -383,7 +513,11 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                 )}
                 <h2 className={cn("text-xl font-black", !highlight && "text-slate-900 dark:text-white")}>{t(`billing.plans.${plan}.name`)}</h2>
                 <p className={cn("text-sm", highlight ? "text-white/70" : "text-slate-500 dark:text-slate-400")}>{t(`billing.plans.${plan}.tagline`)}</p>
-                <Price amount={definition.amountCents} dark={highlight} discounted={null} euros={euros} suffix={t("billing.per_month")} />
+                {inStore ? (
+                  <StorePrice dark={highlight} suffix={t("billing.per_month")} text={storeApp.offers[plan]?.priceString ?? null} />
+                ) : (
+                  <Price amount={definition.amountCents} dark={highlight} discounted={null} euros={euros} suffix={t("billing.per_month")} />
+                )}
                 <p className={cn("flex items-center gap-1.5 text-sm font-bold", highlight ? "text-amber-300" : "text-amber-700 dark:text-amber-300")}>
                   <Users aria-hidden className="h-4 w-4" />
                   {t(`billing.plans.${plan}.students`)}
@@ -400,7 +534,7 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                 />
                 <div className="mt-5">{planAction(plan, highlight)}</div>
                 <p className={cn("mt-2 text-center text-xs", highlight ? "text-white/60" : "text-slate-500 dark:text-slate-400")}>
-                  {hasTrial(plan) ? `${trialLabel(definition.trialDays)} · ` : ""}
+                  {hasTrial(plan) ? `${trialLabel(trialDaysOf(plan))} · ` : ""}
                   {t("billing.no_commitment")}
                 </p>
               </article>
@@ -411,8 +545,19 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
 
       <p className="flex items-start justify-center gap-2 text-center text-xs text-slate-500 dark:text-slate-400">
         <ShieldCheck aria-hidden className="h-4 w-4 flex-none text-emerald-500" />
-        {t("billing.secure")}
+        {inStore ? t("billing.store.secure", { store }) : t("billing.secure")}
       </p>
+      {inStore && (
+        <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+          {t("billing.store.terms", {
+            link: (
+              <Link className="font-bold text-amber-700 underline dark:text-amber-300" href={`/${locale}/legal/sales`}>
+                {t("billing.consent_terms_link")}
+              </Link>
+            ),
+          })}
+        </p>
+      )}
 
       {/* FAQ */}
       <section className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#1a1714]">
@@ -446,6 +591,16 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
         />
       )}
     </main>
+  );
+}
+
+/** A price as the store formats it (the phone's currency), "—" until the store answers. */
+function StorePrice({ text, suffix, dark = true }: { text: string | null; suffix: string; dark?: boolean }) {
+  return (
+    <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
+      <span className={cn("text-4xl font-black", !dark && "text-slate-900 dark:text-white")}>{text ?? "—"}</span>
+      <span className={cn("text-sm font-semibold", dark ? "opacity-70" : "text-slate-500 dark:text-slate-400")}>{suffix}</span>
+    </p>
   );
 }
 

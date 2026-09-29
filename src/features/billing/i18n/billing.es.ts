@@ -158,4 +158,20 @@ export const billingEs = {
       "Cambios de precio: un nuevo precio nunca se aplica a una suscripción en curso sin haberse anunciado antes por correo electrónico con al menos 30 días de antelación, con la posibilidad de cancelar.",
     law: "Legislación aplicable: estas condiciones se rigen por el derecho francés para los consumidores que residen en Francia. En caso de litigio, puedes recurrir gratuitamente a un mediador de consumo.",
   },
+  /** Store app (Google Play, App Store): purchases through the store, {store} is its name. */
+  store: {
+    loading: "Cargando las ofertas de {store}…",
+    unavailable: "Las ofertas de {store} no están disponibles por ahora. Inténtalo más tarde.",
+    error: "La compra no se completó. Inténtalo de nuevo.",
+    pending: "Compra pendiente de confirmación por {store}: tu acceso se abrirá en cuanto se confirme.",
+    success: "Listo: tu suscripción está activa.",
+    restore: "Restaurar mis compras",
+    restored: "Compras restauradas.",
+    nothing_to_restore: "No se encontró ninguna suscripción de SahaFit en esta cuenta de {store}.",
+    manage: "Gestionar en {store}",
+    managed_in_store: "Gestionada en {store}",
+    managed_on_web: "Esta suscripción se contrató en saha-fit.com: se gestiona desde la web.",
+    secure: "Pago seguro con {store}. Cancelable en cualquier momento en {store}.",
+    terms: "Al suscribirte, aceptas las {link}.",
+  },
 } as const;

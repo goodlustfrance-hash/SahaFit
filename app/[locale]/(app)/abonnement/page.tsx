@@ -1,12 +1,15 @@
+import { headers } from "next/headers";
 import { getI18n } from "locales/server";
 
 import type { Metadata } from "next";
 
 import { prisma } from "@/shared/lib/prisma";
+import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { countStudents } from "@/features/coach/model/coach-seats";
 import { SubscriptionScreen } from "@/features/billing/ui/subscription-screen";
 import { getStripe } from "@/features/billing/server/stripe.server";
+import { storeApiKey } from "@/features/billing/server/store.server";
 import { getOffers } from "@/features/billing/server/offer.server";
 import { syncSubscriptionAndConfirm } from "@/features/billing/server/confirmation.server";
 import { hasStudentDiscount } from "@/features/billing/server/billing.server";
@@ -45,10 +48,14 @@ async function checkoutReturn(userId: string, sessionId: string): Promise<"succe
   }
 }
 
-/** Offers (athlete and coach), the member's subscription, and the return from the payment. */
+/**
+ * Offers (athlete and coach), the member's subscription, and the return from the payment. In the store app (its user
+ * agent), the offers are the store's and nothing leads to Stripe.
+ */
 export default async function SubscriptionPage({ searchParams }: PageProps) {
   const query = await searchParams;
   const user = await serverAuth();
+  const storeApp = storeAppFromUserAgent((await headers()).get("user-agent"));
 
   let checkout: "success" | "pending" | "cancel" | null = null;
   if (query.checkout === "cancel") checkout = "cancel";
@@ -76,6 +83,9 @@ export default async function SubscriptionPage({ searchParams }: PageProps) {
         currentPeriodEnd: access.subscription.currentPeriodEnd?.toISOString() ?? null,
         cancelAtPeriodEnd: access.subscription.cancelAtPeriodEnd,
         trialEnd: access.subscription.trialEnd?.toISOString() ?? null,
+        provider: access.subscription.provider ?? ("stripe" as const),
+        store: access.subscription.store ?? null,
+        productId: access.subscription.productId ?? null,
       }
     : null;
 
@@ -90,6 +100,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps) {
       premiumUntil={record?.premiumUntil?.toISOString() ?? null}
       signedIn={Boolean(user)}
       source={access.source}
+      store={storeApp ? { platform: storeApp, apiKey: storeApiKey(storeApp), userId: user?.id ?? null } : null}
       studentDiscount={discount}
       students={students}
       subscription={subscription}

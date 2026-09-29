@@ -1,0 +1,144 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+import { storeOffersFrom } from "../model/store-offers";
+
+import type { PurchasesPackage } from "@revenuecat/purchases-capacitor";
+import type { StoreOffers } from "../model/store-offers";
+import type { PlanKey } from "../model/plans";
+
+import { SAHAFIT_APP_ID } from "@/shared/lib/native/store-app";
+
+/**
+ * Purchases in the store app (Google Play, App Store) through RevenueCat's plugin. RevenueCat is configured with the
+ * member's id, so what they buy is theirs on every device and on the website; the server reads it back from RevenueCat
+ * (/api/billing/store/sync right after, the webhook for what follows).
+ */
+
+export type StorePlatform = "android" | "ios";
+
+export interface StoreContext {
+  platform: StorePlatform;
+  /** Public RevenueCat key of this app, null when the server has none (offers unavailable). */
+  apiKey: string | null;
+  /** The signed-in member, null for a visitor (who is sent to sign-up first). */
+  userId: string | null;
+}
+
+export type StoreOutcome = "done" | "cancelled" | "pending" | "nothing" | "error";
+
+export const storeName = (platform: StorePlatform) => (platform === "ios" ? "App Store" : "Google Play");
+
+/** Where a store subscription is managed when RevenueCat gives no address. */
+const fallbackManagementUrl = (platform: StorePlatform) =>
+  platform === "ios" ? "https://apps.apple.com/account/subscriptions" : `https://play.google.com/store/account/subscriptions?package=${SAHAFIT_APP_ID}`;
+
+type PurchasesModule = typeof import("@revenuecat/purchases-capacitor");
+let purchasesModule: Promise<PurchasesModule> | null = null;
+let signedInAs: Promise<void> | null = null;
+let signedInUser: string | null = null;
+
+/** The plugin, configured for this member (the native SDK stays configured across pages: logIn switches account). */
+async function purchasesFor(apiKey: string, userId: string) {
+  purchasesModule ??= import("@revenuecat/purchases-capacitor");
+  const { Purchases } = await purchasesModule;
+  if (signedInUser !== userId || !signedInAs) {
+    signedInUser = userId;
+    signedInAs = (async () => {
+      const { isConfigured } = await Purchases.isConfigured();
+      if (!isConfigured) await Purchases.configure({ apiKey, appUserID: userId });
+      else await Purchases.logIn({ appUserID: userId });
+    })();
+    signedInAs.catch(() => {
+      signedInAs = null;
+    });
+  }
+  await signedInAs;
+  return Purchases;
+}
+
+const errorCode = (error: unknown) => String((error as { code?: unknown } | null)?.code ?? "");
+/** RevenueCat's PURCHASE_CANCELLED_ERROR and PAYMENT_PENDING_ERROR. */
+const CANCELLED = "1";
+const PENDING = "20";
+
+/** The server reads the member's store subscriptions again (and so their access). */
+async function syncServer(): Promise<boolean> {
+  const response = await fetch("/api/billing/store/sync", { method: "POST", credentials: "same-origin" }).catch(() => null);
+  return Boolean(response?.ok);
+}
+
+interface State {
+  status: "loading" | "ready" | "unavailable";
+  offers: StoreOffers<PurchasesPackage>;
+  managementUrl: string | null;
+}
+
+export function useStorePurchases(store: StoreContext | null) {
+  const apiKey = store?.apiKey ?? null;
+  const userId = store?.userId ?? null;
+  const [state, setState] = useState<State>({ status: store && apiKey ? "loading" : "unavailable", offers: {}, managementUrl: null });
+
+  const load = useCallback(async () => {
+    if (!apiKey) return;
+    // A visitor sees the prices too (anonymous RevenueCat user is avoided: nothing is bought before sign-up)
+    const Purchases = userId ? await purchasesFor(apiKey, userId) : null;
+    if (!Purchases) {
+      setState({ status: "unavailable", offers: {}, managementUrl: null });
+      return;
+    }
+    const [offerings, info] = await Promise.all([Purchases.getOfferings(), Purchases.getCustomerInfo()]);
+    const offers = storeOffersFrom(offerings.current?.availablePackages ?? []);
+    setState({ status: Object.keys(offers).length > 0 ? "ready" : "unavailable", offers, managementUrl: info.customerInfo.managementURL });
+  }, [apiKey, userId]);
+
+  useEffect(() => {
+    if (!store || !apiKey) return;
+    let cancelled = false;
+    load().catch(() => {
+      if (!cancelled) setState((current) => ({ ...current, status: "unavailable" }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [store, apiKey, load]);
+
+  /** Buys the plan; `replacing` is the store product of the member's current store subscription (plan change). */
+  const buy = useCallback(
+    async (plan: PlanKey, replacing: string | null = null): Promise<StoreOutcome> => {
+      const offer = state.offers[plan];
+      if (!apiKey || !userId || !offer) return "error";
+      try {
+        const Purchases = await purchasesFor(apiKey, userId);
+        await Purchases.purchasePackage({
+          aPackage: offer.pkg,
+          ...(replacing && store?.platform === "android" ? { googleProductChangeInfo: { oldProductIdentifier: replacing.split(":")[0] } } : {}),
+        });
+      } catch (error) {
+        if (errorCode(error) === CANCELLED) return "cancelled";
+        if (errorCode(error) === PENDING) return "pending";
+        return "error";
+      }
+      await syncServer();
+      return "done";
+    },
+    [apiKey, userId, state.offers, store?.platform],
+  );
+
+  /** Store purchases made with this store account come back to the member (a new phone, a reinstall). */
+  const restore = useCallback(async (): Promise<StoreOutcome> => {
+    if (!apiKey || !userId) return "error";
+    try {
+      const Purchases = await purchasesFor(apiKey, userId);
+      const { customerInfo } = await Purchases.restorePurchases();
+      await syncServer();
+      return customerInfo.activeSubscriptions.length > 0 ? "done" : "nothing";
+    } catch {
+      return "error";
+    }
+  }, [apiKey, userId]);
+
+  const managementUrl = state.managementUrl ?? (store ? fallbackManagementUrl(store.platform) : null);
+  return { ...state, managementUrl, buy, restore };
+}

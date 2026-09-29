@@ -16,6 +16,7 @@ import { WorkoutSessionsSynchronizer } from "@/features/workout-session/ui/worko
 import { FavoriteExercisesSynchronizer } from "@/features/workout-builder/model/favorite-exercises-synchronizer";
 import { ThemeSynchronizer } from "@/features/theme/ui/ThemeSynchronizer";
 import { RunBackgroundServices } from "@/features/running/service/run-background-services";
+import { NativeAppServices } from "@/features/native-app/ui/native-app-services";
 import { HiitOfflinePreparer } from "@/features/hiit/ui/hiit-offline-preparer";
 import { env } from "@/env";
 import { TailwindIndicator } from "@/components/utils/TailwindIndicator";
@@ -318,6 +319,7 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
             <WorkoutSessionsSynchronizer />
             <RunBackgroundServices />
             <HiitOfflinePreparer />
+            <NativeAppServices />
             <ThemeSynchronizer />
             <NextTopLoader color="#f59e0b" delay={100} showSpinner={false} />
 

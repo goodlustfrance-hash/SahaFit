@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { Access } from "../model/access";
@@ -61,15 +61,21 @@ export function useAccess() {
 }
 
 /** Forgets the access (after a payment or a sign-out) so that the next check asks the server again. */
-export function useResetAccessOnMount(reset: boolean) {
+export function useResetAccess() {
   const client = useQueryClient();
-  useEffect(() => {
-    if (!reset) return;
+  return useCallback(() => {
     try {
       localStorage.removeItem(CACHE_KEY);
     } catch {
       // Nothing cached
     }
     void client.invalidateQueries({ queryKey: ACCESS_QUERY_KEY });
-  }, [client, reset]);
+  }, [client]);
+}
+
+export function useResetAccessOnMount(reset: boolean) {
+  const resetAccess = useResetAccess();
+  useEffect(() => {
+    if (reset) resetAccess();
+  }, [resetAccess, reset]);
 }

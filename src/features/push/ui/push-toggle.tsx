@@ -5,18 +5,22 @@ import { BellOff, BellRing, Check, Send } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { base64UrlToBytes } from "../model/push-payload";
+import { disableNativePush, enableNativePush, nativePushState } from "./native-push";
 
 import { cn } from "@/shared/lib/utils";
+import { hasNativePush, isNativeApp } from "@/shared/lib/native/native-app";
 
 type PushState = "checking" | "unsupported" | "ios_install" | "not_configured" | "denied" | "off" | "on";
 
 const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-async function publicKey(): Promise<string | null> {
+async function pushConfig(): Promise<{ publicKey: string | null; native: boolean } | null> {
   const response = await fetch("/api/push/config");
   if (!response.ok) return null;
-  return ((await response.json()) as { publicKey: string | null }).publicKey;
+  return (await response.json()) as { publicKey: string | null; native: boolean };
 }
+
+const publicKey = async () => (await pushConfig())?.publicKey ?? null;
 
 async function registration(): Promise<ServiceWorkerRegistration> {
   // The worker is registered by the layout; register it here too if this page came first
@@ -28,7 +32,8 @@ const saveOnServer = (subscription: PushSubscription) =>
 
 /**
  * Notifications of this device (Web Push): turn on, send a test, turn off. On iPhone they only exist in the app added
- * to the Home Screen (iOS 16.4+), which the card explains instead of a button that cannot work.
+ * to the Home Screen (iOS 16.4+), which the card explains instead of a button that cannot work. In the store app they
+ * are the phone's own notifications (Firebase Cloud Messaging, native-push.ts).
  */
 export function PushToggle({ className }: { className?: string }) {
   const t = useI18n();
@@ -37,6 +42,11 @@ export function PushToggle({ className }: { className?: string }) {
   const [message, setMessage] = useState<string | null>(null);
 
   const check = useCallback(async () => {
+    if (isNativeApp()) {
+      if (!hasNativePush() || !(await pushConfig().catch(() => null))?.native) return setState("not_configured");
+      setState(await nativePushState());
+      return;
+    }
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       setState(isIos() ? "ios_install" : "unsupported");
       return;
@@ -61,6 +71,10 @@ export function PushToggle({ className }: { className?: string }) {
     setBusy(true);
     setMessage(null);
     try {
+      if (isNativeApp()) {
+        setState(await enableNativePush(t("coach_alerts.push_title")));
+        return;
+      }
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
         setState(permission === "denied" ? "denied" : "off");
@@ -86,6 +100,11 @@ export function PushToggle({ className }: { className?: string }) {
     setBusy(true);
     setMessage(null);
     try {
+      if (isNativeApp()) {
+        await disableNativePush();
+        setState("off");
+        return;
+      }
       const subscription = await (await registration()).pushManager.getSubscription();
       if (subscription) {
         await fetch("/api/push/subscribe", {

@@ -17,7 +17,7 @@ import { env } from "@/env";
  * Checkout and customer portal of the SahaFit subscriptions (Stripe hosted pages: the card never reaches SahaFit).
  */
 
-export type BillingErrorCode = "not_configured" | "price_missing" | "user_missing";
+export type BillingErrorCode = "not_configured" | "price_missing" | "user_missing" | "store_subscription";
 
 export class BillingError extends Error {
   constructor(readonly code: BillingErrorCode) {
@@ -71,8 +71,8 @@ export async function ensureCustomer(stripe: Stripe, userId: string): Promise<st
 }
 
 /**
- * The member follows a program of a coach whose plan gives the students -20 % on Premium (Pro or Elite, paid through
- * Stripe: an administrator's programs give nothing).
+ * The member follows a program of a coach whose plan gives the students -20 % on Premium (Pro or Elite, paid on the
+ * website or in the app: an administrator's programs give nothing).
  */
 export async function hasStudentDiscount(userId: string): Promise<boolean> {
   const enrollments = await prisma.userProgramEnrollment.findMany({
@@ -83,7 +83,7 @@ export async function hasStudentDiscount(userId: string): Promise<boolean> {
   const coaches = [...new Set(owners.filter((id): id is string => Boolean(id) && id !== userId))];
   for (const coachId of coaches) {
     const access = await getAccess(coachId);
-    if (access.source === "stripe" && access.coachPlan && PLANS[access.coachPlan].studentDiscount) return true;
+    if ((access.source === "stripe" || access.source === "store") && access.coachPlan && PLANS[access.coachPlan].studentDiscount) return true;
   }
   return false;
 }
@@ -116,6 +116,9 @@ export async function createCheckoutUrl(stripe: Stripe, request: CheckoutRequest
   const { userId, plan, locale } = request;
   // First: it forgets the subscriptions made with another key (test mode), which must not send the member to the portal
   // nor use their trial up
+  // A subscription bought in the store app is changed in the store, never doubled by a Stripe one
+  const storeLive = await prisma.storeSubscription.count({ where: { userId, status: { in: [...LIVE_STATUSES] } } });
+  if (storeLive > 0) throw new BillingError("store_subscription");
   const customer = await ensureCustomer(stripe, userId);
   const previous = await prisma.stripeSubscription.findMany({ where: { userId }, select: { status: true } });
   if (previous.some((subscription) => LIVE_STATUSES.includes(subscription.status))) {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { isNativeApp, nativePlatform, storeAppFromUserAgent } from "./native-app";
+import { storeAppFromUserAgent } from "./store-app";
+import { isNativeApp, nativePlatform } from "./native-app";
 
 describe("store app detection", () => {
   it("reads the app and its platform from the user agent the app appends", () => {

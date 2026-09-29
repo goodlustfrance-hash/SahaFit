@@ -40,6 +40,18 @@ export const env = createEnv({
     STRIPE_AUTOMATIC_TAX: booleanString.default("false"),
     // Local tests only (stripe-mock or a fake server, e.g. http://localhost:12111); ignored in production
     STRIPE_API_BASE: z.string().url().optional(),
+    // RevenueCat (subscriptions bought in the store app, docs/app-android.md): the public SDK keys of the apps (goog_…,
+    // appl_…; public by design, handed to the app), the secret API key (sk_…) read by the server, and the value of the
+    // Authorization header of its webhook /api/billing/store/webhook. Without them the app shows no store offers.
+    REVENUECAT_ANDROID_API_KEY: z.string().optional(),
+    REVENUECAT_IOS_API_KEY: z.string().optional(),
+    REVENUECAT_SECRET_KEY: z.string().optional(),
+    REVENUECAT_WEBHOOK_AUTH: z.string().optional(),
+    // Local tests only (a fake RevenueCat server); ignored in production
+    REVENUECAT_API_BASE: z.string().url().optional(),
+    // Notifications of the store app (Firebase Cloud Messaging): the JSON key of a Firebase service account, as is or
+    // base64. Without it only the website's notifications (Web Push) are sent.
+    FIREBASE_SERVICE_ACCOUNT: z.string().optional(),
   },
   /**
    * If you add `client` environment variables, you need to add them to

@@ -4,7 +4,7 @@ import { Smartphone } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
-import { useIsNativeApp } from "@/shared/lib/native/native-app";
+import { useIsNativeApp } from "@/shared/lib/native/use-native-app";
 
 /**
  * The limit of the web version, shown before every run: a locked screen or another app in front can stop the GPS of a

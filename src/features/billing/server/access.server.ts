@@ -7,7 +7,7 @@ import type { Access } from "../model/access";
 import { prisma } from "@/shared/lib/prisma";
 
 /**
- * The access of a member from the database (role, premium given by an administrator, Stripe subscriptions). Cached
+ * The access of a member from the database (role, premium given by an administrator, Stripe and store subscriptions). Cached
  * for the request: a page and its components ask once.
  */
 export const getAccess = cache(async (userId: string | null | undefined): Promise<Access> => {
@@ -19,10 +19,17 @@ export const getAccess = cache(async (userId: string | null | undefined): Promis
       isPremium: true,
       premiumUntil: true,
       stripeSubscriptions: { select: { plan: true, status: true, currentPeriodEnd: true, cancelAtPeriodEnd: true, trialEnd: true } },
+      storeSubscriptions: {
+        select: { plan: true, status: true, currentPeriodEnd: true, cancelAtPeriodEnd: true, trialEnd: true, store: true, productId: true },
+      },
     },
   });
   if (!user) return FREE_ACCESS;
-  return resolveAccess({ ...user, subscriptions: user.stripeSubscriptions, now: new Date() });
+  const subscriptions = [
+    ...user.stripeSubscriptions.map((subscription) => ({ ...subscription, provider: "stripe" as const })),
+    ...user.storeSubscriptions.map((subscription) => ({ ...subscription, provider: "store" as const })),
+  ];
+  return resolveAccess({ ...user, subscriptions, now: new Date() });
 });
 
 /** Premium features unlocked for this member. */

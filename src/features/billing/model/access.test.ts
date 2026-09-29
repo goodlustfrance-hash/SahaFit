@@ -29,6 +29,18 @@ describe("resolveAccess", () => {
     }
   });
 
+  it("counts a subscription bought in the store app the same way, and says where it is managed", () => {
+    expect(resolveAccess({ ...base, subscriptions: [sub("premium_monthly", "trialing", { provider: "store" })] })).toMatchObject({
+      tier: "premium",
+      source: "store",
+      subscription: { plan: "premium_monthly", provider: "store" },
+    });
+    expect(resolveAccess({ ...base, subscriptions: [sub("premium_monthly", "canceled", { provider: "store" })] }).premium).toBe(false);
+    // The best plan wins, whoever sells it
+    const both = [sub("premium_yearly", "active", { provider: "stripe" }), sub("coach_pro", "active", { provider: "store" })];
+    expect(resolveAccess({ ...base, subscriptions: both })).toMatchObject({ tier: "coach_pro", source: "store" });
+  });
+
   it("includes Premium in every coach plan, with the students of the plan", () => {
     expect(resolveAccess({ ...base, subscriptions: [sub("coach_starter", "active")] })).toMatchObject({
       tier: "coach_starter",

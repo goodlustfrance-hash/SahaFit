@@ -30,11 +30,11 @@ model User {
   accounts      Account[]
   feedbacks     Feedbacks[]
 
-  role           UserRole?        @default(user)
-  banned         Boolean?         @default(false)
-  banReason      String?
-  banExpires     DateTime?
-  WorkoutSession WorkoutSession[]
+  role              UserRole?              @default(user)
+  banned            Boolean?               @default(false)
+  banReason         String?
+  banExpires        DateTime?
+  WorkoutSession    WorkoutSession[]
   FavoriteExercises UserFavoriteExercise[]
 
   // Subscription fields
@@ -64,11 +64,11 @@ model User {
   sentInvitations ProgramInvitation[]
 
   // AI coach: conversations, what it remembers about the member, alerts for coaches/admins, daily use
-  aiConversations AiConversation[]
-  aiContext       AiMemberContext?
-  aiSignals       AiSignal[]         @relation("AiSignalMember")
-  aiHandledSignals AiSignal[]        @relation("AiSignalHandler")
-  aiUsage         AiUsageDay[]
+  aiConversations  AiConversation[]
+  aiContext        AiMemberContext?
+  aiSignals        AiSignal[]       @relation("AiSignalMember")
+  aiHandledSignals AiSignal[]       @relation("AiSignalHandler")
+  aiUsage          AiUsageDay[]
 
   // Phones and browsers where the member accepted notifications (Web Push)
   pushSubscriptions PushSubscription[]
@@ -76,6 +76,8 @@ model User {
   // Paid plans (web): the Stripe customer of the member and their subscriptions, kept in sync by the Stripe webhook
   stripeCustomerId    String?              @unique
   stripeSubscriptions StripeSubscription[]
+  storeSubscriptions  StoreSubscription[]
+  nativePushTokens    NativePushToken[]
 
   @@map("user")
 }
@@ -495,25 +497,25 @@ model RevenueCatWebhookEvent {
   id String @id @default(cuid())
 
   // Event metadata
-  eventType        String  // INITIAL_PURCHASE, RENEWAL, CANCELLATION, etc.
-  eventTimestamp   DateTime
-  appUserId        String
-  environment      String  // SANDBOX or PRODUCTION
-  
+  eventType      String // INITIAL_PURCHASE, RENEWAL, CANCELLATION, etc.
+  eventTimestamp DateTime
+  appUserId      String
+  environment    String // SANDBOX or PRODUCTION
+
   // Transaction details
-  productId        String?
-  transactionId    String?
+  productId             String?
+  transactionId         String?
   originalTransactionId String?
-  entitlementIds   String? // JSON array as string
-  
+  entitlementIds        String? // JSON array as string
+
   // Processing metadata
-  processed        Boolean @default(false)
-  processingError  String? @db.Text
-  retryCount       Int @default(0)
-  
+  processed       Boolean @default(false)
+  processingError String? @db.Text
+  retryCount      Int     @default(0)
+
   // Raw event data for debugging
-  rawEventData     Json
-  
+  rawEventData Json
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1044,4 +1046,48 @@ model StripeSubscription {
   @@index([userId])
   @@index([customerId])
   @@map("stripe_subscriptions")
+}
+
+/// A subscription bought in the store app (Google Play, App Store) through RevenueCat, copied from RevenueCat's
+/// customer record by its webhook and by the app right after a purchase (src/features/billing/server/store.server.ts).
+/// RevenueCat is the source of truth; its app user id is the member's id.
+model StoreSubscription {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// RevenueCat's store: play_store, app_store
+  store             String
+  /// Store product id, e.g. sahafit_premium_monthly
+  productId         String
+  /// premium_monthly, premium_yearly, coach_starter, coach_pro, coach_elite
+  plan              String
+  /// Same values as Stripe's: trialing, active, past_due (payment issue, still in the store's grace period), canceled
+  status            String
+  currentPeriodEnd  DateTime?
+  cancelAtPeriodEnd Boolean   @default(false)
+  trialEnd          DateTime?
+  /// Test purchase (license tester, sandbox): counts too, store reviewers buy that way
+  sandbox           Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([userId, store, productId])
+  @@index([userId])
+  @@map("store_subscriptions")
+}
+
+/// A phone of a member that receives the notifications of the store app: its Firebase Cloud Messaging token
+/// (src/features/push/server/fcm.server.ts). The website's notifications use PushSubscription.
+model NativePushToken {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token      String   @unique
+  /// android, ios
+  platform   String
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("native_push_tokens")
 }

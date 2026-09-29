@@ -20,7 +20,8 @@ const bodySchema = z.object({
 /**
  * POST /api/billing/checkout — { plan, locale, acceptTerms: true, waiveWithdrawal: true } → { url, kind }: the Stripe
  * Checkout page, or the customer portal ("portal") for a member who already has a subscription.
- * 400 invalid, 401 not signed in, 503 payments not set up yet.
+ * 400 invalid, 401 not signed in, 409 a store subscription is in force (changed in the store app), 503 payments not set
+ * up yet.
  */
 export async function POST(req: NextRequest) {
   const session = await getMobileCompatibleSession(req);
@@ -38,6 +39,7 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json(result);
   } catch (error) {
+    if (error instanceof BillingError && error.code === "store_subscription") return NextResponse.json({ error: "STORE_SUBSCRIPTION" }, { status: 409 });
     if (error instanceof BillingError && error.code !== "user_missing") return NextResponse.json({ error: "PAYMENTS_OFF" }, { status: 503 });
     console.error("[billing] checkout failed", error);
     return NextResponse.json({ error: "CHECKOUT_FAILED" }, { status: 502 });

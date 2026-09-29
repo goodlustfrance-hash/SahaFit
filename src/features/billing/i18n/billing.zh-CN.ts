@@ -154,4 +154,20 @@ export const billingZhCN = {
     changes: "价格调整：新价格在通过邮件至少提前 30 天通知之前，绝不会适用于正在生效的订阅，且你可以选择取消订阅。",
     law: "适用法律：对于居住在法国的消费者，本条款受法国法律管辖。如发生争议，你可以免费寻求消费者调解员的帮助。",
   },
+  /** Store app (Google Play, App Store): purchases through the store, {store} is its name. */
+  store: {
+    loading: "正在加载 {store} 方案…",
+    unavailable: "{store} 方案暂时不可用，请稍后再试。",
+    error: "购买未完成，请重试。",
+    pending: "购买正在等待 {store} 确认：确认后即可使用。",
+    success: "完成：你的订阅已生效。",
+    restore: "恢复购买",
+    restored: "购买已恢复。",
+    nothing_to_restore: "此 {store} 账户中没有 SahaFit 订阅。",
+    manage: "在 {store} 中管理",
+    managed_in_store: "在 {store} 中管理",
+    managed_on_web: "此订阅是在 saha-fit.com 上开通的：请在网站上管理。",
+    secure: "由 {store} 安全支付，可随时在 {store} 中取消。",
+    terms: "订阅即表示你接受{link}。",
+  },
 } as const;
