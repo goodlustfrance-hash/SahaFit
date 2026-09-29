@@ -6,8 +6,8 @@ import { prisma } from "@/shared/lib/prisma";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { countStudents } from "@/features/coach/model/coach-seats";
 import { SubscriptionScreen } from "@/features/billing/ui/subscription-screen";
-import { syncSubscription } from "@/features/billing/server/sync.server";
 import { getStripe } from "@/features/billing/server/stripe.server";
+import { syncSubscriptionAndConfirm } from "@/features/billing/server/confirmation.server";
 import { hasStudentDiscount } from "@/features/billing/server/billing.server";
 import { getAccess } from "@/features/billing/server/access.server";
 import { isPlanKey, PLANS } from "@/features/billing/model/plans";
@@ -36,7 +36,7 @@ async function checkoutReturn(userId: string, sessionId: string): Promise<"succe
     const session = await stripe.checkout.sessions.retrieve(sessionId);
     const subscription = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
     if (session.client_reference_id !== userId || !subscription) return "pending";
-    await syncSubscription(stripe, subscription);
+    await syncSubscriptionAndConfirm(stripe, subscription);
     return "success";
   } catch (error) {
     console.error("[billing] checkout return", error);

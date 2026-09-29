@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 import type Stripe from "stripe";
 
-import { syncSubscription } from "@/features/billing/server/sync.server";
 import { getStripe } from "@/features/billing/server/stripe.server";
+import { syncSubscriptionAndConfirm } from "@/features/billing/server/confirmation.server";
 import { env } from "@/env";
 
 
@@ -43,9 +43,9 @@ export async function POST(req: NextRequest) {
     if (event.type === "checkout.session.completed") {
       const session = event.data.object;
       const subscription = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
-      if (session.mode === "subscription" && subscription) await syncSubscription(stripe, subscription);
+      if (session.mode === "subscription" && subscription) await syncSubscriptionAndConfirm(stripe, subscription);
     } else if (SUBSCRIPTION_EVENTS.has(event.type)) {
-      await syncSubscription(stripe, (event.data.object as Stripe.Subscription).id);
+      await syncSubscriptionAndConfirm(stripe, (event.data.object as Stripe.Subscription).id);
     }
     return NextResponse.json({ received: true });
   } catch (error) {

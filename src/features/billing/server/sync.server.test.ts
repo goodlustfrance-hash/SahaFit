@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 const prisma = vi.hoisted(() => ({
-  stripeSubscription: { deleteMany: vi.fn(), upsert: vi.fn() },
+  stripeSubscription: { deleteMany: vi.fn(), create: vi.fn(), update: vi.fn() },
   user: { findUnique: vi.fn(), updateMany: vi.fn() },
 }));
 vi.mock("@/shared/lib/prisma", () => ({ prisma }));

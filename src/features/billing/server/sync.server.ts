@@ -51,7 +51,10 @@ async function markAsCoach(userId: string) {
   });
 }
 
-export async function saveSubscription(subscription: Stripe.Subscription): Promise<{ userId: string; plan: PlanKey } | null> {
+/** `created`: SahaFit sees this subscription for the first time (its confirmation e-mail can leave, once). */
+export type SavedSubscription = { userId: string; plan: PlanKey; created: boolean };
+
+export async function saveSubscription(subscription: Stripe.Subscription): Promise<SavedSubscription | null> {
   const plan = planOfSubscription(subscription);
   const userId = await userIdOf(subscription);
   const customerId = idOf(subscription.customer);
@@ -73,17 +76,19 @@ export async function saveSubscription(subscription: Stripe.Subscription): Promi
     trialEnd: toDate(subscription.trial_end),
     discountPercent: Number.isFinite(discount) && discount > 0 ? discount : null,
   };
-  await prisma.stripeSubscription.upsert({ where: { id: subscription.id }, create: { id: subscription.id, ...data }, update: data });
+  // Create first: when the webhook and the return from the checkout arrive together, only one of them creates the row
+  let created = true;
+  try {
+    await prisma.stripeSubscription.create({ data: { id: subscription.id, ...data } });
+  } catch (error) {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) throw error;
+    created = false;
+    await prisma.stripeSubscription.update({ where: { id: subscription.id }, data });
+  }
   // The customer of a member who paid before SahaFit stored it (created by the checkout itself)
   await prisma.user.updateMany({ where: { id: userId, stripeCustomerId: null }, data: { stripeCustomerId: customerId } });
   if (isCoachPlan(plan) && LIVE_STATUSES.includes(subscription.status)) await markAsCoach(userId);
-  return { userId, plan };
-}
-
-/** Fetches the subscription from Stripe and saves it. */
-export async function syncSubscription(stripe: Stripe, subscriptionId: string) {
-  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-  return saveSubscription(subscription);
+  return { userId, plan, created };
 }
 
 /**
@@ -100,7 +105,7 @@ export async function forgetCustomer(customerId: string) {
  * `forgotten` is then true.
  */
 export async function syncCustomer(stripe: Stripe, customerId: string) {
-  const saved: Array<{ userId: string; plan: PlanKey }> = [];
+  const saved: SavedSubscription[] = [];
   try {
     for await (const subscription of stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 })) {
       const result = await saveSubscription(subscription);
