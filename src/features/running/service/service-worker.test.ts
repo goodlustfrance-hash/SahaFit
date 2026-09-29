@@ -1,21 +1,27 @@
 import path from "path";
 import { readFileSync } from "fs";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 /** public/sw.js run against in-memory caches and a fake network (node environment). */
 
 type Handler = (event: unknown) => void;
+
+const ORIGIN = "https://saha-fit.com";
+const RUN_ID = "3f2b8c1e-8a4e-4c1b-9b7e-0d6a3c2f1e5a";
+
+/** Like the Cache API, a path is resolved against the worker's origin. */
+const cacheKey = (request: Request | string) => (typeof request === "string" ? new URL(request, ORIGIN).href : request.url);
 
 /** Cache API order: put() removes the previous entry for the key and appends the new one; keys() is in that order. */
 class FakeCache {
   entries = new Map<string, Response>();
   puts = 0;
   async match(request: Request | string) {
-    return this.entries.get(typeof request === "string" ? request : request.url)?.clone();
+    return this.entries.get(cacheKey(request))?.clone();
   }
   async put(request: Request | string, response: Response) {
-    const key = typeof request === "string" ? request : request.url;
+    const key = cacheKey(request);
     this.puts++;
     this.entries.delete(key);
     this.entries.set(key, response);
@@ -24,9 +30,12 @@ class FakeCache {
     return [...this.entries.keys()].map((url) => new Request(url));
   }
   async delete(request: Request | string) {
-    return this.entries.delete(typeof request === "string" ? request : request.url);
+    return this.entries.delete(cacheKey(request));
   }
-  async addAll() {}
+  /** Install: each file is "downloaded" as `kept:<path>`. */
+  async addAll(requests: string[]) {
+    for (const request of requests) await this.put(request, new Response(`kept:${request}`, { status: 200, headers: { "content-type": "text/html" } }));
+  }
 }
 
 /** A same-origin response ("basic"), clones included. */
@@ -43,12 +52,24 @@ class BasicResponse extends Response {
 const basic = (response: Response) => Object.setPrototypeOf(response, BasicResponse.prototype) as Response;
 const html = (body: string) => basic(new Response(`<html>${body}</html>`, { status: 200, headers: { "content-type": "text/html" } }));
 
-const ORIGIN = "https://saha-fit.com";
-const RUN_ID = "3f2b8c1e-8a4e-4c1b-9b7e-0d6a3c2f1e5a";
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 function loadServiceWorker({ hostname = "saha-fit.com" }: { hostname?: string } = {}) {
-  /** `pages`: HTML body answered for a URL (default: the URL itself). */
-  const network = { online: true, requests: [] as string[], pages: new Map<string, string>() };
+  /**
+   * `pages`: HTML body answered for a URL (default: the URL itself); `redirects`: URLs answered with a redirect;
+   * `posts`: bodies sent with POST; `pushKey`: what /api/push/config answers.
+   */
+  const network = {
+    online: true,
+    requests: [] as string[],
+    pages: new Map<string, string>(),
+    redirects: new Set<string>(),
+    posts: [] as Array<{ url: string; body: string }>,
+    pushKey: "BAAQ" as string | null,
+  };
+  const subscribed: Array<{ applicationServerKey: unknown }> = [];
   const handlers: Record<string, Handler> = {};
   const stores = new Map<string, FakeCache>();
   const store = (name: string) => {
@@ -68,10 +89,16 @@ function loadServiceWorker({ hostname = "saha-fit.com" }: { hostname?: string } 
     keys: async () => [...stores.keys()],
     delete: async (name: string) => stores.delete(name),
   };
-  const fetchImpl = async (request: unknown) => {
-    const url = typeof request === "string" ? request : (request as { url: string }).url;
+  const fetchImpl = async (request: unknown, init?: { method?: string; body?: string }) => {
+    const url = new URL(typeof request === "string" ? request : (request as { url: string }).url, `https://${hostname}`).href;
     network.requests.push(url);
     if (!network.online) throw new TypeError("Failed to fetch");
+    if (init?.method === "POST") {
+      network.posts.push({ url, body: init.body ?? "" });
+      return basic(new Response("{}", { status: 200 }));
+    }
+    if (url.endsWith("/api/push/config")) return basic(Response.json({ publicKey: network.pushKey }));
+    if (network.redirects.has(url)) return Response.redirect(`${ORIGIN}/fr/auth/signup`, 307);
     return url.includes("/_next/static/") ? basic(new Response("js", { status: 200 })) : html(network.pages.get(url) ?? url);
   };
   const self = {
@@ -81,6 +108,14 @@ function loadServiceWorker({ hostname = "saha-fit.com" }: { hostname?: string } 
     },
     skipWaiting: () => undefined,
     clients: { claim: async () => undefined },
+    registration: {
+      pushManager: {
+        async subscribe(options: { applicationServerKey: unknown }) {
+          subscribed.push(options);
+          return { toJSON: () => ({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" } }) };
+        },
+      },
+    },
   };
   const source = readFileSync(path.resolve(__dirname, "../../../../public/sw.js"), "utf8");
   new Function("self", "caches", "fetch", source)(self, caches, fetchImpl);
@@ -104,11 +139,11 @@ function loadServiceWorker({ hostname = "saha-fit.com" }: { hostname?: string } 
     await settle();
     return response;
   };
-  /** A message from a page (postMessage to the worker); resolves once the work it started is done. */
-  const message = async (data: unknown) => {
+  /** Any other event (install, message, pushsubscriptionchange…); resolves once the work it started is done. */
+  const fire = async (type: string, event: Record<string, unknown> = {}) => {
     const waits: Array<Promise<unknown>> = [];
-    handlers.message({
-      data,
+    handlers[type]({
+      ...event,
       waitUntil(promise: Promise<unknown>) {
         waits.push(promise.catch(() => undefined));
       },
@@ -116,7 +151,10 @@ function loadServiceWorker({ hostname = "saha-fit.com" }: { hostname?: string } 
     await Promise.all(waits);
     await settle();
   };
-  return { network, dispatch, message, store };
+  /** A message from a page (postMessage to the worker). */
+  const message = (data: unknown) => fire("message", { data });
+  const install = () => fire("install");
+  return { network, dispatch, message, install, fire, store, subscribed };
 }
 
 describe("service worker: static cache keeps the files still in use (LRU)", () => {
@@ -294,5 +332,124 @@ describe("service worker: HIIT pages offline", () => {
     const sw = loadServiceWorker({ hostname: "localhost" });
     await sw.message({ type: "cache-page", path: "/fr/hiit" });
     expect(sw.network.requests).toEqual([]);
+  });
+});
+
+describe("service worker: offline page and untouched requests", () => {
+  it("answers a page that needs the network with the offline page kept at install", async () => {
+    const sw = loadServiceWorker();
+    await sw.install();
+    const online = await sw.dispatch(`${ORIGIN}/fr/programs`, "navigate");
+    expect(await online?.text()).toBe(`<html>${ORIGIN}/fr/programs</html>`);
+    sw.network.online = false;
+    const offline = await sw.dispatch(`${ORIGIN}/ar/programs?id=3`, "navigate");
+    expect(await offline?.text()).toBe("kept:/offline.html");
+    // Never stored as the page of that address
+    expect(sw.store("sahafit-pages-v1").entries.size).toBe(0);
+  });
+
+  it("answers the timer or the run screen never kept here with the offline page too", async () => {
+    const sw = loadServiceWorker();
+    await sw.install();
+    sw.network.online = false;
+    expect(await (await sw.dispatch(`${ORIGIN}/fr/hiit`, "navigate"))?.text()).toBe("kept:/offline.html");
+    expect(await (await sw.dispatch(`${ORIGIN}/fr/running/${RUN_ID}`, "navigate"))?.text()).toBe("kept:/offline.html");
+  });
+
+  it("leaves images, data requests and development hosts to the browser", async () => {
+    const sw = loadServiceWorker();
+    await sw.install();
+    expect(await sw.dispatch(`${ORIGIN}/images/home/hero.jpg`)).toBeNull();
+    expect(await sw.dispatch(`${ORIGIN}/fr/programs?_rsc=1x2y`)).toBeNull();
+    expect(await sw.dispatch(`${ORIGIN}/api/push/config`, "navigate")).toBeNull();
+    expect(await sw.dispatch("https://tile.openstreetmap.org/1/1/1.png")).toBeNull();
+    const dev = loadServiceWorker({ hostname: "localhost" });
+    expect(await dev.dispatch("https://localhost/fr/programs", "navigate")).toBeNull();
+    expect(await dev.dispatch("https://localhost/_next/static/chunks/a.js")).toBeNull();
+  });
+
+  it("serves the offline page's images from the network, and from the install cache without one", async () => {
+    const sw = loadServiceWorker();
+    const icon = `${ORIGIN}/android-chrome-192x192.png`;
+    await sw.install();
+    expect(await (await sw.dispatch(icon))?.text()).toBe(`<html>${icon}</html>`);
+    sw.network.online = false;
+    expect(await (await sw.dispatch(icon))?.text()).toBe("kept:/android-chrome-192x192.png");
+  });
+});
+
+describe("service worker: the timer prepared offline before its first visit", () => {
+  const PAGE = `${ORIGIN}/fr/hiit`;
+  const SHELL =
+    "<script src=\"/_next/static/chunks/main-app.js\" async></script><link rel=\"stylesheet\" href=\"/_next/static/css/app.css?dpl=dpl_7\">" +
+    "<script>self.__next_f.push([1,\"3:I[4,[\\\"/_next/static/chunks/hiit-page.js\\\",\\\"/_next/static/chunks/main-app.js\\\"],\\\"default\\\"]\"])</script>" +
+    "<a href=\"/_next/static/chunks/data.json\">x</a><link rel=\"preload\" href=\"/_next/static/media/inter.woff2\" as=\"font\">";
+
+  it("keeps the page and every build file it names, so it opens offline without having been displayed", async () => {
+    const sw = loadServiceWorker();
+    sw.network.pages.set(PAGE, SHELL);
+    await sw.message({ type: "prepare-offline", path: "/fr/hiit" });
+    const files = [...sw.store("sahafit-static-v1").entries.keys()].map((url) => url.replace(`${ORIGIN}/_next/static/`, ""));
+    expect(files).toEqual(["chunks/main-app.js", "css/app.css?dpl=dpl_7", "chunks/hiit-page.js", "media/inter.woff2"]);
+    sw.network.online = false;
+    expect(await (await sw.dispatch(`${PAGE}?session=x`, "navigate"))?.text()).toBe(`<html>${SHELL}</html>`);
+    expect(await (await sw.dispatch(`${ORIGIN}/_next/static/chunks/hiit-page.js`))?.text()).toBe("js");
+  });
+
+  it("fetches nothing while the kept copy is recent, and refreshes it after 12 hours", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-09-29T08:00:00Z"));
+    const sw = loadServiceWorker();
+    sw.network.pages.set(PAGE, SHELL);
+    await sw.dispatch(PAGE, "navigate");
+    sw.network.requests.length = 0;
+    await sw.message({ type: "prepare-offline", path: "/fr/hiit" });
+    expect(sw.network.requests).toEqual([]);
+    vi.setSystemTime(new Date("2026-09-29T20:30:00Z"));
+    await sw.message({ type: "prepare-offline", path: "/fr/hiit" });
+    expect(sw.network.requests[0]).toBe(PAGE);
+    // Files already kept are not downloaded again
+    await sw.message({ type: "cache-page", path: "/fr/hiit" });
+    expect(sw.network.requests.filter((url) => url.endsWith("/main-app.js"))).toHaveLength(1);
+  });
+
+  it("never keeps a redirect (visitor, expired session) as the timer", async () => {
+    const sw = loadServiceWorker();
+    sw.network.redirects.add(PAGE);
+    await sw.message({ type: "prepare-offline", path: "/fr/hiit" });
+    await sw.message({ type: "cache-page", path: "/fr/hiit" });
+    expect(sw.store("sahafit-pages-v1").entries.size).toBe(0);
+  });
+
+  it("only prepares the pages a page may ask for", async () => {
+    const sw = loadServiceWorker();
+    await sw.message({ type: "prepare-offline", path: "/fr/profile" });
+    await sw.message({ type: "prepare-offline", path: "https://evil.example/fr/hiit" });
+    expect(sw.network.requests).toEqual([]);
+  });
+});
+
+describe("service worker: notifications", () => {
+  it("renews a dropped subscription with the same key and sends it to the server", async () => {
+    const sw = loadServiceWorker();
+    const key = new Uint8Array([4, 1, 2]).buffer;
+    await sw.fire("pushsubscriptionchange", { oldSubscription: { options: { applicationServerKey: key } } });
+    expect(sw.subscribed).toEqual([{ userVisibleOnly: true, applicationServerKey: key }]);
+    expect(sw.network.posts).toEqual([
+      { url: `${ORIGIN}/api/push/subscribe`, body: JSON.stringify({ endpoint: "https://push.example/new", keys: { p256dh: "p", auth: "a" } }) },
+    ]);
+  });
+
+  it("reads the site's key when the old subscription does not give it, and does nothing without one", async () => {
+    const sw = loadServiceWorker();
+    await sw.fire("pushsubscriptionchange", {});
+    expect(Array.from(sw.subscribed[0].applicationServerKey as Uint8Array)).toEqual([4, 0, 16]);
+    expect(sw.network.posts).toHaveLength(1);
+
+    const unconfigured = loadServiceWorker();
+    unconfigured.network.pushKey = null;
+    await unconfigured.fire("pushsubscriptionchange", {});
+    expect(unconfigured.subscribed).toEqual([]);
+    expect(unconfigured.network.posts).toEqual([]);
   });
 });

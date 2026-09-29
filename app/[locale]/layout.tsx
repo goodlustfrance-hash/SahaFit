@@ -16,6 +16,7 @@ import { WorkoutSessionsSynchronizer } from "@/features/workout-session/ui/worko
 import { FavoriteExercisesSynchronizer } from "@/features/workout-builder/model/favorite-exercises-synchronizer";
 import { ThemeSynchronizer } from "@/features/theme/ui/ThemeSynchronizer";
 import { RunBackgroundServices } from "@/features/running/service/run-background-services";
+import { HiitOfflinePreparer } from "@/features/hiit/ui/hiit-offline-preparer";
 import { env } from "@/env";
 import { TailwindIndicator } from "@/components/utils/TailwindIndicator";
 import { NextTopLoader } from "@/components/ui/next-top-loader";
@@ -39,7 +40,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     category: localizedData.category,
     classification: localizedData.classification,
     metadataBase: new URL(getServerUrl()),
-    manifest: "/manifest.json",
     robots: {
       index: true,
       follow: true,
@@ -253,8 +253,10 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
           <meta content="#f59e0b" name="msapplication-TileColor" />
           <meta content="/android-chrome-192x192.png" name="msapplication-TileImage" />
 
-          {/* PWA Manifest */}
+          {/* PWA manifest of the page's language (app/[locale]/manifest.json): the only one of the page. Written here
+              and not in the metadata, which Next may stream into the body, where browsers ignore a manifest link. */}
           <link href={`/${locale}/manifest.json`} rel="manifest" />
+
 
           <link as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="preload" />
 
@@ -315,6 +317,7 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
             <FavoriteExercisesSynchronizer />
             <WorkoutSessionsSynchronizer />
             <RunBackgroundServices />
+            <HiitOfflinePreparer />
             <ThemeSynchronizer />
             <NextTopLoader color="#f59e0b" delay={100} showSpinner={false} />
 
