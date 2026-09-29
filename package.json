@@ -23,6 +23,9 @@
     "lint:fix": "next lint --fix",
     "db:seed-leaderboard": "tsx scripts/seed-leaderboard-data.ts",
     "migrate:prod": "env-cmd -f .env.production prisma migrate deploy",
+    "mobile:www": "node mobile/scripts/build-www.mjs",
+    "mobile:sync": "node mobile/scripts/build-www.mjs && cap sync android",
+    "mobile:open": "cap open android",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -30,6 +33,11 @@
     "@anthropic-ai/sdk": "^0.128.0",
     "@auth/prisma-adapter": "^2.8.0",
     "@better-auth/expo": "^1.2.12",
+    "@capacitor/app": "8.1.1",
+    "@capacitor/core": "8.5.2",
+    "@capacitor/push-notifications": "8.1.2",
+    "@capgo/background-geolocation": "8.4.7",
+    "@capgo/capacitor-social-login": "8.5.11",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
@@ -64,6 +72,7 @@
     "@react-email/html": "^0.0.11",
     "@react-email/render": "^1.1.2",
     "@react-email/tailwind": "^1.0.4",
+    "@revenuecat/purchases-capacitor": "13.6.1",
     "@t3-oss/env-nextjs": "^0.12.0",
     "@tailwindcss/typography": "^0.5.16",
     "@tanstack/react-query": "^5.74.3",
@@ -116,6 +125,8 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
+    "@capacitor/android": "8.5.2",
+    "@capacitor/cli": "8.5.2",
     "@eslint/compat": "^1.2.7",
     "@eslint/eslintrc": "^3.3.1",
     "@eslint/js": "^9.28.0",

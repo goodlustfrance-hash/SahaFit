@@ -1,0 +1,3 @@
+# Native projects of the app (Capacitor): not part of the website build
+mobile/android
+mobile/ios

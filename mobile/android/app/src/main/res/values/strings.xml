@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SahaFit</string>
+    <string name="title_activity_main">SahaFit</string>
+    <string name="package_name">com.software4u.sahafit</string>
+    <string name="custom_url_scheme">com.software4u.sahafit</string>
+</resources>

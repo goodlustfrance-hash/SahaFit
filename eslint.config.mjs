@@ -42,6 +42,10 @@ const config = [
       "src/utils/browserEscape.js",
       // Git worktrees of local agents: copies of the repository, never linted twice
       ".claude/**",
+      // Native projects of the app (Capacitor): generated files and copied web assets
+      "mobile/android/**",
+      "mobile/ios/**",
+      "mobile/www/**",
     ],
   },
   js.configs.recommended,

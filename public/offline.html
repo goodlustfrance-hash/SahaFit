@@ -240,12 +240,14 @@
         set("auto", t.auto);
         set("offline-title", t.offline);
 
-        document.getElementById("retry").addEventListener("click", function () {
-          location.reload();
-        });
-        window.addEventListener("online", function () {
-          location.reload();
-        });
+        // In the app, this page is also shown under its own address when the very first load fails
+        // (capacitor.config.ts server.errorPath): the site is then opened again, not this page
+        var retry = function () {
+          if (location.pathname === "/offline.html") location.replace("/");
+          else location.reload();
+        };
+        document.getElementById("retry").addEventListener("click", retry);
+        window.addEventListener("online", retry);
 
         // The pages the service worker kept for this language (same cache and keys as public/sw.js)
         if (!window.caches) return;

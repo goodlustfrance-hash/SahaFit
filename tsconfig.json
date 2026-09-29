@@ -40,6 +40,8 @@
   },
   "exclude": [
     "node_modules",
+    "mobile/android",
+    "mobile/ios",
     "src/utils/inapp.js",
     "src/utils/externalLinkOpener.js",
     "src/utils/browserEscape.js"
