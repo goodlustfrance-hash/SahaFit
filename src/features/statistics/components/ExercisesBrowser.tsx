@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import { Play } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import { ExerciseAttributeNameEnum } from "@prisma/client";
@@ -20,6 +19,7 @@ import { cn } from "@/shared/lib/utils";
 import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
 import { DEFAULT_TIMEFRAME, StatisticsTimeframe } from "@/shared/constants/statistics";
 import { ExerciseVideoModal } from "@/features/workout-builder/ui/exercise-video-modal";
+import { ExerciseThumbnail } from "@/entities/exercise/ui/exercise-thumbnail";
 import { getExerciseAttributesValueOf } from "@/entities/exercise/shared/muscles";
 import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { SimpleSelect } from "@/components/ui/simple-select";
@@ -102,11 +102,13 @@ export function ExercisesBrowser() {
       </div>
 
       <div className={cn(card, "flex items-center gap-4")}>
-        {exercise.fullVideoImageUrl ? (
-          <div className="relative h-16 w-16 flex-none overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
-            <Image alt="" className="object-cover" fill sizes="64px" src={exercise.fullVideoImageUrl} />
-          </div>
-        ) : null}
+        <ExerciseThumbnail
+          alt=""
+          className="h-16 w-16 rounded-xl border border-slate-200 dark:border-slate-700"
+          imageUrl={exercise.fullVideoImageUrl}
+          videoUrl={exercise.fullVideoUrl}
+          zoomPhoto
+        />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-lg font-bold text-slate-900 dark:text-white">{displayName(exercise)}</h3>
           <p className="text-sm text-slate-500 dark:text-slate-400">

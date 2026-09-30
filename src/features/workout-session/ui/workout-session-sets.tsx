@@ -17,6 +17,7 @@ import { useWorkoutSession } from "@/features/workout-session/model/use-workout-
 import { useSyncWorkoutSessions } from "@/features/workout-session/model/use-sync-workout-sessions";
 import { ExerciseVideoModal } from "@/features/workout-builder/ui/exercise-video-modal";
 import { useSyncFavoriteExercises } from "@/features/workout-builder/hooks/use-sync-favorite-exercises";
+import { ExerciseThumbnail } from "@/entities/exercise/ui/exercise-thumbnail";
 import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { Button } from "@/components/ui/button";
 
@@ -168,28 +169,27 @@ export function WorkoutSessionSets({
               </span>
               {/* Image + nom de l'exercice */}
               <div className="flex items-center gap-3 ml-2 hover:opacity-80">
-                {details?.fullVideoImageUrl && (
-                  <div
-                    className="relative aspect-video max-w-24 rounded-lg overflow-hidden shrink-0 bg-slate-200 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/50 cursor-pointer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setVideoModal({ open: true, exerciseId: ex.id });
-                    }}
-                  >
-                    <Image
-                      alt={exerciseName || "Exercise image"}
-                      className="w-full h-full object-cover scale-[1.35]"
-                      height={48}
-                      src={details.fullVideoImageUrl}
-                      width={48}
-                    />
-                    <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-200">
-                      <Button className="bg-white/80" size="icon" variant="ghost">
-                        <Play className="h-4 w-4 text-amber-600" />
-                      </Button>
-                    </div>
-                  </div>
-                )}
+                {/* Every exercise has its picture, in the same box: photo, video preview or SahaFit tile */}
+                <button
+                  aria-label={exerciseName || ""}
+                  className="group/thumb relative shrink-0 cursor-pointer rounded-xl"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setVideoModal({ open: true, exerciseId: ex.id });
+                  }}
+                  type="button"
+                >
+                  <ExerciseThumbnail
+                    alt=""
+                    className="h-16 w-24 rounded-xl border border-slate-200 dark:border-slate-700/50"
+                    imageUrl={details?.fullVideoImageUrl}
+                    videoUrl={details?.fullVideoUrl}
+                    zoomPhoto
+                  />
+                  <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/25 opacity-0 transition-opacity group-hover/thumb:opacity-100">
+                    <Play aria-hidden className="h-5 w-5 fill-current text-white" />
+                  </span>
+                </button>
                 <div
                   className={cn(
                     "text-xl leading-[1.3] flex-1",

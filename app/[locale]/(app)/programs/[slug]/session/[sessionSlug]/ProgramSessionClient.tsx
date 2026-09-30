@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { ArrowLeft, ChevronRight, Play } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import { ExerciseAttributeNameEnum, ProgramWeek } from "@prisma/client";
@@ -21,6 +20,7 @@ import { completeProgramSession } from "@/features/programs/actions/complete-pro
 import { PremiumDialog } from "@/features/billing/ui/premium-lock";
 import { ProgramSessionWithExercises } from "@/entities/program-session/types/program-session.types";
 import { ProgramI18nReference } from "@/entities/program/types/program.types";
+import { ExerciseThumbnail } from "@/entities/exercise/ui/exercise-thumbnail";
 import { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.types";
 import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { brandedToast } from "@/components/ui/toast";
@@ -272,14 +272,13 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
                         onClick={() => setOpenExercise(toLibraryExercise(exercise))}
                         type="button"
                       >
-                        <div className="relative h-14 w-14 flex-none overflow-hidden rounded-lg bg-amber-500/20">
-                          {exercise.exercise.fullVideoImageUrl ? (
-                            <Image alt="" className="object-cover" fill sizes="56px" src={exercise.exercise.fullVideoImageUrl} />
-                          ) : (
-                            <span className="flex h-full w-full items-center justify-center text-lg font-bold text-amber-600 dark:text-amber-300">
-                              {index + 1}
-                            </span>
-                          )}
+                        <div className="relative h-14 w-14 flex-none overflow-hidden rounded-lg">
+                          <ExerciseThumbnail
+                            alt=""
+                            className="h-full w-full"
+                            imageUrl={exercise.exercise.fullVideoImageUrl}
+                            videoUrl={exercise.exercise.fullVideoUrl}
+                          />
                           <span className="absolute inset-0 flex items-center justify-center bg-black/25">
                             <Play className="h-5 w-5 fill-white text-white drop-shadow" />
                           </span>

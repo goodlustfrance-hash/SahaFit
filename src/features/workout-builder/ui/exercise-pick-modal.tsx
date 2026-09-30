@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import { X, Play } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import { ExerciseAttributeNameEnum } from "@prisma/client";
 
 import type { ExerciseWithAttributes } from "../types";
 
+import { ExerciseThumbnail } from "@/entities/exercise/ui/exercise-thumbnail";
 import { getExerciseAttributesValueOf } from "@/entities/exercise/shared/muscles";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -89,14 +89,14 @@ export function ExercisePickModal({ exercise, muscle, isOpen, onClose, onConfirm
         </div>
 
         {/* Image/Video */}
-        {exercise.fullVideoImageUrl && (
-          <div className="relative h-48 bg-gradient-to-br from-slate-200 to-slate-200 dark:from-slate-700 dark:to-slate-800 rounded-lg overflow-hidden mb-4">
-            <Image
-              alt={exerciseName || "Exercise"}
-              className="object-cover"
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              src={exercise.fullVideoImageUrl}
+        {/* Every exercise has its picture: photo, video preview or SahaFit tile */}
+        {(
+          <div className="relative mb-4">
+            <ExerciseThumbnail
+              alt={exerciseName || ""}
+              className="h-48 w-full rounded-lg"
+              imageUrl={exercise.fullVideoImageUrl}
+              videoUrl={exercise.fullVideoUrl}
             />
             {exercise.fullVideoUrl && (
               <div className="absolute inset-0 bg-black/20 flex items-center justify-center">

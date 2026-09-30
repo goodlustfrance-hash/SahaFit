@@ -1,6 +1,5 @@
 import { useState } from "react";
-import Image from "next/image";
-import { Play, Shuffle, MoreVertical, Trash2, Info, Target } from "lucide-react";
+import { Play, Shuffle, MoreVertical, Trash2, Info } from "lucide-react";
 import { useI18n } from "locales/client";
 import { ExerciseAttributeNameEnum } from "@prisma/client";
 
@@ -8,6 +7,7 @@ import { ExerciseVideoModal } from "./exercise-video-modal";
 
 import type { ExerciseWithAttributes } from "../types";
 
+import { ExerciseThumbnail } from "@/entities/exercise/ui/exercise-thumbnail";
 import { getExerciseAttributesValueOf } from "@/entities/exercise/shared/muscles";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -27,7 +27,6 @@ interface ExerciseCardProps {
 
 export function ExerciseCard({ exercise, muscle, onShuffle, onPick, onDelete }: ExerciseCardProps) {
   const t = useI18n();
-  const [imageError, setImageError] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
 
   // Extraire les attributs utiles
@@ -45,31 +44,19 @@ export function ExerciseCard({ exercise, muscle, onShuffle, onPick, onDelete }: 
         <CardHeader className="relative p-0">
           {/* Image/Vidéo thumbnail */}
           <div className="relative h-48 bg-gradient-to-br from-slate-200 to-slate-200 dark:from-slate-700 dark:to-slate-800">
-            {exercise.fullVideoImageUrl && !imageError ? (
-              <>
-                <Image
-                  alt={exercise.name}
-                  className="object-cover transition-transform group-hover:scale-105"
-                  fill
-                  loading="lazy"
-                  onError={() => setImageError(true)}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  src={exercise.fullVideoImageUrl}
-                />
-                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <Button className="bg-white/90 text-slate-900" onClick={handlePlayVideo} size="small" variant="secondary">
-                    <Play className="h-4 w-4 mr-2" />
-                    {t("workout_builder.exercise.watch_video")}
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <div className="h-full flex items-center justify-center">
-                <div className="text-slate-400 dark:text-slate-500">
-                  <Target className="h-12 w-12" />
-                </div>
-              </div>
-            )}
+            {/* Every exercise has its picture: photo, video preview or SahaFit tile */}
+            <ExerciseThumbnail
+              alt={exercise.name}
+              className="h-full w-full"
+              imageUrl={exercise.fullVideoImageUrl}
+              videoUrl={exercise.fullVideoUrl}
+            />
+            <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <Button className="bg-white/90 text-slate-900" onClick={handlePlayVideo} size="small" variant="secondary">
+                <Play className="h-4 w-4 mr-2" />
+                {t("workout_builder.exercise.watch_video")}
+              </Button>
+            </div>
 
             {/* Badge du muscle en haut à gauche */}
             <div className="absolute top-3 left-3">

@@ -13,6 +13,7 @@ import { getExercisesByMuscleAction } from "../actions/get-exercises-by-muscle.a
 
 import { FavoriteButton } from "@/features/workout-builder/ui/favorite-button";
 import { useFavoritesModal } from "@/features/workout-builder/hooks/use-favorites-modal";
+import { ExerciseThumbnail } from "@/entities/exercise/ui/exercise-thumbnail";
 import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 
 interface AddExerciseModalProps {
@@ -26,6 +27,7 @@ interface ExerciseWithAttributes {
   name: string;
   nameEn: string;
   fullVideoImageUrl: string | null;
+  fullVideoUrl?: string | null;
   attributes: Array<{
     attributeName: { name: string };
     attributeValue: { value: string };
@@ -195,18 +197,13 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
                             <div className="flex flex-col sm:flex-row">
                               {/* Image de l'exercice avec bordure colorée */}
                               <div className="relative">
-                                {exercise.fullVideoImageUrl && (
-                                  <div className="relative h-16 w-16 rounded-xl overflow-hidden shrink-0 bg-gray-100 dark:bg-gray-700 border-2 border-yellow-200 dark:border-yellow-600 group-hover:border-yellow-400 group-hover:shadow-lg transition-all duration-200">
-                                    <Image
-                                      alt={exercise.nameEn || ""}
-                                      className="w-full h-full object-cover scale-[1.5]"
-                                      height={64}
-                                      loading="lazy"
-                                      src={exercise.fullVideoImageUrl}
-                                      width={64}
-                                    />
-                                  </div>
-                                )}
+                                <ExerciseThumbnail
+                                  alt={exercise.nameEn || ""}
+                                  className="h-16 w-16 rounded-xl border-2 border-yellow-200 transition-all duration-200 group-hover:border-yellow-400 group-hover:shadow-lg dark:border-yellow-600"
+                                  imageUrl={exercise.fullVideoImageUrl}
+                                  videoUrl={(exercise as { fullVideoUrl?: string | null }).fullVideoUrl}
+                                  zoomPhoto
+                                />
                               </div>
 
                               {/* Favorite Button */}
@@ -300,18 +297,13 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
                             <div className="flex flex-col sm:flex-row">
                               {/* Image de l'exercice avec bordure colorée */}
                               <div className="relative">
-                                {exercise.fullVideoImageUrl && (
-                                  <div className="relative h-16 w-16 rounded-xl overflow-hidden shrink-0 bg-gray-100 dark:bg-gray-700 border-2 border-gray-400 dark:border-gray-600 group-hover:border-amber-400 group-hover:shadow-lg transition-all duration-200">
-                                    <Image
-                                      alt={exercise.nameEn}
-                                      className="w-full h-full object-cover scale-[1.5]"
-                                      height={64}
-                                      loading="lazy"
-                                      src={exercise.fullVideoImageUrl}
-                                      width={64}
-                                    />
-                                  </div>
-                                )}
+                                <ExerciseThumbnail
+                                  alt={exercise.nameEn}
+                                  className="h-16 w-16 rounded-xl border-2 border-gray-400 transition-all duration-200 group-hover:border-amber-400 group-hover:shadow-lg dark:border-gray-600"
+                                  imageUrl={exercise.fullVideoImageUrl}
+                                  videoUrl={exercise.fullVideoUrl}
+                                  zoomPhoto
+                                />
                                 {/* Badge de réussite */}
                                 <div className="absolute -top-1 -right-1 w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                                   <span className="text-xs font-bold text-yellow-900">B</span>

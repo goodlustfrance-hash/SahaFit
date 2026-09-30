@@ -3,6 +3,21 @@ import { ExerciseAttributeValueEnum as V } from "@prisma/client";
 
 import type { Drill } from "./technique-drills";
 
+const IMAGE_BASE = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises";
+
+/**
+ * Photos of the open dataset that show the same movement with suspension straps (start or finish position). The seed
+ * only fills an empty picture: a photo set in Admin → Exercices is kept.
+ */
+const TRX_IMAGES: Record<string, string> = {
+  "sf-trx-row": `${IMAGE_BASE}/Suspended_Row/0.jpg`,
+  "sf-trx-chest-press": `${IMAGE_BASE}/Suspended_Push-Up/0.jpg`,
+  "sf-trx-lunge": `${IMAGE_BASE}/Suspended_Split_Squat/1.jpg`,
+  "sf-trx-pike": `${IMAGE_BASE}/Suspended_Reverse_Crunch/0.jpg`,
+  "sf-trx-fallout": `${IMAGE_BASE}/Suspended_Fallout/1.jpg`,
+  "sf-trx-mountain-climber": `${IMAGE_BASE}/Suspended_Reverse_Crunch/1.jpg`,
+};
+
 const trx = (slug: string, name: string, nameEn: string, steps: string[], stepsEn: string[], muscles: V[]): Drill => ({
   slug,
   name,
@@ -12,6 +27,7 @@ const trx = (slug: string, name: string, nameEn: string, steps: string[], stepsE
   muscles,
   equipment: V.TRX,
   type: V.STRENGTH,
+  image: TRX_IMAGES[slug],
 });
 
 export const TRX_DRILLS: Drill[] = [

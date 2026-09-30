@@ -136,3 +136,28 @@ export function youtubePlayerUrl(videoId: string, options: { locale: string; mut
   if (options.muted) params.set("mute", "1");
   return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params}`;
 }
+
+const VIDEO_ID = /^[\w-]{11}$/;
+
+/** The id of a YouTube video from any of its addresses (watch, youtu.be, embed, shorts), null otherwise. */
+export function youtubeVideoId(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const { hostname, pathname, searchParams } = new URL(url);
+    let id: string | null = null;
+    if (hostname === "youtu.be") id = pathname.slice(1);
+    else if (/(^|\.)youtube(-nocookie)?\.com$/.test(hostname)) {
+      if (pathname === "/watch") id = searchParams.get("v");
+      else id = /^\/(?:embed|shorts)\/([^/?#]+)/.exec(pathname)?.[1] ?? null;
+    }
+    return id && VIDEO_ID.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+/** YouTube's 16:9 preview image of a video (320×180, without black bars), null when the address is not YouTube. */
+export function youtubeThumbnailUrl(url: string | null | undefined): string | null {
+  const id = youtubeVideoId(url);
+  return id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : null;
+}

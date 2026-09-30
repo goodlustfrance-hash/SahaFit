@@ -1,5 +1,4 @@
 import React, { useCallback, useState } from "react";
-import Image from "next/image";
 import { Play, Shuffle, Trash2, GripVertical, Loader2, BarChart3 } from "lucide-react";
 import { useI18n } from "locales/client";
 import { CSS } from "@dnd-kit/utilities";
@@ -10,6 +9,7 @@ import { ExerciseVideoModal } from "./exercise-video-modal";
 import type { ExerciseWithAttributes } from "../types";
 
 import useBoolean from "@/shared/hooks/useBoolean";
+import { ExerciseThumbnail } from "@/entities/exercise/ui/exercise-thumbnail";
 import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { Button } from "@/components/ui/button";
 
@@ -36,18 +36,13 @@ export function ExerciseListItemOverlay({ exercise, muscle }: { exercise: Exerci
       style={{ scale: "1.03", opacity: 0.95 }}
     >
       <GripVertical className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400 animate-pulse" />
-      {exercise.fullVideoImageUrl && (
-        <div className="relative h-8 w-8 sm:h-10 sm:w-10 rounded overflow-hidden shrink-0 bg-slate-200 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/50">
-          <Image
-            alt={exerciseName ?? ""}
-            className="w-full h-full object-cover scale-[1.5]"
-            height={32}
-            loading="lazy"
-            src={exercise.fullVideoImageUrl}
-            width={32}
-          />
-        </div>
-      )}
+      <ExerciseThumbnail
+        alt={exerciseName ?? ""}
+        className="h-10 w-10 rounded-lg border border-slate-200 dark:border-slate-700/50 sm:h-12 sm:w-12"
+        imageUrl={exercise.fullVideoImageUrl}
+        videoUrl={exercise.fullVideoUrl}
+        zoomPhoto
+      />
       <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded text-white text-[10px] sm:text-xs font-bold flex items-center justify-center shrink-0 ${muscleColor}`}>
         {muscle.charAt(0)}
       </div>
@@ -141,24 +136,27 @@ export const ExerciseListItem = React.memo(function ExerciseListItem({
             <GripVertical className="h-4 w-4 sm:h-5 sm:w-5 text-slate-400 transition-colors group-hover:text-slate-500" />
           </div>
 
-          {exercise.fullVideoImageUrl && (
-            <div
-              className="relative h-8 w-8 sm:h-10 sm:w-10 rounded overflow-hidden shrink-0 bg-slate-200 dark:bg-slate-800 cursor-pointer border border-slate-200 dark:border-slate-700/50"
-              onClick={() => { setModalTab("video"); playVideo.setTrue(); }}
-            >
-              <Image
-                alt={exerciseName ?? ""}
-                className="w-full h-full object-cover scale-[1.5]"
-                height={32}
-                loading="lazy"
-                src={exercise.fullVideoImageUrl}
-                width={32}
-              />
-              <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                <Play className="h-3 w-3 text-white fill-current" />
-              </div>
-            </div>
-          )}
+          {/* Every exercise has its picture, in the same box: photo, video preview or SahaFit tile */}
+          <button
+            aria-label={exerciseName ?? ""}
+            className="group/thumb relative shrink-0 cursor-pointer rounded-lg"
+            onClick={() => {
+              setModalTab("video");
+              playVideo.setTrue();
+            }}
+            type="button"
+          >
+            <ExerciseThumbnail
+              alt=""
+              className="h-10 w-10 rounded-lg border border-slate-200 dark:border-slate-700/50 sm:h-12 sm:w-12"
+              imageUrl={exercise.fullVideoImageUrl}
+              videoUrl={exercise.fullVideoUrl}
+              zoomPhoto
+            />
+            <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/40 opacity-0 transition-opacity group-hover/thumb:opacity-100">
+              <Play aria-hidden className="h-3 w-3 fill-current text-white" />
+            </span>
+          </button>
 
           <div
             className={`tooltip tooltip-bottom w-4 h-4 sm:w-5 sm:h-5 rounded text-white text-[10px] sm:text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer ${muscleColor}`}

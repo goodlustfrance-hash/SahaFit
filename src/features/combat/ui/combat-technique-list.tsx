@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Film, Image as ImageIcon, Play } from "lucide-react";
+import { ChevronDown, Film, Image as ImageIcon } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import type { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.types";
 
 import { ExerciseVideoModal } from "@/features/workout-builder/ui/exercise-video-modal";
+import { ExerciseThumbnail } from "@/entities/exercise/ui/exercise-thumbnail";
 
 export interface CombatDrill {
   id: string;
@@ -54,14 +55,8 @@ export function CombatTechniqueList({ drills }: { drills: CombatDrill[] }) {
                 onClick={() => setOpen(drill)}
                 type="button"
               >
-                <span className="relative h-12 w-12 flex-none overflow-hidden rounded-lg bg-amber-500/20">
-                  {drill.fullVideoImageUrl ? (
-                    // Plain img: GIFs must animate and the file may live on any host
-                    <img alt="" className="h-full w-full object-cover" loading="lazy" src={drill.fullVideoImageUrl} />
-                  ) : (
-                    <Play className="absolute inset-0 m-auto h-5 w-5 text-amber-600 dark:text-amber-300" />
-                  )}
-                </span>
+                {/* Plain img inside: GIFs must animate and the file may live on any host */}
+                <ExerciseThumbnail alt="" className="h-12 w-12 rounded-lg" imageUrl={drill.fullVideoImageUrl} videoUrl={drill.fullVideoUrl} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-slate-900 dark:text-white">{drill.name}</span>
                   <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
