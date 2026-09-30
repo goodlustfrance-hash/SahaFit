@@ -23,7 +23,7 @@ export default async function GenerateProgramPage() {
   const initial: GeneratorInput = {
     discipline: profile.disciplines[0] ?? "fitness",
     level: profile.fitnessLevel ?? "beginner",
-    goal: profile.goal ?? "stay_fit",
+    goals: [profile.goal ?? "stay_fit"],
     sessionsPerWeek: Math.min(6, Math.max(2, profile.weeklyFrequency)),
     sessionMinutes: GENERATOR_DURATIONS.reduce((best, d) => (Math.abs(d - wantedMinutes) < Math.abs(best - wantedMinutes) ? d : best), 45),
     weeks: 4,

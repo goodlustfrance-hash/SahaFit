@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ChevronRight, Play } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Flame, Play, Wind } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import { ExerciseAttributeNameEnum, ProgramWeek } from "@prisma/client";
 
@@ -17,6 +17,7 @@ import { formatSuggestedSets } from "@/features/programs/lib/format-suggested-se
 import { startProgramSession } from "@/features/programs/actions/start-program-session.action";
 import { enrollInProgram } from "@/features/programs/actions/enroll-program.action";
 import { completeProgramSession } from "@/features/programs/actions/complete-program-session.action";
+import { exerciseBlockOf } from "@/features/program-generator/model/exercise-blocks";
 import { PremiumDialog } from "@/features/billing/ui/premium-lock";
 import { ProgramSessionWithExercises } from "@/entities/program-session/types/program-session.types";
 import { ProgramI18nReference } from "@/entities/program/types/program.types";
@@ -211,6 +212,51 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
 
   const totalSets = session.exercises.reduce((total, ex) => total + ex.suggestedSets.length, 0);
 
+  // Generated sessions share their warm-up and cool-down: they are set apart so that each session shows its own work
+  type SessionExercise = ProgramSessionWithExercises["exercises"][number];
+  const blockOf = (exercise: SessionExercise) => exerciseBlockOf(exercise.instructions);
+  const warmUp = session.exercises.filter((exercise) => blockOf(exercise) === "warmup");
+  const mainWork = session.exercises.filter((exercise) => blockOf(exercise) === "main");
+  const coolDown = session.exercises.filter((exercise) => blockOf(exercise) === "cooldown");
+
+  const renderExercise = (exercise: SessionExercise, number: number) => {
+    const exerciseName = nameOf(exercise.exercise);
+    const note = locale === "fr" ? exercise.instructions : exercise.instructionsEn;
+    return (
+      <button
+        className="flex w-full items-center gap-3 rounded-lg bg-gray-50 p-3 text-left transition-colors hover:bg-amber-500/10 dark:bg-gray-700 dark:hover:bg-gray-600 sm:p-4"
+        key={exercise.id}
+        onClick={() => setOpenExercise(toLibraryExercise(exercise))}
+        type="button"
+      >
+        <div className="relative h-14 w-14 flex-none overflow-hidden rounded-lg">
+          <ExerciseThumbnail alt="" className="h-full w-full" imageUrl={exercise.exercise.fullVideoImageUrl} videoUrl={exercise.exercise.fullVideoUrl} />
+          <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+            <Play className="h-5 w-5 fill-white text-white drop-shadow" />
+          </span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-medium text-gray-900 dark:text-white">
+            <span className="mr-1 text-amber-600 dark:text-amber-400">{number}.</span>
+            {exerciseName}
+          </h3>
+          {note && <p className="mt-0.5 line-clamp-2 text-xs text-gray-500 dark:text-gray-400">{note}</p>}
+        </div>
+        <div className="flex-none text-right">
+          <span className="block text-base font-bold text-amber-600 dark:text-amber-400">
+            {formatSuggestedSets(exercise.suggestedSets) ?? exercise.suggestedSets.length}
+          </span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">
+            {exercise.suggestedSets.some((set) => set.types.includes("TIME"))
+              ? t("programs.set", { count: exercise.suggestedSets.length })
+              : t("program_generator.sets_reps")}
+          </span>
+        </div>
+        <ChevronRight className="h-5 w-5 flex-none text-gray-400" />
+      </button>
+    );
+  };
+
   // Use access guard to handle authentication and premium restrictions
   return (
     <SessionAccessGuard
@@ -258,53 +304,50 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
                 {programSessionDescription && <p className="text-gray-600 dark:text-gray-400 mt-2">{programSessionDescription}</p>}
               </header>
 
-              {/* Exercise list */}
+              {/* Exercise list: the work of the day first to the eye, warm-up and cool-down folded around it */}
               <section className="space-y-4 mb-8">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t("programs.exercises_in_session")}</h2>
-                <div className="grid gap-3">
-                  {session.exercises.map((exercise, index) => {
-                    const exerciseName = nameOf(exercise.exercise);
-                    const note = locale === "fr" ? exercise.instructions : exercise.instructionsEn;
-                    return (
-                      <button
-                        className="flex w-full items-center gap-3 rounded-lg bg-gray-50 p-3 text-left transition-colors hover:bg-amber-500/10 dark:bg-gray-700 dark:hover:bg-gray-600 sm:p-4"
-                        key={exercise.id}
-                        onClick={() => setOpenExercise(toLibraryExercise(exercise))}
-                        type="button"
-                      >
-                        <div className="relative h-14 w-14 flex-none overflow-hidden rounded-lg">
-                          <ExerciseThumbnail
-                            alt=""
-                            className="h-full w-full"
-                            imageUrl={exercise.exercise.fullVideoImageUrl}
-                            videoUrl={exercise.exercise.fullVideoUrl}
-                          />
-                          <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-                            <Play className="h-5 w-5 fill-white text-white drop-shadow" />
-                          </span>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="font-medium text-gray-900 dark:text-white">
-                            <span className="mr-1 text-amber-600 dark:text-amber-400">{index + 1}.</span>
-                            {exerciseName}
-                          </h3>
-                          {note && <p className="mt-0.5 line-clamp-2 text-xs text-gray-500 dark:text-gray-400">{note}</p>}
-                        </div>
-                        <div className="flex-none text-right">
-                          <span className="block text-base font-bold text-amber-600 dark:text-amber-400">
-                            {formatSuggestedSets(exercise.suggestedSets) ?? exercise.suggestedSets.length}
-                          </span>
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
-                            {exercise.suggestedSets.some((set) => set.types.includes("TIME"))
-                              ? t("programs.set", { count: exercise.suggestedSets.length })
-                              : t("program_generator.sets_reps")}
-                          </span>
-                        </div>
-                        <ChevronRight className="h-5 w-5 flex-none text-gray-400" />
-                      </button>
-                    );
-                  })}
+                {warmUp.length > 0 && (
+                  <details className="group rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+                    <summary className="flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
+                      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-orange-500/15 text-orange-500">
+                        <Flame aria-hidden className="h-5 w-5" />
+                      </span>
+                      <span className="flex-1 font-semibold text-gray-900 dark:text-white">{t("programs.block_warmup")}</span>
+                      <span className="text-sm text-gray-500 dark:text-gray-400">
+                        {warmUp.length} {t("programs.exercises")}
+                      </span>
+                      <ChevronDown aria-hidden className="h-5 w-5 flex-none text-gray-400 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="grid gap-2 px-2 pb-2">{warmUp.map((exercise, index) => renderExercise(exercise, index + 1))}</div>
+                  </details>
+                )}
+                <div>
+                  {(warmUp.length > 0 || coolDown.length > 0) && (
+                    <h3 className="mb-2 flex items-center gap-2 text-base font-bold text-amber-600 dark:text-amber-400">
+                      {t("programs.block_main")}
+                      <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        · {mainWork.length} {t("programs.exercises")}
+                      </span>
+                    </h3>
+                  )}
+                  <div className="grid gap-3">{mainWork.map((exercise, index) => renderExercise(exercise, index + 1))}</div>
                 </div>
+                {coolDown.length > 0 && (
+                  <details className="group rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+                    <summary className="flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
+                      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-sky-500/15 text-sky-500">
+                        <Wind aria-hidden className="h-5 w-5" />
+                      </span>
+                      <span className="flex-1 font-semibold text-gray-900 dark:text-white">{t("programs.block_cooldown")}</span>
+                      <span className="text-sm text-gray-500 dark:text-gray-400">
+                        {coolDown.length} {t("programs.exercises")}
+                      </span>
+                      <ChevronDown aria-hidden className="h-5 w-5 flex-none text-gray-400 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="grid gap-2 px-2 pb-2">{coolDown.map((exercise, index) => renderExercise(exercise, index + 1))}</div>
+                  </details>
+                )}
               </section>
 
               {/* Start workout button */}

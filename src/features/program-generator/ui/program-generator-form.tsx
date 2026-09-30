@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { EQUIPMENT_TIERS } from "../model/generator-templates";
@@ -13,7 +13,9 @@ import {
   GENERATOR_GOALS,
   GENERATOR_LEVELS,
   GENERATOR_WEEKS,
+  MAX_GENERATOR_GOALS,
   exerciseCountFor,
+  type GeneratorGoal,
   type GeneratorInput,
 } from "../model/build-program-plan";
 
@@ -34,6 +36,13 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
   const update = <K extends keyof GeneratorInput>(key: K, value: GeneratorInput[K]) => {
     setInput((current) => ({ ...current, [key]: value }));
     setStatus("ready");
+  };
+
+  // Several goals: a tap adds or removes one, at least one stays, at most three
+  const toggleGoal = (goal: GeneratorGoal) => {
+    const chosen = input.goals.includes(goal) ? input.goals.filter((g) => g !== goal) : [...input.goals, goal];
+    if (chosen.length === 0 || chosen.length > MAX_GENERATOR_GOALS) return;
+    update("goals", chosen);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -117,13 +126,28 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
       </fieldset>
 
       <fieldset className={sectionClass}>
-        <legend className={legendClass}>{t("fitness_profile.goal")}</legend>
-        <div className="flex flex-wrap gap-2">
-          {GENERATOR_GOALS.map((value) => (
-            <button aria-pressed={input.goal === value} className={chip(input.goal === value)} key={value} onClick={() => update("goal", value)} type="button">
-              {goalLabels[value]}
-            </button>
-          ))}
+        <legend className={legendClass}>{t("program_generator.goals_title")}</legend>
+        <p className="-mt-1 mb-3 text-sm text-slate-500 dark:text-slate-400" id="goals-hint">
+          {t("program_generator.goals_hint")}
+        </p>
+        <div aria-describedby="goals-hint" className="flex flex-wrap gap-2">
+          {GENERATOR_GOALS.map((value) => {
+            const selected = input.goals.includes(value);
+            const full = !selected && input.goals.length >= MAX_GENERATOR_GOALS;
+            return (
+              <button
+                aria-pressed={selected}
+                className={cn(chip(selected), "inline-flex items-center gap-1.5", full && "cursor-not-allowed opacity-40")}
+                disabled={full}
+                key={value}
+                onClick={() => toggleGoal(value)}
+                type="button"
+              >
+                {selected && <Check aria-hidden className="h-4 w-4" />}
+                {goalLabels[value]}
+              </button>
+            );
+          })}
         </div>
       </fieldset>
 

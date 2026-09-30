@@ -10,21 +10,29 @@ import {
   WEEKLY_PLANS,
   type EquipmentTier,
   type Pattern,
+  type PatternKey,
   type Scheme,
   type SessionKind,
   type Slot,
 } from "./generator-templates";
+
+import type { ExerciseBlock } from "./exercise-blocks";
 
 export const GENERATOR_DISCIPLINES = ["fitness", "boxing", "mma", "muay_thai", "grappling"] as const;
 export const GENERATOR_LEVELS = ["beginner", "intermediate", "advanced"] as const;
 export const GENERATOR_GOALS = ["lose_weight", "build_muscle", "get_stronger", "improve_endurance", "stay_fit", "competition"] as const;
 export const GENERATOR_WEEKS = [4, 6, 8, 12] as const;
 export const GENERATOR_DURATIONS = [20, 30, 45, 60, 75, 90] as const;
+/** More goals than this pull a program in too many directions */
+export const MAX_GENERATOR_GOALS = 3;
+
+export type GeneratorGoal = (typeof GENERATOR_GOALS)[number];
 
 export const generatorInputSchema = z.object({
   discipline: z.enum(GENERATOR_DISCIPLINES),
   level: z.enum(GENERATOR_LEVELS),
-  goal: z.enum(GENERATOR_GOALS),
+  /** One to three goals, the first chosen first: the sets and reps blend them, each can add a finisher */
+  goals: z.array(z.enum(GENERATOR_GOALS)).min(1).max(MAX_GENERATOR_GOALS),
   sessionsPerWeek: z.number().int().min(2).max(6),
   sessionMinutes: z.number().int().min(20).max(90),
   weeks: z.number().int().min(4).max(12),
@@ -45,6 +53,7 @@ export interface PlanSet {
 export interface PlanExercise {
   ref: string;
   scheme: Scheme;
+  block: ExerciseBlock;
   sets: PlanSet[];
 }
 
@@ -76,14 +85,13 @@ interface Dose {
   seconds?: number;
 }
 
-function baseDose(scheme: Scheme, input: GeneratorInput): Dose {
-  const { goal, level } = input;
+function baseDose(scheme: Scheme, goal: GeneratorGoal, level: GeneratorInput["level"]): Dose {
   const beginner = level === "beginner";
   const advanced = level === "advanced";
 
   switch (scheme) {
     case "main": {
-      const byGoal: Record<GeneratorInput["goal"], Dose> = {
+      const byGoal: Record<GeneratorGoal, Dose> = {
         get_stronger: { sets: 5, reps: 5 },
         competition: { sets: 4, reps: 6 },
         build_muscle: { sets: 4, reps: 10 },
@@ -121,6 +129,35 @@ function baseDose(scheme: Scheme, input: GeneratorInput): Dose {
       return { sets: 3, reps: beginner ? 8 : advanced ? 12 : 10 };
   }
 }
+
+/** The chosen goals without repeats, in the order they were picked */
+export const goalsOf = (input: Pick<GeneratorInput, "goals">): GeneratorGoal[] => [...new Set(input.goals)];
+
+/** Several goals meet halfway: average sets, reps and seconds (a single goal keeps its own dose). */
+function blendedDose(scheme: Scheme, input: GeneratorInput): Dose {
+  const doses = goalsOf(input).map((goal) => baseDose(scheme, goal, input.level));
+  const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const [first] = doses;
+  return {
+    sets: Math.round(mean(doses.map((dose) => dose.sets))),
+    ...(first.reps !== undefined ? { reps: Math.round(mean(doses.map((dose) => dose.reps ?? 0))) } : {}),
+    ...(first.seconds !== undefined ? { seconds: Math.round(mean(doses.map((dose) => dose.seconds ?? 0)) / 5) * 5 } : {}),
+  };
+}
+
+/**
+ * A short finisher at the end of the work of the day, so that a goal also shows in the exercises and not only in the
+ * sets: conditioning to lose weight or build endurance, sprawls and ropes for a competition, carries for strength.
+ * The chosen goals take turns from one session to the next.
+ */
+const GOAL_FINISHERS: Partial<Record<GeneratorGoal, PatternKey[]>> = {
+  lose_weight: ["burpees", "mountainClimbers", "starJumps"],
+  improve_endurance: ["highKnees", "starJumps", "crawl"],
+  competition: ["sprawl", "battleRopes", "burpees"],
+  get_stronger: ["carry"],
+};
+/** Sessions shorter than this keep their time for the main work */
+const FINISHER_MIN_MINUTES = 30;
 
 /** Progressive overload over a 4-week cycle, then the cycle restarts slightly higher. */
 function progress(dose: Dose, scheme: Scheme, weekNumber: number): Dose {
@@ -194,17 +231,17 @@ export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: strin
       const used = new Set<string>();
 
       // Warm-up before, cool-down after: short, fixed, and never counted in the exercise budget
-      const resolveBlock = (block: Slot[], seconds: number, sets: number) =>
-        block.flatMap(([patternKey]) => {
+      const resolveBlock = (slots: Slot[], block: ExerciseBlock, seconds: number, sets: number): PlanExercise[] =>
+        slots.flatMap(([patternKey]) => {
           const option = (PATTERNS[patternKey] as Pattern).options.find(
             (o) => allowed.includes(o.tier) && !used.has(o.ref) && isAvailable(o.ref),
           );
           if (!option) return [];
           used.add(option.ref);
-          return [{ ref: option.ref, scheme: (PATTERNS[patternKey] as Pattern).scheme, sets: toSets({ sets, seconds }, false) }];
+          return [{ ref: option.ref, scheme: (PATTERNS[patternKey] as Pattern).scheme, block, sets: toSets({ sets, seconds }, false) }];
         });
-      const warmUp = resolveBlock(WARM_UP[input.discipline] ?? [], input.sessionMinutes >= 45 ? 120 : 60, 1);
-      const coolDown = resolveBlock(COOL_DOWN[input.discipline] ?? [], 30, 2);
+      const warmUp = resolveBlock(WARM_UP[input.discipline] ?? [], "warmup", input.sessionMinutes >= 45 ? 120 : 60, 1);
+      const coolDown = resolveBlock(COOL_DOWN[input.discipline] ?? [], "cooldown", 30, 2);
 
       // Resolve every slot first, then keep the most important ones, in the order of the template
       const resolved = slots
@@ -222,16 +259,33 @@ export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: strin
         .slice(0, wanted)
         .sort((a, b) => a.order - b.order);
 
+      const turn = index + weekNumber - 1;
+      const finisherGoals = goalsOf(input).filter((goal) => GOAL_FINISHERS[goal]);
+      const finisherGoal = finisherGoals.length > 0 ? finisherGoals[turn % finisherGoals.length] : null;
+      const finisherPatterns = (finisherGoal && GOAL_FINISHERS[finisherGoal]) || [];
+      const finisher =
+        input.sessionMinutes >= FINISHER_MIN_MINUTES
+          ? finisherPatterns
+              .map((_, step) => finisherPatterns[(turn + step) % finisherPatterns.length])
+              .map((patternKey) => {
+                const pattern: Pattern = PATTERNS[patternKey];
+                const option = pattern.options.find((o) => allowed.includes(o.tier) && !used.has(o.ref) && isAvailable(o.ref));
+                return option ? { option, scheme: pattern.scheme } : null;
+              })
+              .find((choice) => choice !== null)
+          : undefined;
+
       return {
         kind,
         sessionNumber: index + 1,
         estimatedMinutes: input.sessionMinutes,
         exercises: [
           ...warmUp,
-          ...kept.map(({ option, scheme }) => ({
+          ...[...kept, ...(finisher ? [finisher] : [])].map(({ option, scheme }) => ({
             ref: option.ref,
             scheme,
-            sets: toSets(progress(baseDose(scheme, input), scheme, weekNumber), Boolean(option.loaded)),
+            block: "main" as const,
+            sets: toSets(progress(blendedDose(scheme, input), scheme, weekNumber), Boolean(option.loaded)),
           })),
           ...coolDown,
         ],

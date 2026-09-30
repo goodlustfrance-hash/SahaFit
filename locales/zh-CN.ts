@@ -8,8 +8,8 @@ import { fridgeZhCn } from "@/features/fridge/i18n/fridge.zh-CN";
 import { discoverZhCn } from "@/features/discover/i18n/discover.zh-CN";
 import { coachAlertsZhCn } from "@/features/coach-alerts/i18n/coach-alerts.zh-CN";
 import { billingZhCN } from "@/features/billing/i18n/billing.zh-CN";
-import { accountZhCN } from "@/features/account/i18n/account.zh-CN";
 import { aiCoachZhCn } from "@/features/ai-coach/i18n/ai-coach.zh-CN";
+import { accountZhCN } from "@/features/account/i18n/account.zh-CN";
 import { accessZhCn } from "@/features/access/i18n/access.zh-CN";
 
 export default {
@@ -45,6 +45,9 @@ export default {
     available_programs: "可用的课程",
     workout_programs: "锻炼程序",
     exercises_in_session: "课程中的练习",
+    block_warmup: "热身",
+    block_main: "今日训练",
+    block_cooldown: "放松",
     start_session: "开始课程",
     starting_session: "启动中...",
     more_than: "超过",
@@ -1589,6 +1592,8 @@ export default {
     equipment: "可用器材",
     equipment_bodyweight: "无器材",
     equipment_bodyweight_hint: "仅自重",
+    goals_title: "你的目标",
+    goals_hint: "最多选择 3 个目标：训练会将它们结合起来。",
     equipment_home: "在家",
     equipment_home_hint: "哑铃、壶铃、引体向上杆、跳绳、沙袋",
     equipment_gym: "健身房",

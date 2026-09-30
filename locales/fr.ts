@@ -8,8 +8,8 @@ import { fridgeFr } from "@/features/fridge/i18n/fridge.fr";
 import { discoverFr } from "@/features/discover/i18n/discover.fr";
 import { coachAlertsFr } from "@/features/coach-alerts/i18n/coach-alerts.fr";
 import { billingFr } from "@/features/billing/i18n/billing.fr";
-import { accountFr } from "@/features/account/i18n/account.fr";
 import { aiCoachFr } from "@/features/ai-coach/i18n/ai-coach.fr";
+import { accountFr } from "@/features/account/i18n/account.fr";
 import { accessFr } from "@/features/access/i18n/access.fr";
 
 export default {
@@ -44,6 +44,9 @@ export default {
   programs: {
     available_programs: "Programmes disponibles",
     exercises_in_session: "Exercices dans la séance",
+    block_warmup: "Échauffement",
+    block_main: "Au programme",
+    block_cooldown: "Retour au calme",
     start_session: "Démarrer la séance",
     starting_session: "Démarrage...",
     more_than: "+ de",
@@ -1695,6 +1698,8 @@ export default {
     equipment: "Matériel disponible",
     equipment_bodyweight: "Aucun matériel",
     equipment_bodyweight_hint: "Poids du corps uniquement",
+    goals_title: "Tes objectifs",
+    goals_hint: "Choisis jusqu'à 3 objectifs : les séances les combinent.",
     equipment_home: "À la maison",
     equipment_home_hint: "Haltères, kettlebell, barre de traction, corde, sac de frappe",
     equipment_gym: "Salle de sport",

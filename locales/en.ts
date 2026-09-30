@@ -8,8 +8,8 @@ import { fridgeEn } from "@/features/fridge/i18n/fridge.en";
 import { discoverEn } from "@/features/discover/i18n/discover.en";
 import { coachAlertsEn } from "@/features/coach-alerts/i18n/coach-alerts.en";
 import { billingEn } from "@/features/billing/i18n/billing.en";
-import { accountEn } from "@/features/account/i18n/account.en";
 import { aiCoachEn } from "@/features/ai-coach/i18n/ai-coach.en";
+import { accountEn } from "@/features/account/i18n/account.en";
 import { accessEn } from "@/features/access/i18n/access.en";
 
 export default {
@@ -44,6 +44,9 @@ export default {
   programs: {
     available_programs: "Available programs",
     exercises_in_session: "Exercises in session",
+    block_warmup: "Warm-up",
+    block_main: "Today's work",
+    block_cooldown: "Cool-down",
     start_session: "Start session",
     starting_session: "Starting...",
     more_than: "more than",
@@ -1671,6 +1674,8 @@ export default {
     equipment: "Available equipment",
     equipment_bodyweight: "No equipment",
     equipment_bodyweight_hint: "Bodyweight only",
+    goals_title: "Your goals",
+    goals_hint: "Pick up to 3 goals: the sessions combine them.",
     equipment_home: "At home",
     equipment_home_hint: "Dumbbells, kettlebell, pull-up bar, rope, heavy bag",
     equipment_gym: "Gym",

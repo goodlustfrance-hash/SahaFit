@@ -40,6 +40,7 @@ import {
 import { SendProgramForm } from "@/features/coach/ui/send-program-form";
 import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { useSession } from "@/features/auth/lib/auth-client";
+import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 
 
@@ -69,6 +70,7 @@ export function ProgramDetailPage({
   const [hasJoinedProgram, setHasJoinedProgram] = useState(false);
   const [isProgramCompleted, setIsProgramCompleted] = useState(false);
   const t = useI18n();
+  const nameOf = useExerciseName();
   const searchParams = useSearchParams();
   const router = useRouter();
   const currentLocale = useCurrentLocale();
@@ -486,8 +488,8 @@ export function ProgramDetailPage({
                           </div>
 
                           {/* Session Info */}
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
+                          <div className="min-w-0 flex-1">
+                            <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                               <h4 className={`font-bold ${isCompleted ? "text-[#f59e0b]" : "text-gray-900 dark:text-white"}`}>
                                 {sessionName}
                               </h4>
@@ -500,8 +502,14 @@ export function ProgramDetailPage({
                                 <div className="bg-[#f59e0b] text-white px-2 py-1 rounded-full text-xs font-bold">{t("programs.free")}</div>
                               )}
                             </div>
+                            {session.highlights.length > 0 && (
+                              <p className="text-sm font-semibold leading-snug text-amber-700 dark:text-amber-300">
+                                {session.highlights.map((exercise) => nameOf(exercise)).join(" · ")}
+                                {session.moreExercises > 0 && <span className="font-medium text-gray-500 dark:text-gray-400"> +{session.moreExercises}</span>}
+                              </p>
+                            )}
                             {sessionDescription && (
-                              <p className="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1">{sessionDescription}</p>
+                              <p className="mt-1 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">{sessionDescription}</p>
                             )}
                             <p className="text-xs text-gray-600 mt-1">
                               {session.totalExercises} {t("programs.exercises")} • {session.estimatedMinutes} {t("programs.min_short")}

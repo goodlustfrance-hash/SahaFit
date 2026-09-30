@@ -8,8 +8,8 @@ import { fridgeRu } from "@/features/fridge/i18n/fridge.ru";
 import { discoverRu } from "@/features/discover/i18n/discover.ru";
 import { coachAlertsRu } from "@/features/coach-alerts/i18n/coach-alerts.ru";
 import { billingRu } from "@/features/billing/i18n/billing.ru";
-import { accountRu } from "@/features/account/i18n/account.ru";
 import { aiCoachRu } from "@/features/ai-coach/i18n/ai-coach.ru";
+import { accountRu } from "@/features/account/i18n/account.ru";
 import { accessRu } from "@/features/access/i18n/access.ru";
 
 export default {
@@ -44,6 +44,9 @@ export default {
   programs: {
     available_programs: "Доступные программы",
     exercises_in_session: "Упражнение в сессии",
+    block_warmup: "Разминка",
+    block_main: "Основная часть",
+    block_cooldown: "Заминка",
     start_session: "Начать сессию",
     starting_session: "Запуск...",
     more_than: "больше",
@@ -1639,6 +1642,8 @@ export default {
     equipment: "Доступное оборудование",
     equipment_bodyweight: "Без оборудования",
     equipment_bodyweight_hint: "Только вес тела",
+    goals_title: "Ваши цели",
+    goals_hint: "Выберите до 3 целей: тренировки их сочетают.",
     equipment_home: "Дома",
     equipment_home_hint: "Гантели, гиря, турник, скакалка, боксёрский мешок",
     equipment_gym: "Тренажёрный зал",

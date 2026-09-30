@@ -4,9 +4,11 @@ import slugify from "slugify";
 import { ExerciseAttributeValueEnum, ProgramLevel, ProgramVisibility, type Prisma, type PrismaClient } from "@prisma/client";
 
 import {
+  BLOCK_NOTES,
   DISCIPLINE_NAMES,
   EXERCISE_NOTES,
   FAMILY_DESCRIPTIONS,
+  GOAL_LABEL,
   GOAL_NAMES,
   LEVEL_NAMES,
   PROGRAM_WORD,
@@ -19,7 +21,7 @@ import {
 } from "./generator-texts";
 import { allExerciseRefs, type EquipmentTier } from "./generator-templates";
 import { DISCIPLINE_WEEK_TIPS } from "./discipline-week-tips";
-import { buildProgramPlan, type GeneratorInput } from "./build-program-plan";
+import { buildProgramPlan, goalsOf, type GeneratorInput } from "./build-program-plan";
 
 const slug = (text: string) => slugify(text, { lower: true, strict: true, locale: "fr" });
 
@@ -107,13 +109,19 @@ export async function saveGeneratedProgram(
   const custom = input.title?.trim();
   const title = (lang: Lang) =>
     custom || `${PROGRAM_WORD[lang]} ${DISCIPLINE_NAMES[input.discipline][lang]} – ${LEVEL_NAMES[input.level][lang]}`;
+  // "Goal: weight loss" or "Goals: weight loss, strength"
+  const goals = goalsOf(input);
+  const goalText = (lang: Lang) =>
+    `${GOAL_LABEL[goals.length > 1 ? "many" : "one"][lang]}${lang === "fr" ? " :" : lang === "zh" ? "：" : ":"} ${goals
+      .map((goal) => GOAL_NAMES[goal][lang])
+      .join(lang === "zh" ? "、" : ", ")}`;
   const description: Localized = {
-    fr: `${input.weeks} semaines, ${input.sessionsPerWeek} séances de ${input.sessionMinutes} minutes par semaine. Objectif : ${GOAL_NAMES[input.goal].fr}. La charge de travail augmente chaque semaine.`,
-    en: `${input.weeks} weeks, ${input.sessionsPerWeek} sessions of ${input.sessionMinutes} minutes per week. Goal: ${GOAL_NAMES[input.goal].en}. The workload increases every week.`,
-    es: `${input.weeks} semanas, ${input.sessionsPerWeek} sesiones de ${input.sessionMinutes} minutos por semana. Objetivo: ${GOAL_NAMES[input.goal].es}. La carga de trabajo aumenta cada semana.`,
-    pt: `${input.weeks} semanas, ${input.sessionsPerWeek} sessões de ${input.sessionMinutes} minutos por semana. Objetivo: ${GOAL_NAMES[input.goal].pt}. A carga de trabalho aumenta a cada semana.`,
-    ru: `${input.weeks} недель, ${input.sessionsPerWeek} тренировок по ${input.sessionMinutes} минут в неделю. Цель: ${GOAL_NAMES[input.goal].ru}. Нагрузка растёт каждую неделю.`,
-    zh: `${input.weeks} 周，每周 ${input.sessionsPerWeek} 次训练，每次 ${input.sessionMinutes} 分钟。目标：${GOAL_NAMES[input.goal].zh}。训练量每周递增。`,
+    fr: `${input.weeks} semaines, ${input.sessionsPerWeek} séances de ${input.sessionMinutes} minutes par semaine. ${goalText("fr")}. La charge de travail augmente chaque semaine.`,
+    en: `${input.weeks} weeks, ${input.sessionsPerWeek} sessions of ${input.sessionMinutes} minutes per week. ${goalText("en")}. The workload increases every week.`,
+    es: `${input.weeks} semanas, ${input.sessionsPerWeek} sesiones de ${input.sessionMinutes} minutos por semana. ${goalText("es")}. La carga de trabajo aumenta cada semana.`,
+    pt: `${input.weeks} semanas, ${input.sessionsPerWeek} sessões de ${input.sessionMinutes} minutos por semana. ${goalText("pt")}. A carga de trabalho aumenta a cada semana.`,
+    ru: `${input.weeks} недель, ${input.sessionsPerWeek} тренировок по ${input.sessionMinutes} минут в неделю. ${goalText("ru")}. Нагрузка растёт каждую неделю.`,
+    zh: `${input.weeks} 周，每周 ${input.sessionsPerWeek} 次训练，每次 ${input.sessionMinutes} 分钟。${goalText("zh")}。训练量每周递增。`,
   };
 
   const programId = randomUUID();
@@ -169,7 +177,8 @@ ${tip[lang]}`
           sessionId,
           exerciseId: exerciseIdByRef.get(exercise.ref) as string,
           order,
-          ...columns("instructions", EXERCISE_NOTES[exercise.scheme]),
+          // Warm-up and cool-down notes also tell the session page where the work of the day starts and ends
+          ...columns("instructions", exercise.block === "main" ? EXERCISE_NOTES[exercise.scheme] : BLOCK_NOTES[exercise.block]),
         });
         exercise.sets.forEach((set, setIndex) => {
           setRows.push({ id: randomUUID(), programSessionExerciseId: programExerciseId, setIndex, ...set });
@@ -179,7 +188,7 @@ ${tip[lang]}`
   }
 
   // Shown as the kind of training on the program page
-  const cardioGoal = input.goal === "lose_weight" || input.goal === "improve_endurance";
+  const cardioGoal = goals.includes("lose_weight") || goals.includes("improve_endurance");
   const striking = input.discipline === "boxing" || input.discipline === "muay_thai";
   const type = cardioGoal || striking ? ExerciseAttributeValueEnum.CARDIO : ExerciseAttributeValueEnum.STRENGTH;
 

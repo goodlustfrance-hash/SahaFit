@@ -3,6 +3,7 @@
 import { ExerciseAttributeValueEnum, ProgramLevel, ProgramVisibility } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
+import { exerciseBlockOf } from "@/features/program-generator/model/exercise-blocks";
 
 export interface ProgramDetail {
   id: string;
@@ -73,8 +74,25 @@ export interface ProgramDetail {
       estimatedMinutes: number;
       isPremium: boolean;
       totalExercises: number;
+      /** First exercises of the work of the day (warm-up and cool-down left out), to tell the sessions apart */
+      highlights: Array<{ name: string; nameEn: string | null }>;
+      /** Exercises of the work of the day beyond the highlights */
+      moreExercises: number;
     }>;
   }>;
+}
+
+const HIGHLIGHTS = 4;
+
+function sessionHighlights(exercises: Array<{ instructions: string; exercise: { name: string; nameEn: string | null } }>) {
+  const blocks = exercises.map((item) => exerciseBlockOf(item.instructions));
+  // Sessions generated before the warm-up was marked would all show the same warm-up here: nothing is shown for them
+  if (!blocks.includes("warmup") && !blocks.includes("cooldown")) return { highlights: [], moreExercises: 0 };
+  const work = exercises.filter((_, index) => blocks[index] === "main");
+  return {
+    highlights: work.slice(0, HIGHLIGHTS).map(({ exercise }) => ({ name: exercise.name, nameEn: exercise.nameEn })),
+    moreExercises: Math.max(0, work.length - HIGHLIGHTS),
+  };
 }
 
 export async function getProgramBySlug(slug: string): Promise<ProgramDetail | null> {
@@ -96,7 +114,9 @@ export async function getProgramBySlug(slug: string): Promise<ProgramDetail | nu
                 exercises: {
                   include: {
                     suggestedSets: true,
+                    exercise: { select: { name: true, nameEn: true } },
                   },
+                  orderBy: { order: "asc" },
                 },
               },
               orderBy: { sessionNumber: "asc" },
@@ -194,6 +214,7 @@ export async function getProgramBySlug(slug: string): Promise<ProgramDetail | nu
           estimatedMinutes: session.estimatedMinutes,
           isPremium: session.isPremium,
           totalExercises: session.exercises.length,
+          ...sessionHighlights(session.exercises),
         })),
       })),
     };

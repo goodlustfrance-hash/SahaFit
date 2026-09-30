@@ -9,7 +9,7 @@ import { buildProgramPlan, exerciseCountFor, type GeneratorInput } from "./build
 const base: GeneratorInput = {
   discipline: "boxing",
   level: "intermediate",
-  goal: "stay_fit",
+  goals: ["stay_fit"],
   sessionsPerWeek: 3,
   sessionMinutes: 45,
   weeks: 4,
@@ -57,15 +57,15 @@ describe("buildProgramPlan", () => {
   });
 
   it("increases the workload from week 1 to week 4", () => {
-    const plan = buildProgramPlan({ ...base, discipline: "fitness", equipment: "gym", goal: "build_muscle" });
+    const plan = buildProgramPlan({ ...base, discipline: "fitness", equipment: "gym", goals: ["build_muscle"] });
     const work = (weekIndex: number) =>
       plan[weekIndex].sessions[0].exercises.reduce((sum, e) => sum + e.sets.reduce((s, set) => s + (set.valuesInt[0] ?? 0), 0), 0);
     expect(work(3)).toBeGreaterThan(work(0));
   });
 
   it("gives heavier, shorter sets for strength than for endurance", () => {
-    const firstSet = (goal: GeneratorInput["goal"]) =>
-      buildProgramPlan({ ...base, discipline: "fitness", equipment: "gym", goal })[0].sessions[0].exercises.find((e) => e.scheme === "main")
+    const firstSet = (...goals: GeneratorInput["goals"]) =>
+      buildProgramPlan({ ...base, discipline: "fitness", equipment: "gym", goals })[0].sessions[0].exercises.find((e) => e.scheme === "main")
         ?.sets[0].valuesInt[0] ?? 0;
     expect(firstSet("get_stronger")).toBeLessThan(firstSet("improve_endurance"));
   });
@@ -81,5 +81,36 @@ describe("buildProgramPlan", () => {
     const refs = plan.flatMap((week) => week.sessions.flatMap((session) => session.exercises.map((e) => e.ref)));
     expect(refs.some((ref) => ref.startsWith("sf-"))).toBe(false);
     expect(refs.length).toBeGreaterThan(0);
+  });
+
+  it("blends several goals halfway, and one goal keeps its own dose", () => {
+    const reps = (...goals: GeneratorInput["goals"]) =>
+      buildProgramPlan({ ...base, discipline: "fitness", equipment: "gym", goals })[0].sessions[0].exercises.find((e) => e.scheme === "main")
+        ?.sets[0].valuesInt[0] ?? 0;
+    const blended = reps("get_stronger", "improve_endurance");
+    expect(blended).toBeGreaterThan(reps("get_stronger"));
+    expect(blended).toBeLessThan(reps("improve_endurance"));
+    expect(reps("get_stronger", "get_stronger")).toBe(reps("get_stronger"));
+  });
+
+  it("marks the warm-up, the work of the day and the cool-down", () => {
+    const blocks = buildProgramPlan(base)[0].sessions[0].exercises.map((e) => e.block);
+    expect(blocks.slice(0, 3)).toEqual(["warmup", "warmup", "warmup"]);
+    expect(blocks.slice(-3)).toEqual(["cooldown", "cooldown", "cooldown"]);
+    expect(blocks.slice(3, -3).every((block) => block === "main")).toBe(true);
+  });
+
+  it("adds a finisher for the goals that have one, taking turns between them", () => {
+    const main = (input: Partial<GeneratorInput>, session = 0) =>
+      buildProgramPlan({ ...base, ...input })[0].sessions[session].exercises.filter((e) => e.block === "main").map((e) => e.ref);
+    const plain = main({ goals: ["stay_fit"] });
+    const weightLoss = main({ goals: ["lose_weight"] });
+    expect(weightLoss).toHaveLength(plain.length + 1);
+    expect(weightLoss.slice(0, -1)).toEqual(plain);
+    // Two goals: one session ends on the weight-loss finisher, the next on the competition one
+    const finishers = [0, 1].map((session) => main({ goals: ["lose_weight", "competition"] }, session).at(-1));
+    expect(finishers[0]).not.toBe(finishers[1]);
+    // Short sessions keep their time for the main work
+    expect(main({ goals: ["lose_weight"], sessionMinutes: 20 })).toHaveLength(exerciseCountFor(20));
   });
 });

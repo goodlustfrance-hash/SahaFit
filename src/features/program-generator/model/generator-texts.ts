@@ -399,3 +399,32 @@ export const EXERCISE_NOTES: Record<"main" | "accessory" | "power" | "core" | "h
     "技术：每侧重复，先慢后快。",
   ),
 };
+
+/**
+ * Notes of the warm-up and cool-down exercises of a generated session. They also mark those exercises: the session page
+ * shows them apart from the work of the day (see exercise-blocks.ts), so they must stay unique among the notes.
+ */
+export const BLOCK_NOTES: Record<"warmup" | "cooldown", Localized> = {
+  warmup: l(
+    "Échauffement : à allure facile, pour préparer le corps.",
+    "Warm-up: at an easy pace, to get the body ready.",
+    "Calentamiento: a ritmo suave, para preparar el cuerpo.",
+    "Aquecimento: em ritmo leve, para preparar o corpo.",
+    "Разминка: в лёгком темпе, чтобы подготовить тело.",
+    "热身：轻松的节奏，让身体做好准备。",
+  ),
+  cooldown: l(
+    "Retour au calme : tiens la position sans forcer, respire lentement.",
+    "Cool-down: hold the position without forcing, breathe slowly.",
+    "Vuelta a la calma: mantén la posición sin forzar, respira despacio.",
+    "Volta à calma: mantenha a posição sem forçar, respire devagar.",
+    "Заминка: удерживайте позицию без усилия, дышите медленно.",
+    "放松：保持姿势不要用力，慢慢呼吸。",
+  ),
+};
+
+/** "Goal" before one goal, "Goals" before several (the program description) */
+export const GOAL_LABEL: Record<"one" | "many", Localized> = {
+  one: l("Objectif", "Goal", "Objetivo", "Objetivo", "Цель", "目标"),
+  many: l("Objectifs", "Goals", "Objetivos", "Objetivos", "Цели", "目标"),
+};

@@ -9,8 +9,8 @@ import { fridgeAr } from "@/features/fridge/i18n/fridge.ar";
 import { discoverAr } from "@/features/discover/i18n/discover.ar";
 import { coachAlertsAr } from "@/features/coach-alerts/i18n/coach-alerts.ar";
 import { billingAr } from "@/features/billing/i18n/billing.ar";
-import { accountAr } from "@/features/account/i18n/account.ar";
 import { aiCoachAr } from "@/features/ai-coach/i18n/ai-coach.ar";
+import { accountAr } from "@/features/account/i18n/account.ar";
 import { accessAr } from "@/features/access/i18n/access.ar";
 
 export default {
@@ -45,6 +45,9 @@ export default {
   programs: {
     available_programs: "البرامج المتاحة",
     exercises_in_session: "التمارين في الجلسة",
+    block_warmup: "الإحماء",
+    block_main: "تمارين اليوم",
+    block_cooldown: "التهدئة",
     start_session: "بدء الجلسة",
     starting_session: "جارٍ البدء...",
     more_than: "+ من",
@@ -1618,6 +1621,8 @@ export default {
     equipment: "المعدات المتوفرة",
     equipment_bodyweight: "بدون معدات",
     equipment_bodyweight_hint: "وزن الجسم فقط",
+    goals_title: "أهدافك",
+    goals_hint: "اختر حتى 3 أهداف: تجمع الحصص بينها.",
     equipment_home: "في المنزل",
     equipment_home_hint: "دمبلز، كيتل بل، عقلة، حبل قفز، كيس ملاكمة",
     equipment_gym: "صالة الرياضة",
