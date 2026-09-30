@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { useCurrentLocale } from "locales/client";
 
@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import type { MoveDemo } from "./move-media";
 
 import { cn } from "@/shared/lib/utils";
+import { useYouTubeCaptions } from "@/shared/lib/use-youtube-captions";
 
 /**
  * The model doing the move: the dataset's start and end photos alternate like a two-frame animation (the start photo
@@ -74,14 +75,18 @@ interface MoveVideoProps {
  */
 export function MoveVideo({ videoId, title, muted = false, className }: MoveVideoProps) {
   const locale = useCurrentLocale();
+  const frame = useRef<HTMLIFrameElement>(null);
+  const src = moveVideoEmbedUrl(videoId, { locale, muted });
+  useYouTubeCaptions(frame, { src, locale });
   return (
     <div className={cn("relative aspect-video min-h-[200px] w-full overflow-hidden rounded-2xl bg-black", className)}>
       <iframe
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
         className="absolute inset-0 h-full w-full"
+        ref={frame}
         referrerPolicy="strict-origin-when-cross-origin"
-        src={moveVideoEmbedUrl(videoId, { locale, muted })}
+        src={src}
         title={title}
       />
     </div>

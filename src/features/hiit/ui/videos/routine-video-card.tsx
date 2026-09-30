@@ -11,6 +11,7 @@ import { useActiveVideo } from "./active-video";
 import type { VideoRoutine } from "../../model/video-routines";
 
 import { cn } from "@/shared/lib/utils";
+import { useYouTubeCaptions } from "@/shared/lib/use-youtube-captions";
 import { useAccess } from "@/features/billing/ui/use-access";
 import { PremiumBadge, PremiumDialog } from "@/features/billing/ui/premium-lock";
 
@@ -29,6 +30,8 @@ export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
   // A coach speaking another language than the page: the player starts with subtitles in the page language
   const captions = needsCaptions(routine, locale);
   const frame = useRef<HTMLIFrameElement>(null);
+  const src = routineEmbedUrl(routine.videoId, captions ? locale : undefined);
+  useYouTubeCaptions(frame, { src: playing ? src : null, locale: captions ? locale : null });
   const { premium } = useAccess();
   const locked = !premium && routine.level !== "beginner";
   const [paywall, setPaywall] = useState(false);
@@ -54,7 +57,7 @@ export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
             className="absolute inset-0 h-full w-full"
             ref={frame}
             referrerPolicy="strict-origin-when-cross-origin"
-            src={routineEmbedUrl(routine.videoId, captions ? locale : undefined)}
+            src={src}
             title={routine.title}
           />
         ) : (

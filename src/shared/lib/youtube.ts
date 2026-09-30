@@ -87,6 +87,7 @@ export function getYouTubeEmbedUrl(url: string, options: YouTubeEmbedOptions = {
   queryParams.set("disablekb", "1"); // Disable keyboard controls
   queryParams.set("playsinline", "1"); // Mobile optimization
   queryParams.set("origin", typeof window !== "undefined" ? window.location.origin : "");
+  queryParams.set("enablejsapi", "1"); // captions size and language set by useYouTubeCaptions
   for (const [key, value] of Object.entries(youtubeCaptionParams(options.captionLocale))) queryParams.set(key, value);
 
   // Prioritize playlist embed if playlistId is found
@@ -115,9 +116,51 @@ export function getYouTubeEmbedUrl(url: string, options: YouTubeEmbedOptions = {
  */
 export function youtubeCaptionParams(locale: string | null | undefined): Record<string, string> {
   if (!locale) return {};
-  // YouTube names the Simplified Chinese track "zh-Hans"; other locales are matched by their language
-  const language = locale === "zh-CN" ? "zh-Hans" : locale.split("-")[0];
-  return { cc_load_policy: "1", cc_lang_pref: language, hl: locale };
+  return { cc_load_policy: "1", cc_lang_pref: youtubeCaptionLanguage(locale), hl: locale };
+}
+
+/** YouTube's caption language for an app locale: "zh-Hans" for Simplified Chinese, the language alone for the others. */
+export function youtubeCaptionLanguage(locale: string): string {
+  return locale === "zh-CN" ? "zh-Hans" : locale.split("-")[0];
+}
+
+/** A caption track as the YouTube player lists it (getOption("captions", "tracklist")). */
+export interface YouTubeCaptionTrack {
+  languageCode?: string;
+  languageName?: string;
+  kind?: string;
+  is_translateable?: boolean;
+  translationLanguage?: { languageCode: string; languageName?: string } | null;
+  [key: string]: unknown;
+}
+
+const sameCaptionLanguage = (code: string | undefined, language: string) => {
+  if (!code) return false;
+  const track = code.toLowerCase();
+  const wanted = language.toLowerCase();
+  if (wanted === "zh-hans") return ["zh-hans", "zh-cn", "zh-sg", "zh"].includes(track);
+  return track === wanted || track.startsWith(`${wanted}-`);
+};
+
+/**
+ * The caption track to show in `language`: the video's own track in that language (written before automatic), else a
+ * track that YouTube translates automatically into it. Null when the video has no captions at all.
+ */
+export function captionTrackFor(
+  tracks: YouTubeCaptionTrack[],
+  language: string,
+  translationLanguages: Array<{ languageCode?: string; languageName?: string }> = [],
+): YouTubeCaptionTrack | null {
+  const own = tracks.filter((track) => sameCaptionLanguage(track.languageCode, language));
+  const written = (list: YouTubeCaptionTrack[]) => list.find((track) => track.kind !== "asr") ?? list[0];
+  if (own.length > 0) return { ...written(own), translationLanguage: null };
+  const translatable = tracks.filter((track) => track.is_translateable !== false);
+  if (translatable.length === 0) return null;
+  const target = translationLanguages.find((entry) => sameCaptionLanguage(entry.languageCode, language));
+  const translationLanguage = target?.languageName
+    ? { languageCode: target.languageCode ?? language, languageName: target.languageName }
+    : { languageCode: target?.languageCode ?? language };
+  return { ...written(translatable), translationLanguage };
 }
 
 /**
@@ -131,6 +174,7 @@ export function youtubePlayerUrl(videoId: string, options: { locale: string; mut
     rel: "0",
     modestbranding: "1",
     iv_load_policy: "3",
+    enablejsapi: "1",
     ...youtubeCaptionParams(options.locale),
   });
   if (options.muted) params.set("mute", "1");

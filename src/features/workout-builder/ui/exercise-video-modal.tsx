@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BarChart3, Maximize2, Play } from "lucide-react";
+import { BarChart3, Maximize2, Minimize2, Play } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 import { ExerciseAttributeNameEnum, ExerciseAttributeValueEnum } from "@prisma/client";
 
@@ -9,6 +9,8 @@ import type { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.
 
 
 import { getYouTubeEmbedUrl } from "@/shared/lib/youtube";
+import { cn } from "@/shared/lib/utils";
+import { useYouTubeCaptions } from "@/shared/lib/use-youtube-captions";
 import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
 import { StatisticsTimeframe } from "@/shared/constants/statistics";
 import { ExerciseCharts } from "@/features/statistics/components/ExerciseStatisticsTab";
@@ -33,14 +35,37 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [selectedTimeframe, setSelectedTimeframe] = useState<StatisticsTimeframe>("8weeks");
   const playerRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
 
-  // One tap fills the screen with the player (video, YouTube frame or animated photos); Escape or the back gesture leaves it
-  const enterFullscreen = () => {
+  useEffect(() => {
+    const update = () => setFullscreen(Boolean(playerRef.current) && document.fullscreenElement === playerRef.current);
+    document.addEventListener("fullscreenchange", update);
+    return () => document.removeEventListener("fullscreenchange", update);
+  }, []);
+
+  // One tap fills the screen with the player (video, YouTube frame or animated photos), turned sideways when the phone
+  // allows it; the same button, Escape or the back gesture brings it back into the sheet
+  const toggleFullscreen = () => {
     const element = playerRef.current;
     if (!element) return;
+    const orientation = screen.orientation as (ScreenOrientation & { lock?: (orientation: string) => Promise<void> }) | undefined;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => undefined);
+      try {
+        orientation?.unlock();
+      } catch {
+        // Nothing was locked
+      }
+      return;
+    }
     const video = element.querySelector("video") as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
-    if (element.requestFullscreen) element.requestFullscreen().catch(() => undefined);
-    else if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen(); // iPhone Safari only supports it on <video>
+    if (element.requestFullscreen) {
+      element
+        .requestFullscreen()
+        .then(() => orientation?.lock?.("landscape"))
+        .catch(() => undefined);
+    } else if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen(); // iPhone Safari only supports it on <video>
   };
 
   useEffect(() => {
@@ -56,6 +81,8 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
   const videoUrl = exercise.fullVideoUrl;
   // The player starts muted: subtitles in the user's language carry the coach's explanations
   const youTubeEmbedUrl = getYouTubeEmbedUrl(videoUrl ?? "", { captionLocale: locale });
+  // Larger captions, even more so on the full screen, in the member's language (translated by YouTube if needed)
+  useYouTubeCaptions(frameRef, { src: open ? youTubeEmbedUrl : null, locale, size: fullscreen ? 2 : 1 });
   // Without a video, fall back to the animated demonstration photos (start and end positions)
   const demoImage = exercise.fullVideoImageUrl;
 
@@ -120,35 +147,45 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
             )}
 
             {/* Vidéo */}
-            <div className="relative w-full aspect-video bg-black flex items-center justify-center" ref={playerRef}>
+            <div className="relative flex w-full aspect-video items-center justify-center bg-black" ref={playerRef}>
+              {/* On the full screen the picture keeps its 16:9 frame, so YouTube's captions stay on the video */}
+              <div className={cn("relative flex w-full items-center justify-center", fullscreen ? "aspect-video max-h-full max-w-[calc(100dvh*16/9)]" : "h-full")}>
+                {videoUrl ? (
+                  youTubeEmbedUrl ? (
+                    <iframe
+                      allow="autoplay; encrypted-media"
+                      allowFullScreen
+                      className="w-full h-full border-0"
+                      key={youTubeEmbedUrl}
+                      ref={frameRef}
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      src={youTubeEmbedUrl}
+                      title={title ?? ""}
+                    />
+                  ) : (
+                    <video autoPlay className="w-full h-full object-contain bg-black" controls poster="" src={videoUrl} />
+                  )
+                ) : demoImage ? (
+                  <ExerciseDemo alt={title ?? ""} imageUrl={demoImage} />
+                ) : (
+                  <div className="text-white text-center p-8">{t("workout_builder.exercise.no_video_available")}</div>
+                )}
+              </div>
               {(videoUrl || demoImage) && (
                 <button
-                  aria-label={t("video_player.fullscreen")}
-                  className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur hover:bg-amber-500 hover:text-amber-950"
-                  onClick={enterFullscreen}
+                  aria-label={fullscreen ? t("video_player.exit_fullscreen") : t("video_player.fullscreen")}
+                  className={cn(
+                    "absolute z-10 flex items-center gap-1.5 rounded-full font-semibold backdrop-blur",
+                    fullscreen
+                      ? "end-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] bg-amber-500 px-4 py-2.5 text-sm text-amber-950 shadow-lg ring-2 ring-black/40"
+                      : "end-2 top-2 bg-black/60 px-3 py-1.5 text-xs text-white hover:bg-amber-500 hover:text-amber-950",
+                  )}
+                  onClick={toggleFullscreen}
                   type="button"
                 >
-                  <Maximize2 className="h-4 w-4" />
-                  {t("video_player.fullscreen")}
+                  {fullscreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-4 w-4" />}
+                  {fullscreen ? t("video_player.exit_fullscreen") : t("video_player.fullscreen")}
                 </button>
-              )}
-              {videoUrl ? (
-                youTubeEmbedUrl ? (
-                  <iframe
-                    allow="autoplay; encrypted-media"
-                    allowFullScreen
-                    className="w-full h-full border-0"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    src={youTubeEmbedUrl}
-                    title={title ?? ""}
-                  />
-                ) : (
-                  <video autoPlay className="w-full h-full object-contain bg-black" controls poster="" src={videoUrl} />
-                )
-              ) : demoImage ? (
-                <ExerciseDemo alt={title ?? ""} imageUrl={demoImage} />
-              ) : (
-                <div className="text-white text-center p-8">{t("workout_builder.exercise.no_video_available")}</div>
               )}
             </div>
 

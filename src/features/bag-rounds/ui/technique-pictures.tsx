@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Captions, Play } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
@@ -13,6 +13,7 @@ import type { Token } from "../model/combos";
 
 import { youtubePlayerUrl } from "@/shared/lib/youtube";
 import { cn } from "@/shared/lib/utils";
+import { useYouTubeCaptions } from "@/shared/lib/use-youtube-captions";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 /** Colour dot of a technique's side (blue lead, red rear, amber for the whole body). */
@@ -40,6 +41,9 @@ export function TechniqueDialog({ token, videoIds, inRound = false, onClose }: T
   const technique = token ? TECHNIQUES[token] : null;
   const name = token ? techniqueName(token, locale) : "";
   const videoId = token ? (videoIds[token] ?? null) : null;
+  const frame = useRef<HTMLIFrameElement>(null);
+  const videoSrc = videoId && playing ? youtubePlayerUrl(videoId, { locale, muted: inRound }) : null;
+  useYouTubeCaptions(frame, { src: videoSrc, locale });
   const sideText =
     technique?.side === "lead" ? t("bag_rounds.side_lead") : technique?.side === "rear" ? t("bag_rounds.side_rear") : t("bag_rounds.side_both");
 
@@ -81,8 +85,9 @@ export function TechniqueDialog({ token, videoIds, inRound = false, onClose }: T
                     allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                     allowFullScreen
                     className="absolute inset-0 h-full w-full"
+                    ref={frame}
                     referrerPolicy="strict-origin-when-cross-origin"
-                    src={youtubePlayerUrl(videoId, { locale, muted: inRound })}
+                    src={videoSrc ?? undefined}
                     title={name}
                   />
                 </div>

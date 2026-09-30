@@ -327,6 +327,7 @@ export function routineEmbedUrl(videoId: string, captionLocale?: string): string
     rel: "0",
     playsinline: "1",
     modestbranding: "1",
+    enablejsapi: "1",
     ...youtubeCaptionParams(captionLocale),
   });
   return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params}`;
