@@ -83,10 +83,15 @@ Aucune clé ne doit être collée dans une conversation : elles vont uniquement 
 
 ### 4. Google Cloud (connexion Google dans l'application)
 
-Dans le projet Google Cloud de la connexion Google du site : **API et services → Identifiants → Créer un ID client
-OAuth → Android**, package `com.software4u.sahafit`, SHA-1 de la clé de test ci-dessus. Après le premier envoi sur le
-Play Store, en créer un second avec le SHA-1 de la **clé de signature d'application** (Play Console → Tester et publier
-→ Intégrité de l'application). Rien à changer côté site : le jeton est vérifié avec l'ID client web existant.
+L'ID client Android doit être créé **dans le même projet Google Cloud que l'ID client web du site**. Le numéro de ce
+projet est le nombre au début de `googleWebClientId` sur `https://saha-fit.com/api/app/config` ; si le projet n'apparaît
+pas dans le sélecteur, il appartient à un autre compte Google.
+
+Dans ce projet : **Google Auth Platform → Clients → Créer un client → Android**, package `com.software4u.sahafit`, et le
+SHA-1 de la **clé de signature d'application** : Play Console → Protégé avec Play → Protection Play Store → Signature
+d'application Play → colonne **« Clé classique »** → Empreinte du certificat SHA-1. Pour l'APK de test, un second client
+Android avec le SHA-1 de la clé de test ci-dessus. Rien à changer côté site : le jeton est vérifié avec l'ID client web
+existant.
 
 ### 5. Vercel et base de données
 
