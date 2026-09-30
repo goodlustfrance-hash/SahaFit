@@ -9,7 +9,7 @@ import { WorkoutSessionHeatmap } from "@/features/workout-session/ui/workout-ses
 import { useWorkoutSessions } from "@/features/workout-session/model/use-workout-sessions";
 import { ProfileRunsSection } from "@/features/running/ui/cards/profile-runs-section";
 import { FitnessProfileCard } from "@/features/fitness-profile/ui/fitness-profile-card";
-import { useCurrentSession } from "@/entities/user/model/useCurrentSession";
+import { useSession } from "@/features/auth/lib/auth-client";
 import { LocalAlert } from "@/components/ui/local-alert";
 import { Button } from "@/components/ui/button";
 
@@ -20,13 +20,18 @@ interface ProfilePageClientProps {
   subscription: ReactNode;
   /** Server-rendered account deletion (with what happens to the subscription). */
   deleteAccount: ReactNode;
+  /** The member signed in when the server rendered the page, null for a visitor. */
+  serverUser: { name: string } | null;
 }
 
-export function ProfilePageClient({ coachTools, subscription, deleteAccount }: ProfilePageClientProps) {
+export function ProfilePageClient({ coachTools, subscription, deleteAccount, serverUser }: ProfilePageClientProps) {
   const router = useRouter();
   const t = useI18n();
   const { data: sessions = [] } = useWorkoutSessions();
-  const session = useCurrentSession();
+  // The server's answer until the browser has its own session: both render the same page, whichever arrives first
+  const { data: clientSession, isPending } = useSession();
+  const signedIn = isPending ? serverUser !== null : Boolean(clientSession);
+  const name = clientSession?.user?.name ?? serverUser?.name;
 
   const values: Record<string, number> = {};
   sessions.forEach((session) => {
@@ -41,11 +46,11 @@ export function ProfilePageClient({ coachTools, subscription, deleteAccount }: P
 
   return (
     <div className="px-2 sm:px-6">
-      {!session && <LocalAlert className="my-4" />}
-      {session && (
+      {!signedIn && <LocalAlert className="my-4" />}
+      {signedIn && (
         <div className="mt-4">
           <div>
-            <h2 className="text-2xl font-bold">Hello, {session.user?.name} 👋</h2>
+            <h2 className="text-2xl font-bold">Hello, {name} 👋</h2>
           </div>
           <FitnessProfileCard />
           {subscription}
@@ -63,7 +68,7 @@ export function ProfilePageClient({ coachTools, subscription, deleteAccount }: P
           {t("profile.new_workout")}
         </Button>
       </div>
-      {session && deleteAccount}
+      {signedIn && deleteAccount}
     </div>
   );
 }

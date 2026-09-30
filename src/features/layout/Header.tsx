@@ -26,8 +26,8 @@ export const Header = () => {
   const t = useI18n();
   const locale = useCurrentLocale();
 
-  // Get user initials for avatar
-  const userAvatar = session.data?.user?.email?.substring(0, 2).toUpperCase() || "";
+  // Get user initials for avatar (after mount too: the server never has them)
+  const userAvatar = (mounted && session.data?.user?.email?.substring(0, 2).toUpperCase()) || "";
 
 
   const handleSignOut = () => {
