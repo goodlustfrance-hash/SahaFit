@@ -22,6 +22,7 @@ export async function SubscriptionCard() {
           : access.source === "grant"
             ? t("billing.current.grant")
             : t("billing.current.free");
+  const action = access.premium ? t("billing.current.manage") : t("billing.current.see_offers");
 
   return (
     <Link
@@ -34,8 +35,10 @@ export async function SubscriptionCard() {
       <span className="min-w-0 flex-1">
         <span className="block font-black">{t("billing.current.title")}</span>
         <span className="block text-sm text-white/75">{label}</span>
+        {/* On a phone the action goes under the plan: side by side, the two texts overlapped */}
+        <span className="mt-1 block text-sm font-bold text-amber-300 sm:hidden">{action}</span>
       </span>
-      <span className="flex-none text-sm font-bold text-amber-300">{access.premium ? t("billing.current.manage") : t("billing.current.see_offers")}</span>
+      <span className="hidden flex-none text-sm font-bold text-amber-300 sm:block">{action}</span>
       <ChevronRight aria-hidden className="h-5 w-5 flex-none text-amber-300 rtl:rotate-180" />
     </Link>
   );

@@ -203,48 +203,50 @@ export function WorkoutSessionList() {
                   );
                 })}
               </div>
-              <div className="flex gap-2 items-center mt-2 sm:mt-0">
-                {isActive && (
-                  <Link className="w-auto flex items-center gap-2 flex-col" href={paths.workout} variant="nav">
-                    <Play className="w-7 h-7 text-amber-500 dark:text-amber-400" />
-                    <span className="sr-only">{t("workout_builder.session.back_to_workout")}</span>
-                    <span>{t("workout_builder.session.back_to_workout")}</span>
-                  </Link>
-                )}
-                {!isActive && (
-                  <div
-                    className="tooltip tooltip-left"
-                    data-tip={
-                      activeSession && !isHiit
-                        ? t("workout_builder.session.already_have_a_active_session")
-                        : t("workout_builder.session.repeat")
-                    }
-                  >
-                    <Button
-                      aria-label={t("workout_builder.session.repeat")}
-                      className="w-12 h-12"
-                      // Repeating a HIIT session opens the timer and leaves the builder's active session untouched
-                      disabled={!isHiit && !!activeSession}
-                      onClick={() => handleRepeat(session.id)}
-                      size="icon"
-                      variant="ghost"
-                    >
-                      <Repeat2 className="w-7 h-7 text-amber-500 dark:text-amber-400" />
-                    </Button>
-                  </div>
-                )}
+              <div className="mt-2 flex flex-col items-center gap-1 sm:mt-0">
+                <div className="flex gap-2 items-center">
+                  {isActive && (
+                    <Link className="w-auto flex items-center gap-2 flex-col" href={paths.workout} variant="nav">
+                      <Play className="w-7 h-7 text-amber-500 dark:text-amber-400" />
+                      <span className="sr-only">{t("workout_builder.session.back_to_workout")}</span>
+                      <span>{t("workout_builder.session.back_to_workout")}</span>
+                    </Link>
+                  )}
+                  {!isActive && (
+                    // Above the button: at the left edge of a phone a side tooltip is cut off
+                    <div className="tooltip tooltip-top" data-tip={t("workout_builder.session.repeat")}>
+                      <Button
+                        aria-label={t("workout_builder.session.repeat")}
+                        className="w-12 h-12"
+                        // Repeating a HIIT session opens the timer and leaves the builder's active session untouched
+                        disabled={!isHiit && !!activeSession}
+                        onClick={() => handleRepeat(session.id)}
+                        size="icon"
+                        variant="ghost"
+                      >
+                        <Repeat2 className="w-7 h-7 text-amber-500 dark:text-amber-400" />
+                      </Button>
+                    </div>
+                  )}
 
-                {!isActive && (
-                  <div className="tooltip" data-tip={t("workout_builder.session.delete")}>
-                    <Button
-                      aria-label={t("workout_builder.session.delete")}
-                      onClick={() => handleDelete(session.id)}
-                      size="icon"
-                      variant="ghost"
-                    >
-                      <Trash2 className="w-7 h-7 text-red-500 dark:text-red-400" />
-                    </Button>
-                  </div>
+                  {!isActive && (
+                    <div className="tooltip" data-tip={t("workout_builder.session.delete")}>
+                      <Button
+                        aria-label={t("workout_builder.session.delete")}
+                        onClick={() => handleDelete(session.id)}
+                        size="icon"
+                        variant="ghost"
+                      >
+                        <Trash2 className="w-7 h-7 text-red-500 dark:text-red-400" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                {/* Why "repeat" is greyed out, written out: a touch screen shows no tooltip on a disabled button */}
+                {!isActive && !isHiit && activeSession && (
+                  <p className="max-w-56 text-center text-xs leading-snug text-slate-500 dark:text-slate-400">
+                    {t("workout_builder.session.already_have_a_active_session")}
+                  </p>
                 )}
               </div>
             </li>
