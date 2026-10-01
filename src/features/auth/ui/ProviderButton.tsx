@@ -3,11 +3,13 @@
 import { useSearchParams } from "next/navigation";
 import { useI18n } from "locales/client";
 import { useMutation } from "@tanstack/react-query";
+import { Capacitor } from "@capacitor/core";
 
 import type { ReactNode } from "react";
 
 import { getServerUrl } from "@/shared/lib/server-url";
 import { isNativeApp } from "@/shared/lib/native/native-app";
+import { startAppGoogleSignIn } from "@/features/auth/ui/app-google-sign-in";
 import { authClient } from "@/features/auth/lib/auth-client";
 import { Loader } from "@/components/ui/loader";
 import { Button, ButtonProps } from "@/components/ui/button";
@@ -67,6 +69,12 @@ export const ProviderButton = (props: ProviderButtonProps) => {
       const target = redirectUrl || callbackUrl || defaultCallback;
 
       if (isNativeApp()) {
+        // The website's Google sign-in in a Chrome tab (no key fingerprint to register in Google Cloud); app builds
+        // without the Browser plugin (1.0.0) keep the phone's account picker
+        if (Capacitor.isPluginAvailable("Browser")) {
+          await startAppGoogleSignIn(target);
+          return;
+        }
         await nativeGoogleSignIn();
         window.location.assign(target);
         return;
@@ -83,6 +91,7 @@ export const ProviderButton = (props: ProviderButtonProps) => {
 
   const traduction =
     props.action === "signin" ? t("commons.signin_with", { provider: data.name }) : t("commons.signup_with", { provider: data.name });
+  // A Google sign-in through the Chrome tab that could not be finished comes back with ?error=, shown by the form
   const failed = authMutation.isError && !(authMutation.error instanceof SignInCancelled);
 
   return (

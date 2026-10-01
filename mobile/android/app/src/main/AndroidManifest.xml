@@ -23,6 +23,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- End of the Google sign-in in a Chrome tab: saha-fit.com opens com.software4u.sahafit://auth?token=… -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.software4u.sahafit" android:host="auth" />
+            </intent-filter>
+
         </activity>
 
         <!-- Notifications (Firebase Cloud Messaging): white logo, gold, the "alerts" channel made by the app -->

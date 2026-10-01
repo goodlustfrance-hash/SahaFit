@@ -9,7 +9,7 @@ jour. Seules les fonctions qu'une page web ne peut pas faire passent par des mod
 | GPS écran verrouillé (course) | `@capgo/background-geolocation` | `src/features/running/service/native-location-provider.ts` |
 | Achats Google Play | RevenueCat (`@revenuecat/purchases-capacitor`) | `src/features/billing/ui/use-store-purchases.ts`, `server/store.server.ts` |
 | Notifications | `@capacitor/push-notifications` + Firebase Cloud Messaging | `src/features/push/ui/native-push.ts`, `server/fcm.server.ts` |
-| Connexion Google | `@capgo/capacitor-social-login` | `src/features/auth/ui/ProviderButton.tsx` |
+| Connexion Google | onglet Chrome (`@capacitor/browser`) + retour par `com.software4u.sahafit://auth` | `src/features/auth/lib/app-google-handoff.ts`, `app/api/app/google/*` |
 
 - Configuration : `capacitor.config.ts` (racine). Projet Android : `mobile/android` (package
   `com.software4u.sahafit`, **définitif** une fois l'application publiée).
@@ -83,15 +83,14 @@ Aucune clé ne doit être collée dans une conversation : elles vont uniquement 
 
 ### 4. Google Cloud (connexion Google dans l'application)
 
-L'ID client Android doit être créé **dans le même projet Google Cloud que l'ID client web du site**. Le numéro de ce
-projet est le nombre au début de `googleWebClientId` sur `https://saha-fit.com/api/app/config` ; si le projet n'apparaît
-pas dans le sélecteur, il appartient à un autre compte Google.
+Rien à configurer : l'application ouvre la connexion Google **du site** dans un onglet Chrome (même ID client web,
+même adresse de retour `https://saha-fit.com/api/auth/callback/google`), puis le site rend la session à l'application
+par un ticket à usage unique (voir `src/features/auth/lib/app-google-handoff.ts`). Seul impératif : dans Google Auth
+Platform → **Audience**, l'application doit être **« En production »** (en « Test », seuls les utilisateurs test peuvent
+se connecter, sur le site comme dans l'application).
 
-Dans ce projet : **Google Auth Platform → Clients → Créer un client → Android**, package `com.software4u.sahafit`, et le
-SHA-1 de la **clé de signature d'application** : Play Console → Protégé avec Play → Protection Play Store → Signature
-d'application Play → colonne **« Clé classique »** → Empreinte du certificat SHA-1. Pour l'APK de test, un second client
-Android avec le SHA-1 de la clé de test ci-dessus. Rien à changer côté site : le jeton est vérifié avec l'ID client web
-existant.
+Les versions 1.0.0 (sans le module d'onglet) gardent l'ancienne connexion par le sélecteur de compte du téléphone, qui
+exige un ID client Android avec le SHA-1 de la clé de signature (Protégé avec Play → Signature d'application).
 
 ### 5. Vercel et base de données
 
