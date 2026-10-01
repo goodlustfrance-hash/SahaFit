@@ -40,11 +40,13 @@ async function nativeGoogleSignIn(): Promise<void> {
   await SocialLogin.initialize({ google: { webClientId: config.googleWebClientId } });
   let idToken: string | null | undefined;
   try {
-    const response = await SocialLogin.login({ provider: "google", options: { scopes: ["email", "profile"] } });
+    // No `scopes`: email, profile and openid are always requested, and extra scopes need a modified Android activity
+    const response = await SocialLogin.login({ provider: "google", options: {} });
     idToken = (response.result as { idToken?: string | null }).idToken;
-  } catch {
-    // Closed picker, no account chosen: nothing to report
-    throw new SignInCancelled();
+  } catch (error) {
+    // Closed picker, no account chosen: nothing to report. Anything else is shown, with the plugin's reason.
+    if ((error as { code?: string }).code === "USER_CANCELLED") throw new SignInCancelled();
+    throw new Error((error as Error)?.message || "Google sign-in failed");
   }
   if (!idToken) throw new Error("no id token");
   const { error } = await authClient.signIn.social({ provider: "google", idToken: { token: idToken } });
@@ -97,9 +99,13 @@ export const ProviderButton = (props: ProviderButtonProps) => {
         <span className="ml-2 text-base">{traduction}</span>
       </Button>
       {failed && (
-        <p className="mt-2 text-center text-sm font-semibold text-red-600 dark:text-red-400" role="alert">
-          {t("error.signin_failed")}
-        </p>
+        <div className="mt-2 text-center" role="alert">
+          <p className="text-sm font-semibold text-red-600 dark:text-red-400">{t("error.signin_failed")}</p>
+          {/* In the store app, the reason given by Google helps support (wrong key, no account on the phone...) */}
+          {isNativeApp() && authMutation.error?.message && (
+            <p className="mt-1 break-words text-xs text-slate-500 dark:text-slate-400">{authMutation.error.message}</p>
+          )}
+        </div>
       )}
     </>
   );
