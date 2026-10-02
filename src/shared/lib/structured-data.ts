@@ -179,8 +179,14 @@ export function generateStructuredData({
           width: 512,
           height: 512,
         },
-        // Postal address: added once Software4u LLC provides its registered address (SiteConfig.company.address)
-        ...(SiteConfig.company.address ? { address: { "@type": "PostalAddress", streetAddress: SiteConfig.company.address } } : {}),
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: SiteConfig.company.address.street,
+          addressLocality: SiteConfig.company.address.locality,
+          addressRegion: SiteConfig.company.address.region,
+          postalCode: SiteConfig.company.address.postalCode,
+          addressCountry: SiteConfig.company.address.country,
+        },
         contactPoint: {
           "@type": "ContactPoint",
           email: SiteConfig.email.contact,

@@ -19,8 +19,14 @@ export const SiteConfig = {
   appIcon: "/sahafit-icon.png",
   company: {
     name: "Software4u LLC",
-    // TODO: replace with the registered address of Software4u LLC before public launch
-    address: "",
+    /** Registered address of Software4u LLC (Wyoming), also written in the terms and the privacy policy */
+    address: {
+      street: "30 N Gould St, Ste R",
+      locality: "Sheridan",
+      region: "WY",
+      postalCode: "82801",
+      country: "US",
+    },
   },
   brand: {
     primary: "#f59e0b",
