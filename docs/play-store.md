@@ -70,7 +70,7 @@ français et en anglais.
 
 URL : `https://saha-fit.com/fr/legal/privacy`
 
-### 3.2 Accès à l'application
+### 3.2 Accès à l'application (« Informations de connexion » dans la console)
 
 Réponse : **« Tout ou partie des fonctionnalités de mon application sont limitées »**. La plupart des écrans demandent
 un compte, et la course GPS, la mesure du pouls et une partie des programmes demandent Premium.
@@ -86,14 +86,16 @@ Dans la console, ajoute des instructions (en anglais) :
 
 - Nom : `SahaFit reviewer account`
 - Identifiant : l'adresse du compte. Mot de passe : celui du compte.
-- Autres informations :
+- Autres informations (500 caractères au plus ; celui-ci en fait 457) :
 
-  > Sign in with email and password (do not use "Continue with Google"). The account has Premium, so every member
-  > feature is open: custom workouts, HIIT timer, combat drills, programs, GPS running (Course tab: start a run; the
-  > position is recorded while the run is on, also with the screen locked, and a notification is shown), camera pulse
-  > measure (Outils → Zones de fréquence cardiaque → Mesure ton pouls), AI Coach (Outils → Coach IA, accept the terms
-  > card first) and AI Chef (Outils → Chef IA). The language selector is in the header. Coach-only features (sending
-  > programs to clients) need a paid Coach plan and are not needed to review the member experience.
+  > Sign in with email and password (not "Continue with Google"). The account has Premium: workouts, HIIT, combat
+  > drills, programs, GPS running (Course tab; tracking goes on with the screen locked, with a notification), pulse
+  > measure (Outils → Zones de fréquence cardiaque), AI Coach and AI Chef (Outils; accept the terms card first).
+  > Language selector in the header. Sending programs to clients needs a paid Coach plan and is not part of the
+  > member experience.
+
+- Ne coche pas « Les informations de connexion fournies … donnent un accès complet à toutes les fonctionnalités » :
+  le compte n'a pas de formule Coach, que l'admin ne peut pas offrir.
 
 ### 3.3 Annonces
 
