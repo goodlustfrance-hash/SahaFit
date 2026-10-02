@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { saveOnboardingPreferences } from "@/features/fitness-profile/server/onboarding-preferences.server";
 
 const preferencesSchema = z.object({
   goals: z.array(z.string()),
@@ -22,7 +22,8 @@ const preferencesSchema = z.object({
   goal: z.string().nullable().optional(),
   disciplines: z.array(z.string()).optional(),
   healthDataConsent: z.boolean().optional(),
-  accountType: z.enum(["individual", "coach"]).optional(),
+  // No accountType: it is chosen at sign-up, then changed by a coach plan or an administrator, never here.
+  // A client that still sends it is not refused: the key is dropped and the stored type stays.
 });
 
 export async function GET(req: NextRequest) {
@@ -66,10 +67,9 @@ export async function PUT(req: NextRequest) {
     const current = await prisma.user.findUnique({ where: { id: session.user.id }, select: { onboardingPreferences: true } });
     const existing = (current?.onboardingPreferences ?? {}) as Record<string, unknown>;
 
-    await prisma.user.update({
-      where: { id: session.user.id },
-      data: { onboardingPreferences: { ...existing, ...parsed.data } as Prisma.InputJsonValue },
-    });
+    // Same consent rules as the web form: body data only with the consent (sent now, or stored when the client does not
+    // know the key); without it the body data is cleared, and the weight leaves the runs too
+    await saveOnboardingPreferences(session.user.id, { ...existing, ...parsed.data });
 
     return NextResponse.json({ success: true });
   } catch (error) {

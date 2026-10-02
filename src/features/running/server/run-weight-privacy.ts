@@ -7,10 +7,11 @@ import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-pr
 /**
  * Health-data consent and the runs stored on the server (the rules are in sync/run-weight-scrub.ts).
  *
- * - Withdrawal: saveFitnessProfileAction runs scrubRunWeights in the transaction that clears the profile weight:
- *   run_sessions.weightKg, config.weightKg / weightSource and summary.calories.weightKg become null for every run
- *   of the user; activeKcal and the calorie status are kept. Revisions are not bumped (the content of a run did not
- *   change for the runner): a device copy keeps its revision, and each device scrubs its own copy.
+ * - Withdrawal: saveOnboardingPreferences (web profile form and PUT /api/user/preferences) runs scrubRunWeights in the
+ *   transaction that clears the profile weight: run_sessions.weightKg, config.weightKg / weightSource and
+ *   summary.calories.weightKg become null for every run of the user; activeKcal and the calorie status are kept.
+ *   Revisions are not bumped (the content of a run did not change for the runner): a device copy keeps its revision,
+ *   and each device scrubs its own copy.
  * - While the consent is withdrawn (or was never given), uploads are stored without the weight (sync route).
  */
 
