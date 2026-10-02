@@ -1,7 +1,7 @@
 import type { AiSignalKind, AiSignalStatus, Prisma } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
-import { coachSignalsWhere, signalListSelect } from "@/features/ai-coach/server/signals.server";
+import { coachSignalsAccess, signalListSelect } from "@/features/ai-coach/server/signals.server";
 import { AI_SIGNAL_KINDS } from "@/features/ai-coach/model/signals";
 
 export const SIGNAL_FILTERS = ["open", "acknowledged", "resolved", "all"] as const;
@@ -42,16 +42,19 @@ async function listSignals(where: Prisma.AiSignalWhereInput) {
 
 export type SignalItem = Awaited<ReturnType<typeof listSignals>>[number];
 
-export function listSignalsForCoach(coachId: string, filter: SignalFilter) {
-  return listSignals({ AND: [coachSignalsWhere(coachId), statusWhere(filter)] });
+/** None for a coach without a coach plan in force (nor for a member who is not a coach). */
+export async function listSignalsForCoach(coachId: string, filter: SignalFilter): Promise<SignalItem[]> {
+  const { where } = await coachSignalsAccess(coachId);
+  return where ? listSignals({ AND: [where, statusWhere(filter)] }) : [];
 }
 
 export function listSignalsForAdmin(filter: SignalFilter, kind: AiSignalKind | null) {
   return listSignals({ AND: [statusWhere(filter), kind ? { kind } : {}] });
 }
 
-export function countOpenSignalsForCoach(coachId: string) {
-  return prisma.aiSignal.count({ where: { AND: [coachSignalsWhere(coachId), { status: "open" }] } });
+export async function countOpenSignalsForCoach(coachId: string): Promise<number> {
+  const { where } = await coachSignalsAccess(coachId);
+  return where ? prisma.aiSignal.count({ where: { AND: [where, { status: "open" }] } }) : 0;
 }
 
 export async function countSignalsForAdmin() {

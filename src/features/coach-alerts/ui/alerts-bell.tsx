@@ -11,6 +11,7 @@ import { cn } from "@/shared/lib/utils";
 import { formatDate } from "@/shared/lib/date";
 import { releaseNotes } from "@/features/release-notes/model/notes";
 import { PushToggle } from "@/features/push/ui/push-toggle";
+import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -26,6 +27,8 @@ interface BellItem {
 
 interface BellState {
   role: "admin" | "coach";
+  /** A coach without a coach plan in force: no student alerts, the coach plans instead */
+  locked?: boolean;
   open: number;
   href: string;
   items: BellItem[];
@@ -48,7 +51,8 @@ function readSeen(userId: string): number {
 
 /**
  * The header bell of coaches and admins: a red count of the student alerts still to handle, the latest ones in the
- * panel (a "new" mark on those that came since the bell was last opened), and the app's news below.
+ * panel (a "new" mark on those that came since the bell was last opened), and the app's news below. A coach without a
+ * coach plan in force gets the coach plans offer instead of the alerts.
  */
 export function AlertsBell({ userId }: { userId: string }) {
   const t = useI18n();
@@ -99,6 +103,7 @@ export function AlertsBell({ userId }: { userId: string }) {
   };
 
   const openCount = state?.open ?? 0;
+  const locked = state?.locked === true;
   const dateFormat = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   return (
@@ -127,16 +132,23 @@ export function AlertsBell({ userId }: { userId: string }) {
           <DialogTitle>{t("coach_alerts.bell_title")}</DialogTitle>
         </DialogHeader>
 
-        <PushToggle />
+        {!locked && <PushToggle />}
 
         <section className="space-y-2">
           <h3 className="text-sm font-bold uppercase tracking-wide text-base-content/60">
             {state?.role === "admin" ? t("coach_alerts.bell_section_admin") : t("coach_alerts.bell_section_coach")}
             {openCount > 0 && <span className="ms-2 rounded-full bg-red-600 px-2 py-0.5 text-[11px] text-white">{t("coach_alerts.card_open", { n: openCount })}</span>}
           </h3>
-          {!state || state.items.length === 0 ? (
+          {locked && (
+            // Its button opens the offers page: the panel closes with it, as with the alert links
+            <div onClick={(event) => (event.target as HTMLElement).closest("a") && handleOpenChange(false)}>
+              <PremiumLockCard feature="coach" />
+            </div>
+          )}
+          {!locked && (!state || state.items.length === 0) && (
             <p className="rounded-xl bg-base-200/60 p-3 text-sm text-base-content/70">{t("coach_alerts.bell_empty")}</p>
-          ) : (
+          )}
+          {!locked && state && state.items.length > 0 && (
             <ul className="space-y-2">
               {state.items.map((item) => {
                 const isNew = new Date(item.updatedAt).getTime() > seenAt;
@@ -165,7 +177,7 @@ export function AlertsBell({ userId }: { userId: string }) {
               })}
             </ul>
           )}
-          {state && (
+          {state && !locked && (
             <Link
               className="flex items-center justify-center gap-1 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-amber-950"
               href={state.href}

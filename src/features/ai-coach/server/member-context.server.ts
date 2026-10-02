@@ -1,4 +1,5 @@
 import { parseInjuries } from "../model/signals";
+import { isLiveCoach } from "./signals.server";
 
 import type { MemberSnapshot } from "../model/prompts";
 
@@ -61,7 +62,7 @@ export async function loadMemberSnapshot(userId: string, locale: string, now = n
             titlePt: true,
             titleRu: true,
             titleZhCn: true,
-            owner: { select: { id: true, firstName: true, lastName: true, name: true } },
+            owner: { select: { id: true, firstName: true, lastName: true, name: true, onboardingPreferences: true } },
           },
         },
       },
@@ -73,6 +74,21 @@ export async function loadMemberSnapshot(userId: string, locale: string, now = n
   const bmi = profile.heightCm && profile.weightKg ? round1(profile.weightKg / (profile.heightCm / 100) ** 2) : null;
   const ratings = recentWorkouts.map((workout) => workout.rating).filter((rating): rating is number => typeof rating === "number");
   const runKm = recentRuns.reduce((sum, run) => sum + (run.manualDistanceM ?? run.distanceM), 0) / 1000;
+  // The member's coach is only an owner who gets their alerts (coachesOf's rule): the AI tells them what that coach sees
+  const programs = await Promise.all(
+    enrollments.map(async (enrollment) => {
+      const owner = enrollment.program.owner;
+      const isCoach = owner !== null && owner.id !== userId && (await isLiveCoach(owner));
+      const coach = owner && isCoach ? `${owner.firstName} ${owner.lastName}`.trim() || owner.name : null;
+      return {
+        title: programTitle(enrollment.program, locale),
+        week: enrollment.currentWeek,
+        session: enrollment.currentSession,
+        completedSessions: enrollment.completedSessions,
+        coach,
+      };
+    }),
+  );
 
   return {
     firstName: user?.firstName?.trim() || user?.name?.split(/\s+/)[0] || "",
@@ -107,17 +123,7 @@ export async function loadMemberSnapshot(userId: string, locale: string, now = n
           }
         : null,
     },
-    programs: enrollments.map((enrollment) => {
-      const owner = enrollment.program.owner;
-      const coach = owner && owner.id !== userId ? `${owner.firstName} ${owner.lastName}`.trim() || owner.name : null;
-      return {
-        title: programTitle(enrollment.program, locale),
-        week: enrollment.currentWeek,
-        session: enrollment.currentSession,
-        completedSessions: enrollment.completedSessions,
-        coach,
-      };
-    }),
+    programs,
     memory: {
       summary: context?.summary ?? null,
       injuries: parseInjuries(context?.injuries),

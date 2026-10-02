@@ -1,22 +1,34 @@
 import { NextResponse } from "next/server";
 
+import type { Prisma } from "@prisma/client";
+
 import { prisma } from "@/shared/lib/prisma";
-import { coachSignalsWhere } from "@/features/ai-coach/server/signals.server";
+import { coachSignalsAccess } from "@/features/ai-coach/server/signals.server";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 
 /**
  * The header bell of coaches and admins: the latest alerts about their students (all members for admins) and how many
- * are still to handle. Other members get nothing (their bell shows the app's news only).
+ * are still to handle. A coach without a coach plan in force gets none, only `locked` (the bell offers the coach plans).
+ * Other members get nothing (their bell shows the app's news only).
  */
 export async function GET() {
   const user = await serverAuth();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const isAdmin = user.role === "admin";
-  const isCoach = (user as { accountType?: string }).accountType === "coach";
-  if (!isAdmin && !isCoach) return NextResponse.json({ role: "member", open: 0, items: [] });
-
-  const scope = isAdmin ? {} : coachSignalsWhere(user.id);
+  let scope: Prisma.AiSignalWhereInput = {};
+  if (!isAdmin) {
+    // The account type and the plan from the database: the session cookie can be days old
+    const access = await coachSignalsAccess(user.id);
+    if (access.status === "none") return NextResponse.json({ role: "member", open: 0, items: [] });
+    if (access.status === "locked") {
+      return NextResponse.json(
+        { role: "coach", locked: true, open: 0, href: "/coach/alerts", items: [] },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    scope = access.where;
+  }
   const [open, rows] = await Promise.all([
     prisma.aiSignal.count({ where: { AND: [scope, { status: "open" }] } }),
     prisma.aiSignal.findMany({

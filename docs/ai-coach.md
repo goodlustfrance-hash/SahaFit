@@ -39,7 +39,16 @@ Migration `20260929090000_add_ai_coach` :
   statut (`open`, `acknowledged`, `resolved`), nombre d'occurrences.
 - `ai_usage_days` : messages et jetons par membre et par jour (quota et suivi des coûts).
 
-Le coach d'un élève est le propriétaire d'un programme que l'élève suit (`user_program_enrollments`).
+Le coach d'un élève est le propriétaire d'un programme que l'élève suit (`user_program_enrollments`), à condition
+d'avoir un compte coach et une formule coach en cours : n'importe qui peut publier un programme ou choisir « coach » à
+l'inscription. Sans formule, un compte coach ne reçoit ni ne voit aucune alerte (la page des alertes et la cloche
+proposent les formules coach). Règle unique dans `server/signals.server.ts` (`isLiveCoach`, `coachesOf`,
+`coachSignalsAccess`). Le chat ne présente comme « coach » que ce coach-là (`server/member-context.server.ts`) : l'auteur
+d'un programme qui ne reçoit pas les alertes n'y est pas nommé.
+
+Limite connue : un coach avec formule inscrit à son programme tout compte existant dont il tape l'adresse, sans que le
+membre accepte (`send-program.action.ts`), et reçoit dès lors ses alertes. À corriger à part : l'élève doit accepter
+l'envoi avant d'être inscrit.
 
 ## Déroulé d'un message
 

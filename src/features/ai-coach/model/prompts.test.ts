@@ -47,6 +47,13 @@ describe("AI coach prompts", () => {
     expect(renderMemberContext(empty)).toBe(text);
   });
 
+  it("names no coach for a program whose owner gets no alerts, and the coach names no one else", () => {
+    const text = renderMemberContext({ ...member, programs: [{ ...member.programs[0], coach: null }] });
+    expect(text).toContain("Boxe débutant: week 2, session 3, 5 sessions done");
+    expect(text).not.toContain("coach:");
+    expect(COACH_SYSTEM_PROMPT).toContain("Call someone their coach only when the member context names them");
+  });
+
   it("falls back to French for an unknown language", () => {
     expect(languageName("de")).toBe(languageName("fr"));
   });
