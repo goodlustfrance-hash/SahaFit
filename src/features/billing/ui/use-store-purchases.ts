@@ -37,25 +37,30 @@ const fallbackManagementUrl = (platform: StorePlatform) =>
 type PurchasesModule = typeof import("@revenuecat/purchases-capacitor");
 let purchasesModule: Promise<PurchasesModule> | null = null;
 let signedInAs: Promise<void> | null = null;
-let signedInUser: string | null = null;
+let signedInUser: string | null | undefined;
 
-/** The plugin, configured for this member (the native SDK stays configured across pages: logIn switches account). */
-async function purchasesFor(apiKey: string, userId: string) {
+/**
+ * The plugin, configured for this member (the native SDK stays configured across pages: logIn switches account). A
+ * visitor gets an anonymous RevenueCat user, only to read the prices: buying needs an account, and signing in moves
+ * the SDK to the member. The plugin comes back inside an object: Capacitor's plugin proxy answers every property,
+ * "then" included, so a promise resolved with the plugin itself would wait for it forever.
+ */
+export async function purchasesFor(apiKey: string, userId: string | null): Promise<Pick<PurchasesModule, "Purchases">> {
   purchasesModule ??= import("@revenuecat/purchases-capacitor");
   const { Purchases } = await purchasesModule;
   if (signedInUser !== userId || !signedInAs) {
     signedInUser = userId;
     signedInAs = (async () => {
       const { isConfigured } = await Purchases.isConfigured();
-      if (!isConfigured) await Purchases.configure({ apiKey, appUserID: userId });
-      else await Purchases.logIn({ appUserID: userId });
+      if (!isConfigured) await Purchases.configure(userId ? { apiKey, appUserID: userId } : { apiKey });
+      else if (userId) await Purchases.logIn({ appUserID: userId });
     })();
     signedInAs.catch(() => {
       signedInAs = null;
     });
   }
   await signedInAs;
-  return Purchases;
+  return { Purchases };
 }
 
 const errorCode = (error: unknown) => String((error as { code?: unknown } | null)?.code ?? "");
@@ -82,15 +87,15 @@ export function useStorePurchases(store: StoreContext | null) {
 
   const load = useCallback(async () => {
     if (!apiKey) return;
-    // A visitor sees the prices too (anonymous RevenueCat user is avoided: nothing is bought before sign-up)
-    const Purchases = userId ? await purchasesFor(apiKey, userId) : null;
-    if (!Purchases) {
-      setState({ status: "unavailable", offers: {}, managementUrl: null });
-      return;
-    }
-    const [offerings, info] = await Promise.all([Purchases.getOfferings(), Purchases.getCustomerInfo()]);
+    // A visitor sees the prices too (nothing is bought before sign-up)
+    const { Purchases } = await purchasesFor(apiKey, userId);
+    const [offerings, info] = await Promise.all([Purchases.getOfferings(), userId ? Purchases.getCustomerInfo() : null]);
     const offers = storeOffersFrom(offerings.current?.availablePackages ?? []);
-    setState({ status: Object.keys(offers).length > 0 ? "ready" : "unavailable", offers, managementUrl: info.customerInfo.managementURL });
+    setState({
+      status: Object.keys(offers).length > 0 ? "ready" : "unavailable",
+      offers,
+      managementUrl: info?.customerInfo.managementURL ?? null,
+    });
   }, [apiKey, userId]);
 
   useEffect(() => {
@@ -110,7 +115,7 @@ export function useStorePurchases(store: StoreContext | null) {
       const offer = state.offers[plan];
       if (!apiKey || !userId || !offer) return "error";
       try {
-        const Purchases = await purchasesFor(apiKey, userId);
+        const { Purchases } = await purchasesFor(apiKey, userId);
         await Purchases.purchasePackage({
           aPackage: offer.pkg,
           ...(replacing && store?.platform === "android" ? { googleProductChangeInfo: { oldProductIdentifier: replacing.split(":")[0] } } : {}),
@@ -130,7 +135,7 @@ export function useStorePurchases(store: StoreContext | null) {
   const restore = useCallback(async (): Promise<StoreOutcome> => {
     if (!apiKey || !userId) return "error";
     try {
-      const Purchases = await purchasesFor(apiKey, userId);
+      const { Purchases } = await purchasesFor(apiKey, userId);
       const { customerInfo } = await Purchases.restorePurchases();
       await syncServer();
       return customerInfo.activeSubscriptions.length > 0 ? "done" : "nothing";
