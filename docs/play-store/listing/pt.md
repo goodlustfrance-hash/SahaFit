@@ -25,13 +25,13 @@ DESPORTOS DE COMBATE
 Boxe, Muay Thai, MMA e grappling: técnicas explicadas passo a passo, rounds guiados no saco ou em shadow com as combinações anunciadas por voz, e programas por disciplina.
 
 CORRIDA
-Distância, ritmo, percurso GPS, passos e calorias, mesmo com o ecrã bloqueado. As suas corridas ficam guardadas no seu histórico, e é você quem escolhe o que partilha.
+Distância, ritmo, percurso GPS, passos e calorias, mesmo com o ecrã bloqueado. As suas corridas ficam guardadas no seu histórico, e escolhe o que partilha.
 
 PROGRAMAS COMPLETOS
 Programas com séries, repetições e progressão semana após semana, ou um programa gerado de acordo com os seus objetivos, o seu nível e o seu equipamento.
 
 COACH IA
-Faça as suas perguntas sobre treino ou nutrição: o Coach IA baseia-se no seu perfil e na sua atividade, e leva-o diretamente ao módulo certo. Se tiver um treinador, ele pode ser avisado em caso de dor ou lesão.
+Faça as suas perguntas sobre treino ou nutrição: o Coach IA baseia-se no seu perfil e na sua atividade, e leva-o diretamente ao módulo certo. Se tiver um treinador, este pode ser avisado em caso de dor ou lesão.
 
 CHEF IA
 Tire uma fotografia ao seu frigorífico: o SahaFit encontra ideias de pratos e compõe um menu adaptado ao seu objetivo, com as calorias.
