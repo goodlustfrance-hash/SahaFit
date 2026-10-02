@@ -1,1 +1,2921 @@
-{}
+{
+  "Zottman_Preacher_Curl": {
+    "name": "Curl Zottman au pupitre",
+    "candidates": [
+      {
+        "videoId": "KQjcJBooE_8",
+        "title": "Curls zottman",
+        "channel": "jerome poison"
+      },
+      {
+        "videoId": "iyTmJHhdoNs",
+        "title": "Zottman biceps curl",
+        "channel": "Studio Evolution"
+      },
+      {
+        "videoId": "YRHHoFVNgmA",
+        "title": "Technique de sorcier pour immédiatement porter plus lourd sur les exos biceps et de curl (+1000kg)",
+        "channel": "Monsieur Fonte"
+      },
+      {
+        "videoId": "b4gynHy5jc0",
+        "title": "Curl pupitre à la barre",
+        "channel": "Fit'distance"
+      },
+      {
+        "videoId": "_35AvjjJuhU",
+        "title": "Cet Exercice devrait être interdit ! (Curl pupitre à 45°)",
+        "channel": "Kilian Hagen"
+      }
+    ]
+  },
+  "sf-standing-knee-drive": {
+    "name": "Genou-poitrine debout",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "MrY88grXRtU",
+        "title": "Knee Drive Tutorial - Proper Form and Technique",
+        "channel": "Runna"
+      },
+      {
+        "videoId": "R_BfCTbelOg",
+        "title": "How To Properly Knee Drive, Stop Making This Mistake ☹️",
+        "channel": "Animalhouse Fitness"
+      },
+      {
+        "videoId": "96uwn6NXZuM",
+        "title": "Bodyweight - Standing Knee Drives",
+        "channel": "FitnessPros.com"
+      },
+      {
+        "videoId": "pAnMH5FkATs",
+        "title": "Standing Dumbbell Knee Drive Crunches",
+        "channel": "Brianne Dearwester"
+      },
+      {
+        "videoId": "ZW9rjy9TgGM",
+        "title": "Speed Mechanics - Wall knee drive",
+        "channel": "GAALearning"
+      }
+    ]
+  },
+  "sf-wall-sit-hip-drive": {
+    "name": "Poussée de hanches contre le mur (position montée)",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "mDdLC-yKudY",
+        "title": "How to do a wall sit",
+        "channel": "YOGABODY"
+      },
+      {
+        "videoId": "rjlBMD4VYaA",
+        "title": "Train your hip flexors with these strengthening exercises",
+        "channel": "[P]rehab"
+      },
+      {
+        "videoId": "KwHhk-RLiyQ",
+        "title": "Glute bridges 🔥 SAVE this tip for better glute connection. #shorts",
+        "channel": "LisaFiitt Workouts"
+      },
+      {
+        "videoId": "ZwmOcXxqYcM",
+        "title": "3 Ways To Decompress the Spine At Home",
+        "channel": "MoveU"
+      },
+      {
+        "videoId": "Bviwgly1raE",
+        "title": "Simplest thing makes the biggest difference #correctposture #bodyweighttraining #posture",
+        "channel": "Meli"
+      }
+    ]
+  },
+  "sf-wall-sprawl-drive": {
+    "name": "Sprawl et poussée contre le mur",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "lFEV9d5JMpo",
+        "title": "Wall Sprawl",
+        "channel": "Garage Fitness Girl Exercise Library"
+      },
+      {
+        "videoId": "bibqTwj6uTc",
+        "title": "HOW TO SPRAWL - Ben Askren",
+        "channel": "BJJ Fanatics"
+      },
+      {
+        "videoId": "b91eaVYZln4",
+        "title": "SPRAWLS",
+        "channel": "Human Forge"
+      },
+      {
+        "videoId": "WNgsZIQx5Qg",
+        "title": "How to shoot for a takedown #mma #bjj #ufc #martialarts",
+        "channel": "Elham Hamed"
+      },
+      {
+        "videoId": "ttfSa74InTo",
+        "title": "ATTENTION: This Is How You Penetration Step For A BETTER Shot",
+        "channel": "Legion AJJ"
+      }
+    ]
+  },
+  "3_4_Sit-Up": {
+    "name": "Sit-up 3/4",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "vvmcVK0CfHc",
+        "title": "Tutorial | 3/4 Sit-Ups",
+        "channel": "Get Right Results"
+      },
+      {
+        "videoId": "vqlG1lk8OKY",
+        "title": "How to perform 3/4 SIT-UP",
+        "channel": "HMR - How Many Reps?"
+      },
+      {
+        "videoId": "3CZPsqQ0bTQ",
+        "title": "How to do 3/4 sit up",
+        "channel": "How to Exercise - Step by Step Guide"
+      },
+      {
+        "videoId": "RoFi6qaxaTs",
+        "title": "Quick Guide: How to do 3/4 Sit Ups",
+        "channel": "The HGR Bros"
+      },
+      {
+        "videoId": "FXalPpHfkZk",
+        "title": "3/4 Sit-up",
+        "channel": "Gym visual"
+      }
+    ]
+  },
+  "90_90_Hamstring": {
+    "name": "Ischio-jambiers 90/90",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "meM4S1vrbpk",
+        "title": "90-90 Straight Leg Raise Test ⎟ Hamstring Contractures",
+        "channel": "Physiotutors"
+      },
+      {
+        "videoId": "h_yZV27H684",
+        "title": "How to do a Static 90-90 Hamstring Stretch",
+        "channel": "National Academy of Sports Medicine (NASM)"
+      },
+      {
+        "videoId": "GNEfNkFuoWU",
+        "title": "90/90 Hamstring Stretch",
+        "channel": "Taylored Physical Therapy"
+      },
+      {
+        "videoId": "H4OC6E38fDw",
+        "title": "How To Do an Active Hamstring 90-90 Stretch",
+        "channel": "Swift Movement Academy"
+      },
+      {
+        "videoId": "GhRFZOijvKk",
+        "title": "Stretch your hamstrings, nerves &amp; low back- Supine 90 90 Hamstring Stretch",
+        "channel": "FoundationPT"
+      }
+    ]
+  },
+  "Adductor": {
+    "name": "Adducteurs",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "ktLkqP1upq0",
+        "title": "How to do Hip Adductors Correctly",
+        "channel": "TylerPath"
+      },
+      {
+        "videoId": "BXs0PIkdXGs",
+        "title": "Abductors vs. Adductors ⚠️ #knowthedifference",
+        "channel": "Hazzytrainer"
+      },
+      {
+        "videoId": "y4PUNGoLwlo",
+        "title": "Understanding Hip Adduction: Anatomy, Muscles, and Movement Explained",
+        "channel": "Anatomy Lab"
+      },
+      {
+        "videoId": "B0sBP7a5oac",
+        "title": "Bulletproof Your Groin! | 10 Adductor Prehab Exercises!",
+        "channel": "Jason and Lauren"
+      },
+      {
+        "videoId": "2lB5RL91yWo",
+        "title": "Hip Adductor (Groin) Exercise Strengthening Progression | Tim Keeley | Physio REHAB",
+        "channel": "Physio REHAB"
+      }
+    ]
+  },
+  "Advanced_Kettlebell_Windmill": {
+    "name": "Moulin au kettlebell (avancé)",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "k1g44y2PsPY",
+        "title": "Kettlebell Windmill",
+        "channel": "Perform Physical Therapy and Wellness"
+      },
+      {
+        "videoId": "q8K_Wg8OuV4",
+        "title": "How to Perform a Kettlebell Windmill | Nuffield Health",
+        "channel": "Nuffield Health"
+      },
+      {
+        "videoId": "SzFNJhGz8YI",
+        "title": "Why the Windmill Is a Blueprint for Human Strength",
+        "channel": "Dr. Beau Beard"
+      },
+      {
+        "videoId": "ujf4VuiOwsQ",
+        "title": "Transform Your Mobility With This Exercises: The Windmill",
+        "channel": "Pat Damiano "
+      },
+      {
+        "videoId": "3yGHvEIj1rk",
+        "title": "Windmill Exercise for Core and Back Strength -MoveU",
+        "channel": "MoveU"
+      }
+    ]
+  },
+  "All_Fours_Quad_Stretch": {
+    "name": "Étirement des quadriceps à quatre pattes",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "8EBq_ybEfF4",
+        "title": "Usable THIGHS #stayflexy",
+        "channel": "MovementbyDavid"
+      },
+      {
+        "videoId": "xdFKT1R2Ot0",
+        "title": "All Fours Quad Stretch   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "flq-RmrGTX8",
+        "title": "Unlocking Quad Flexibility: Our Top Favorite Quad Stretches",
+        "channel": "Bodybuilding.com"
+      },
+      {
+        "videoId": "DeY-a6-dfeg",
+        "title": "Tight quads ❓",
+        "channel": "iMove Physiotherapy"
+      },
+      {
+        "videoId": "BhQimqvU1tM",
+        "title": "Quadriceps Stretches for Tight or Injured Quads - Ask Doctor Jo",
+        "channel": "AskDoctorJo"
+      }
+    ]
+  },
+  "Alternate_Heel_Touchers": {
+    "name": "Touche-talons en alternance",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "i-BBrCVNT9A",
+        "title": "Heel Touches",
+        "channel": "AMR Physiotherapy"
+      },
+      {
+        "videoId": "3MNj7LrRX3U",
+        "title": "🔥Core Finisher- Heel Touches🔥",
+        "channel": "DAVID TODD MILLER"
+      },
+      {
+        "videoId": "9bR-elyolBQ",
+        "title": "How to Do: HEEL TOUCH",
+        "channel": "Leap Fitness"
+      },
+      {
+        "videoId": "RW25fbkQxVQ",
+        "title": "Alternate HEEL TOUCHES For Women | How To",
+        "channel": "Stylecraze Fitness"
+      },
+      {
+        "videoId": "Ku6NYLaKPo0",
+        "title": "JackFit - Alternating Heel Touches",
+        "channel": "JackFit"
+      }
+    ]
+  },
+  "Alternate_Leg_Diagonal_Bound": {
+    "name": "Bond diagonal en alternance",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "5rL6j6XShZ0",
+        "title": "Alternate Leg Diagonal Bound   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "9eonoveQ3Vo",
+        "title": "Diagonal Bounding Alternate Leg",
+        "channel": "YST Exercises"
+      },
+      {
+        "videoId": "f6FjELXkAHo",
+        "title": "Diagonal Alternating Leg Bounds",
+        "channel": "Samuel Gardner"
+      },
+      {
+        "videoId": "2OSuAwHU70s",
+        "title": "Diagonal Bound- Continuous",
+        "channel": "Full Circle Health & Wellness"
+      },
+      {
+        "videoId": "7X-HSiOibik",
+        "title": "Diagonal Alternating Pogo Bounds",
+        "channel": "UWW Sports Performance"
+      }
+    ]
+  },
+  "Alternating_Cable_Shoulder_Press": {
+    "name": "Développé épaules à la poulie en alternance",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "v2ESoWx17tk",
+        "title": "Cable Shoulder Exercise Variations (KNOW THE DIFFERENCE!)",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "fBTGwHChaf4",
+        "title": "How to Perform Cable Shoulder Press (Improve Shoulder Health)",
+        "channel": "Physique Development"
+      },
+      {
+        "videoId": "-r4BbNR0frg",
+        "title": "How to get cables up on cable SHOULDER PRESS",
+        "channel": "TylerPath"
+      },
+      {
+        "videoId": "ERgUy2_D_aM",
+        "title": "Cable shoulder press @byndphysical",
+        "channel": "Beyond Physical"
+      },
+      {
+        "videoId": "jIR7hhWk2Q0",
+        "title": "Alternating overhead shoulder press",
+        "channel": "Tone It Down"
+      }
+    ]
+  },
+  "Alternating_Deltoid_Raise": {
+    "name": "Élévation des deltoïdes en alternance",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "zg8BvNfsVek",
+        "title": "How to - Alternating Deltoid Raise",
+        "channel": "U.S. Forces Fitness"
+      },
+      {
+        "videoId": "pZVm-ZlyPoI",
+        "title": "Alternating Deltoid Raise",
+        "channel": "My PT Hub"
+      },
+      {
+        "videoId": "pgrWjBfaFe8",
+        "title": "How to PROPERLY Dumbbell Lateral Raise For Bigger Shoulders (FIX THIS!)",
+        "channel": "Colossus Fitness"
+      },
+      {
+        "videoId": "UFcaodmbXd8",
+        "title": "Lateral Raise Tip",
+        "channel": "ArielYu_Fit"
+      },
+      {
+        "videoId": "kDqklk1ZESo",
+        "title": "How to Do Side Dumbbell Lateral Raises",
+        "channel": "LIVESTRONG"
+      }
+    ]
+  },
+  "Alternating_Floor_Press": {
+    "name": "Développé au sol en alternance",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "2bauR_F2MfM",
+        "title": "Alternating Dumbbell Floor Press",
+        "channel": "Seattle Golf Fitness"
+      },
+      {
+        "videoId": "qeyLDSUC_x0",
+        "title": "Dumbbell Alternating Floor Press with Bridge",
+        "channel": "Zac Cupples"
+      },
+      {
+        "videoId": "FTB9c8CxPQo",
+        "title": "Alternating Dumbbell Floor Press",
+        "channel": "Atomic Athlete"
+      },
+      {
+        "videoId": "qp-9N0BrYAA",
+        "title": "Alternating DB Floor Press",
+        "channel": "Ian Perry"
+      },
+      {
+        "videoId": "1kksf_bruJA",
+        "title": "DB Alternating Floor Press",
+        "channel": "Concentric Jiu Jitsu. Fitness. Wellness."
+      }
+    ]
+  },
+  "Alternating_Hang_Clean": {
+    "name": "Épaulé suspendu en alternance",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "wpIvq5IEf00",
+        "title": "Alternating Dumbbell Hang Clean",
+        "channel": "CrossFit St. Landry"
+      },
+      {
+        "videoId": "jsdYBScInT4",
+        "title": "How To Properly Do A Dumbbell Hang Clean - Movement Standards",
+        "channel": "DO MORE CrossFit"
+      },
+      {
+        "videoId": "nbnaD8-SVfU",
+        "title": "Double Kettlebell Alternating Hang Clean   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "ZZdQd4IJQYU",
+        "title": "Alternating DB Hang Clean &amp; Jerk",
+        "channel": "Megan Joy M"
+      },
+      {
+        "videoId": "oKw5gcd_Wbs",
+        "title": "Dumbbell Clean (Alternating) Exercise Demo",
+        "channel": "Transform with Nadia | Fitness & Yoga"
+      }
+    ]
+  },
+  "Alternating_Kettlebell_Press": {
+    "name": "Développé au kettlebell en alternance",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "ky0t61jV7wc",
+        "title": "Can Alternating Presses Increase your Single Arm Heavy Kettlebell Press ?",
+        "channel": "Joe Daniels Kettlebell Muscle Gain "
+      },
+      {
+        "videoId": "bzLjwlzMO_E",
+        "title": "How to - Alternating Kettlebell Press",
+        "channel": "U.S. Forces Fitness"
+      },
+      {
+        "videoId": "N7fcA3TmiJU",
+        "title": "Alternating Kettlebell Press for Stronger Shoulders",
+        "channel": "Pro Kettlebell"
+      },
+      {
+        "videoId": "G3hA2T7Wuck",
+        "title": "Alternating Overhead Press (Kettlebell)",
+        "channel": "Integrated Strength"
+      },
+      {
+        "videoId": "EmSZNZEZ9F0",
+        "title": "Alternating KB Press",
+        "channel": "Oakland's Most Powerful"
+      }
+    ]
+  },
+  "Alternating_Renegade_Row": {
+    "name": "Rowing renégat en alternance",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "YUMXGLL2IKE",
+        "title": "Alternating Dumbbell Renegade Row",
+        "channel": "Kraken Exercise Library"
+      },
+      {
+        "videoId": "_I98ircIcpE",
+        "title": "How To Do Renegade Rows",
+        "channel": "Get Healthy U - with Chris Freytag"
+      },
+      {
+        "videoId": "87fIdMr0Ojs",
+        "title": "How To Do Alternating Renegade Row | Exercise Demo",
+        "channel": "OriGym"
+      },
+      {
+        "videoId": "wTqlJ0aoJlM",
+        "title": "Renegade Row: Core &amp; Back Builder",
+        "channel": "BuiltLean®"
+      },
+      {
+        "videoId": "4qEIChzM4ZA",
+        "title": "Renegade Row Guide | Form Tips, Muscles Worked, and Variations",
+        "channel": "BarBend"
+      }
+    ]
+  },
+  "Ankle_On_The_Knee": {
+    "name": "Cheville sur le genou",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "mxDkIXmAHxI",
+        "title": "Aligning Exercise: Foot, Ankle, Knee and Hip",
+        "channel": "Pain Academy"
+      },
+      {
+        "videoId": "6ayVRwipfHw",
+        "title": "This Exercise Unlocks Your Ankles Like Crazy!  #mobility #kneepain #plantarfasciitis",
+        "channel": "Conor Harris"
+      },
+      {
+        "videoId": "W9lT3gfehC0",
+        "title": "5 Exercises to Rehab a Sprained Ankle",
+        "channel": "Rehab Science"
+      },
+      {
+        "videoId": "JFIiWZDPacQ",
+        "title": "Weak knees and ankles? Beginner &amp; Advanced  BULLET PROOFING 🛠️💪🏽🛠️ #elastaboy #bulletproofing",
+        "channel": "Elastaboy 😎"
+      },
+      {
+        "videoId": "haS1n7LUW7I",
+        "title": "Fix Your Ankle Pain! [Stretches and Exercises For Ankle Pain Relief]",
+        "channel": "Tone and Tighten"
+      }
+    ]
+  },
+  "Anterior_Tibialis-SMR": {
+    "name": "Tibial antérieur - Auto-massage (SMR)",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "QpWQ4RzEo8g",
+        "title": "Anterior Tibialis SMR   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "TIQztY1_p_8",
+        "title": "4 Tibialis Anterior Exercises",
+        "channel": "Rehab Science"
+      },
+      {
+        "videoId": "XVOvSJoWE6Y",
+        "title": "Tibialis Anterior Tendonitis Exercises",
+        "channel": "Rehab Science"
+      },
+      {
+        "videoId": "vSUIBqrldkU",
+        "title": "SMR   Tibialis Anterior",
+        "channel": "National Academy of Sports Medicine (NASM)"
+      },
+      {
+        "videoId": "zExV_0p3bp0",
+        "title": "Anterior Tibial Tendonitis Exercises by a Foot Specialist",
+        "channel": "Flawless Physio | Shoe Reviews"
+      }
+    ]
+  },
+  "Arm_Circles": {
+    "name": "Cercles avec les bras",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "UVMEnIaY8aU",
+        "title": "Arm Circles Exercise",
+        "channel": "Sworkit"
+      },
+      {
+        "videoId": "3STTSi_jdHk",
+        "title": "How To Arm Circles | Nuffield Health",
+        "channel": "Nuffield Health"
+      },
+      {
+        "videoId": "sUHHw35YTKU",
+        "title": "Best exercise for your Arms - Arm Circles - Male",
+        "channel": "Pro Gym Workout"
+      },
+      {
+        "videoId": "Jf40owVcXmM",
+        "title": "Arm Circle",
+        "channel": "JoyFit Method"
+      },
+      {
+        "videoId": "uFnTeCm8Rio",
+        "title": "Best exercise for your Arms - Arm Circles - Female",
+        "channel": "Pro Gym Workout"
+      }
+    ]
+  },
+  "Around_The_Worlds": {
+    "name": "Tour du monde aux haltères",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "CtutSdmFHrA",
+        "title": "How to do Around the World For Upper Body Development | Tiger Fitness",
+        "channel": "Tiger Fitness"
+      },
+      {
+        "videoId": "IDSv0v-9Zms",
+        "title": "Standing dumbbell around the world #howtoexercise #exercisedemo #dumbbellexercise",
+        "channel": "FIT Sisters - Lucy & Rosie"
+      },
+      {
+        "videoId": "w_Pplr0hI1s",
+        "title": "How to Perform Around the Worlds - Chest Exercise Tutorial",
+        "channel": "Buff Dudes"
+      },
+      {
+        "videoId": "N4mMVG8S5Kg",
+        "title": "Kettlebell Around the World Exercise Explained | Shane Heins",
+        "channel": "Onnit"
+      },
+      {
+        "videoId": "ZoUw_b9UK_w",
+        "title": "AROUND THE WORLD W - DUMBBELLS",
+        "channel": "Scott Keppel"
+      }
+    ]
+  },
+  "Atlas_Stone_Trainer": {
+    "name": "Entraîneur pour pierre d'Atlas",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "go0WMsBSN6w",
+        "title": "How To: Lift an Atlas Stone",
+        "channel": "Rogue Fitness"
+      },
+      {
+        "videoId": "vIIm07WNSfo",
+        "title": "In-Depth Atlas Stones Technique Breakdown - Live Seminar",
+        "channel": "Mitchell Hooper"
+      },
+      {
+        "videoId": "K4i7AuVIBu0",
+        "title": "Try Picking This Up...Atlas Stone Training ISN&#39;T For Wimps",
+        "channel": "Criticalbench"
+      },
+      {
+        "videoId": "NbnLI5YBzgA",
+        "title": "World&#39;s Strongest Man shows you how to lift Atlas Stones",
+        "channel": "Official Strongman com"
+      },
+      {
+        "videoId": "0IEJjQUqlgE",
+        "title": "How To Lift an Atlas Stone | Training With Tim Kennedy",
+        "channel": "Tim Kennedy"
+      }
+    ]
+  },
+  "Axle_Deadlift": {
+    "name": "Soulevé de terre à l'axle",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "M7koQ7uUwgI",
+        "title": "Conquer the Axle Deadlift | CERBERUS STRENGTH PRO TIPS",
+        "channel": "CERBERUS Strength"
+      },
+      {
+        "videoId": "fcbgRr-jVbA",
+        "title": "Axle Deadlifts | The Benefits of Having Long Thumbs! 👍 🔒 #gripstrength #training #thumb",
+        "channel": "Dad Strength Gym"
+      },
+      {
+        "videoId": "9-958Bc2epU",
+        "title": "Using Straps for Axle Bar Deadlifts LOL",
+        "channel": "Alan Thrall (Untamed Strength)"
+      },
+      {
+        "videoId": "zjIl4UWSaUs",
+        "title": "The Brutally Effective Deadlift Hack That No One Does",
+        "channel": "Alexander Bromley"
+      },
+      {
+        "videoId": "c_CjofY3tvg",
+        "title": "347lb axle bar deadlift",
+        "channel": "Blue Collar Strong"
+      }
+    ]
+  },
+  "Back_Flyes_-_With_Bands": {
+    "name": "Écarté arrière à la bande élastique",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "cyihFNmsq-A",
+        "title": "How To: Resistance Band Reverse Fly",
+        "channel": "ScottHermanFitness"
+      },
+      {
+        "videoId": "vCstHe2rVq4",
+        "title": "How To Properly Train Rear Delts With Resistance Bands",
+        "channel": "Undersun Fitness"
+      },
+      {
+        "videoId": "dBJzki-hKfo",
+        "title": "3 Exercises to Build Your Rear Delts FAST - Banded Rear Delt Fly",
+        "channel": "Clench Fitness"
+      },
+      {
+        "videoId": "CJ0t5LgBjaY",
+        "title": "Band Exercises For Rear Delts | God’s Will Fitness",
+        "channel": "Will Henry (Will Henry)"
+      },
+      {
+        "videoId": "yMeIjiT-NhU",
+        "title": "Band pull apart and reverse fly tutorial",
+        "channel": "Functional Fitness VA"
+      }
+    ]
+  },
+  "Backward_Drag": {
+    "name": "Traction arrière au traîneau",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "k7JsvdG9sSo",
+        "title": "Backward Sled Drag",
+        "channel": "Testosterone Nation"
+      },
+      {
+        "videoId": "hbCeJFBFyYk",
+        "title": "Backward Sled Drag Tutorial",
+        "channel": "Keren Zumba"
+      },
+      {
+        "videoId": "1pNjZiU4fhs",
+        "title": "How to Perform Backward Sled Drags Backward Sled Drags (Loaded Mobility Tutorial)",
+        "channel": "BBB Gyms - Body By Brando "
+      },
+      {
+        "videoId": "BZG1BBHKPMo",
+        "title": "#1 Exercise for Longevity Ft. @TheKneesovertoesguy",
+        "channel": "Mark Bell - Super Training Gym"
+      },
+      {
+        "videoId": "Ii3q9yFAwPY",
+        "title": "Backwards Sled Drag",
+        "channel": "MB Performance Institute"
+      }
+    ]
+  },
+  "Backward_Medicine_Ball_Throw": {
+    "name": "Lancer arrière de médecine-ball",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "b05ny1i308Y",
+        "title": "Medicine Ball Throw — Overhead Backward",
+        "channel": "Brendan Thompson -- Speed & Physical Therapy"
+      },
+      {
+        "videoId": "Wu9we1DeN10",
+        "title": "MedBall Overhead Backwards Throw",
+        "channel": "Performance Unlimited"
+      },
+      {
+        "videoId": "LgxcP6k2bJc",
+        "title": "Medicine Ball heaves - 1 hop Overhead Backwards - Build Speed &amp; Power",
+        "channel": "ALTIS World"
+      },
+      {
+        "videoId": "_hErgmgPBGU",
+        "title": "14.5 meter l Medicine ball throw back l nsu l # #shorts #video #viralshorts #ytshorts #youtubeshorts",
+        "channel": "The Badminton Beat 🏸"
+      },
+      {
+        "videoId": "gAY0mchbTfs",
+        "title": "Backward Medball throw #aclrehab #physicaltherapy #performance #performancetraining #kneepain",
+        "channel": "Bridge The Gap Performance Physical Therapy"
+      }
+    ]
+  },
+  "Band_Good_Morning_Pull_Through": {
+    "name": "Good morning à la bande élastique (Pull Through)",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "h1BEcRXkvxs",
+        "title": "Cable Pull-Through",
+        "channel": "Melissa Kendter"
+      },
+      {
+        "videoId": "IU-ERkjTKXA",
+        "title": "How to properly perform cable pull through",
+        "channel": "Mia Dales"
+      },
+      {
+        "videoId": "NO-NevrDrjE",
+        "title": "Banded Pull Through | Movement Demo",
+        "channel": "Vintage CrossFit"
+      },
+      {
+        "videoId": "SGRcNh68sdc",
+        "title": "Banded (pull through) Good Morning",
+        "channel": "Kelly Family Fitness"
+      },
+      {
+        "videoId": "mZW36lxXN-Y",
+        "title": "Band Goodmorning",
+        "channel": "Bridget Bosch"
+      }
+    ]
+  },
+  "Band_Pull_Apart": {
+    "name": "Écarté à la bande élastique",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "osRimvxXlKQ",
+        "title": "Band Pull Apart Series - Shoulder Pain Relief Exercises",
+        "channel": "Physical Therapy 101"
+      },
+      {
+        "videoId": "stwYTTPXubo",
+        "title": "How To Do Banded Pull-Aparts",
+        "channel": "Tangelo - Seattle Chiropractor + Rehab"
+      },
+      {
+        "videoId": "46-QoAk-jo4",
+        "title": "STOP Doing Banded Pull-Aparts For Shoulder Health &amp; Posture! Do This Instead",
+        "channel": "Conor Harris"
+      },
+      {
+        "videoId": "SuvO4TBwSu4",
+        "title": "Band Pull-apart",
+        "channel": "Movement Physio"
+      },
+      {
+        "videoId": "mHWlgqPvyxI",
+        "title": "Band Pull Aparts (Without Neck or Shoulder Pain)",
+        "channel": "Sports Rehab Expert"
+      }
+    ]
+  },
+  "Barbell_Ab_Rollout": {
+    "name": "Rollout abdominal à la barre",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "3C1TRMJveXo",
+        "title": "Barbell Rollout",
+        "channel": "The Active Life"
+      },
+      {
+        "videoId": "lpXOnRMBp5A",
+        "title": "Barbell Roll Out (Abs)",
+        "channel": "Danielle Marie Fitness"
+      },
+      {
+        "videoId": "O-d6HC9gLcw",
+        "title": "How to : Barbell Ab Rollout - Abs Roller Exercise",
+        "channel": "Buff Dudes"
+      },
+      {
+        "videoId": "nQa6nX4bu0k",
+        "title": "Barbell Ab Rollouts - Exercise Demo How-to",
+        "channel": "FitSW Fitness Software"
+      },
+      {
+        "videoId": "MinlHnG7j4k",
+        "title": "🎯 How to Use the Ab Roller With Perfect Form",
+        "channel": "DEMIC"
+      }
+    ]
+  },
+  "Barbell_Curls_Lying_Against_An_Incline": {
+    "name": "Curl à la barre allongé contre un banc incliné",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "Fjb70w00dK0",
+        "title": "Barbell Curls Lying Against An Incline   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "fXFN8_1Bh6k",
+        "title": "❌ Incline Bicep Curl Mistake (DON&#39;T DO THIS!)",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "DCe8f6vMe9A",
+        "title": "Stop Screwing Up Incline Dumbbell Curls (PROPER FORM!)",
+        "channel": "ATHLEAN-X™"
+      },
+      {
+        "videoId": "RIqyV2TkgWw",
+        "title": "Biceps - Barbell Curls Lying Against An Incline Exercise Guide",
+        "channel": "Dejan Lale"
+      },
+      {
+        "videoId": "k5u2IwU06o8",
+        "title": "Reversed Incline Bench Barbell Curls",
+        "channel": "James Ellis"
+      }
+    ]
+  },
+  "Barbell_Glute_Bridge": {
+    "name": "Pont fessier à la barre",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "0od5lwWMGV8",
+        "title": "How To: Barbell Glute Bridge | 3 GOLDEN RULES (BUILD BIGGER GLUTES!)",
+        "channel": "ScottHermanFitness"
+      },
+      {
+        "videoId": "FMyg_gsA0mI",
+        "title": "Barbell Glute Bridge - Modern Woman&#39;s Guide to Strength Training",
+        "channel": "Girls Gone Strong | Women's Health & Fitness"
+      },
+      {
+        "videoId": "DQv1IMQDbE4",
+        "title": "How To Do A Barbell Glute Bridge",
+        "channel": "PureGym"
+      },
+      {
+        "videoId": "ylpfCk3i-0Y",
+        "title": "How To: Barbell Glute Bridge",
+        "channel": "ScottHermanFitness"
+      },
+      {
+        "videoId": "cirBJ4FrxXQ",
+        "title": "Barbell Glute Bridge",
+        "channel": "The Active Life"
+      }
+    ]
+  },
+  "Barbell_Guillotine_Bench_Press": {
+    "name": "Développé couché guillotine à la barre",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "a1UjqEKzZVk",
+        "title": "How to do a Guillotine Bench Press",
+        "channel": "Tiger Fitness"
+      },
+      {
+        "videoId": "FiNCOHsdiMc",
+        "title": "How To Properly Perform Guillotine Press! (Must do!!)",
+        "channel": "Body Factory Bali"
+      },
+      {
+        "videoId": "aZL1RbgmUyU",
+        "title": "Guillotine Press: The Technical Secrets You Need to Know! #charlesglass #godfatherofbodybuilding",
+        "channel": "Charles Glass"
+      },
+      {
+        "videoId": "0Y-bhPgp958",
+        "title": "The Guillotine Press: Underrated for Gains?!",
+        "channel": "Renaissance Periodization"
+      },
+      {
+        "videoId": "cqJ2jm_YkaU",
+        "title": "Barbell Guillotine Bench Press",
+        "channel": "My PT Hub"
+      }
+    ]
+  },
+  "Barbell_Hack_Squat": {
+    "name": "Hack squat à la barre",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "EdtaJRBqwes",
+        "title": "How to Perform Barbell Hack Squats - Big Quads Exercise",
+        "channel": "Buff Dudes"
+      },
+      {
+        "videoId": "ctsudqH6YEM",
+        "title": "What Makes This Exercise So Great? The ORIGINAL HACK SQUAT for Quad Sweep",
+        "channel": "eugene teo"
+      },
+      {
+        "videoId": "0_FUQNQzma0",
+        "title": "Barbell Hack Squat",
+        "channel": "GTT Performance Centre - Gym, Health and Fitness Centre in Hobart, TAS"
+      },
+      {
+        "videoId": "y1IePeT101s",
+        "title": "Rip&#39;s Thoughts On Hack Squat And Jefferson Deadlifts - Starting Strength Radio Clips",
+        "channel": "Starting Strength"
+      },
+      {
+        "videoId": "KDFzmSLDN0s",
+        "title": "Build Your Legs with the Barbell Hack Squat",
+        "channel": "Mind Pump TV"
+      }
+    ]
+  },
+  "Barbell_Incline_Shoulder_Raise": {
+    "name": "Élévation d'épaules inclinée à la barre",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "3Y_RFoYl-dk",
+        "title": "Barbell Incline Shoulder Raise",
+        "channel": "My PT Hub"
+      },
+      {
+        "videoId": "p6qJlRFmiNA",
+        "title": "Chest Supported I Y T",
+        "channel": "Mercer Strength and Conditioning"
+      },
+      {
+        "videoId": "ZcU8twN7EsA",
+        "title": "Barbell Incline Shoulder Raise",
+        "channel": "Kurdish Bodybuilding"
+      },
+      {
+        "videoId": "tCG14rqdhUk",
+        "title": "Dumbbell Incline Shoulder Raise   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "lRTT2YABNIM",
+        "title": "Dumbbell Shoulder Exercise Variations (KNOW THE DIFFERENCE!)",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      }
+    ]
+  },
+  "Barbell_Rear_Delt_Row": {
+    "name": "Rowing barre pour deltoïdes postérieurs",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "gvBbvB9NKrk",
+        "title": "Barbell Rear Delt Row",
+        "channel": "Fitness Instructor"
+      },
+      {
+        "videoId": "PkhN_YyoWLI",
+        "title": "Barbell Rear Delt Rows",
+        "channel": "My PT Hub"
+      },
+      {
+        "videoId": "rTbb70P8_BI",
+        "title": "How To Do Barbell Rear Delt Row | Exercise Demo",
+        "channel": "OriGym"
+      },
+      {
+        "videoId": "XagV4XfG9fo",
+        "title": "Barbell Rear Delt Row - Shoulder Exercise - Bodybuilding.com",
+        "channel": "Bodybuilding.com"
+      },
+      {
+        "videoId": "H9RCSL2Oxrc",
+        "title": "Shoulders: Barbell Rear Delt Row",
+        "channel": "geovanny olivero"
+      }
+    ]
+  },
+  "Barbell_Rollout_from_Bench": {
+    "name": "Rollout à la barre depuis un banc",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "3C1TRMJveXo",
+        "title": "Barbell Rollout",
+        "channel": "The Active Life"
+      },
+      {
+        "videoId": "lpXOnRMBp5A",
+        "title": "Barbell Roll Out (Abs)",
+        "channel": "Danielle Marie Fitness"
+      },
+      {
+        "videoId": "50bL4Mt7Giw",
+        "title": "Barbell Ab Rollout",
+        "channel": "Headstrong Fit"
+      },
+      {
+        "videoId": "Q1rK2FlgyVM",
+        "title": "Barbell Rollout",
+        "channel": "The Active Life"
+      },
+      {
+        "videoId": "2WjeqBEY3pw",
+        "title": "Train ABS &amp; Core like Pro Athletes!!! Offset Barbell Ab Rollout with NFL pro Patrick Peterson",
+        "channel": "Dr. Joel Seedman"
+      }
+    ]
+  },
+  "Barbell_Side_Bend": {
+    "name": "Flexion latérale à la barre",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "06Vv7GrblPQ",
+        "title": "Barbell Side Bend",
+        "channel": "Asphodel Fitness, Strength & Conditioning"
+      },
+      {
+        "videoId": "CnsLmYb6tTw",
+        "title": "Barbell Side Bend",
+        "channel": "Alchemy 365 Experience Development"
+      },
+      {
+        "videoId": "P1H_wlQLY_k",
+        "title": "How to Do Barbell Side Bends",
+        "channel": "Howcast"
+      },
+      {
+        "videoId": "Di5gz4yyE6s",
+        "title": "Lost Exercise Archives: Seated Side Bend",
+        "channel": "Range of Strength"
+      },
+      {
+        "videoId": "fn7icV7LD8Q",
+        "title": "STOP doing Side Bends! Do these 3 alternatives instead!",
+        "channel": "REACH Rehab + Chiropractic Performance Center"
+      }
+    ]
+  },
+  "Barbell_Side_Split_Squat": {
+    "name": "Squat sumo latéral à la barre",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "FQi20qWvy1E",
+        "title": "How to Do Barbell Side Split Squats",
+        "channel": "LIVESTRONG"
+      },
+      {
+        "videoId": "8nW4ZwKi4gk",
+        "title": "How To Perform The Barbell Split Squat",
+        "channel": "Champion Physical Therapy and Performance"
+      },
+      {
+        "videoId": "b3fA9xqg258",
+        "title": "How to do Barbell Split Squats",
+        "channel": "CrossFit Federal Hill"
+      },
+      {
+        "videoId": "8tN3Dljp7MI",
+        "title": "Static Barbell Side Split Squats",
+        "channel": "My PT Hub"
+      },
+      {
+        "videoId": "LXYgOMwZuf8",
+        "title": "ATH Glute Guide: Barbell Split Squat",
+        "channel": "ATH Sport"
+      }
+    ]
+  },
+  "Barbell_Squat_To_A_Bench": {
+    "name": "Squat à la barre jusqu'au banc",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "6rpfubNjoqU",
+        "title": "How to Do Barbell Squats to a Bench",
+        "channel": "LIVESTRONG"
+      },
+      {
+        "videoId": "LTao5AP4RXc",
+        "title": "Are You Doing Bench Squats Correctly?",
+        "channel": "Fitonomy - Get Fit at Home "
+      },
+      {
+        "videoId": "dW3zj79xfrc",
+        "title": "✅ The PERFECT Barbell Squat",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "lf5KO8pCdhY",
+        "title": "Barbell Squat To a Bench - Thighs Exercise",
+        "channel": "MyTraining App"
+      },
+      {
+        "videoId": "2aIgi73HIw8",
+        "title": "Box Squat Correctly #shorts",
+        "channel": "Hazzytrainer"
+      }
+    ]
+  },
+  "Barbell_Step_Ups": {
+    "name": "Step-ups à la barre",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "ZO2my1pKlNo",
+        "title": "Why YOU Should Do Weighted Step Ups",
+        "channel": "Peak Strength"
+      },
+      {
+        "videoId": "1OS-HTTtqD8",
+        "title": "Exercise Coaching Series - The Barbell Step up with Dr Bill Campbell",
+        "channel": "Clean Health"
+      },
+      {
+        "videoId": "8q9LVgN2RD4",
+        "title": "Step up form for QUADS vs GLUTES 🔥 #shorts",
+        "channel": "LISAFIITT"
+      },
+      {
+        "videoId": "PzDbmqL6qo8",
+        "title": "How To: Weighted Step Ups",
+        "channel": "Forty Steps"
+      },
+      {
+        "videoId": "ZkRXmaks7_Q",
+        "title": "Barbell Step Up - Power Focus [Exercise Demonstration]",
+        "channel": "Return To Perform"
+      }
+    ]
+  },
+  "Bear_Crawl_Sled_Drags": {
+    "name": "Traîneau en marche d'ours",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "PpQFyr4IBjw",
+        "title": "Bear Crawl Sled Drags   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "JArlV1AcTbg",
+        "title": "Bear Crawl Sled Drag",
+        "channel": "The Strength Continuum"
+      },
+      {
+        "videoId": "twUZiTtAP4Y",
+        "title": "Reverse Bear Crawl w/t Sandbag Drag",
+        "channel": "Pulse8 S&C"
+      },
+      {
+        "videoId": "FvTmi6kZBJs",
+        "title": "360 lbs Sled Bear Crawl | Sled Push #gym #weird #exercise #different",
+        "channel": "Williams Wrestling "
+      },
+      {
+        "videoId": "Tq_DIjSHkcI",
+        "title": "Exercise Demo: Sled Bear Crawls",
+        "channel": "Justin Ochoa"
+      }
+    ]
+  },
+  "Behind_Head_Chest_Stretch": {
+    "name": "Étirement de la poitrine, mains derrière la tête",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "Vm8xjOHijek",
+        "title": "How To Do BEHIND HEAD CHEST STRETCH (Cool Down Exercise)",
+        "channel": "Stylecraze Fitness"
+      },
+      {
+        "videoId": "Cka38QWoVeY",
+        "title": "CHEST OPENER STRETCH",
+        "channel": "Intense Physio "
+      },
+      {
+        "videoId": "kgh_Q0tKi4k",
+        "title": "4 Chest Opening Stretches for Perfect Posture!  Dr. Mandell",
+        "channel": "motivationaldoc"
+      },
+      {
+        "videoId": "crnw1IKWNZY",
+        "title": "Standing Chest Opener",
+        "channel": "St. Peter's Health"
+      },
+      {
+        "videoId": "aZc-zYtFyDU",
+        "title": "Chest Stretch, Above Head Chest Stretch Video, Chest Stretching Exercises",
+        "channel": "Stretch Coach"
+      }
+    ]
+  },
+  "Bench_Jump": {
+    "name": "Saut par-dessus banc",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "-23PhtT_b-I",
+        "title": "How To: Bench Jump",
+        "channel": "Live Lean TV Daily Exercises"
+      },
+      {
+        "videoId": "8qvqxXpkods",
+        "title": "Bench Jumps",
+        "channel": "NeuStrength | Personal Trainer Wilmington NC"
+      },
+      {
+        "videoId": "cuNWZnNIzK0",
+        "title": "Bench Jump Over #fitnesslifestyle",
+        "channel": "Basu TV"
+      },
+      {
+        "videoId": "WJwaYeAbvpw",
+        "title": "Bench Jumps #fitness #plyometrics",
+        "channel": "Fit by Bridget"
+      },
+      {
+        "videoId": "EejypiDSFiE",
+        "title": "Bench Jump",
+        "channel": "Testosterone Nation"
+      }
+    ]
+  },
+  "Bench_Press_with_Chains": {
+    "name": "Développé couché avec chaînes",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "GbMJT0NwiLY",
+        "title": "Chains for Bench Press: Get the Secrets!!",
+        "channel": "Wenning Strength"
+      },
+      {
+        "videoId": "f2kQS35yqXo",
+        "title": "Chain Benches.MPG",
+        "channel": "mountaindog1"
+      },
+      {
+        "videoId": "FJMUHOSB4XM",
+        "title": "CHAIN Flys &amp; CHAIN Presses For A Big Bench!!",
+        "channel": "Mark Bell - Super Training Gym"
+      },
+      {
+        "videoId": "lwnyUaMSkuI",
+        "title": "How-To: Bench Press with Chains",
+        "channel": "Beast Strong Powerhouse"
+      },
+      {
+        "videoId": "MUx0OzQNbDM",
+        "title": "Chain Bench - Tutorial",
+        "channel": "The Strength Institute"
+      }
+    ]
+  },
+  "Bench_Sprint": {
+    "name": "Sprint sur banc",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "fC4GiRdITqE",
+        "title": "How To Do A BENCH SPRINT | Exercise Demonstration Video and Guide",
+        "channel": "Live Lean TV Daily Exercises"
+      },
+      {
+        "videoId": "wFc-ZrkiSsI",
+        "title": "Tutorial | Bench Sprint",
+        "channel": "Get Right Results"
+      },
+      {
+        "videoId": "jDOgIIWN4oo",
+        "title": "How To Do A BLEACHER BENCH SPRINT | Exercise Demonstration Video and Guide",
+        "channel": "Live Lean TV Daily Exercises"
+      },
+      {
+        "videoId": "Q8oIolQAec8",
+        "title": "Bench Sprint",
+        "channel": "Kraft's Fitness Corner"
+      },
+      {
+        "videoId": "9JJVq8EieXA",
+        "title": "How to Sprint Faster: Wall Acceleration Drill for Speed and Quickness",
+        "channel": "Criticalbench"
+      }
+    ]
+  },
+  "Bent-Arm_Dumbbell_Pullover": {
+    "name": "Pull-over à l'haltère, bras fléchis",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "4B-BrBH17uM",
+        "title": "Bent Arm Dumbbell Pullover - Chest / Back Exercise - Bodybuilding.com",
+        "channel": "Bodybuilding.com"
+      },
+      {
+        "videoId": "Datv2L6t3-4",
+        "title": "❌ You&#39;re Doing Dumbbell Pullovers WRONG!",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "JdzaVp3zEAM",
+        "title": "💪 Dumbbell Pullover: Chest or Back? Know the Difference!",
+        "channel": "DEMIC"
+      },
+      {
+        "videoId": "ghuiJ6F1-9k",
+        "title": "Dumbbell pullover mistakes !",
+        "channel": "Red Blast"
+      },
+      {
+        "videoId": "6yYVcIOAERY",
+        "title": "Dumbbell Pullover Variations - Know the Difference!",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      }
+    ]
+  },
+  "Bent-Knee_Hip_Raise": {
+    "name": "Relevé de hanches, genoux fléchis",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "lMhAj27-n3w",
+        "title": "Bent Knee Hip Raise Exercise Guide and Video",
+        "channel": "lipigard"
+      },
+      {
+        "videoId": "5YxbLOTcgbY",
+        "title": "Four for the Core: Bent-Leg Raise",
+        "channel": "Army Fitness Test"
+      },
+      {
+        "videoId": "12NGWxpDlr8",
+        "title": "Fix Weak Hips FAST! Top 4 Exercises for Strength &amp; Stability (NO MORE PAIN!)",
+        "channel": "Squat University"
+      },
+      {
+        "videoId": "y1SrmOgVJ8I",
+        "title": "How to Do：BENT KNEE SIDE HIP RAISES",
+        "channel": "Leap Fitness"
+      },
+      {
+        "videoId": "gjZxVEuCUPw",
+        "title": "The Common Leg Raise Mistake That’s Hurting Your Back – Fix It Today!",
+        "channel": "The Red Delta Project"
+      }
+    ]
+  },
+  "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench": {
+    "name": "Élévation latérale arrière buste penché, tête posée sur le banc",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "LsT-bR_zxLo",
+        "title": "The PERFECT Dumbbell Rear Delt Fly (DO THIS!)",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "3icYcehmnsY",
+        "title": "How to do a perfect dumbbell bent over fly",
+        "channel": "ArielYu_Fit"
+      },
+      {
+        "videoId": "SHwC5UgLFO8",
+        "title": "Bent Over Dumbbell Rear Delt Raise With Head On Bench   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "ttFX-IeSjAY",
+        "title": "Seated rear delt fly mistakes! Here’s the video showing the right technique vs wrong one!",
+        "channel": "Stan Bakh"
+      },
+      {
+        "videoId": "KoRDmXocJII",
+        "title": "How to Properly Seated Bent Over DB Rear Delt Fly With Good Form (Exercise Demonstration)",
+        "channel": "Gerardi Performance"
+      }
+    ]
+  },
+  "Bent_Over_One-Arm_Long_Bar_Row": {
+    "name": "Rowing à un bras sur barre longue, buste penché",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "6e-RoYjC6UQ",
+        "title": "How To Do Bent Over One Arm Long Bar Row | Exercise Demo",
+        "channel": "OriGym"
+      },
+      {
+        "videoId": "1W1MnqIIZ7k",
+        "title": "One Arm Barbell Row Great Back &quot;THICKENER&quot; (Exercise Index)",
+        "channel": "mountaindog1"
+      },
+      {
+        "videoId": "qXrTDQG1oUQ",
+        "title": "Bent-Over Barbell Row | Proper Form for a Bigger Back",
+        "channel": "Moorefitcoach"
+      },
+      {
+        "videoId": "FWJR5Ve8bnQ",
+        "title": "How to do the BENT-OVER BARBELL ROW! | 2 Minute Tutorial",
+        "channel": "Max Euceda"
+      },
+      {
+        "videoId": "rfaDLsRqoVY",
+        "title": "Stop doing single arm dumbbell rows like this if you want to get back muscles!",
+        "channel": "Marie Steffen - The Art of Health"
+      }
+    ]
+  },
+  "Bent_Over_Two-Arm_Long_Bar_Row": {
+    "name": "Rowing à deux bras sur barre longue, buste penché",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "e8YF8Z_N0-4",
+        "title": "Bent Over Two Arm Long Bar Row - Back Exercise - Bodybuilding.com",
+        "channel": "Bodybuilding.com"
+      },
+      {
+        "videoId": "0k2Lo3vR-44",
+        "title": "Bent Over Two-Arm Long Bar Row Exercise Guide and Video.mp4",
+        "channel": "nb023"
+      },
+      {
+        "videoId": "dD-jK2l_zQE",
+        "title": "How to dumbbell bent over row without hurting your back",
+        "channel": "Rosati Strength Systems"
+      },
+      {
+        "videoId": "jN-4lXSTrrA",
+        "title": "&quot;Barbell Row Techniques: Maximize Back Gains with Proper Form! ✅&quot;",
+        "channel": "KC FITNESS"
+      },
+      {
+        "videoId": "FWJR5Ve8bnQ",
+        "title": "How to do the BENT-OVER BARBELL ROW! | 2 Minute Tutorial",
+        "channel": "Max Euceda"
+      }
+    ]
+  },
+  "Bent_Press": {
+    "name": "Bent press",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "sE5XqIwj5Rc",
+        "title": "Kettlebell Bent Press: 40kg - Minimalist Choice Movement",
+        "channel": "John Parker"
+      },
+      {
+        "videoId": "24OrpiMWwEc",
+        "title": "Bent Press Tutorial - age 55, September 27, 2024, 10:04 am",
+        "channel": "Bill Maeda "
+      },
+      {
+        "videoId": "cmVXzpLROGw",
+        "title": "Bent Kettlebell Press Tutorial",
+        "channel": "Kettlebell Kings"
+      },
+      {
+        "videoId": "8xko20pKMLw",
+        "title": "Barbell Bent Press 75kg (165lbs)",
+        "channel": "Dusty Gibson"
+      },
+      {
+        "videoId": "TH1vqM_jI0Y",
+        "title": "175lb Bent Press",
+        "channel": "Dusty Gibson"
+      }
+    ]
+  },
+  "Bicycling": {
+    "name": "Vélo",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "ymuQtR_-Loc",
+        "title": "6 Beginner Strength Training Exercises For Cyclists",
+        "channel": "Global Cycling Network"
+      },
+      {
+        "videoId": "1qE5YphEMSI",
+        "title": "What Is A Fitness Bike. Should You Bike Fitness, Cross, Or A Trekking Bike. It&#39;s About The Speed...",
+        "channel": "Supreme Biker"
+      },
+      {
+        "videoId": "jhPqTyejY_0",
+        "title": "How to Correctly &amp; Effectively Use Your Exercise Bike",
+        "channel": "Sunny Health & Fitness"
+      },
+      {
+        "videoId": "6iOmEXh1Odo",
+        "title": "mini exercise bike",
+        "channel": "kei kei"
+      }
+    ]
+  },
+  "Board_Press": {
+    "name": "Développé avec planches",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "Xu2ICNi65WY",
+        "title": "Use the Board Press for a STRONGER Bench! | Stronger in 5 - Ft. Jesse Burdick",
+        "channel": "Mark Bell - Super Training Gym"
+      },
+      {
+        "videoId": "-KwcbJ7zX0g",
+        "title": "How to Board Press (Bench Press)",
+        "channel": "Luke Selway | Strength Coaching Online"
+      },
+      {
+        "videoId": "jQYOF7JD3Ac",
+        "title": "Board Press - A good in-season pressing exercise, for contact sport athletes",
+        "channel": "Coach Griffin"
+      },
+      {
+        "videoId": "iIBp-my013I",
+        "title": "Movement Demo - The Board Press",
+        "channel": "Rogue Fitness"
+      },
+      {
+        "videoId": "B-ntgwjIoz8",
+        "title": "Lockout Sucks? Here’s the Fix (Board Press How-To)",
+        "channel": "Juggernaut Training Systems"
+      }
+    ]
+  },
+  "Body-Up": {
+    "name": "Body-up",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "6pHQJawhLv0",
+        "title": "Try These 4 Daily Step Up Exercises to Work Your Core, Open Your Chest and Train Your Shoulders",
+        "channel": "Pure Exercise"
+      }
+    ]
+  },
+  "Body_Tricep_Press": {
+    "name": "Développé triceps au poids du corps",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "2NOglxsG1wE",
+        "title": "Triceps dip machine( Do&amp; Don’t)",
+        "channel": "Diwas"
+      },
+      {
+        "videoId": "THqN40NcT8M",
+        "title": "The ONLY 2 Exercises for Thicker Triceps",
+        "channel": "ATHLEAN-X™"
+      },
+      {
+        "videoId": "08pJgqNRAl0",
+        "title": "dip machine for chest vs triceps #shorts",
+        "channel": "Valeriy ProTrainer"
+      },
+      {
+        "videoId": "5YaWrGPtIIE",
+        "title": "Everyone Is Still Confused About Triceps Training",
+        "channel": "Jeff Nippard"
+      },
+      {
+        "videoId": "CqB7lsauyDI",
+        "title": "9 Best Tricep Exercises By Equipment #tricepsexercise #triceps",
+        "channel": "Aesthetic Motivation"
+      }
+    ]
+  },
+  "Bodyweight_Flyes": {
+    "name": "Écartés au poids du corps",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "lwk1ziKhh50",
+        "title": "The Best Chest Fly To Build Muscle",
+        "channel": "FitnessFAQs"
+      },
+      {
+        "videoId": "ZPkxTFo3icU",
+        "title": "Do Your Chest Flies on The Ground w/ THIS Added #shorts",
+        "channel": "GuerrillaZen Fitness"
+      },
+      {
+        "videoId": "rk8YayRoTRQ",
+        "title": "FIX THESE Dumbbell Chest Fly Mistakes!",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "a9vQ_hwIksU",
+        "title": "✅ The PERFECT Pec Dec Fly",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "LsT-bR_zxLo",
+        "title": "The PERFECT Dumbbell Rear Delt Fly (DO THIS!)",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      }
+    ]
+  },
+  "Bodyweight_Mid_Row": {
+    "name": "Rowing horizontal au poids du corps",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "5W8F6MzZ8Rk",
+        "title": "Inverted Row Tutorial | With Progressions",
+        "channel": "Andrew Alinda"
+      },
+      {
+        "videoId": "PGcTxvw6-lo",
+        "title": "BODYWEIGHT ROW TUTORIAL | Starting Calisthenics",
+        "channel": "Tom Merrick"
+      },
+      {
+        "videoId": "iPbAldlORHE",
+        "title": "Know the difference australian pull up / Bodyweight Row / inverted rows #calisthenics",
+        "channel": "Ninja Fit"
+      },
+      {
+        "videoId": "hXTc1mDnZCw",
+        "title": "Inverted Row Guide | Form Tips, Muscles Worked, and Mistakes",
+        "channel": "BarBend"
+      },
+      {
+        "videoId": "2tzC_w3ItQo",
+        "title": "Grow a strong back - without equipment (no excuse)",
+        "channel": "Wan Aesthenix"
+      }
+    ]
+  },
+  "Bosu_Ball_Cable_Crunch_With_Side_Bends": {
+    "name": "Crunch à la poulie sur Bosu avec flexions latérales",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "4mIbpBoWuWo",
+        "title": "Bosu Ball Cable Crunch With Side Bends  Exercise Videos &amp; Guides",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "B1knh5GGXgc",
+        "title": "Bosu Ball Cable Crunch with Side Bends: Abs, Core Exercise Demo How-to",
+        "channel": "FitSW Fitness Software"
+      },
+      {
+        "videoId": "ghrP6z8spxo",
+        "title": "Bosu Ball Cable Crunch With Side Bends Exercise",
+        "channel": "Christopher Edghill"
+      },
+      {
+        "videoId": "TGh5tiUkIXQ",
+        "title": "Cable crunches with Bosu",
+        "channel": "May Performance"
+      },
+      {
+        "videoId": "oEfqY0c7cNg",
+        "title": "Bosu Ball Rope Crunches",
+        "channel": "Thrive Fitness"
+      }
+    ]
+  },
+  "Bottoms-Up_Clean_From_The_Hang_Position": {
+    "name": "Clean kettlebell tête en bas depuis la position suspendue",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "zO0uob2rhSE",
+        "title": "Bottoms Up Clean From The Hang Position",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "6NIPWgRiwd4",
+        "title": "Kettlebell Exercises - Bottoms Up Clean From Hang Position",
+        "channel": "MyFitnessNut"
+      },
+      {
+        "videoId": "ho1lF1ALuvg",
+        "title": "Bottoms Up Clean from Hang Position",
+        "channel": "ÖKOLOGIE"
+      },
+      {
+        "videoId": "WRlz3kQ9Cdg",
+        "title": "Kettlebell - How to perform bottoms up clean from hang position",
+        "channel": "MaximizeMyMuscles"
+      },
+      {
+        "videoId": "ftkgcWQ6U1I",
+        "title": "bottoms up clean from hang position tutorial",
+        "channel": "Diana Smith"
+      }
+    ]
+  },
+  "Box_Skip": {
+    "name": "Saut de boîte en boîte",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "I8ItxS_u8P0",
+        "title": "Box Skip   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "GQlebWZpErk",
+        "title": "Learn How To Skip Like A Boxer 🥊 #boxing #skipping #jumprope",
+        "channel": "Eddie Jumps"
+      },
+      {
+        "videoId": "MvqfLP4gE5E",
+        "title": "Try these boxer step variations 🥊 #boxer #boxerstep #jumprope #skipping",
+        "channel": "Lauren Jumps"
+      },
+      {
+        "videoId": "xu9UqoKugSI",
+        "title": "A-Skip vs B-Skip #runningtips",
+        "channel": "Chari Hawkins"
+      },
+      {
+        "videoId": "dkk_M2CrxGM",
+        "title": "Don’t skip this box drawing exercise.",
+        "channel": "The Art Coach"
+      }
+    ]
+  },
+  "Box_Squat": {
+    "name": "Squat sur boîte",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "rRihE4weYg4",
+        "title": "How to Box Squat (feat. Donnie Thompson)",
+        "channel": "Squat University"
+      },
+      {
+        "videoId": "rMEPHwNhQfo",
+        "title": "Box Squat Movement Demo",
+        "channel": "The Active Life"
+      },
+      {
+        "videoId": "sWKlUCGfX9s",
+        "title": "How To Perform The Box Squat | Beginner Squat Variation",
+        "channel": "Dr. Carl Baird"
+      },
+      {
+        "videoId": "7LpLZOdz68A",
+        "title": "Bodyweight Box Squat | Step-by-Step Tutorial",
+        "channel": "Physio Plus Fitness"
+      },
+      {
+        "videoId": "2aIgi73HIw8",
+        "title": "Box Squat Correctly #shorts",
+        "channel": "Hazzytrainer"
+      }
+    ]
+  },
+  "Box_Squat_with_Bands": {
+    "name": "Squat sur boîte avec élastiques",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "-TJ2GuMQeeI",
+        "title": "How to do a Box Squat with Band Above Knees",
+        "channel": "Get Strong with Emily"
+      },
+      {
+        "videoId": "n-wQ-I8oP_k",
+        "title": "Banded box squats",
+        "channel": "Dr. Ally Nelson DPT, PT"
+      },
+      {
+        "videoId": "Tei6fenaho0",
+        "title": "Box Squat with Bands",
+        "channel": "UR Fitness Science"
+      },
+      {
+        "videoId": "7PUu47FXwd8",
+        "title": "Banded Box Squat",
+        "channel": "Cadence Fit"
+      },
+      {
+        "videoId": "6rE0IYlMPZA",
+        "title": "Resistance band squat",
+        "channel": "BUILT BY FITNESS"
+      }
+    ]
+  },
+  "Box_Squat_with_Chains": {
+    "name": "Squat sur boîte avec chaînes",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "Nsh5wEG7sGQ",
+        "title": "Elitefts.com - Molly Edwards Box Squat With Chains",
+        "channel": "Elitefts Archives"
+      },
+      {
+        "videoId": "KWXILv0eDXg",
+        "title": "JackAss from elitefts.com 800lbs Box squat w/10 chains",
+        "channel": "Mark Bell - Super Training Gym"
+      },
+      {
+        "videoId": "Gpn91oIqryI",
+        "title": "BOX SQUATS WITH CHAINS | TRAINING HIGHLIGHTS | 4X WSM BRIAN SHAW",
+        "channel": "SHAWSTRENGTH"
+      },
+      {
+        "videoId": "eAuI68OUSus",
+        "title": "Box Squats - Build a Solid Base and Core with the Box Squat!",
+        "channel": "TrainHeroic"
+      },
+      {
+        "videoId": "2aIgi73HIw8",
+        "title": "Box Squat Correctly #shorts",
+        "channel": "Hazzytrainer"
+      }
+    ]
+  },
+  "Brachialis-SMR": {
+    "name": "Brachial - auto-massage (SMR)",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "L6TNPiiOvv0",
+        "title": "Brachialis SMR   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "CCJHldMcPdA",
+        "title": "Train The Secret Brachialis Muscle ⚠️ #hammercurls",
+        "channel": "Hazzytrainer"
+      },
+      {
+        "videoId": "ERsfwyq5Zvc",
+        "title": "How To Grow Wider/Thicker Biceps | Brachialis Exercises",
+        "channel": "Ryan Humiston"
+      },
+      {
+        "videoId": "Jxk-Ps9OcgA",
+        "title": "Want WIDER Biceps?  DO THIS!",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "WH2qmWh0icY",
+        "title": "Biceps ( brachialis ) exercises #motivation #shorts",
+        "channel": "FitnessGuru"
+      }
+    ]
+  },
+  "Bradford_Rocky_Presses": {
+    "name": "Développé Bradford/Rocky",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "5W7BdaXCc4g",
+        "title": "Bradford Rocky Presses   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "Mglb3Pe9k5k",
+        "title": "Bradford Rocky Presses   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "Fatih Arslan"
+      },
+      {
+        "videoId": "jrduDbLYZOg",
+        "title": "Bradford/Rocky Press",
+        "channel": "demusqle"
+      },
+      {
+        "videoId": "utxC_-PuRVs",
+        "title": "Bradford:Rocky Presses",
+        "channel": "My PT Hub"
+      },
+      {
+        "videoId": "sArfwQMV6Y0",
+        "title": "How To Do Bradford Rocky Presses | Exercise Demo",
+        "channel": "OriGym"
+      }
+    ]
+  },
+  "Butt-Ups": {
+    "name": "Butt-ups",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "DVPIoHcCv6U",
+        "title": "Core training - Butt ups | TOT Endurance",
+        "channel": "TOT Endurance"
+      },
+      {
+        "videoId": "VBSKr9C4xdc",
+        "title": "Butt Up Exercise",
+        "channel": "PRsAllDay"
+      },
+      {
+        "videoId": "fKbwSN6hwxw",
+        "title": "Exercise Library: Butt-Ups",
+        "channel": "DAREBEE"
+      },
+      {
+        "videoId": "m9QWYs2CXMo",
+        "title": "JackFit - Butt Ups",
+        "channel": "JackFit"
+      },
+      {
+        "videoId": "4adi13LakZ0",
+        "title": "Butt Ups Exercise Guide and Video",
+        "channel": "lipigard"
+      }
+    ]
+  },
+  "Cable_Chest_Press": {
+    "name": "Développé pectoraux à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "A12UEw70jio",
+        "title": "How to do a Standing Cable Chest Press!",
+        "channel": "Elite Performance"
+      },
+      {
+        "videoId": "JUDTGZh4rhg",
+        "title": "STOP F*cking Up Cable Flys (PROPER FORM!)",
+        "channel": "ATHLEAN-X™"
+      },
+      {
+        "videoId": "M97ra0UR-40",
+        "title": "How to do Cable Flyes Correctly",
+        "channel": "TylerPath"
+      },
+      {
+        "videoId": "y4RJDSOBEl8",
+        "title": "❌ Cable Chest Fly Mistakes",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "I-Ue34qLxc4",
+        "title": "The PERFECT Cable Chest Fly",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      }
+    ]
+  },
+  "Cable_Deadlifts": {
+    "name": "Soulevé de terre à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "L1pBVeesTKw",
+        "title": "How to cable RDL for upper glutes",
+        "channel": "Be Yourself"
+      },
+      {
+        "videoId": "_4U_5JO3oiE",
+        "title": "Cable Deadlift",
+        "channel": "Avid Fitness"
+      },
+      {
+        "videoId": "dmzFNayDw00",
+        "title": "Her Romanian Deadlift (RDL): DIFFERENT!",
+        "channel": "Squat University"
+      },
+      {
+        "videoId": "mYROrXBWfKA",
+        "title": "Why Is No One Doing This Glute Exercise?",
+        "channel": "Jeff Nippard"
+      },
+      {
+        "videoId": "PnsKpt80S30",
+        "title": "How to Do Cable Romanian Deadlifts",
+        "channel": "Mountain Goat Endurance Coaching"
+      }
+    ]
+  },
+  "Cable_Hip_Adduction": {
+    "name": "Adduction de hanche à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "SIQrpq6YnT8",
+        "title": "How To Do A STANDING CABLE HIP ADDUCTION | Exercise Demonstration Video and Guide",
+        "channel": "Live Lean TV Daily Exercises"
+      },
+      {
+        "videoId": "EHq78mQYLbI",
+        "title": "Cable Hip Abduction &amp; Adduction",
+        "channel": "Just Raw Skill"
+      },
+      {
+        "videoId": "sFQtAuiVwyo",
+        "title": "🔥 CABLE HIP WORK: 3 MOVES — 3 MUSCLE GROUPS!",
+        "channel": "Vector Fitness Exercises"
+      },
+      {
+        "videoId": "hoBX1oW5osk",
+        "title": "Cable Hip Adduction Exercise Tutorial #fitness #fit #weightlifting #weightloss #legs #health",
+        "channel": "Limit Breaker Fitness"
+      },
+      {
+        "videoId": "gdXIIVY8wIY",
+        "title": "Cable Hip Adduction",
+        "channel": "Absolute Health & Performance"
+      }
+    ]
+  },
+  "Cable_Incline_Pushdown": {
+    "name": "Extension inclinée à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "AbAfOMxVy0k",
+        "title": "Cable Incline Pushdown  Exercise Videos &amp; Guides  Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "Rc7-euA8FDI",
+        "title": "STOP DOING These Tricep Pushdown Mistakes!",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "4YutaAb0Wzo",
+        "title": "Incline Tricep Pushdown - Setup &amp; Technique",
+        "channel": "Ryan Jewers"
+      },
+      {
+        "videoId": "BRkbf7tBE88",
+        "title": "Cable Incline Pushdown",
+        "channel": "My PT Hub"
+      },
+      {
+        "videoId": "1FjkhpZsaxc",
+        "title": "The Perfect Triceps Pushdown (DO THIS!)",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      }
+    ]
+  },
+  "Cable_Incline_Triceps_Extension": {
+    "name": "Extension triceps inclinée à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "DBiWdDx99ms",
+        "title": "Cable Incline Triceps Extension Exercise Guide and Video",
+        "channel": "Mohamed Attia"
+      },
+      {
+        "videoId": "9Ark9S11uXw",
+        "title": "The PERFECT Low Pulley Overhead Extensions",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "NTk0Igxqcsk",
+        "title": "The PERFECT High Cable Overhead Triceps Extension",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "5iCl3eY0ifk",
+        "title": "Incline Cable Tricep Extensions for Bigger Arms 🔥 💪 #triceps",
+        "channel": "Imran  Kazi"
+      },
+      {
+        "videoId": "XwpXVjV2Wm8",
+        "title": "Cable Incline Bench Overhead Tricep Extension",
+        "channel": "Functional Bodybuilding"
+      }
+    ]
+  },
+  "Cable_Internal_Rotation": {
+    "name": "Rotation interne à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "kBhQ4B7rl0w",
+        "title": "Cable Internal Rotation",
+        "channel": "Cooney Strength Conditioning"
+      },
+      {
+        "videoId": "vJBvQY2a2ok",
+        "title": "Standing Shoulder Internal Rotation with Cable - Detailed Instruction",
+        "channel": "Sam Visnic"
+      },
+      {
+        "videoId": "xbsjy1Z08pQ",
+        "title": "The Science of Shoulder Internal Rotation (Do These Exercises!)",
+        "channel": "Squat University"
+      },
+      {
+        "videoId": "8zJtj0Bw6D0",
+        "title": "Strengthening Internal &amp; External Shoulder Rotators - Ask Dr. Abelson",
+        "channel": "Dr. Brian Abelson"
+      },
+      {
+        "videoId": "fuWq7fg74dc",
+        "title": "Cable external rotation! Target muscles: infraspinatus, posterior deltoid &amp; teres minor",
+        "channel": "Alex Lueth"
+      }
+    ]
+  },
+  "Cable_Iron_Cross": {
+    "name": "Croix de fer à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "AmQ6Z8rVaMw",
+        "title": "CABLE IRON CROSS JOSH AVISON",
+        "channel": "Josh Avison"
+      },
+      {
+        "videoId": "zKpV7QSI1dU",
+        "title": "Cable Iron Cross",
+        "channel": "canfitpro"
+      },
+      {
+        "videoId": "y4RJDSOBEl8",
+        "title": "❌ Cable Chest Fly Mistakes",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "o2TM08lSSik",
+        "title": "Tutorial | One-Arm Cable Iron Cross",
+        "channel": "Get Right Results"
+      },
+      {
+        "videoId": "OWa-venDbfA",
+        "title": "Cable Iron Cross: Pecs, Chest Exercise Demo How-to",
+        "channel": "FitSW Fitness Software"
+      }
+    ]
+  },
+  "Cable_Judo_Flip": {
+    "name": "Judo flip à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "osrtPt105mE",
+        "title": "Cable Judo Flip Exercise",
+        "channel": "Christopher Edghill"
+      },
+      {
+        "videoId": "ZXgLEBdBD_8",
+        "title": "Cable Judo Flip   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "dfB2MPXzjYc",
+        "title": "Athletes Active - Cable Judo Flip exercise",
+        "channel": "Athletes Active"
+      },
+      {
+        "videoId": "7XgTMad7Dp4",
+        "title": "Cable Judo Flip | Core Tutorial",
+        "channel": "workout2health"
+      },
+      {
+        "videoId": "9Mq8v0PyZws",
+        "title": "Cable Judo Flip Demo",
+        "channel": "WORLDFITNESS.ONLINE"
+      }
+    ]
+  },
+  "Cable_Lying_Triceps_Extension": {
+    "name": "Extension triceps allongé à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "MwfWEn04I8I",
+        "title": "Cable Lying Triceps Extension Exercise Guide and Video",
+        "channel": "Mohamed Attia"
+      },
+      {
+        "videoId": "NTk0Igxqcsk",
+        "title": "The PERFECT High Cable Overhead Triceps Extension",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "K3mFeNz4e3w",
+        "title": "✅ The Perfect Lying Triceps Extension (DO THIS!)",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "HlDAE_kVWDY",
+        "title": "Cable Lying Triceps Extension - Triceps Exercise",
+        "channel": "Yahya AK"
+      },
+      {
+        "videoId": "Mq9eoGIiCSU",
+        "title": "Lying Dumbbell Tricep Extension ❌ MISTAKE ❌ ✅  #tricepextensions #tricepextension",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      }
+    ]
+  },
+  "Cable_One_Arm_Tricep_Extension": {
+    "name": "Extension triceps à un bras à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "7lYeoKRXO-0",
+        "title": "Cable Tricep Extension 🔥 The BEST Guide Ever Made",
+        "channel": "Davis Diley"
+      },
+      {
+        "videoId": "W63xA4QEo-k",
+        "title": "How to do Carter Extensions (The Best Way Triceps Pushdown?)",
+        "channel": "TylerPath"
+      },
+      {
+        "videoId": "9qupVR7pKtk",
+        "title": "Cable Triceps Exercise Variations (KNOW THE DIFFERENCE!)",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "YfDxCvoadsM",
+        "title": "Cable One Arm Tricep Extension Exercise Guide and Video",
+        "channel": "Mohamed Attia"
+      },
+      {
+        "videoId": "CsUQLMngO7w",
+        "title": "The NEW best way to do Tricep Pushdowns?",
+        "channel": "TylerPath"
+      }
+    ]
+  },
+  "Cable_Reverse_Crunch": {
+    "name": "Crunch inversé à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "b8oUb_6POhQ",
+        "title": "How To Do A CABLE REVERSE CRUNCH | Exercise Demonstration Video and Guide",
+        "channel": "Live Lean TV Daily Exercises"
+      },
+      {
+        "videoId": "Ss3G7RnIjV4",
+        "title": "Cable Reverse Crunch Exercise",
+        "channel": "Christopher Edghill"
+      },
+      {
+        "videoId": "3Mn_4KTDTi0",
+        "title": "How To Do Cable Reverse Crunch | Exercise Demo",
+        "channel": "OriGym"
+      },
+      {
+        "videoId": "Fu1yOF_Ah2k",
+        "title": "Cable Leg Raise And Reverse Crunch",
+        "channel": "Flex Studio Fitness"
+      },
+      {
+        "videoId": "1qHW6IGaUxg",
+        "title": "LYING REVERSE CABLE CRUNCH (LOWER ABDOMINALS)",
+        "channel": "BEN MIGHTY"
+      }
+    ]
+  },
+  "Cable_Rope_Rear-Delt_Rows": {
+    "name": "Rowing à la corde pour deltoïdes postérieurs",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "WcXfHh28KGU",
+        "title": "Cable Rope Pull Variations (KNOW THE DIFFERENCE!)",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      },
+      {
+        "videoId": "vgGAoxkTFB0",
+        "title": "Cable Rope Rear-Delt Rows",
+        "channel": "TORO"
+      },
+      {
+        "videoId": "VT-O6YIP-II",
+        "title": "Cable Rope Rear Delt Face Pulls",
+        "channel": "RR Training"
+      },
+      {
+        "videoId": "X9HZqdwLG2Y",
+        "title": "How to: Cable Rear Delt Row | Form Tutorial",
+        "channel": "Physique Development"
+      },
+      {
+        "videoId": "oDHr3vaZE0Y",
+        "title": "Cable Rear Delt Row (Exercises.com.au)",
+        "channel": "Exercises.com.au"
+      }
+    ]
+  },
+  "Cable_Russian_Twists": {
+    "name": "Rotations russes à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "ZUVe_Jcuos0",
+        "title": "Standing Cable Russian Twist - Personal Training: Pt Academy",
+        "channel": "PT ACADEMY"
+      },
+      {
+        "videoId": "yckjJqPMyaY",
+        "title": "Cable Russian Twists Exercise",
+        "channel": "Christopher Edghill"
+      },
+      {
+        "videoId": "PPgJq4wxcXQ",
+        "title": "Cable Russian Twists - Total Body 9.1",
+        "channel": "Healthy Hustle Fitness"
+      },
+      {
+        "videoId": "i6ZhVbeHQXQ",
+        "title": "Cable isometric Russian Twist",
+        "channel": "Healthfx Physiotherapy"
+      },
+      {
+        "videoId": "wWf7-j_7OcY",
+        "title": "Cable Russian twists",
+        "channel": "Angela Sacaj"
+      }
+    ]
+  },
+  "Cable_Seated_Crunch": {
+    "name": "Crunch assis à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "DiiCBZhYW_c",
+        "title": "Get Six-Pack Abs with Cable Seated Crunches",
+        "channel": "JP FITNESS CENTER"
+      },
+      {
+        "videoId": "P_2pCf2nsJg",
+        "title": "Transform Your Abs with Seated Cable Crunches Facing Away from the Machine!",
+        "channel": "Explore Health Vlog"
+      },
+      {
+        "videoId": "dkGwcfo9zto",
+        "title": "How To: Cable Crunch | Form Tutorial",
+        "channel": "Kade Howell"
+      },
+      {
+        "videoId": "mkE_gNDQN8o",
+        "title": "How To Seated Cable Crunch | Tutorial | Upper Ab Exercise",
+        "channel": "Anabolic Aliens"
+      },
+      {
+        "videoId": "K2m0jj6RfYg",
+        "title": "STOP Making This Cable Crunch MISTAKE!",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      }
+    ]
+  },
+  "Cable_Seated_Lateral_Raise": {
+    "name": "Élévations latérales assis à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "QbDNpyucYGc",
+        "title": "Might as well do THIS on seated lateral raise",
+        "channel": "TylerPath"
+      },
+      {
+        "videoId": "xrBcuPNTxLg",
+        "title": "Do THIS Next Time on Cable Lateral Raises for Muscle Growth",
+        "channel": "TylerPath"
+      },
+      {
+        "videoId": "6WgNq17iN58",
+        "title": "Cable Seated Lateral Raise   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "Fatih Arslan"
+      },
+      {
+        "videoId": "lMJUXEvcMkQ",
+        "title": "Cable Lateral Raise Setup in 10 Seconds !✅",
+        "channel": "Aakash Wadhwani"
+      },
+      {
+        "videoId": "pIWsl8py4i0",
+        "title": "Cable lateral raise tips ✅  #wilsoncoaching #gym #fitness",
+        "channel": "Shiv Wilson"
+      }
+    ]
+  },
+  "Cable_Shoulder_Press": {
+    "name": "Développé épaules à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "fBTGwHChaf4",
+        "title": "How to Perform Cable Shoulder Press (Improve Shoulder Health)",
+        "channel": "Physique Development"
+      },
+      {
+        "videoId": "ERgUy2_D_aM",
+        "title": "Cable shoulder press @byndphysical",
+        "channel": "Beyond Physical"
+      },
+      {
+        "videoId": "-r4BbNR0frg",
+        "title": "How to get cables up on cable SHOULDER PRESS",
+        "channel": "TylerPath"
+      },
+      {
+        "videoId": "aX8Hgk2zkQ0",
+        "title": "How To: Standing Cable Shoulder Press",
+        "channel": "Live Lean TV Daily Exercises"
+      },
+      {
+        "videoId": "G1qWo8YjDPE",
+        "title": "Cable Shoulder Press",
+        "channel": "Ruth Maleski"
+      }
+    ]
+  },
+  "Cable_Shrugs": {
+    "name": "Haussements d'épaules à la poulie",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "-FBZ2evfXVs",
+        "title": "🚫📉4 Cable Shrugs Mistakes ( Avoid These ) #fitnesstrainer #gym #shorts",
+        "channel": "Acoustic Biceps"
+      },
+      {
+        "videoId": "ipwwB1LglGY",
+        "title": "How To: Build your Traps with CABLE SHRUGS by Trainer Johnny",
+        "channel": "Trainer Johnny"
+      },
+      {
+        "videoId": "Wab3-dsZohU",
+        "title": "Cable Shrug - The Proper Lift - BPI Sports",
+        "channel": "BPI Sports"
+      },
+      {
+        "videoId": "JxaV9n9l2Y8",
+        "title": "CABLE SHRUG QUICK TUTORIAL",
+        "channel": "Bradley Bowden"
+      },
+      {
+        "videoId": "w7Mqfu4F5Qw",
+        "title": "How to - Cable Shrugs",
+        "channel": "U.S. Forces Fitness"
+      }
+    ]
+  },
+  "Calf-Machine_Shoulder_Shrug": {
+    "name": "Haussements d'épaules à la machine à mollets",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "tjNYbmXDBbc",
+        "title": "Calf machine shrug",
+        "channel": "LVL FIT TIPS"
+      },
+      {
+        "videoId": "nck_G2K5SsA",
+        "title": "Shoulder shrug calf machine",
+        "channel": "Dylan Anderson"
+      },
+      {
+        "videoId": "8Qla9t5I8rc",
+        "title": "Standing Calf-Machine Shrug",
+        "channel": "Testosterone Nation"
+      },
+      {
+        "videoId": "wnNLiFgENcg",
+        "title": "standing calf machine shoulder shrugs.  #traps #shoulders #machines #shrugs #different",
+        "channel": "Herschel Curley Training and Adventures "
+      },
+      {
+        "videoId": "rFsSeClGnNA",
+        "title": "❌ You&#39;re Doing Dumbbell Shrugs WRONG!",
+        "channel": "Andrew Kwong (DeltaBolic)"
+      }
+    ]
+  },
+  "Calf_Raise_On_A_Dumbbell": {
+    "name": "Extension de mollets sur haltère",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "ADITZCcUyVo",
+        "title": "DB Calf Raises",
+        "channel": "Derek Ward"
+      },
+      {
+        "videoId": "fOfPwmb5FXU",
+        "title": "STOP doing your CALF RAISES like this!",
+        "channel": "Max Euceda"
+      },
+      {
+        "videoId": "E1mG5L9rpFc",
+        "title": "Dumbbell Single Leg Calf Raise",
+        "channel": "Evolutio Sports Physio Richmond (Melbourne)"
+      },
+      {
+        "videoId": "CtyIVeJH6lI",
+        "title": "You&#39;re Doing Calf Raises WRONG | The Correct Way Taught By Physical Therapist",
+        "channel": "Rehab and Revive"
+      },
+      {
+        "videoId": "hPA98_r-6e4",
+        "title": "Standing DB Calf Raises (Exercise Library)",
+        "channel": "Horton Barbell"
+      }
+    ]
+  },
+  "Calves-SMR": {
+    "name": "Auto-massage des mollets (rouleau de mousse)",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "1eA7bjO1wyI",
+        "title": "Calves SMR   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "oqAoeFPr9As",
+        "title": "SMR Calves",
+        "channel": "Inversion Nation"
+      },
+      {
+        "videoId": "w-e7YIpiok0",
+        "title": "Self Myofascial Release: Foam Rolling - Calves",
+        "channel": "National Academy of Sports Medicine (NASM)"
+      },
+      {
+        "videoId": "cYEZibLOwJM",
+        "title": "PPSC Mobility - SMR Calves",
+        "channel": "PAIN FREE PERFORMANCE TRAINING"
+      },
+      {
+        "videoId": "Z8w_eIYFce4",
+        "title": "Self-Myofascial Release (SMR) - Calves",
+        "channel": "Scientific Athlete"
+      }
+    ]
+  },
+  "Car_Deadlift": {
+    "name": "Soulevé de terre de voiture",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "FZRRlXtsKU8",
+        "title": "How to simulate the car deadlift | Starting Strongman",
+        "channel": "Kalle Beck"
+      },
+      {
+        "videoId": "yXr4es-KAs0",
+        "title": "Brian Shaw 2011 WSM Car Deadlift Training",
+        "channel": "SHAWSTRENGTH"
+      },
+      {
+        "videoId": "HEBi2bo8l4k",
+        "title": "Front Bar Car Deadlift Simulator How To | Starting Strongman",
+        "channel": "Kalle Beck"
+      },
+      {
+        "videoId": "ZDDKTS_0e9A",
+        "title": "CAR DEADLIFT DEBAUCHERY - Strongman Stories #3",
+        "channel": "Brian Alsruhe"
+      },
+      {
+        "videoId": "WTkJuFx3Euw",
+        "title": "EDDIE HALL - Car Deadlift for 15 reps with a broken belt !! Britain’s Strongest Man 2018",
+        "channel": "Strength Asylum"
+      }
+    ]
+  },
+  "Car_Drivers": {
+    "name": "Rotations façon volant de voiture",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "jBn3EKD5GD4",
+        "title": "Stretches Every Truck &amp; Delivery Driver Needs for Pain Relief",
+        "channel": "AskDoctorJo"
+      },
+      {
+        "videoId": "H6gng-hewew",
+        "title": "How to Flatten Your Belly While Driving (use this rarely-talked about exercise)",
+        "channel": "THE RIPPED GRANDPA® METHOD"
+      },
+      {
+        "videoId": "MQMMhCNZbAA",
+        "title": "How to Exercise in the Car - Isometric Exercises You Can Do In the Car by Wendie Pett",
+        "channel": "Wendie Pett - Get Visibly Fit™"
+      },
+      {
+        "videoId": "oSfflpHEeh4",
+        "title": "10 Minute Car Stretch - Yoga On The Go! / Yoga With Paige",
+        "channel": "Yoga With Paige"
+      },
+      {
+        "videoId": "_NDdRYYEy20",
+        "title": "4 Exercises for Driving Long Distances to Avoid Knee, Leg &amp; Foot Pain",
+        "channel": "Foothills Sports Medicine Physical Therapy"
+      }
+    ]
+  },
+  "Carioca_Quick_Step": {
+    "name": "Pas chassés croisés (carioca)",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "XEw2SLBP-oE",
+        "title": "How To Do Carioca Quick Step | Exercise Demo",
+        "channel": "OriGym"
+      },
+      {
+        "videoId": "VFYfR5hH-dg",
+        "title": "How to do the carioca drill made simple #running #tips",
+        "channel": "Lyfestyle Athletics "
+      },
+      {
+        "videoId": "9iruUPg7PVI",
+        "title": "Carioca Quick Step",
+        "channel": "Nicolas Mbog"
+      },
+      {
+        "videoId": "5UtlTl-7bio",
+        "title": "Carioca step - Fit Family Physical Therapy",
+        "channel": "Fit Family Physical Therapy"
+      },
+      {
+        "videoId": "R3__Q_SulyM",
+        "title": "How To Do The CARIOCA EXERCISE | Exercise Demonstration Video and Guide",
+        "channel": "Live Lean TV Daily Exercises"
+      }
+    ]
+  },
+  "Catch_and_Overhead_Throw": {
+    "name": "Réception et lancer au-dessus de la tête",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "THcoBHQ3Czw",
+        "title": "Catch and Overhead Throw  Exercise Videos &amp; Guides  Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "AXwrxkYjJWQ",
+        "title": "SB Overhead Catch and Throw",
+        "channel": "Rehab My Patient"
+      },
+      {
+        "videoId": "l8eECoCwmRs",
+        "title": "Catch and Overhead Throw",
+        "channel": "Kurdish Bodybuilding"
+      },
+      {
+        "videoId": "nsIHXPWbm_M",
+        "title": "Catch and Overhead Throw with Med Ball",
+        "channel": "Ingrid Romero"
+      },
+      {
+        "videoId": "oiEErD3sc_0",
+        "title": "Catch and Overhead Throw",
+        "channel": "Kurdish Bodybuilding"
+      }
+    ]
+  },
+  "Chain_Handle_Extension": {
+    "name": "Extension triceps à la poignée avec chaînes",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "Ta12euVr2-o",
+        "title": "Chain Handle Extension Exercise Guide and Video",
+        "channel": "Mohamed Attia"
+      },
+      {
+        "videoId": "qPPeDithmGc",
+        "title": "Lying Chain Triceps Extension",
+        "channel": "Jay Ferruggia"
+      },
+      {
+        "videoId": "GkMyCpt_DYU",
+        "title": "TheStrengthHouse.com - Chain Triceps Extensions",
+        "channel": "The Strength House"
+      },
+      {
+        "videoId": "8_qgU-X-t2c",
+        "title": "Chain Triceps Extensions with Big Al Davis",
+        "channel": "Josh Bryant"
+      },
+      {
+        "videoId": "F9__BOwG6uc",
+        "title": "Chain Handle Extensions: Triceps, Arm Exercise Demo How-to",
+        "channel": "FitSW Fitness Software"
+      }
+    ]
+  },
+  "Chain_Press": {
+    "name": "Développé avec chaînes (Chain Press)",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "Olk0F-dY2tM",
+        "title": "Chain Press   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "iye1b7IN5zI",
+        "title": "Band-Handle Chain Press for Shoulder Stability and Health #bodybuilding #powerlifting #fitness",
+        "channel": "Fox Strength & Performance"
+      },
+      {
+        "videoId": "bJCVhnOXJUM",
+        "title": "Leg Press (Anterior Chain Biased) - Exercise Demonstration",
+        "channel": "VTS Performance"
+      },
+      {
+        "videoId": "nLFUB0OKqOg",
+        "title": "Z Press With Chains | How To | K Squared Fitness",
+        "channel": "K Squared Fitness"
+      },
+      {
+        "videoId": "nqhMmXh-txQ",
+        "title": "Chain Exercise for Max Power (Clean and Press)",
+        "channel": "Christopher Lopez"
+      }
+    ]
+  },
+  "Chair_Leg_Extended_Stretch": {
+    "name": "Étirement de la jambe tendue sur chaise",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "9Du-oWjs_lE",
+        "title": "3 Seated knee Extension",
+        "channel": "Chanil Jung Chriopractic "
+      },
+      {
+        "videoId": "8_zQcRf9wEk",
+        "title": "Chair Leg Extended Stretch   Exercise Videos &amp; Guides   Bodybuilding com",
+        "channel": "how to lose weight with the keto diet"
+      },
+      {
+        "videoId": "aJvfeuu71gw",
+        "title": "Hamstring Stretch Seated",
+        "channel": "Hope Physical Therapy and Aquatics"
+      },
+      {
+        "videoId": "j4B6Kmi7g5k",
+        "title": "Modified Hamstring Stretch for Beginners",
+        "channel": "Justin Agustin"
+      },
+      {
+        "videoId": "Y_LR2IargCA",
+        "title": "Chair exercises for the knee, you can fix a bad knee like this:",
+        "channel": "Grow Young Fitness"
+      }
+    ]
+  },
+  "Chair_Lower_Back_Stretch": {
+    "name": "Étirement du bas du dos sur chaise",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "oi4Dq7uZfEg",
+        "title": "Seated Low Back Stretch",
+        "channel": "Baptist Health"
+      },
+      {
+        "videoId": "wvmuux8RCwk",
+        "title": "Seated Stretches &amp; Exercises for Low Back Pain",
+        "channel": "Vive Health"
+      },
+      {
+        "videoId": "D673YjHwXG4",
+        "title": "Chair Yoga for Low Back Pain | Chair Exercises for Low Back Pain",
+        "channel": "Ann Swanson Wellness"
+      },
+      {
+        "videoId": "bEDH_uTcdf4",
+        "title": "Seated Back Pain Relief Stretches",
+        "channel": "AskDoctorJo"
+      },
+      {
+        "videoId": "2fzsjpa37PU",
+        "title": "HOW TO RELIEVE LOWER BACK PAIN in YOUR CHAIR",
+        "channel": "Get Adjusted Now with Dr. Justin Lewis"
+      }
+    ]
+  },
+  "Chair_Squat": {
+    "name": "Squat sur chaise",
+    "language": "en",
+    "candidates": [
+      {
+        "videoId": "OViE2ghEop0",
+        "title": "How to do a chair squat",
+        "channel": "MassGeneralHospital"
+      },
+      {
+        "videoId": "GIz1C3yfE1s",
+        "title": "Squats with a Chair - Ask Doctor Jo",
+        "channel": "AskDoctorJo"
+      },
+      {
+        "videoId": "LrNhnsWPtgQ",
+        "title": "Cardiac Rehab – Chair Squats",
+        "channel": "Baylor Scott & White Health"
+      },
+      {
+        "videoId": "rvpC9QkTc3Y",
+        "title": "Chair Squat Exercise",
+        "channel": "Margaret Martin, Physical Therapist"
+      },
+      {
+        "videoId": "gST_9kPV9q4",
+        "title": "Chair Squat",
+        "channel": "CAF Fitness | Les FAC en forme"
+      }
+    ]
+  }
+}
