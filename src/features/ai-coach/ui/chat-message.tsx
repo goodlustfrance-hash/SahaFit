@@ -9,6 +9,7 @@ import { CoachAvatar } from "./coach-avatar";
 import type { ChatEntry } from "./chat-stream";
 
 import { cn } from "@/shared/lib/utils";
+import { AiReportButton } from "@/features/ai-report/ui/ai-report-button";
 
 /** Messages slide in softly; nothing moves when the system asks for reduced motion. */
 const appear = "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300";
@@ -30,7 +31,10 @@ function TypingDots({ label }: { label: string }) {
   );
 }
 
-/** A message of the chat: the member's on the end side, the coach's on the start side with its avatar and module buttons. */
+/**
+ * A message of the chat: the member's on the end side, the coach's on the start side with its avatar, module buttons and
+ * a discreet "Report" once its text is complete (Google Play policy on AI-generated content).
+ */
 export function ChatMessage({ entry }: { entry: ChatEntry }) {
   const t = useI18n();
 
@@ -50,6 +54,7 @@ export function ChatMessage({ entry }: { entry: ChatEntry }) {
   }
 
   const waiting = entry.status === "waiting" && !entry.content;
+  const reportable = Boolean(entry.content.trim()) && entry.status !== "waiting" && entry.status !== "streaming";
   return (
     <div className={cn("flex min-w-0 items-start gap-2 pe-4", appear)}>
       <CoachAvatar className="mt-0.5" />
@@ -71,6 +76,17 @@ export function ChatMessage({ entry }: { entry: ChatEntry }) {
           </div>
         )}
         {entry.status === "stopped" && <p className="text-xs italic text-slate-500 dark:text-slate-400">{t("ai_coach.stopped")}</p>}
+        {reportable && (
+          <AiReportButton
+            className="-mt-1"
+            excerpt={entry.content}
+            label={t("ai_coach.report.label")}
+            messageId={entry.savedId}
+            namespace="ai_coach"
+            reportKey={`coach:${entry.savedId ?? entry.id}`}
+            source="coach"
+          />
+        )}
       </div>
     </div>
   );

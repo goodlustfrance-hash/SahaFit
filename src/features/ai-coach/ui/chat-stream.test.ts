@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { encodeAiEvent } from "../model/protocol";
-import { applyToAnswer, errorFromResponse, isInternalHref, isRetryable, readEventStream } from "./chat-stream";
+import { applyToAnswer, errorFromResponse, isInternalHref, isRetryable, readEventStream, toEntries } from "./chat-stream";
 
 import type { AiStreamEvent } from "../model/protocol";
 import type { ChatEntry } from "./chat-stream";
@@ -56,6 +56,19 @@ describe("applyToAnswer", () => {
     entry = applyToAnswer(entry, { type: "module", link });
     entry = applyToAnswer(entry, { type: "done", messageId: "m1" });
     expect(entry).toMatchObject({ content: "Bonjour", modules: [link], status: "done" });
+  });
+
+  it("keeps the local id as key and learns the saved id on done (a report then names the saved answer)", () => {
+    const entry = applyToAnswer({ ...answer(), content: "Bonjour", status: "streaming" }, { type: "done", messageId: "m1" });
+    expect(entry).toMatchObject({ id: "a", savedId: "m1" });
+    expect(applyToAnswer(answer(), { type: "text", delta: "Bon" }).savedId).toBeUndefined();
+  });
+});
+
+describe("toEntries", () => {
+  it("shows the history as done, each message with its saved id", () => {
+    const [entry] = toEntries([{ id: "m9", role: "assistant", content: "Salut", modules: [], createdAt: "2026-09-27T10:00:00.000Z" }]);
+    expect(entry).toMatchObject({ id: "m9", savedId: "m9", status: "done" });
   });
 });
 

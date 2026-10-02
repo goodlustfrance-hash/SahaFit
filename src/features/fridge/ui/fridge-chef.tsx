@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Camera, Check, ChefHat, Clock, ImagePlus, Loader2, Plus, RotateCcw, ShoppingBasket, Sparkles, Trash2, X } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { FRIDGE_DIETS, FRIDGE_GOALS, FRIDGE_LIMITS, FRIDGE_LOCALES } from "../model/fridge-schema";
+import { chefReportKey, dishesReportText, menuReportText } from "../model/fridge-report";
 import { canUse, FREE_FRIDGE_USES } from "../model/fridge-quota";
 import { preparePhoto } from "./resize-photo";
 import { FridgeProgress } from "./fridge-progress";
@@ -18,6 +19,7 @@ import type { PreparedPhoto } from "./resize-photo";
 import { cn } from "@/shared/lib/utils";
 import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { useSession } from "@/features/auth/lib/auth-client";
+import { AiReportButton } from "@/features/ai-report/ui/ai-report-button";
 
 type Step = "photos" | "ingredients" | "results";
 type Busy = "detect" | "cook" | null;
@@ -182,8 +184,8 @@ function DishCard({ dish, mealLabel }: { dish: Dish; mealLabel: string }) {
 
 /**
  * "What's in my fridge": 1. photos of the fridge (or typed ingredients), 2. the ingredients found, editable, with the
- * goal, diet, servings and an optional calorie target, 3. dishes and a day menu with calories and macros. Each step is
- * one call to the API; nothing is stored.
+ * goal, diet, servings and an optional calorie target, 3. dishes and a day menu with calories and macros, each with a
+ * discreet "Report" (Google Play policy on AI-generated content). Each step is one call to the API; nothing is stored.
  */
 export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllowance | null }) {
   const t = useI18n();
@@ -223,6 +225,13 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [busy]);
+
+  // The results as reported, with their key: a new menu is a new item (remounted), the same one stays "already reported"
+  const reports = useMemo(() => {
+    if (!plan) return null;
+    const report = (kind: "dishes" | "menu", text: string) => ({ text, key: chefReportKey(kind, text) });
+    return { dishes: report("dishes", dishesReportText(plan)), menu: report("menu", menuReportText(plan.dayMenu)) };
+  }, [plan]);
 
   const mealLabel = (meal: MealType) =>
     meal === "breakfast" ? t("fridge.meal.breakfast") : meal === "lunch" ? t("fridge.meal.lunch") : meal === "dinner" ? t("fridge.meal.dinner") : t("fridge.meal.snack");
@@ -600,6 +609,17 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
               </p>
             </div>
             {plan.dayMenu.summary && <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{plan.dayMenu.summary}</p>}
+            {reports && (
+              <AiReportButton
+                className="mt-2"
+                excerpt={reports.menu.text}
+                key={reports.menu.key}
+                label={t("fridge.report.label_menu")}
+                namespace="fridge"
+                reportKey={reports.menu.key}
+                source="chef"
+              />
+            )}
           </Section>
 
           <Section title={t("fridge.dishes_title")}>
@@ -608,6 +628,17 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
                 <DishCard dish={dish} key={`${dish.name}-${index}`} mealLabel={mealLabel(dish.mealType)} />
               ))}
             </div>
+            {reports && (
+              <AiReportButton
+                className="mt-2"
+                excerpt={reports.dishes.text}
+                key={reports.dishes.key}
+                label={t("fridge.report.label_dishes")}
+                namespace="fridge"
+                reportKey={reports.dishes.key}
+                source="chef"
+              />
+            )}
           </Section>
 
           {plan.shoppingTips.length > 0 && (

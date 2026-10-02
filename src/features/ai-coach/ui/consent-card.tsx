@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, Sparkles, Stethoscope, Trash2, UserRound, UsersRound } from "lucide-react";
+import { LoaderCircle, Send, Sparkles, Stethoscope, Trash2, UserRound, UsersRound } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { CoachAvatar } from "./coach-avatar";
@@ -8,8 +8,10 @@ import { CoachAvatar } from "./coach-avatar";
 import type { LucideIcon } from "lucide-react";
 
 /**
- * Shown once, before the first message: what the coach is (an AI, not a doctor), what it reads to personalise its
- * answers, and that important signals reach the member's coach and the SahaFit team. Accepting is recorded server side.
+ * Shown once, before the first message (and once more to members who accepted it before it named the AI provider): what
+ * the coach is (an AI, not a doctor), what it reads to personalise its answers, that the messages and this summary go to
+ * the AI provider (Anthropic), and that important signals reach the member's coach and the SahaFit team. Accepting is
+ * recorded server side.
  */
 export function ConsentCard({ onAccept, pending, failed }: { onAccept(): void; pending: boolean; failed: boolean }) {
   const t = useI18n();
@@ -17,6 +19,7 @@ export function ConsentCard({ onAccept, pending, failed }: { onAccept(): void; p
     { icon: Sparkles, text: t("ai_coach.consent.what") },
     { icon: Stethoscope, text: t("ai_coach.consent.not_doctor") },
     { icon: UserRound, text: t("ai_coach.consent.data") },
+    { icon: Send, text: t("ai_coach.consent.provider") },
     { icon: UsersRound, text: t("ai_coach.consent.signals") },
     { icon: Trash2, text: t("ai_coach.consent.history") },
   ];

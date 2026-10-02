@@ -32,6 +32,8 @@ export type ChatEntryStatus = "waiting" | "streaming" | "done" | "stopped" | "fa
 
 export interface ChatEntry extends AiChatMessage {
   status: ChatEntryStatus;
+  /** The id of the message on the server, once saved (the live answer keeps its local id: it is the React key) */
+  savedId?: string;
 }
 
 export function isChatErrorCode(value: unknown): value is ChatErrorCode {
@@ -62,7 +64,7 @@ export function applyToAnswer(entry: ChatEntry, event: AiStreamEvent): ChatEntry
       return { ...entry, modules: [...entry.modules, link] };
     }
     case "done":
-      return { ...entry, status: "done" };
+      return { ...entry, status: "done", savedId: event.messageId };
     default:
       return entry;
   }
@@ -91,7 +93,8 @@ export async function readEventStream(body: ReadableStream<Uint8Array>, onEvent:
 }
 
 /** History from the API, ready to show. */
-export const toEntries = (messages: AiChatMessage[]): ChatEntry[] => messages.map((message) => ({ ...message, status: "done" }));
+export const toEntries = (messages: AiChatMessage[]): ChatEntry[] =>
+  messages.map((message) => ({ ...message, status: "done", savedId: message.id }));
 
 /** Internal links only: a module button never leaves the app, whatever the server sends. */
 export const isInternalHref = (href: unknown): href is string => typeof href === "string" && /^\/(?![/\\])/.test(href);

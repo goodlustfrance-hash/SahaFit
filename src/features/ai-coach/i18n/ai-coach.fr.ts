@@ -31,6 +31,8 @@ export const aiCoachFr = {
     what: "Une IA entraînée pour SahaFit, pour t'aider sur l'entraînement, la récup, la nutrition et la motivation.",
     not_doctor: "Ce n'est pas un médecin : ses conseils ne remplacent jamais un avis médical.",
     data: "Pour personnaliser ses réponses, il s'appuie sur ton profil et ton activité : âge, poids, objectifs, séances, courses et programmes.",
+    provider:
+      "Tes messages et un résumé de ton profil et de ton activité sont envoyés à Anthropic (Claude), le fournisseur d'IA de SahaFit, pour écrire les réponses.",
     signals:
       "Les signaux importants (douleur, blessure, découragement, bug de l'app) sont résumés pour ton coach et l'équipe SahaFit, pour qu'ils puissent t'aider.",
     history: "Tu peux effacer ton historique à tout moment.",
@@ -74,5 +76,20 @@ export const aiCoachFr = {
     unavailable: "Le coach ne répond pas pour le moment. Réessaie dans un instant.",
     refused: "Je ne peux pas répondre à ça. Essaie de reformuler ton message.",
     network: "Connexion perdue. Vérifie ton réseau et réessaie.",
+  },
+  report: {
+    action: "Signaler",
+    label: "Signaler cette réponse du coach IA",
+    intro: "Cette réponse te choque, te semble dangereuse ou fausse ? Dis-nous ce qui ne va pas, l'équipe SahaFit s'en occupe.",
+    reason_label: "Pourquoi ? (facultatif)",
+    reason_placeholder: "Ex. : propos choquant, conseil dangereux, erreur…",
+    counter: "{count} / {max}",
+    send: "Envoyer le signalement",
+    sending: "Envoi…",
+    cancel: "Annuler",
+    done: "Merci, c'est signalé : on va regarder.",
+    already: "Déjà signalé : merci !",
+    failed: "Le signalement n'est pas parti. Vérifie ta connexion et réessaie.",
+    too_many: "Tu as envoyé beaucoup de signalements : réessaie dans une heure.",
   },
 } as const;

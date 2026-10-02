@@ -13,9 +13,15 @@ const HISTORY_MESSAGES = 16;
 /** Messages shown when the chat opens */
 const SHOWN_MESSAGES = 60;
 
+/**
+ * The consent card names the AI provider (Anthropic) since this date: a member who accepted the card before it accepts
+ * the new one once (the chat shows it again). Never later than the release, or a new consent would not count.
+ */
+export const AI_PROVIDER_DISCLOSED_AT = new Date("2026-10-02T00:00:00Z");
+
 export async function hasConsented(userId: string): Promise<boolean> {
   const context = await prisma.aiMemberContext.findUnique({ where: { userId }, select: { consentAt: true } });
-  return Boolean(context?.consentAt);
+  return Boolean(context?.consentAt && context.consentAt >= AI_PROVIDER_DISCLOSED_AT);
 }
 
 export async function recordConsent(userId: string): Promise<void> {

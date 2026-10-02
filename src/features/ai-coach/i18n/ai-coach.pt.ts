@@ -31,6 +31,8 @@ export const aiCoachPt = {
     what: "Uma IA treinada para a SahaFit, para o ajudar no treino, na recuperação, na nutrição e na motivação.",
     not_doctor: "Não é um médico: os conselhos dele nunca substituem uma opinião médica.",
     data: "Para personalizar as respostas, utiliza o seu perfil e a sua atividade: idade, peso, objetivos, treinos, corridas e programas.",
+    provider:
+      "As suas mensagens e um resumo do seu perfil e da sua atividade são enviados à Anthropic (Claude), o fornecedor de IA da SahaFit, para redigir as respostas.",
     signals:
       "Os sinais importantes (dor, lesão, desânimo, um erro na app) são resumidos para o seu coach e para a equipa SahaFit, para que o possam ajudar.",
     history: "Pode apagar o seu histórico a qualquer momento.",
@@ -74,5 +76,20 @@ export const aiCoachPt = {
     unavailable: "O coach não está a responder neste momento. Tente novamente daqui a pouco.",
     refused: "Não posso responder a isso. Experimente reformular a sua mensagem.",
     network: "Ligação perdida. Verifique a sua rede e tente novamente.",
+  },
+  report: {
+    action: "Denunciar",
+    label: "Denunciar esta resposta do coach IA",
+    intro: "Esta resposta parece-lhe ofensiva, perigosa ou errada? Diga-nos o que está mal e a equipa SahaFit vai analisar.",
+    reason_label: "Porquê? (opcional)",
+    reason_placeholder: "Ex.: palavras ofensivas, conselho perigoso, um erro…",
+    counter: "{count} / {max}",
+    send: "Enviar a denúncia",
+    sending: "A enviar…",
+    cancel: "Cancelar",
+    done: "Obrigado, está denunciado: vamos analisar.",
+    already: "Já denunciado: obrigado!",
+    failed: "A denúncia não foi enviada. Verifique a sua ligação e tente novamente.",
+    too_many: "Enviou muitas denúncias: tente novamente dentro de uma hora.",
   },
 } as const;

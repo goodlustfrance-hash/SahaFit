@@ -31,6 +31,8 @@ export const aiCoachEn = {
     what: "An AI trained for SahaFit to help you with training, recovery, nutrition and motivation.",
     not_doctor: "It isn't a doctor: its advice never replaces a medical opinion.",
     data: "To personalise its answers, it uses your profile and your activity: age, weight, goals, workouts, runs and programs.",
+    provider:
+      "Your messages and a summary of your profile and activity are sent to Anthropic (Claude), SahaFit's AI provider, to write the answers.",
     signals:
       "Important signals (pain, injury, discouragement, a bug in the app) are summarised for your coach and the SahaFit team, so they can help you.",
     history: "You can clear your history at any time.",
@@ -74,5 +76,20 @@ export const aiCoachEn = {
     unavailable: "The coach isn't answering right now. Try again in a moment.",
     refused: "I can't answer that one. Try rephrasing your message.",
     network: "Connection lost. Check your network and try again.",
+  },
+  report: {
+    action: "Report",
+    label: "Report this AI coach answer",
+    intro: "Does this answer shock you, or seem dangerous or wrong? Tell us what's wrong and the SahaFit team will look into it.",
+    reason_label: "Why? (optional)",
+    reason_placeholder: "E.g. offensive words, dangerous advice, a mistake…",
+    counter: "{count} / {max}",
+    send: "Send the report",
+    sending: "Sending…",
+    cancel: "Cancel",
+    done: "Thanks, it's reported: we'll take a look.",
+    already: "Already reported: thank you!",
+    failed: "The report wasn't sent. Check your connection and try again.",
+    too_many: "You've sent a lot of reports: try again in an hour.",
   },
 } as const;
