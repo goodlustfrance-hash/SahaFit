@@ -1,8 +1,13 @@
+import { ProgramVisibility } from "@prisma/client";
+
 import type { PrismaClient } from "@prisma/client";
 
 /**
- * A coach sends a program to an e-mail address that has no account yet: the invitation is kept, and whoever signs up
- * with that address finds the program in their programs ("Programs from my coach") without doing anything.
+ * A coach sends a program to an e-mail address: the invitation waits until the person answers it, whether the address
+ * already has an account or not. Accepting enrolls them; declining forgets the invitation. Nobody becomes a member's
+ * coach without their yes: a coach whose program a member follows may receive that member's AI coach alerts
+ * (ai-coach/server/signals.server.ts). An invitation keeps a seat of the coach's plan until it is answered
+ * (coach-seats.ts).
  */
 
 type Db = Pick<PrismaClient, "programInvitation" | "userProgramEnrollment" | "program" | "$transaction">;
@@ -18,27 +23,96 @@ export async function recordProgramInvitation(db: Db, invitation: { email: strin
   });
 }
 
-/** The programs sent to this person's address before they had an account: they are enrolled, the invitations go. */
-export async function claimProgramInvitations(db: Db, user: { id: string; email: string }): Promise<number> {
+const programFields = {
+  id: true,
+  slug: true,
+  slugEn: true,
+  slugEs: true,
+  slugPt: true,
+  slugRu: true,
+  slugZhCn: true,
+  title: true,
+  titleEn: true,
+  titleEs: true,
+  titlePt: true,
+  titleRu: true,
+  titleZhCn: true,
+} as const;
+
+export interface PendingInvitation {
+  id: string;
+  coachName: string;
+  /** The program's slugs and titles, in every language (translations-mapper picks one). */
+  program: {
+    id: string;
+    slug: string;
+    slugEn: string | null;
+    slugEs: string | null;
+    slugPt: string | null;
+    slugRu: string | null;
+    slugZhCn: string | null;
+    title: string;
+    titleEn: string | null;
+    titleEs: string | null;
+    titlePt: string | null;
+    titleRu: string | null;
+    titleZhCn: string | null;
+  };
+}
+
+/**
+ * The invitations waiting for this person's answer, newest first: sent to their address, for a program still offered,
+ * that they do not follow yet. `programId` narrows them to one program (its page).
+ */
+export async function pendingInvitationsFor(
+  db: Pick<PrismaClient, "programInvitation">,
+  user: { id: string; email: string },
+  programId?: string,
+): Promise<PendingInvitation[]> {
   const invitations = await db.programInvitation.findMany({
-    where: { email: normalizeEmail(user.email) },
+    where: {
+      email: normalizeEmail(user.email),
+      ...(programId ? { programId } : {}),
+      program: { visibility: ProgramVisibility.PUBLISHED, isActive: true, enrollments: { none: { userId: user.id } } },
+    },
+    select: { id: true, program: { select: programFields }, coach: { select: { firstName: true, lastName: true, name: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+  return invitations.map(({ id, program, coach }) => ({
+    id,
+    coachName: `${coach.firstName ?? ""} ${coach.lastName ?? ""}`.trim() || coach.name,
+    program,
+  }));
+}
+
+/** The person accepts: they are enrolled in the program (once) and the invitation goes. Only theirs can be answered. */
+export async function acceptProgramInvitation(
+  db: Db,
+  user: { id: string; email: string },
+  invitationId: string,
+): Promise<{ status: "accepted"; programId: string } | { status: "not_found" }> {
+  const invitation = await db.programInvitation.findFirst({
+    where: { id: invitationId, email: normalizeEmail(user.email) },
     select: { id: true, programId: true },
   });
-  if (invitations.length === 0) return 0;
+  if (!invitation) return { status: "not_found" };
 
-  let enrolled = 0;
-  for (const { programId } of invitations) {
-    const existing = await db.userProgramEnrollment.findUnique({
-      where: { userId_programId: { userId: user.id, programId } },
-      select: { id: true },
-    });
-    if (existing) continue;
-    await db.$transaction([
-      db.userProgramEnrollment.create({ data: { userId: user.id, programId } }),
-      db.program.update({ where: { id: programId }, data: { participantCount: { increment: 1 } } }),
-    ]);
-    enrolled++;
-  }
-  await db.programInvitation.deleteMany({ where: { id: { in: invitations.map((invitation) => invitation.id) } } });
-  return enrolled;
+  const { programId } = invitation;
+  const enrolled = await db.userProgramEnrollment.findUnique({ where: { userId_programId: { userId: user.id, programId } }, select: { id: true } });
+  await db.$transaction([
+    ...(enrolled
+      ? []
+      : [
+          db.userProgramEnrollment.create({ data: { userId: user.id, programId } }),
+          db.program.update({ where: { id: programId }, data: { participantCount: { increment: 1 } } }),
+        ]),
+    db.programInvitation.deleteMany({ where: { id: invitation.id } }),
+  ]);
+  return { status: "accepted", programId };
+}
+
+/** The person declines: the invitation goes (the coach's seat with it). Only theirs can be answered. */
+export async function declineProgramInvitation(db: Db, user: { id: string; email: string }, invitationId: string): Promise<boolean> {
+  const { count } = await db.programInvitation.deleteMany({ where: { id: invitationId, email: normalizeEmail(user.email) } });
+  return count > 0;
 }

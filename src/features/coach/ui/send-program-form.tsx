@@ -18,6 +18,7 @@ interface SendProgramFormProps {
 type Result =
   | { status: "idle" | "sending" | "error" }
   | { status: "enrolled"; name: string; url: string }
+  | { status: "pending"; name: string }
   | { status: "invited"; email: string }
   | { status: "no_account"; url: string }
   | { status: "locked"; reason: "coach_plan" | "coach_full"; max: number };
@@ -47,6 +48,8 @@ export function SendProgramForm({ programId, programSlug }: SendProgramFormProps
       setResult({ status: "locked", reason: data.reason, max: data.max });
     } else if (data.status === "enrolled") {
       setResult({ status: "enrolled", name: data.name, url: data.url });
+    } else if (data.status === "pending") {
+      setResult({ status: "pending", name: data.name });
     } else if (data.status === "invited") {
       setResult({ status: "invited", email: trimmedEmail });
     } else {
@@ -82,6 +85,7 @@ export function SendProgramForm({ programId, programSlug }: SendProgramFormProps
       {result.status === "enrolled" && (
         <p className="mt-2 text-sm text-green-600">{t("coach_tools.sent_enrolled", { name: result.name })}</p>
       )}
+      {result.status === "pending" && <p className="mt-2 text-sm text-green-600">{t("coach_tools.sent_pending", { name: result.name })}</p>}
       {result.status === "invited" && (
         <p className="mt-2 text-sm text-green-600">{t("coach_tools.sent_invited", { email: result.email })}</p>
       )}

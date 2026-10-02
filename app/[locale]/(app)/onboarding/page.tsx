@@ -18,7 +18,7 @@ export default async function OnboardingPage({ params }: { params: Promise<{ loc
       <p className="mb-6 mt-1 text-sm text-slate-600 dark:text-slate-400">{t("fitness_profile.subtitle")}</p>
 
       {/* A client invited by their coach lands here after signing up: their coach's program first */}
-      {user && <CoachProgramBanner locale={locale} userId={user.id} />}
+      {user?.email && <CoachProgramBanner locale={locale} user={{ id: user.id, email: user.email }} />}
 
       {user ? (
         <FitnessProfileForm />

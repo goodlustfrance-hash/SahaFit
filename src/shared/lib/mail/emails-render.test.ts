@@ -22,7 +22,7 @@ describe("program sent by a coach", () => {
         coachName: "Karim Coach",
         programTitle: "Force 8 semaines",
         programUrl: "https://saha-fit.com/fr/programs/force-8",
-        hasAccount: true,
+        step: "open",
         coachLogoCid: "coach-logo",
       }),
     );
@@ -35,10 +35,18 @@ describe("program sent by a coach", () => {
 
   it("has no coach image without a logo, and asks a new client to sign up", async () => {
     const html = await render(
-      ProgramSentEmail({ coachName: "Karim", programTitle: "Cardio", programUrl: "https://x.test/p", hasAccount: false, coachLogoCid: null }),
+      ProgramSentEmail({ coachName: "Karim", programTitle: "Cardio", programUrl: "https://x.test/p", step: "sign_up", coachLogoCid: null }),
     );
     expect(html).not.toContain("cid:");
     expect(html).toContain("Créer mon compte et voir le programme");
+  });
+
+  it("asks a member with an account to accept the invitation", async () => {
+    const html = await render(
+      ProgramSentEmail({ coachName: "Karim", programTitle: "Cardio", programUrl: "https://x.test/p", step: "accept", coachLogoCid: null }),
+    );
+    expect(html).toContain("Voir et accepter le programme");
+    expect(html).toContain("tant que tu n&#x27;as pas accepté");
   });
 });
 

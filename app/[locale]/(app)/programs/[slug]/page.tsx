@@ -13,6 +13,7 @@ import { getProgramDescription, getProgramTitle } from "@/features/programs/lib/
 import { generateProgramSEOKeywords } from "@/features/programs/lib/program-metadata";
 import { getProgramBySlug } from "@/features/programs/actions/get-program-by-slug.action";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { pendingInvitationsFor } from "@/features/coach/model/program-invitations";
 import { programSessionGate } from "@/features/billing/server/program-access.server";
 import { getAccess } from "@/features/billing/server/access.server";
 import { auth } from "@/features/auth/lib/better-auth";
@@ -72,9 +73,12 @@ export default async function ProgramDetailPageRoute({ params }: ProgramDetailPa
   const owner = ownerId ? await prisma.user.findUnique({ where: { id: ownerId }, select: { onboardingPreferences: true } }) : null;
   const canSendProgram = owner !== null && parseFitnessProfile(owner.onboardingPreferences).accountType === "coach";
   // Sending programs is part of the coach plans; the catalogue beyond the beginner level is Premium
-  const [coachPlanActive, gate] = await Promise.all([
+  const viewer = session?.user?.id && session.user.email ? { id: session.user.id, email: session.user.email } : null;
+  const [coachPlanActive, gate, [invitation]] = await Promise.all([
     canSendProgram && ownerId ? getAccess(ownerId).then((access) => access.coachPlan !== null) : Promise.resolve(false),
     programSessionGate(session?.user?.id, program),
+    // The coach's e-mail leads here: the member answers their invitation on the program's page
+    viewer ? pendingInvitationsFor(prisma, viewer, program.id) : Promise.resolve([]),
   ]);
 
   // Generate Course structured data
@@ -113,6 +117,7 @@ export default async function ProgramDetailPageRoute({ params }: ProgramDetailPa
       <ProgramDetailPage
         canSendProgram={canSendProgram}
         coachPlanActive={coachPlanActive}
+        invitation={invitation ? { id: invitation.id, coachName: invitation.coachName } : null}
         isAuthenticated={!!session}
         locked={gate === "premium"}
         program={program}

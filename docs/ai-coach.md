@@ -46,9 +46,11 @@ proposent les formules coach). Règle unique dans `server/signals.server.ts` (`i
 `coachSignalsAccess`). Le chat ne présente comme « coach » que ce coach-là (`server/member-context.server.ts`) : l'auteur
 d'un programme qui ne reçoit pas les alertes n'y est pas nommé.
 
-Limite connue : un coach avec formule inscrit à son programme tout compte existant dont il tape l'adresse, sans que le
-membre accepte (`send-program.action.ts`), et reçoit dès lors ses alertes. À corriger à part : l'élève doit accepter
-l'envoi avant d'être inscrit.
+Personne ne devient l'élève d'un coach sans l'avoir accepté : un programme envoyé par un coach
+(`send-program.action.ts`) attend sous forme d'invitation (`program_invitations`), que le compte existe déjà ou soit
+créé ensuite. Le membre l'accepte ou la refuse dans ses programmes ou sur la page du programme, après avoir lu que ce
+coach verra son nom, son e-mail et pourra recevoir ses alertes (`program-invitations.ts`). Il n'est inscrit qu'en
+acceptant.
 
 ## Déroulé d'un message
 

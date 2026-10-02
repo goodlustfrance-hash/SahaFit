@@ -6,9 +6,13 @@ import { getI18n } from "locales/server";
 import { getOwnedPrograms, getPublicPrograms, type PublicProgram } from "../actions/get-public-programs.action";
 import { ProgramCard } from "./program-card";
 
+import { prisma } from "@/shared/lib/prisma";
+import { getI18nField } from "@/shared/lib/i18n-mapper";
 import { DeleteProgramButton } from "@/features/program-generator/ui/delete-program-button";
 import { VideoRoutinesLink } from "@/features/hiit/ui/videos/video-routines-link";
 import { hiitVideosHref } from "@/features/hiit/hiit-paths";
+import { ProgramInvitationCard } from "@/features/coach/ui/program-invitation-card";
+import { pendingInvitationsFor } from "@/features/coach/model/program-invitations";
 import { getReceivedPrograms } from "@/features/coach/model/get-received-programs";
 import { hasPremium } from "@/features/billing/server/access.server";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
@@ -23,10 +27,11 @@ const DISCIPLINE_ORDER = ["fitness", "boxing", "muay_thai", "mma", "grappling"] 
 export async function ProgramsPage({ locale }: ProgramsPageProps) {
   const t = await getI18n();
   const user = await serverAuth();
-  const [programs, ownedPrograms, receivedPrograms, premium] = await Promise.all([
+  const [programs, ownedPrograms, receivedPrograms, invitations, premium] = await Promise.all([
     getPublicPrograms(),
     user ? getOwnedPrograms(user.id) : Promise.resolve([]),
     user ? getReceivedPrograms(user.id) : Promise.resolve([]),
+    user?.email ? pendingInvitationsFor(prisma, { id: user.id, email: user.email }) : Promise.resolve([]),
     hasPremium(user?.id),
   ]);
 
@@ -67,6 +72,24 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
       </header>
 
       <section className="flex-1 space-y-8 p-4 sm:p-6">
+        {/* Programs a coach sent: the member answers before following them (and having that coach) */}
+        {invitations.length > 0 && (
+          <div>
+            <h2 className="mb-3 text-xl font-bold text-slate-900 dark:text-white">{t("coach_tools.invitations_title")}</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
+              {invitations.map((invitation) => (
+                <ProgramInvitationCard
+                  coachName={invitation.coachName}
+                  invitationId={invitation.id}
+                  key={invitation.id}
+                  programHref={`/${locale}/programs/${getI18nField(invitation.program, "slug", locale) || invitation.program.slug}`}
+                  programTitle={getI18nField(invitation.program, "title", locale) || invitation.program.title}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* A coach's client: the programs their coach sent come first */}
         {receivedPrograms.length > 0 && (
           <div>

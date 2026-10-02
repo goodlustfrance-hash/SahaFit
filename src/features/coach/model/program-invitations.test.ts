@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { claimProgramInvitations, normalizeEmail, recordProgramInvitation } from "./program-invitations";
+import {
+  acceptProgramInvitation,
+  declineProgramInvitation,
+  normalizeEmail,
+  pendingInvitationsFor,
+  recordProgramInvitation,
+} from "./program-invitations";
 
 /** Just enough of Prisma, in memory, for the invitations and enrollments. */
 function fakeDb() {
   const invitations: { id: string; email: string; programId: string; coachId: string; createdAt: Date }[] = [];
   const enrollments: { userId: string; programId: string }[] = [];
   const participants = new Map<string, number>();
+  const matches = (row: (typeof invitations)[number], where: any) =>
+    (where.id === undefined || row.id === where.id) && (where.email === undefined || row.email === where.email);
   const db = {
     programInvitation: {
       upsert: async ({ where, create, update }: any) => {
@@ -16,13 +24,15 @@ function fakeDb() {
         if (found) Object.assign(found, update);
         else invitations.push({ id: `inv${invitations.length + 1}`, createdAt: new Date(), ...create });
       },
-      findMany: async ({ where }: any) => invitations.filter((row) => row.email === where.email),
-      deleteMany: async ({ where }: any) => {
-        for (const id of where.id.in)
-          invitations.splice(
-            invitations.findIndex((row) => row.id === id),
-            1,
-          );
+      findFirst: async ({ where }: any) => invitations.find((row) => matches(row, where)) ?? null,
+      deleteMany: (args: any) => {
+        const remove = () => {
+          const gone = invitations.filter((row) => matches(row, args.where));
+          for (const row of gone) invitations.splice(invitations.indexOf(row), 1);
+          return { count: gone.length };
+        };
+        // Awaited alone (decline) or run inside a transaction (accept)
+        return Object.assign(Promise.resolve().then(remove), { run: remove });
       },
     },
     userProgramEnrollment: {
@@ -34,12 +44,12 @@ function fakeDb() {
     program: {
       update: ({ where }: any) => ({ run: () => participants.set(where.id, (participants.get(where.id) ?? 0) + 1) }),
     },
-    $transaction: async (steps: { run: () => void }[]) => steps.forEach((step) => step.run()),
+    $transaction: async (steps: { run: () => unknown }[]) => steps.map((step) => step.run()),
   };
   return { db: db as any, invitations, enrollments, participants };
 }
 
-describe("programs sent to an address without an account", () => {
+describe("programs a coach sends", () => {
   it("keeps one invitation per address and program, whatever the case of the address", async () => {
     const { db, invitations } = fakeDb();
     await recordProgramInvitation(db, { email: " Amina@Example.com ", programId: "p1", coachId: "c1" });
@@ -49,27 +59,69 @@ describe("programs sent to an address without an account", () => {
     expect(normalizeEmail(" A@B.C ")).toBe("a@b.c");
   });
 
-  it("enrolls the person who signs up with that address, then forgets the invitations", async () => {
+  it("enrolls the member only when they accept, once, and forgets the invitation", async () => {
     const { db, invitations, enrollments, participants } = fakeDb();
     await recordProgramInvitation(db, { email: "amina@example.com", programId: "p1", coachId: "c1" });
     await recordProgramInvitation(db, { email: "amina@example.com", programId: "p2", coachId: "c2" });
-    await recordProgramInvitation(db, { email: "other@example.com", programId: "p1", coachId: "c1" });
+    expect(enrollments).toEqual([]);
 
-    expect(await claimProgramInvitations(db, { id: "u1", email: "Amina@example.com" })).toBe(2);
-    expect(enrollments).toEqual([
-      { userId: "u1", programId: "p1" },
-      { userId: "u1", programId: "p2" },
-    ]);
+    expect(await acceptProgramInvitation(db, { id: "u1", email: "Amina@example.com" }, "inv1")).toEqual({ status: "accepted", programId: "p1" });
+    expect(enrollments).toEqual([{ userId: "u1", programId: "p1" }]);
     expect(participants.get("p1")).toBe(1);
-    expect(invitations.map((row) => row.email)).toEqual(["other@example.com"]);
+    expect(invitations.map((row) => row.id)).toEqual(["inv2"]);
   });
 
-  it("does nothing without invitations, and does not enroll twice", async () => {
-    const { db, enrollments } = fakeDb();
-    expect(await claimProgramInvitations(db, { id: "u1", email: "nobody@example.com" })).toBe(0);
+  it("does not enroll twice a member who already follows the program", async () => {
+    const { db, invitations, enrollments, participants } = fakeDb();
     enrollments.push({ userId: "u1", programId: "p1" });
     await recordProgramInvitation(db, { email: "amina@example.com", programId: "p1", coachId: "c1" });
-    expect(await claimProgramInvitations(db, { id: "u1", email: "amina@example.com" })).toBe(0);
+    expect((await acceptProgramInvitation(db, { id: "u1", email: "amina@example.com" }, "inv1")).status).toBe("accepted");
     expect(enrollments).toHaveLength(1);
+    expect(participants.size).toBe(0);
+    expect(invitations).toHaveLength(0);
+  });
+
+  it("declines without enrolling", async () => {
+    const { db, invitations, enrollments } = fakeDb();
+    await recordProgramInvitation(db, { email: "amina@example.com", programId: "p1", coachId: "c1" });
+    expect(await declineProgramInvitation(db, { id: "u1", email: "amina@example.com" }, "inv1")).toBe(true);
+    expect(enrollments).toEqual([]);
+    expect(invitations).toEqual([]);
+    expect(await declineProgramInvitation(db, { id: "u1", email: "amina@example.com" }, "inv1")).toBe(false);
+  });
+
+  it("lets nobody answer an invitation sent to another address", async () => {
+    const { db, invitations, enrollments } = fakeDb();
+    await recordProgramInvitation(db, { email: "amina@example.com", programId: "p1", coachId: "c1" });
+    expect(await acceptProgramInvitation(db, { id: "u2", email: "intruder@example.com" }, "inv1")).toEqual({ status: "not_found" });
+    expect(await declineProgramInvitation(db, { id: "u2", email: "intruder@example.com" }, "inv1")).toBe(false);
+    expect(enrollments).toEqual([]);
+    expect(invitations).toHaveLength(1);
+  });
+
+  it("lists the invitations to the member's address, for programs still offered that they do not follow", async () => {
+    let query: any;
+    const db = {
+      programInvitation: {
+        findMany: async (args: any) => {
+          query = args;
+          return [
+            { id: "inv1", program: { id: "p1", slug: "force", title: "Force" }, coach: { firstName: "Karim", lastName: "Coach", name: "k" } },
+            { id: "inv2", program: { id: "p2", slug: "cardio", title: "Cardio" }, coach: { firstName: "", lastName: "", name: "Lina" } },
+          ];
+        },
+      },
+    } as any;
+
+    const pending = await pendingInvitationsFor(db, { id: "u1", email: " Amina@Example.com " }, "p1");
+    expect(query.where).toEqual({
+      email: "amina@example.com",
+      programId: "p1",
+      program: { visibility: "PUBLISHED", isActive: true, enrollments: { none: { userId: "u1" } } },
+    });
+    expect(pending.map((invitation) => [invitation.id, invitation.coachName, invitation.program.title])).toEqual([
+      ["inv1", "Karim Coach", "Force"],
+      ["inv2", "Lina", "Cardio"],
+    ]);
   });
 });

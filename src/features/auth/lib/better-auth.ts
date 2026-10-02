@@ -9,7 +9,6 @@ import { ResetPasswordEmail } from "@emails/ResetPasswordEmail";
 import { prisma } from "@/shared/lib/prisma";
 import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
-import { claimProgramInvitations } from "@/features/coach/model/program-invitations";
 import { resolveAccess } from "@/features/billing/model/access";
 import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
 import { createPasswordHasher, upgradeLegacyPasswordOnSignIn } from "@/features/auth/lib/password-hash";
@@ -102,8 +101,8 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (user, context) => {
-          // A coach sent programs to this address before the account existed: they are in the new account's programs
-          await claimProgramInvitations(prisma, user).catch((error) => console.error("Program invitations not claimed:", error));
+          // Programs a coach sent to this address wait as invitations the member answers in their programs
+          // (program-invitations.ts): nothing is enrolled here.
           // Every new account (e-mail or Google) is announced to the admin and the contact address
           await notifyNewSignup(user as Parameters<typeof notifyNewSignup>[0], context?.path);
         },

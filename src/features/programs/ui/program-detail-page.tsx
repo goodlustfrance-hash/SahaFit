@@ -38,6 +38,7 @@ import {
   getWeekTitle,
 } from "@/features/programs/lib/translations-mapper";
 import { SendProgramForm } from "@/features/coach/ui/send-program-form";
+import { ProgramInvitationCard } from "@/features/coach/ui/program-invitation-card";
 import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { useSession } from "@/features/auth/lib/auth-client";
 import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
@@ -53,6 +54,8 @@ interface ProgramDetailPageProps {
   coachPlanActive?: boolean;
   /** A Premium program seen without Premium: the offer above the description. */
   locked?: boolean;
+  /** The program's coach invited the viewer: they accept or decline it here before following it. */
+  invitation?: { id: string; coachName: string } | null;
 }
 
 export function ProgramDetailPage({
@@ -61,6 +64,7 @@ export function ProgramDetailPage({
   canSendProgram = false,
   coachPlanActive = false,
   locked = false,
+  invitation = null,
 }: ProgramDetailPageProps) {
   const [tab, setTab] = useQueryState("tab", parseAsString.withDefault("about"));
   const [selectedWeek, setSelectedWeek] = useQueryState("week", parseAsInteger.withDefault(1));
@@ -229,6 +233,17 @@ export function ProgramDetailPage({
             </div>
           </div>
         </div>
+
+        {invitation && (
+          <div className="px-2 pt-4 sm:px-4">
+            <ProgramInvitationCard
+              coachName={invitation.coachName}
+              invitationId={invitation.id}
+              onAnswered={(answer) => answer === "accepted" && loadCompletedSessions()}
+              programTitle={programTitle}
+            />
+          </div>
+        )}
 
         <div className="px-0 sm:px-4 py-4">
           <div className="tabs tabs-lift" role="tablist">

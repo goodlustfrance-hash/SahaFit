@@ -2,15 +2,15 @@ import { prisma } from "@/shared/lib/prisma";
 
 /**
  * The students of a coach, counted for the student limit of their plan (billing/model/plans.ts): the members enrolled
- * in one of the coach's programs (sent by the coach or joined by link), plus the e-mail addresses invited that have no
- * account yet (an invitation keeps a seat until it is claimed).
+ * in one of the coach's programs (invitation accepted or joined by link), plus the e-mail addresses invited that have
+ * not answered yet (an invitation keeps a seat until it is accepted or declined).
  */
 
 interface Students {
   userIds: Set<string>;
   /** E-mails of the enrolled members. */
   enrolledEmails: Set<string>;
-  /** E-mails invited that no enrolled member has (the pending invitations). */
+  /** E-mails invited that no enrolled member has (the invitations not answered yet). */
   pendingEmails: Set<string>;
 }
 

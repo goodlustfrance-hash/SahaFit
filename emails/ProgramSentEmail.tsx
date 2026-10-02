@@ -4,12 +4,29 @@ import { BaseEmailLayout } from "./utils/BaseEmailLayout";
 
 import { SiteConfig } from "@/shared/config/site-config";
 
+/**
+ * Where the recipient stands: "open" they already follow the program, "accept" they have an account and answer the
+ * invitation in their programs, "sign_up" they create their account with this address first.
+ */
+export type ProgramSentStep = "open" | "accept" | "sign_up";
+
+const STEP_TEXT: Record<ProgramSentStep, { text: string; button: string }> = {
+  open: { text: "Tu le suis déjà : ouvre-le pour continuer tes séances.", button: "Voir mon programme" },
+  accept: {
+    text: "Ouvre-le et accepte l'invitation pour le commencer : tant que tu n'as pas accepté, tu ne le suis pas.",
+    button: "Voir et accepter le programme",
+  },
+  sign_up: {
+    text: "Crée ton compte SahaFit avec cette adresse e-mail, puis accepte l'invitation dans tes programmes pour le commencer.",
+    button: "Créer mon compte et voir le programme",
+  },
+};
+
 export interface ProgramSentEmailProps {
   coachName: string;
   programTitle: string;
   programUrl: string;
-  /** The recipient already has an account (the program is in their programs), or has to create one first. */
-  hasAccount: boolean;
+  step: ProgramSentStep;
   /** The coach's logo, sent with the e-mail as `cid:<coachLogoCid>`; null without a logo. */
   coachLogoCid: string | null;
 }
@@ -18,7 +35,7 @@ export interface ProgramSentEmailProps {
  * A coach sends a program to a client: the SahaFit header (BaseEmailLayout) and the coach's own logo, side by side
  * with their name, then the program and the way to it.
  */
-export const ProgramSentEmail = ({ coachName, programTitle, programUrl, hasAccount, coachLogoCid }: ProgramSentEmailProps) => (
+export const ProgramSentEmail = ({ coachName, programTitle, programUrl, step, coachLogoCid }: ProgramSentEmailProps) => (
   <BaseEmailLayout previewText={`${coachName} t'a envoyé le programme ${programTitle}`}>
     <Section className="mb-6 rounded-2xl" style={{ backgroundColor: "#fffbeb", border: "1px solid #fde68a", padding: 16 }}>
       <Row>
@@ -45,10 +62,7 @@ export const ProgramSentEmail = ({ coachName, programTitle, programUrl, hasAccou
     <Heading className="mb-4 text-center text-2xl font-semibold text-gray-900">{programTitle}</Heading>
     <Section>
       <Text className="text-text text-base leading-relaxed">
-        {coachName} t&apos;a préparé ce programme sur {SiteConfig.title}.{" "}
-        {hasAccount
-          ? "Il est déjà dans tes programmes : ouvre-le pour commencer ta première séance."
-          : "Crée ton compte SahaFit avec cette adresse e-mail : le programme t'attendra dans tes programmes, prêt à commencer."}
+        {coachName} t&apos;a préparé ce programme sur {SiteConfig.title}. {STEP_TEXT[step].text}
       </Text>
     </Section>
 
@@ -58,7 +72,7 @@ export const ProgramSentEmail = ({ coachName, programTitle, programUrl, hasAccou
         href={programUrl}
         style={{ backgroundColor: SiteConfig.brand.primary, color: "#451a03" }}
       >
-        {hasAccount ? "Voir mon programme" : "Créer mon compte et voir le programme"}
+        {STEP_TEXT[step].button}
       </Button>
     </Section>
 

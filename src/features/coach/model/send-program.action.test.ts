@@ -1,0 +1,81 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  programFindFirst: vi.fn(),
+  userFindUnique: vi.fn(),
+  userFindFirst: vi.fn(),
+  enrollmentFindUnique: vi.fn(),
+  enrollmentUpsert: vi.fn(),
+  enrollmentCreate: vi.fn(),
+  recordProgramInvitation: vi.fn(),
+  sendEmail: vi.fn(),
+  getAccess: vi.fn(),
+}));
+
+// The action client hands back the handler itself: the test calls it with the signed-in coach as its context
+vi.mock("@/shared/api/safe-actions", () => {
+  const client = { schema: () => client, action: (handler: unknown) => handler };
+  return { ActionError: class ActionError extends Error {}, authenticatedActionClient: client };
+});
+vi.mock("@/shared/lib/prisma", () => ({
+  prisma: {
+    program: { findFirst: mocks.programFindFirst },
+    user: { findUnique: mocks.userFindUnique, findFirst: mocks.userFindFirst },
+    userProgramEnrollment: { findUnique: mocks.enrollmentFindUnique, upsert: mocks.enrollmentUpsert, create: mocks.enrollmentCreate },
+  },
+}));
+vi.mock("@/shared/lib/mail/sendEmail", () => ({ sendEmail: mocks.sendEmail }));
+vi.mock("@/shared/lib/server-url", () => ({ getServerUrl: () => "https://saha-fit.test" }));
+vi.mock("@/features/coach/model/program-invitations", () => ({ recordProgramInvitation: mocks.recordProgramInvitation }));
+vi.mock("@/features/coach/model/coach-seats", () => ({ isStudentOf: async () => false, countStudents: async () => 0 }));
+vi.mock("@/features/billing/server/access.server", () => ({ getAccess: mocks.getAccess }));
+
+import { sendProgramToClientAction } from "./send-program.action";
+
+type Handler = (args: { parsedInput: { programId: string; email: string }; ctx: { user: { id: string } } }) => Promise<{ status: string }>;
+const send = (email: string) => (sendProgramToClientAction as unknown as Handler)({ parsedInput: { programId: "p1", email }, ctx: { user: { id: "coach" } } });
+
+describe("a coach sends a program", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mocks.programFindFirst.mockResolvedValue({ id: "p1", slug: "force", title: "Force" });
+    mocks.userFindUnique.mockResolvedValue({ firstName: "Karim", lastName: "Coach", name: "k", coachLogo: null, onboardingPreferences: { accountType: "coach" } });
+    mocks.getAccess.mockResolvedValue({ coachPlan: "pro", maxStudents: 30 });
+    mocks.sendEmail.mockResolvedValue(undefined);
+  });
+
+  it("never enrolls an existing member: the program waits for their answer", async () => {
+    mocks.userFindFirst.mockResolvedValue({ id: "u1", firstName: "Amina", email: "amina@example.com" });
+    mocks.enrollmentFindUnique.mockResolvedValue(null);
+
+    await expect(send("Amina@example.com")).resolves.toEqual({ status: "pending", name: "Amina" });
+    expect(mocks.recordProgramInvitation).toHaveBeenCalledWith(expect.anything(), { email: "amina@example.com", programId: "p1", coachId: "coach" });
+    expect(mocks.enrollmentUpsert).not.toHaveBeenCalled();
+    expect(mocks.enrollmentCreate).not.toHaveBeenCalled();
+    expect(mocks.sendEmail.mock.calls[0][0].text).toContain("Accepte-le");
+  });
+
+  it("only reminds a member who already follows the program", async () => {
+    mocks.userFindFirst.mockResolvedValue({ id: "u1", firstName: "Amina", email: "amina@example.com" });
+    mocks.enrollmentFindUnique.mockResolvedValue({ id: "e1" });
+
+    await expect(send("amina@example.com")).resolves.toMatchObject({ status: "enrolled", name: "Amina" });
+    expect(mocks.recordProgramInvitation).not.toHaveBeenCalled();
+  });
+
+  it("keeps an invitation for an address without an account", async () => {
+    mocks.userFindFirst.mockResolvedValue(null);
+
+    await expect(send("new@example.com")).resolves.toEqual({ status: "invited" });
+    expect(mocks.recordProgramInvitation).toHaveBeenCalledWith(expect.anything(), { email: "new@example.com", programId: "p1", coachId: "coach" });
+    expect(mocks.enrollmentUpsert).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing without a coach plan", async () => {
+    mocks.getAccess.mockResolvedValue({ coachPlan: null, maxStudents: 0 });
+    await expect(send("amina@example.com")).resolves.toMatchObject({ status: "locked", reason: "coach_plan" });
+    expect(mocks.recordProgramInvitation).not.toHaveBeenCalled();
+    expect(mocks.sendEmail).not.toHaveBeenCalled();
+  });
+});
