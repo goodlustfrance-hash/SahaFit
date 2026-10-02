@@ -135,13 +135,15 @@ export const billingEs = {
   },
   terms: {
     title: "Condiciones generales de venta",
-    updated: "Última actualización: 28 de septiembre de 2026",
+    updated: "Última actualización: 2 de octubre de 2026",
     seller:
       "Las suscripciones de SahaFit las vende Software4u LLC, editor de SahaFit (saha-fit.com). Contacto: a través del formulario de contacto de la aplicación.",
     offers:
       "Ofertas: SahaFit Premium (mensual o anual) y los planes Coach Starter, Pro y Elite (mensuales). El contenido de cada oferta se describe en la página de suscripciones. Los precios incluyen impuestos.",
     payment:
-      "Pago: con tarjeta, Apple Pay o Google Pay, a través de Stripe. SahaFit nunca ve ni guarda los datos de tu tarjeta. La suscripción se paga por adelantado para cada periodo.",
+      "Pago en saha-fit.com: con tarjeta, Apple Pay o Google Pay, a través de Stripe. SahaFit nunca ve ni guarda los datos de tu tarjeta. La suscripción se paga por adelantado para cada periodo.",
+    store:
+      "Suscripciones contratadas en la aplicación Android: se pagan a través de Google Play, con el método de pago de tu cuenta de Google, al precio indicado en la aplicación (impuestos incluidos). Se renuevan y se cancelan desde Google Play (Pagos y suscripciones → Suscripciones) o con «Gestionar en Google Play»; el acceso sigue abierto hasta el final del periodo pagado. Los reembolsos y el derecho de desistimiento de estas compras se rigen por las condiciones de Google Play.",
     renewal:
       "Duración y renovación: la suscripción se renueva automáticamente al final de cada periodo (mes o año) hasta que se cancele. Se envía un recordatorio antes de la renovación anual.",
     trial:

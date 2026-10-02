@@ -9,7 +9,7 @@ type PageProps = {
   params: Promise<{ locale: string }>;
 };
 
-const SECTIONS = ["seller", "offers", "payment", "renewal", "trial", "cancel", "withdrawal", "student", "coach", "changes", "law"] as const;
+const SECTIONS = ["seller", "offers", "payment", "store", "renewal", "trial", "cancel", "withdrawal", "student", "coach", "changes", "law"] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getI18n();

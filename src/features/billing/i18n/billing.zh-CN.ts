@@ -135,12 +135,14 @@ export const billingZhCN = {
   },
   terms: {
     title: "销售条款",
-    updated: "最后更新：2026 年 9 月 28 日",
+    updated: "最后更新：2026 年 10 月 2 日",
     seller: "SahaFit 订阅由 SahaFit（saha-fit.com）的发行方 Software4u LLC 销售。联系方式：通过应用内的联系表单。",
     offers:
       "服务内容：SahaFit Premium（按月或按年）以及 Coach Starter、Pro 和 Elite 教练方案（按月）。各项服务包含的内容详见订阅页面。价格均含税。",
     payment:
-      "付款：通过 Stripe 使用银行卡、Apple Pay 或 Google Pay 支付。SahaFit 绝不会查看或保存你的银行卡信息。订阅费用按每个周期预先支付。",
+      "在 saha-fit.com 付款：通过 Stripe 使用银行卡、Apple Pay 或 Google Pay 支付。SahaFit 绝不会查看或保存你的银行卡信息。订阅费用按每个周期预先支付。",
+    store:
+      "在 Android 应用中开通的订阅：通过 Google Play 使用你 Google 账号的付款方式支付，价格以应用中显示的为准（含税）。这些订阅可在 Google Play（“付款和订阅”→“订阅”）或通过“在 Google Play 中管理”续订和取消；访问权限保留至已付费周期结束。此类购买的退款和撤回权适用 Google Play 的条款。",
     renewal: "期限与续订：订阅在每个周期（月或年）结束时自动续订，直至被取消。年度续订前会发送提醒。",
     trial:
       "免费试用：如某项方案包含免费试用，其时长（24 小时至 7 天）会在订阅页面及付款前显示。每个账户仅可享受一次。如在试用结束前未取消，将收取第一个周期的费用。",
