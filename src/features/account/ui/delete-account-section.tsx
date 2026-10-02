@@ -43,6 +43,7 @@ export function DeleteAccountSection({ email, webSubscription, storeSubscription
       EMAIL_MISMATCH: t("account.delete.error_email"),
       ADMIN: t("account.delete.error_admin"),
       BILLING: t("account.delete.error_billing"),
+      FAILED: t("account.delete.error"),
     };
     return (code && known[code as DeleteAccountError]) || t("account.delete.error");
   };

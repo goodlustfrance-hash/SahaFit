@@ -2,12 +2,12 @@
 
 import { z } from "zod";
 
-import { deleteAccount } from "../server/delete-account.server";
+import { deleteAccount, StripeCancellationError } from "../server/delete-account.server";
 
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
 
-/** Why a deletion was refused, shown in the member's language (account.delete.error_*). */
-export type DeleteAccountError = "EMAIL_MISMATCH" | "ADMIN" | "BILLING";
+/** Why a deletion was refused or failed, shown in the member's language (account.delete.error_*, FAILED: account.delete.error). */
+export type DeleteAccountError = "EMAIL_MISMATCH" | "ADMIN" | "BILLING" | "FAILED";
 
 /**
  * The member deletes their own account (profile). They confirm by typing their email address. An administrator is
@@ -22,7 +22,8 @@ export const deleteMyAccountAction = authenticatedActionClient
       await deleteAccount(ctx.user.id);
     } catch (error) {
       console.error("[account] self deletion failed", error);
-      throw new ActionError("BILLING");
+      // Only a subscription Stripe could not cancel is the billing message; any other failure is the generic one
+      throw new ActionError(error instanceof StripeCancellationError ? "BILLING" : "FAILED");
     }
     return { ok: true };
   });

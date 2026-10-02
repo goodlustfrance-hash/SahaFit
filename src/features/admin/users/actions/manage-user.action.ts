@@ -18,7 +18,7 @@ import {
 import { prisma } from "@/shared/lib/prisma";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
 import { ACCOUNT_TYPES } from "@/features/fitness-profile/model/fitness-profile.schema";
-import { deleteAccount } from "@/features/account/server/delete-account.server";
+import { deleteAccount, StripeCancellationError } from "@/features/account/server/delete-account.server";
 
 /** Every action here is for admins only; the role is read from the database by the session on each request. */
 const adminActionClient = authenticatedActionClient.use(async ({ next, ctx }) => {
@@ -154,7 +154,11 @@ export const deleteUserAction = adminActionClient
     // A paying member stops being charged first: their Stripe subscriptions are cancelled now, or nothing is deleted
     await deleteAccount(target.id).catch((error) => {
       console.error("[account] delete by an administrator failed", error);
-      throw new ActionError("Stripe n'a pas pu résilier l'abonnement de ce compte : rien n'a été supprimé. Réessaie.");
+      throw new ActionError(
+        error instanceof StripeCancellationError
+          ? "Stripe n'a pas pu résilier l'abonnement de ce compte : rien n'a été supprimé. Réessaie."
+          : "La suppression de ce compte a échoué. Réessaie.",
+      );
     });
     revalidatePath("/[locale]/admin/users", "page");
     revalidatePath("/[locale]/admin/dashboard", "page");
