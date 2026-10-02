@@ -6,6 +6,7 @@ import { UserRole } from "@prisma/client";
 import { AiMemberPanel } from "@/features/coach-alerts/ui/ai-member-panel";
 import { UserManagePanel } from "@/features/admin/users/ui/user-manage-panel";
 import { UserAvatar, UserBadges, formatAdminDate } from "@/features/admin/users/ui/user-badges";
+import { CoachPanel } from "@/features/admin/users/ui/coach-panel";
 import { getUserForAdmin } from "@/features/admin/users/server/admin-users";
 import { displayName, protectionFor, PROTECTION_MESSAGES } from "@/features/admin/users/model/user-admin";
 import { serverRequiredUser } from "@/entities/user/model/get-server-session-user";
@@ -77,6 +78,8 @@ export default async function AdminUserPage({ params }: AdminUserPageProps) {
           ))}
         </ul>
       </section>
+
+      <CoachPanel userId={user.id} />
 
       <AiMemberPanel userId={user.id} />
 
