@@ -72,6 +72,30 @@ describe("resolveAccess", () => {
   it("gives an administrator everything", () => {
     expect(resolveAccess({ ...base, role: "admin" })).toMatchObject({ premium: true, source: "admin", coachPlan: "coach_elite", maxStudents: null });
   });
+
+  it("counts a coach plan offered by an administrator like a subscription to it, Premium included", () => {
+    expect(resolveAccess({ ...base, coachGrant: "coach_elite" })).toEqual({
+      tier: "coach_elite",
+      premium: true,
+      source: "grant",
+      coachPlan: "coach_elite",
+      maxStudents: null,
+      subscription: null,
+    });
+    // A subscription to a lesser plan keeps its management, the offered plan sets the seats
+    expect(resolveAccess({ ...base, coachGrant: "coach_pro", subscriptions: [sub("premium_monthly", "active")] })).toMatchObject({
+      tier: "coach_pro",
+      source: "stripe",
+      coachPlan: "coach_pro",
+      maxStudents: 30,
+      subscription: { plan: "premium_monthly" },
+    });
+    // A better plan bought keeps the lead
+    expect(resolveAccess({ ...base, coachGrant: "coach_starter", subscriptions: [sub("coach_elite", "active")] })).toMatchObject({
+      coachPlan: "coach_elite",
+      maxStudents: null,
+    });
+  });
 });
 
 describe("canAddStudent", () => {

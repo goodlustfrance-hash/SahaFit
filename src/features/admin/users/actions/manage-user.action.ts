@@ -18,6 +18,7 @@ import {
 import { prisma } from "@/shared/lib/prisma";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
 import { ACCOUNT_TYPES } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { coachGrantKey } from "@/features/billing/model/coach-grant";
 import { deleteAccount, StripeCancellationError } from "@/features/account/server/delete-account.server";
 
 /** Every action here is for admins only; the role is read from the database by the session on each request. */
@@ -103,6 +104,23 @@ export const setPremiumAccessAction = adminActionClient
     await prisma.user.update({ where: { id: target.id }, data });
     refresh(target.id);
     return { isPremium: data.isPremium, premiumUntil: data.premiumUntil?.toISOString() ?? null };
+  });
+
+/** A coach plan for life without a subscription (the store reviewers' test account, a partner coach), or none. */
+export const setCoachGrantAction = adminActionClient
+  .schema(userId.extend({ plan: z.enum(["coach_starter", "coach_pro", "coach_elite", "none"]) }))
+  .action(async ({ parsedInput, ctx }) => {
+    const target = await loadTarget(parsedInput.userId);
+    assertAllowed(ctx.user, target, "premium");
+    const key = coachGrantKey(target.id);
+    if (parsedInput.plan === "none") {
+      await prisma.license.deleteMany({ where: { key } });
+    } else {
+      const grant = { userId: target.id, features: { coachPlan: parsedInput.plan }, validFrom: new Date(), validUntil: null };
+      await prisma.license.upsert({ where: { key }, create: { key, ...grant }, update: grant });
+    }
+    refresh(target.id);
+    return { plan: parsedInput.plan };
   });
 
 export const banUserAction = adminActionClient

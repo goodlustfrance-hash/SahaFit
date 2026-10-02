@@ -289,9 +289,14 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                 )}
               </>
             )}
-            {!live && props.source === "grant" && (
-              <p>{props.premiumUntil ? t("billing.current.grant_until", { date: dateText(props.premiumUntil) }) : t("billing.current.grant")}</p>
-            )}
+            {!live &&
+              props.source === "grant" &&
+              (props.tier !== "free" && props.tier !== "premium" ? (
+                // A coach plan offered by the admin: named like a subscription, without a renewal date
+                <p className="font-bold">{t("billing.current.plan", { plan: planName(props.tier) })}</p>
+              ) : (
+                <p>{props.premiumUntil ? t("billing.current.grant_until", { date: dateText(props.premiumUntil) }) : t("billing.current.grant")}</p>
+              ))}
             {!live && props.source === null && <p>{t("billing.current.free")}</p>}
             {props.students !== null && (
               <p className="flex items-center gap-1.5">

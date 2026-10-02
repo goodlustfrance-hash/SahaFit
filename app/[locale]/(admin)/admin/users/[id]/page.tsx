@@ -90,6 +90,7 @@ export default async function AdminUserPage({ params }: AdminUserPageProps) {
           emailVerified: user.emailVerified,
           isPremium: Boolean(user.isPremium),
           premiumUntil: user.premiumUntil?.toISOString() ?? null,
+          coachGrant: user.coachGrant,
           banned: Boolean(user.banned),
           banReason: user.banReason,
           banExpires: user.banExpires?.toISOString() ?? null,

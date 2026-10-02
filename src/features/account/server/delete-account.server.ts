@@ -34,10 +34,12 @@ export async function deleteAccount(userId: string): Promise<void> {
     // Workout sessions and the legacy subscriptions block the deletion too
     prisma.workoutSession.deleteMany({ where: { userId } }),
     prisma.subscription.deleteMany({ where: { userId } }),
-    // Feedback would only be unlinked, keeping the message and the e-mail address
+    // Feedback would only be unlinked, keeping the message and the e-mail address; licences too (the coach plan an
+    // administrator offered, billing/model/coach-grant.ts)
     prisma.feedbacks.deleteMany({ where: { userId } }),
+    prisma.license.deleteMany({ where: { userId } }),
     // The rest follows the user (sessions, runs, programs they own, enrolments, favourites, invitations they sent, AI
-    // coach data, store data, push devices); alerts they handled and licences are only unlinked
+    // coach data, store data, push devices); alerts they handled are only unlinked
     prisma.user.delete({ where: { id: userId } }),
   ]);
 }

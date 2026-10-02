@@ -23,6 +23,7 @@ vi.mock("@/shared/lib/prisma", () => {
       workoutSession: deleteMany(),
       subscription: deleteMany(),
       feedbacks: deleteMany(),
+      license: deleteMany(),
       user: { delete: vi.fn() },
     },
   };

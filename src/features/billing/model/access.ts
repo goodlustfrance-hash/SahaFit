@@ -9,6 +9,8 @@
  *   Premium for the coach.
  * - A subscription bought in the store app (Google Play, App Store, through RevenueCat: model/store.ts) counts the same
  *   way; `provider` tells where it is managed.
+ * - A coach plan offered by an administrator (model/coach-grant.ts) counts like a subscription to that plan, Premium
+ *   included, when no subscription gives a better one.
  */
 import { isCoachPlan, isPlanKey, PLANS } from "./plans";
 
@@ -34,6 +36,8 @@ export interface AccessInput {
   isPremium: boolean | null | undefined;
   premiumUntil: Date | null | undefined;
   subscriptions: readonly SubscriptionState[];
+  /** Coach plan offered by an administrator (model/coach-grant.ts). */
+  coachGrant?: CoachPlanKey | null;
   now: Date;
 }
 
@@ -59,13 +63,16 @@ const RANK: PlanKey[] = ["coach_elite", "coach_pro", "coach_starter", "premium_y
 
 export const FREE_ACCESS: Access = { tier: "free", premium: false, source: null, coachPlan: null, maxStudents: 0, subscription: null };
 
-export function resolveAccess({ role, isPremium, premiumUntil, subscriptions, now }: AccessInput): Access {
+export function resolveAccess({ role, isPremium, premiumUntil, subscriptions, coachGrant = null, now }: AccessInput): Access {
   const live = subscriptions
     .filter((subscription): subscription is SubscriptionState & { plan: PlanKey } => isPlanKey(subscription.plan))
     .filter((subscription) => LIVE_STATUSES.includes(subscription.status))
     .sort((a, b) => RANK.indexOf(a.plan) - RANK.indexOf(b.plan));
   const best = live[0] ?? null;
-  const coachPlan = best && isCoachPlan(best.plan) ? best.plan : null;
+  const subscribedCoachPlan = best && isCoachPlan(best.plan) ? best.plan : null;
+  const grantIsBetter =
+    coachGrant !== null && (subscribedCoachPlan === null || RANK.indexOf(coachGrant) < RANK.indexOf(subscribedCoachPlan));
+  const coachPlan = grantIsBetter ? coachGrant : subscribedCoachPlan;
 
   if (role === "admin") {
     return { tier: "coach_elite", premium: true, source: "admin", coachPlan: "coach_elite", maxStudents: null, subscription: best };
@@ -79,6 +86,9 @@ export function resolveAccess({ role, isPremium, premiumUntil, subscriptions, no
       maxStudents: coachPlan ? PLANS[coachPlan].maxStudents : 0,
       subscription: best,
     };
+  }
+  if (coachPlan) {
+    return { tier: coachPlan, premium: true, source: "grant", coachPlan, maxStudents: PLANS[coachPlan].maxStudents, subscription: null };
   }
   const granted = Boolean(isPremium) && (!premiumUntil || premiumUntil.getTime() > now.getTime());
   if (granted) return { ...FREE_ACCESS, tier: "premium", premium: true, source: "grant" };

@@ -2,7 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import Stripe from "stripe";
 import { Prisma } from "@prisma/client";
 
-const mocks = vi.hoisted(() => ({ cancelStripeSubscriptions: vi.fn(), transaction: vi.fn(), findUnique: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  cancelStripeSubscriptions: vi.fn(),
+  transaction: vi.fn(),
+  findUnique: vi.fn(),
+  licenseUpsert: vi.fn(),
+  licenseDeleteMany: vi.fn(),
+}));
 
 // The action client hands back the handler itself (the admin check is skipped): the test calls it with an admin context
 vi.mock("@/shared/api/safe-actions", () => {
@@ -24,12 +30,13 @@ vi.mock("@/shared/lib/prisma", () => {
       workoutSession: deleteMany(),
       subscription: deleteMany(),
       feedbacks: deleteMany(),
+      license: { deleteMany: mocks.licenseDeleteMany, upsert: mocks.licenseUpsert },
       user: { delete: vi.fn(), findUnique: mocks.findUnique },
     },
   };
 });
 
-import { deleteUserAction } from "./manage-user.action";
+import { deleteUserAction, setCoachGrantAction } from "./manage-user.action";
 
 const run = deleteUserAction as unknown as (args: {
   parsedInput: { userId: string; confirmEmail: string };
@@ -79,5 +86,30 @@ describe("deleteUserAction", () => {
     const failure = await deleteMember().catch((error: Error) => error);
     expect((failure as Error).message).toBe("La suppression de ce compte a échoué. Réessaie.");
     expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("setCoachGrantAction", () => {
+  type Grant = (args: { parsedInput: { userId: string; plan: string }; ctx: { user: { id: string; role: string } } }) => Promise<unknown>;
+  const grant = (plan: string) =>
+    (setCoachGrantAction as unknown as Grant)({ parsedInput: { userId: "u2", plan }, ctx: { user: { id: "admin1", role: "admin" } } });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.findUnique.mockResolvedValue({ id: "u2", email: "review@example.com", onboardingPreferences: null });
+  });
+
+  it("offers one coach plan per account, for life, and changes it in place", async () => {
+    await expect(grant("coach_elite")).resolves.toEqual({ plan: "coach_elite" });
+    const { where, create, update } = mocks.licenseUpsert.mock.calls[0][0];
+    expect(where).toEqual({ key: "coach-grant:u2" });
+    expect(create).toMatchObject({ key: "coach-grant:u2", userId: "u2", features: { coachPlan: "coach_elite" }, validUntil: null });
+    expect(update).toMatchObject({ userId: "u2", features: { coachPlan: "coach_elite" }, validUntil: null });
+  });
+
+  it("takes it back", async () => {
+    await grant("none");
+    expect(mocks.licenseDeleteMany).toHaveBeenCalledWith({ where: { key: "coach-grant:u2" } });
+    expect(mocks.licenseUpsert).not.toHaveBeenCalled();
   });
 });

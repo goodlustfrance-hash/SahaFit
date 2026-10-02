@@ -2,6 +2,7 @@ import { USER_FILTERS, userFilterWhere, userSearchWhere, type UserFilter } from 
 
 import { prisma } from "@/shared/lib/prisma";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { coachGrantKey, coachGrantOf } from "@/features/billing/model/coach-grant";
 
 export const USERS_PAGE_SIZE = 25;
 
@@ -66,6 +67,7 @@ export async function getUserForAdmin(id: string) {
       banReason: true,
       updatedAt: true,
       sessions: { select: { createdAt: true, updatedAt: true }, orderBy: { updatedAt: "desc" }, take: 1 },
+      licenses: { where: { key: coachGrantKey(id) }, select: { key: true, features: true, validFrom: true, validUntil: true } },
       _count: {
         select: {
           WorkoutSession: true,
@@ -80,9 +82,10 @@ export async function getUserForAdmin(id: string) {
   });
   if (!user) return null;
 
-  const { onboardingPreferences, accounts, sessions, _count, ...rest } = user;
+  const { onboardingPreferences, accounts, sessions, licenses, _count, ...rest } = user;
   return {
     ...rest,
+    coachGrant: coachGrantOf(licenses, new Date()),
     accountType: parseFitnessProfile(onboardingPreferences).accountType,
     providers: accounts.map((account) => account.providerId),
     lastSeenAt: sessions[0]?.updatedAt ?? null,

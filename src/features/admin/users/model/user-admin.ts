@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import type { CoachPlanKey } from "@/features/billing/model/plans";
 
 import { SiteConfig } from "@/shared/config/site-config";
 
@@ -27,6 +28,13 @@ export function premiumUntilFor(grant: PremiumGrant, now: Date): Date | null {
   until.setMonth(until.getMonth() + (grant === "1m" ? 1 : grant === "3m" ? 3 : 12));
   return until;
 }
+
+/** Coach plans the admin can offer for life (billing/model/coach-grant.ts). */
+export const COACH_GRANT_LABELS: Record<CoachPlanKey, string> = {
+  coach_starter: "Coach Starter",
+  coach_pro: "Coach Pro",
+  coach_elite: "Coach Elite",
+};
 
 export interface PremiumFields {
   isPremium: boolean | null;

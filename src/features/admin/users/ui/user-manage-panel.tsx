@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, Crown, MailCheck, ShieldCheck, Trash2, UserCog } from "lucide-react";
+import { Ban, Crown, MailCheck, ShieldCheck, Trash2, UserCog, Users } from "lucide-react";
 
 import {
   BAN_DURATION_LABELS,
   BAN_DURATIONS,
+  COACH_GRANT_LABELS,
   isBanActive,
   PREMIUM_GRANT_LABELS,
   PREMIUM_GRANTS,
@@ -17,6 +18,7 @@ import {
   banUserAction,
   deleteUserAction,
   setAccountTypeAction,
+  setCoachGrantAction,
   setPremiumAccessAction,
   setUserRoleAction,
   unbanUserAction,
@@ -24,6 +26,7 @@ import {
 } from "../actions/manage-user.action";
 
 import { cn } from "@/shared/lib/utils";
+import { COACH_PLAN_ORDER, PLANS, type CoachPlanKey } from "@/features/billing/model/plans";
 
 export interface ManagedUser {
   id: string;
@@ -34,6 +37,8 @@ export interface ManagedUser {
   isPremium: boolean;
   /** ISO dates: the props cross the server/client boundary */
   premiumUntil: string | null;
+  /** Coach plan offered for life (billing/model/coach-grant.ts), or null */
+  coachGrant: CoachPlanKey | null;
   banned: boolean;
   banReason: string | null;
   banExpires: string | null;
@@ -101,7 +106,7 @@ function Segmented<T extends string>({
   );
 }
 
-/** The admin's controls on one account: role, account type, premium access, e-mail, ban and deletion. */
+/** The admin's controls on one account: role, account type, premium access, coach plan, e-mail, ban and deletion. */
 export function UserManagePanel({ user, lockedReason }: UserManagePanelProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -251,6 +256,48 @@ export function UserManagePanel({ user, lockedReason }: UserManagePanelProps) {
             type="button"
           >
             Retirer l&apos;accès premium
+          </button>
+        )}
+      </Section>
+
+      <Section icon={Users} title="Formule Coach offerte">
+        <p className="font-semibold">
+          {user.coachGrant ? `${COACH_GRANT_LABELS[user.coachGrant]} offert à vie ✨` : "Aucune formule Coach offerte."}
+        </p>
+        <p className="mt-1 text-xs text-base-content/60">
+          Comme un abonnement Coach, sans paiement : Premium inclus, envoi de programmes et alertes des élèves. Utile pour le compte
+          de test des stores. Passe aussi le compte en type « Coach » pour qu&apos;il voie les outils coach.
+        </p>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {COACH_PLAN_ORDER.map((plan) => {
+            const students = PLANS[plan].maxStudents;
+            return (
+              <button
+                className={cn("btn min-h-11", user.coachGrant === plan ? "btn-warning" : "btn-outline")}
+                disabled={busy || user.coachGrant === plan}
+                key={plan}
+                onClick={() =>
+                  run(`coach-${plan}`, `${COACH_GRANT_LABELS[plan]} offert à vie.`, () => setCoachGrantAction({ userId: user.id, plan }))
+                }
+                type="button"
+              >
+                {running === `coach-${plan}` ? (
+                  <span className="loading loading-spinner loading-sm" />
+                ) : (
+                  `${COACH_GRANT_LABELS[plan]} · ${students === null ? "élèves illimités" : `${students} élèves`}`
+                )}
+              </button>
+            );
+          })}
+        </div>
+        {user.coachGrant && (
+          <button
+            className="btn btn-ghost btn-sm mt-3 text-red-600"
+            disabled={busy}
+            onClick={() => run("coach-none", "Formule Coach retirée.", () => setCoachGrantAction({ userId: user.id, plan: "none" }))}
+            type="button"
+          >
+            Retirer la formule Coach
           </button>
         )}
       </Section>

@@ -1,6 +1,7 @@
-import { isBanActive, premiumStatus, signupMethods } from "../model/user-admin";
+import { COACH_GRANT_LABELS, isBanActive, premiumStatus, signupMethods } from "../model/user-admin";
 
 import type { AccountType } from "@/features/fitness-profile/model/fitness-profile.schema";
+import type { CoachPlanKey } from "@/features/billing/model/plans";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -22,17 +23,20 @@ interface UserBadgesProps {
     banExpires: Date | null;
     emailVerified: boolean;
     providers: string[];
+    /** Coach plan offered by the admin (the account page reads it, not the list) */
+    coachGrant?: CoachPlanKey | null;
   };
   now: Date;
 }
 
-/** Role, account type, premium access, ban and sign-up method of an account, as small chips. */
+/** Role, account type, premium access or coach plan offered, ban and sign-up method of an account, as small chips. */
 export function UserBadges({ user, now }: UserBadgesProps) {
   const premium = premiumStatus(user, now);
   return (
     <span className="flex flex-wrap gap-1">
       {user.role === "admin" && <Badge className="bg-purple-600 text-white">Admin</Badge>}
       {user.accountType === "coach" && <Badge className="bg-sky-600 text-white">Coach</Badge>}
+      {user.coachGrant && <Badge className="bg-amber-500 text-amber-950">{COACH_GRANT_LABELS[user.coachGrant]} offert</Badge>}
       {premium.kind === "lifetime" && <Badge className="bg-amber-400 text-amber-950">Premium à vie</Badge>}
       {premium.kind === "until" && <Badge className="bg-amber-200 text-amber-900">Premium → {formatAdminDate(premium.until)}</Badge>}
       {premium.kind === "expired" && <Badge className="bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Premium expiré</Badge>}

@@ -20,6 +20,7 @@ const prisma = vi.hoisted(() => {
     workoutSession: { deleteMany: query("WorkoutSession", "deleteMany") },
     subscription: { deleteMany: query("Subscription", "deleteMany") },
     feedbacks: { deleteMany: query("Feedbacks", "deleteMany") },
+    license: { deleteMany: query("License", "deleteMany") },
     user: { delete: query("User", "delete") },
   };
 });
@@ -71,6 +72,11 @@ describe("deleteAccount", () => {
   it("deletes the member's feedback instead of keeping the message and the e-mail unlinked", async () => {
     await deleteAccount("u1");
     expect(steps()).toContainEqual({ model: "Feedbacks", action: "deleteMany", args: { where: { userId: "u1" } } });
+  });
+
+  it("deletes the coach plan an administrator offered with the account", async () => {
+    await deleteAccount("u1");
+    expect(steps()).toContainEqual({ model: "License", action: "deleteMany", args: { where: { userId: "u1" } } });
   });
 
   it("deletes nothing when Stripe cannot cancel a billed subscription", async () => {
@@ -215,8 +221,6 @@ describe("deleteAccount against the foreign keys of the migrations", () => {
       "ai_signals.conversationId",
       // Another member's alert stays, without the coach or admin who handled it
       "ai_signals.handledById",
-      // Licence keys (self-hosted, not used by the app) become unowned
-      "licenses.userId",
     ]);
   });
 });

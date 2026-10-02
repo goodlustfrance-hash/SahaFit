@@ -11,7 +11,8 @@ export async function SubscriptionCard() {
   const user = await serverAuth();
   if (!user) return null;
   const [t, access] = await Promise.all([getI18n(), getAccess(user.id)]);
-  const plan = access.subscription?.plan;
+  // A coach plan offered by the admin has no subscription: it is named like one
+  const plan = access.subscription?.plan ?? (access.source === "grant" ? access.coachPlan : undefined);
   const label =
     access.source === "admin"
       ? t("billing.current.admin")

@@ -75,27 +75,33 @@ URL : `https://saha-fit.com/fr/legal/privacy`
 Réponse : **« Tout ou partie des fonctionnalités de mon application sont limitées »**. La plupart des écrans demandent
 un compte, et la course GPS, la mesure du pouls et une partie des programmes demandent Premium.
 
-Prépare un compte pour les testeurs de Google :
+Prépare un compte pour les testeurs de Google. Google demande qu'il ouvre **tout**, contenu payant compris (la case
+« … donnent un accès complet à toutes les fonctionnalités … » est obligatoire) : il lui faut donc Premium **et** une
+formule Coach.
 
 1. Sur saha-fit.com, crée un compte **sportif** avec une adresse que tu contrôles (par exemple
    `review@saha-fit.com`) et un mot de passe dédié.
-2. Admin → Utilisateurs → ce compte : **vérifie l'adresse e-mail**, puis donne-lui **Premium à vie**.
+2. Admin → Utilisateurs → ce compte :
+   - **vérifie l'adresse e-mail** ;
+   - donne-lui **Premium à vie** ;
+   - dans « Formule Coach offerte », clique sur **Coach Elite** ;
+   - passe le **Type de compte** sur **Coach**, pour qu'il voie les outils coach.
 3. Ajoute quelques données d'exemple : une séance, et si possible une course.
 
 Dans la console, ajoute des instructions (en anglais) :
 
 - Nom : `SahaFit reviewer account`
 - Identifiant : l'adresse du compte. Mot de passe : celui du compte.
-- Autres informations (500 caractères au plus ; celui-ci en fait 457) :
+- Autres informations (500 caractères au plus ; celui-ci en fait 480) :
 
-  > Sign in with email and password (not "Continue with Google"). The account has Premium: workouts, HIIT, combat
-  > drills, programs, GPS running (Course tab; tracking goes on with the screen locked, with a notification), pulse
-  > measure (Outils → Zones de fréquence cardiaque), AI Coach and AI Chef (Outils; accept the terms card first).
-  > Language selector in the header. Sending programs to clients needs a paid Coach plan and is not part of the
-  > member experience.
+  > Sign in with email and password (not "Continue with Google"). The account has Premium and a Coach plan, so
+  > everything is open: workouts, HIIT, combat drills, programs, GPS running (Course tab; tracking goes on with the
+  > screen locked, with a notification), pulse measure (Outils → Zones de fréquence cardiaque), AI Coach and AI Chef
+  > (Outils; accept the terms card first), coach tools (Profil; a program the account creates can be sent to a
+  > client). Language selector in the header.
 
-- Ne coche pas « Les informations de connexion fournies … donnent un accès complet à toutes les fonctionnalités » :
-  le compte n'a pas de formule Coach, que l'admin ne peut pas offrir.
+- Coche la case « Les informations de connexion fournies … donnent un accès complet … » : c'est vrai une fois l'étape 2
+  faite.
 
 ### 3.3 Annonces
 
