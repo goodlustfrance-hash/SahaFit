@@ -51,15 +51,8 @@ Aucune clé ne doit être collée dans une conversation : elles vont uniquement 
    Un essai gratuit se crée comme « offre » avec une phase gratuite (3 jours, 1 semaine…) : l'application l'affiche
    toute seule. Les prix et essais du Play Store se règlent dans la Play Console, pas dans l'admin SahaFit.
 4. **Paramètres → Test de licence** : ajoute ton adresse Gmail pour tester les achats sans être débité.
-5. **Contenu de l'application** :
-   - Politique de confidentialité : `https://saha-fit.com/fr/legal/privacy`
-   - Suppression du compte : `https://saha-fit.com/fr/legal/delete-account` (et dans l'app : Profil → Supprimer mon
-     compte)
-   - Sécurité des données : position précise (course), photos (Chef IA, envoyées pour l'analyse), e-mail, achats,
-     données de santé/forme (séances, fréquence cardiaque)
-   - **Services de premier plan** : type « Localisation », avec une courte vidéo montrant le démarrage d'une course
-     dans l'application puis l'écran verrouillé. L'application ne demande pas la position en arrière-plan : la course
-     démarre toujours application ouverte.
+5. **Fiche du Store et Contenu de l'application** (confidentialité, accès pour les testeurs, classification, public
+   cible, sécurité des données, service de premier plan…) : tout est détaillé dans [play-store.md](play-store.md).
 
 ### 2. Firebase (notifications)
 

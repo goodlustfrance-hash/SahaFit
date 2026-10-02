@@ -1,0 +1,222 @@
+# Publier SahaFit sur Google Play : la fiche et les déclarations
+
+Ce guide donne, rubrique par rubrique de la Play Console, ce qu'il faut saisir pour SahaFit
+(`com.software4u.sahafit`). Chaque réponse s'appuie sur ce que fait le code au 2 octobre 2026 : si une fonction change
+(nouvelle donnée collectée, statistiques de visite, publicité…), il faut mettre à jour la déclaration « Sécurité des
+données » **et** la politique de confidentialité (`content/privacy-policy/*.mdx`).
+
+Fichiers prêts dans ce dossier :
+
+- `docs/play-store/icon-512.png` : icône 512 × 512.
+- `docs/play-store/feature-graphic.png` : bannière 1024 × 500 (sans texte à traduire, la même pour toutes les langues).
+- `docs/play-store/listing/<langue>.md` : nom, description courte et description complète, en 7 langues.
+
+## 0. Avant la mise en production
+
+1. **Nouvelle version de l'application** : le manifeste Android a changé (plus d'identifiant publicitaire, pas de jeton
+   Firebase avant que la personne active les notifications). GitHub → Actions → **android-release** → *Run workflow*,
+   puis dépose le fichier `.aab` en test interne et vérifie-le sur ton téléphone avant de le passer en production.
+2. **Politique de confidentialité** en ligne : `https://saha-fit.com/fr/legal/privacy` (7 langues).
+3. **Compte de test pour Google** (voir § 3.2), créé et passé en Premium.
+
+## 1. Fiche principale du Store (Développer la présence sur le Store → Fiche principale)
+
+| Champ | Contenu |
+|---|---|
+| Nom de l'application | voir `listing/fr.md` (30 caractères max) |
+| Description courte | voir `listing/fr.md` (80 caractères max) |
+| Description complète | voir `listing/fr.md` (4 000 caractères max) |
+| Icône de l'application | `icon-512.png` |
+| Image de présentation | `feature-graphic.png` |
+| Captures d'écran (téléphone) | 4 à 8 images, voir § 1.1 |
+| Tablettes 7 et 10 pouces | facultatif : sans captures tablette, l'appli est quand même installable sur tablette |
+
+**Traductions** : « Gérer les traductions » → ajouter anglais (en-US), espagnol (es-ES), portugais (pt-PT), russe
+(ru-RU), chinois simplifié (zh-CN) et arabe (ar), puis coller le contenu de `listing/<langue>.md`. La fiche française
+(fr-FR) est la langue par défaut.
+
+### 1.1 Captures d'écran
+
+Google refuse une image plus de deux fois plus haute que large : les captures brutes d'un téléphone récent (20:9) sont
+trop hautes. Prends les captures sur ton téléphone (bouton marche + volume bas), dans l'application, en français, avec
+un compte qui a des données d'exemple (séances, une course) :
+
+1. **Accueil** (« Tout SahaFit »).
+2. **Séance sur mesure** : l'étape 1 (le matériel), ou une séance en cours avec la démonstration d'un exercice.
+3. **HIIT / Tabata** : le minuteur en cours.
+4. **Combat** : un round guidé, ou la liste des techniques.
+5. **Course** : le résumé d'une course avec la carte.
+6. **Coach IA** : une conversation.
+7. **Chef IA** : le résultat d'une photo (les plats proposés).
+8. **Programmes** : un programme ouvert, ou tes statistiques.
+
+Mets-les dans `docs/play-store/raw/` (noms `1-accueil.png`, `2-seance.png`, …), puis
+`git add docs/play-store/raw` + commit + push : elles seront recadrées en 1080 × 1920 avec une courte légende en
+français et en anglais.
+
+## 2. Paramètres de la fiche (Développer la présence sur le Store → Paramètres du Store)
+
+- **Application ou jeu** : Application.
+- **Catégorie** : Santé et remise en forme.
+- **Tags** : par exemple Fitness, Musculation, Course à pied, Entraînement, Arts martiaux (5 au maximum, parmi ceux
+  que propose la console).
+- **Adresse e-mail** : contact@saha-fit.com
+- **Site Web** : https://saha-fit.com
+- **Téléphone** : facultatif.
+
+## 3. Contenu de l'application (Règles → Contenu de l'application)
+
+### 3.1 Règles de confidentialité
+
+URL : `https://saha-fit.com/fr/legal/privacy`
+
+### 3.2 Accès à l'application
+
+Réponse : **« Tout ou partie des fonctionnalités de mon application sont limitées »**. La plupart des écrans demandent
+un compte, et la course GPS, la mesure du pouls et une partie des programmes demandent Premium.
+
+Prépare un compte pour les testeurs de Google :
+
+1. Sur saha-fit.com, crée un compte **sportif** avec une adresse que tu contrôles (par exemple
+   `review@saha-fit.com`) et un mot de passe dédié.
+2. Admin → Utilisateurs → ce compte : **vérifie l'adresse e-mail**, puis donne-lui **Premium à vie**.
+3. Ajoute quelques données d'exemple : une séance, et si possible une course.
+
+Dans la console, ajoute des instructions (en anglais) :
+
+- Nom : `SahaFit reviewer account`
+- Identifiant : l'adresse du compte. Mot de passe : celui du compte.
+- Autres informations :
+
+  > Sign in with email and password (do not use "Continue with Google"). The account has Premium, so every member
+  > feature is open: custom workouts, HIIT timer, combat drills, programs, GPS running (Course tab: start a run; the
+  > position is recorded while the run is on, also with the screen locked, and a notification is shown), camera pulse
+  > measure (Outils → Zones de fréquence cardiaque → Mesure ton pouls), AI Coach (Outils → Coach IA, accept the terms
+  > card first) and AI Chef (Outils → Chef IA). The language selector is in the header. Coach-only features (sending
+  > programs to clients) need a paid Coach plan and are not needed to review the member experience.
+
+### 3.3 Annonces
+
+**Non**, mon application ne contient pas d'annonces.
+
+### 3.4 Classification du contenu
+
+Lance le questionnaire IARC avec l'adresse contact@saha-fit.com.
+
+- **Catégorie** : « Toutes les autres applications » (ni jeu, ni réseau social).
+- **Violence, peur, sexualité, langage grossier, substances, jeux d'argent, humour grossier** : **Non** à tout. Les
+  sports de combat sont des exercices d'entraînement (sac, shadow), sans combat entre personnes ni violence
+  représentée.
+- **Les utilisateurs peuvent-ils interagir ou échanger du contenu ?** **Oui** : un coach envoie ses programmes (titre,
+  logo) à ses élèves, qui acceptent son invitation, et un programme peut être partagé par son lien. Il n'y a pas de
+  messagerie entre membres.
+- **L'application partage-t-elle la position actuelle de l'utilisateur avec d'autres utilisateurs ?** **Non** (la carte
+  d'une course n'est partagée que si la personne le fait elle-même, depuis le partage du téléphone).
+- **Achats numériques** : **Oui** (abonnements Google Play).
+- **Accès illimité à Internet / navigateur** : **Non** (l'appli n'ouvre que saha-fit.com ; les liens externes s'ouvrent
+  dans le navigateur du téléphone).
+- **Contenu généré par l'IA / chatbot**, si la question est posée : **Oui** (Coach IA et Chef IA, avec un bouton
+  « Signaler » sur chaque réponse).
+
+### 3.5 Public cible et contenu
+
+- **Tranche d'âge** : **18 ans et plus** uniquement (c'est ce que disent les CGU et la politique de confidentialité).
+- **L'application pourrait-elle attirer involontairement les enfants ?** **Non**.
+
+### 3.6 Applications d'actualités, recherche des contacts COVID-19, applications gouvernementales
+
+**Non** à chacune.
+
+### 3.7 Fonctionnalités financières
+
+« Mon application ne propose aucune fonctionnalité financière ».
+
+### 3.8 Applications de santé
+
+Coche ce que fait SahaFit :
+
+- **Activité physique et remise en forme** : suivi des entraînements (séances, séries), suivi de l'activité (course GPS,
+  pas, calories), programmes d'entraînement.
+- **Nutrition et gestion du poids** : Chef IA (menus avec calories), calculateurs de calories et d'IMC, séances vidéo
+  perte de poids.
+
+Ne coche pas les catégories médicales : la mesure du pouls par la caméra et le Coach IA sont présentés comme des
+estimations pour le sport, qui ne remplacent pas un avis médical. SahaFit n'utilise pas Health Connect.
+
+### 3.9 Identifiant publicitaire
+
+« Votre application utilise-t-elle un identifiant publicitaire ? » **Non**. La nouvelle version retire l'autorisation
+`AD_ID` du manifeste (§ 0) : réponds une fois cette version déposée.
+
+### 3.10 Autorisations des services de premier plan
+
+La course utilise un service de premier plan de type **Localisation** (`FOREGROUND_SERVICE_LOCATION`).
+
+- **Cas d'utilisation** : suivi d'une activité physique (course) lancée par l'utilisateur.
+- **Description** (en anglais) :
+
+  > During a run that the user starts from the Course tab, SahaFit keeps recording the GPS position while the screen
+  > is locked or another app is in front, so that the distance, pace and route of the run are complete. A notification
+  > "SahaFit · run in progress" is shown during the whole run, and the service stops when the user ends the run. No
+  > location is recorded outside a run, and the app does not request background location.
+
+- **Vidéo** : filme l'écran du téléphone (enregistreur d'écran d'Android) : ouvrir Course, démarrer une course,
+  verrouiller l'écran, montrer la notification, déverrouiller, arrêter la course. Mets-la sur YouTube en « Non
+  répertoriée » et colle le lien.
+
+### 3.11 Sécurité des données
+
+**Collecte et partage**
+
+- L'application collecte-t-elle ou partage-t-elle des types de données requis ? **Oui**.
+- Toutes les données sont-elles chiffrées en transit ? **Oui** (HTTPS).
+- Méthode de suppression : **les utilisateurs peuvent demander la suppression de leurs données**. Lien :
+  `https://saha-fit.com/fr/legal/delete-account`. La suppression est aussi possible dans l'appli (Profil → Supprimer
+  mon compte).
+
+**Partage** : réponds **« non partagé »** pour chaque type ci-dessous. Les prestataires (Vercel, Neon, Anthropic,
+Stripe, Google, RevenueCat, l'hébergeur e-mail) agissent pour le compte de SahaFit, ce que Google ne compte pas comme un
+partage. Les informations vues par un coach ne lui parviennent qu'après que le membre a accepté son invitation, sur un
+écran qui l'explique : c'est un transfert consenti par l'utilisateur, que Google ne compte pas non plus.
+
+**Types de données collectés** (« éphémère » = non : tout est enregistré, sauf mention contraire) :
+
+| Catégorie → type | Obligatoire ? | Finalités |
+|---|---|---|
+| Position → **Position exacte** | Facultatif | Fonctionnalités de l'appli |
+| Infos perso → **Nom** | Obligatoire | Fonctionnalités de l'appli, Gestion du compte |
+| Infos perso → **Adresse e-mail** | Obligatoire | Fonctionnalités de l'appli, Gestion du compte |
+| Infos perso → **ID utilisateur** | Obligatoire | Fonctionnalités de l'appli, Gestion du compte |
+| Infos perso → **Autres infos** (sexe, année de naissance) | Facultatif | Fonctionnalités de l'appli, Personnalisation |
+| Infos financières → **Historique des achats** | Facultatif | Fonctionnalités de l'appli, Gestion du compte |
+| Santé et remise en forme → **Infos de santé** (taille, poids, douleurs ou blessures confiées au Coach IA) | Facultatif | Fonctionnalités de l'appli, Personnalisation |
+| Santé et remise en forme → **Infos de remise en forme** (séances, courses, pas, programmes) | Facultatif | Fonctionnalités de l'appli, Personnalisation |
+| Messages → **Autres messages dans l'appli** (Coach IA, support) | Facultatif | Fonctionnalités de l'appli, Personnalisation |
+| Photos et vidéos → **Photos** (Chef IA : traitées puis supprimées ; logo des coachs : enregistré) | Facultatif | Fonctionnalités de l'appli |
+| Activité dans l'appli → **Interactions avec l'appli** (compteurs d'utilisation du Coach IA et de Chef IA) | Obligatoire | Fonctionnalités de l'appli |
+| Activité dans l'appli → **Autres contenus générés par l'utilisateur** (titres de programmes, notes de course, commentaires de séance) | Facultatif | Fonctionnalités de l'appli |
+| Identifiants → **ID de l'appareil ou autres ID** (jeton de notification, identifiant RevenueCat) | Obligatoire | Fonctionnalités de l'appli |
+
+**Ne pas cocher** : position approximative, adresse, téléphone, origine, opinions, orientation sexuelle, infos de
+paiement (Google Play encaisse, pas SahaFit), cote de crédit, e-mails, SMS, vidéos, fichiers audio, fichiers,
+agenda, contacts, historique de recherche, applis installées, historique de navigation, journaux de plantage,
+diagnostics. La mesure du pouls par la caméra est faite sur le téléphone : rien n'est envoyé.
+
+À revoir si un jour `NEXT_PUBLIC_OPENPANEL_CLIENT_ID` ou `NEXT_PUBLIC_GA4_MEASUREMENT_ID` sont remplis dans Vercel :
+les statistiques de visite s'ajouteraient (Activité dans l'appli → Interactions, finalité Analyse), avec un bandeau de
+consentement à prévoir.
+
+## 4. Prix et distribution (Monétiser → Prix de l'application / Distribution)
+
+- **Application gratuite** avec achats intégrés (les 5 abonnements déjà créés).
+- **Pays** : ceux où tu veux vendre (les prix en euros sont déjà fixés).
+- **Contient des annonces** : Non.
+
+## 5. Mise en production
+
+1. Version déposée en test interne (§ 0) et vérifiée : connexion Google, achat test, course écran verrouillé, Coach IA,
+   Chef IA, suppression de compte.
+2. Tester et publier → **Production** → Créer une version → « Ajouter depuis la bibliothèque » (la même version) →
+   notes de version → Examiner → Lancer le déploiement.
+3. L'examen par Google prend en général de quelques heures à quelques jours. Les remarques arrivent dans la Play
+   Console et par e-mail.
