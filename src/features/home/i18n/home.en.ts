@@ -1,8 +1,8 @@
 /** "home" namespace, English (defines the key types of every locale): the home page (/). Short and upbeat. */
 export const homeEn = {
-  meta_title: "SahaFit: your free fitness coach",
+  meta_title: "SahaFit: your fitness coach, start for free",
   meta_description:
-    "Custom workouts, guided HIIT and Tabata, running, combat sports, programs and video sessions: everything to train for free.",
+    "Custom workouts, guided HIIT and Tabata, running, combat sports, programs and video sessions: start for free, go further with Premium.",
   greeting_morning: "Good morning",
   greeting_afternoon: "Good afternoon",
   greeting_evening: "Good evening",

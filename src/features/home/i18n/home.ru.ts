@@ -4,9 +4,9 @@
  * challenge texts stay true to the pages they open.
  */
 export const homeRu = {
-  meta_title: "SahaFit: твой бесплатный фитнес-тренер",
+  meta_title: "SahaFit: твой фитнес-тренер, начни бесплатно",
   meta_description:
-    "Тренировки под тебя, HIIT и Tabata с подсказками, бег, единоборства, программы и видеотренировки: всё, чтобы тренироваться бесплатно.",
+    "Тренировки под тебя, HIIT и Tabata с подсказками, бег, единоборства, программы и видеотренировки: начни бесплатно, а с Premium иди ещё дальше.",
   greeting_morning: "Доброе утро",
   greeting_afternoon: "Добрый день",
   greeting_evening: "Добрый вечер",

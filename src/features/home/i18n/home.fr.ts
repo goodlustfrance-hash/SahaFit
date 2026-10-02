@@ -3,9 +3,9 @@
  * like the HIIT and running modules. The challenge texts must stay true to the pages they open.
  */
 export const homeFr = {
-  meta_title: "SahaFit : ton coach sport gratuit",
+  meta_title: "SahaFit : ton coach sport, commence gratuitement",
   meta_description:
-    "Séances sur mesure, HIIT et Tabata guidés, course, sports de combat, programmes et séances vidéo : tout pour t'entraîner gratuitement.",
+    "Séances sur mesure, HIIT et Tabata guidés, course, sports de combat, programmes et séances vidéo : commence gratuitement, va plus loin avec Premium.",
   greeting_morning: "Hello",
   greeting_afternoon: "Hello",
   greeting_evening: "Hello",

@@ -4,9 +4,9 @@
  * challenge texts stay true to the pages they open.
  */
 export const homePt = {
-  meta_title: "SahaFit: o seu treinador de fitness gratuito",
+  meta_title: "SahaFit: o seu treinador de fitness, comece grátis",
   meta_description:
-    "Treinos à medida, HIIT e Tabata guiados, corrida, desportos de combate, programas e treinos em vídeo: tudo para treinar gratuitamente.",
+    "Treinos à medida, HIIT e Tabata guiados, corrida, desportos de combate, programas e treinos em vídeo: comece gratuitamente e vá mais longe com o Premium.",
   greeting_morning: "Bom dia",
   greeting_afternoon: "Boa tarde",
   greeting_evening: "Boa noite",

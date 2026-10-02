@@ -5,8 +5,8 @@
  * sessions = 视频跟练, 10-minute express = 10 分钟速练. The challenge texts stay true to the pages they open.
  */
 export const homeZhCn = {
-  meta_title: "SahaFit：你的免费健身教练",
-  meta_description: "定制训练、引导式 HIIT 与 Tabata、跑步、格斗运动、训练计划和视频跟练：免费训练所需的一切。",
+  meta_title: "SahaFit：你的健身教练，免费开始",
+  meta_description: "定制训练、引导式 HIIT 与 Tabata、跑步、格斗运动、训练计划和视频跟练：免费开始，升级 Premium 解锁更多。",
   greeting_morning: "早上好",
   greeting_afternoon: "下午好",
   greeting_evening: "晚上好",

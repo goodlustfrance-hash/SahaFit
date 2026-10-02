@@ -3,9 +3,9 @@
  * home.en.ts, which defines the types. Short and upbeat; the challenge texts stay true to the pages they open.
  */
 export const homeEs = {
-  meta_title: "SahaFit: tu entrenador de fitness gratuito",
+  meta_title: "SahaFit: tu entrenador de fitness, empieza gratis",
   meta_description:
-    "Sesiones a medida, HIIT y Tabata guiados, carrera, deportes de combate, programas y sesiones en vídeo: todo para entrenar gratis.",
+    "Sesiones a medida, HIIT y Tabata guiados, carrera, deportes de combate, programas y sesiones en vídeo: empieza gratis y llega más lejos con Premium.",
   greeting_morning: "Buenos días",
   greeting_afternoon: "Buenas tardes",
   greeting_evening: "Buenas noches",

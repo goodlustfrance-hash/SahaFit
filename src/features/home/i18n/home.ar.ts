@@ -6,8 +6,8 @@
  * Latin name does not reorder the punctuation around it. The challenge texts stay true to the pages they open.
  */
 export const homeAr = {
-  meta_title: "SahaFit: مدربك الرياضي المجاني",
-  meta_description: "حصص مخصّصة، وHIIT وTabata موجَّهان، وجري، ورياضات قتالية، وبرامج، وحصص فيديو: كل ما تحتاجه لتتدرّب مجانًا.",
+  meta_title: "SahaFit: مدربك الرياضي، ابدأ مجانًا",
+  meta_description: "حصص مخصّصة، وHIIT وTabata موجَّهان، وجري، ورياضات قتالية، وبرامج، وحصص فيديو: ابدأ مجانًا وانطلق أبعد مع Premium.",
   greeting_morning: "صباح الخير",
   greeting_afternoon: "طاب يومك",
   greeting_evening: "مساء الخير",
