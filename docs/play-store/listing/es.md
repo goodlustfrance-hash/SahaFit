@@ -1,0 +1,57 @@
+# Ficha de Play Store — español (es-ES)
+
+## Nombre de la aplicación (30 caracteres máx.)
+
+SahaFit: pesas, boxeo, carrera
+
+## Descripción breve (80 caracteres máx.)
+
+Sesiones a medida, HIIT, boxeo, carrera con GPS y un coach IA que te conoce.
+
+## Descripción completa (4000 caracteres máx.)
+
+SahaFit es tu entrenador en el bolsillo: musculación, HIIT, deportes de combate, carrera y programas completos, en una sola aplicación en negro y dorado.
+
+SESIÓN A MEDIDA EN 3 PASOS
+Elige tu material y luego los músculos que quieres trabajar: SahaFit crea tu sesión. Cada ejercicio tiene su demostración, y apuntas tus series (repeticiones, carga o duración) a medida que entrenas. Tu historial lo guarda todo, y puedes repetir una sesión anterior con un solo toque.
+
+CASI 1000 EJERCICIOS
+Una biblioteca de ejercicios con los músculos trabajados, las instrucciones paso a paso y cientos de demostraciones en vídeo.
+
+HIIT Y TABATA GUIADOS
+Temporizador Tabata 20/10 o HIIT a medida, con pitidos, indicaciones por voz y la demostración de cada movimiento. Y sesiones en vídeo para seguir y perder peso, del nivel principiante al intermedio.
+
+DEPORTES DE COMBATE
+Boxeo, muay thai, MMA y grappling: técnicas explicadas paso a paso, asaltos guiados en el saco o de sombra con las combinaciones anunciadas en voz alta, y programas por disciplina.
+
+CARRERA
+Distancia, ritmo, recorrido GPS, pasos y calorías, incluso con la pantalla bloqueada. Tus carreras se guardan en tu historial, y tú eliges lo que compartes.
+
+PROGRAMAS COMPLETOS
+Programas con series, repeticiones y progresión semana tras semana, o un programa generado según tus objetivos, tu nivel y tu material.
+
+COACH IA
+Haz tus preguntas de entrenamiento o de nutrición: el Coach IA se basa en tu perfil y tu actividad, y te abre directamente el módulo adecuado. Si tienes entrenador, se le puede avisar en caso de dolor o lesión.
+
+CHEF IA
+Haz una foto de tu nevera: SahaFit encuentra ideas de platos y crea un menú adaptado a tu objetivo, con las calorías.
+
+HERRAMIENTAS
+Calculadoras de IMC, calorías, 1RM y zonas de frecuencia cardíaca, y medición del pulso con la cámara del móvil.
+
+TU PROGRESO
+Estadísticas, regularidad, récords y reto del día para mantener el ritmo.
+
+PARA ENTRENADORES
+Con un plan Coach, envía tus programas a tus clientes con tu logo. Aceptan tu invitación y encuentran el programa en su aplicación.
+
+GRATIS O PREMIUM
+Empieza gratis: sesión a medida con seguimiento de series, temporizadores HIIT y Tabata, calculadoras, programas y sesiones en vídeo de nivel principiante, Chef IA y Coach IA con un límite de uso.
+Premium lo desbloquea todo: todos los programas y sesiones en vídeo, la carrera con GPS, los asaltos de combate en todos los niveles, Chef IA sin límite, la medición del pulso y más mensajes al Coach IA. Suscripción mensual o anual a través de Google Play, cancelable en cualquier momento desde Google Play.
+
+TUS DATOS
+Sin publicidad. Tu altura, tu peso, tu sexo y tu año de nacimiento solo se guardan con tu consentimiento, y puedes eliminar tu cuenta desde tu perfil.
+
+SahaFit está disponible en 7 idiomas: francés, inglés, español, portugués, ruso, chino y árabe.
+
+SahaFit está reservado a personas de 18 años o más. Los consejos del Coach IA y la medición del pulso no sustituyen una opinión médica: consulta a un profesional sanitario antes de empezar un programa si tienes dudas.
