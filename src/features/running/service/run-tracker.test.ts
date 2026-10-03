@@ -111,6 +111,25 @@ describe("run tracker: records", () => {
     await env.tracker.finish();
     expect((await env.repository.getSession(id))?.summary?.quality.hiddenCount).toBe(1);
   });
+
+  it("in the store app, notes no background interruption: its GPS keeps recording with the screen locked", async () => {
+    const env = newEnv({ locationKind: "native" });
+    const id = await startRun(env);
+    const runner = createRunner(env.clock, env.location);
+    await runner.move(3, 3);
+    env.lifecycle.emit("hidden");
+    await env.tracker.flush();
+    // Still stored at once when the app goes to the background
+    expect((await env.repository.getRecords(id)).filter((record) => record.kind === "fix")).toHaveLength(3);
+    await runner.move(3, 3);
+    env.lifecycle.emit("visible");
+    await env.tracker.finish();
+    const records = await env.repository.getRecords(id);
+    expect(eventTypes(records)).toEqual(["start", "finish"]);
+    const quality = (await env.repository.getSession(id))?.summary?.quality;
+    expect(quality?.hiddenCount).toBe(0);
+    expect(quality?.flags).not.toContain("background_interrupted");
+  });
 });
 
 describe("run tracker: one session, one watch", () => {

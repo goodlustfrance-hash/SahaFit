@@ -66,7 +66,8 @@ import type { Announcer } from "./announcer";
  *   after a sign-out or a sign-in in this page during the acquisition, the run belongs to the current account (or is a
  *   guest run), and the weight read for the previous account is not recorded in it.
  * - Records: events are written at once (awaited); fixes and step samples are buffered and written every
- *   RECORD_FLUSH_MS or RECORD_FLUSH_MAX records, and when the page is hidden (a "hidden" event, "visible" on return).
+ *   RECORD_FLUSH_MS or RECORD_FLUSH_MAX records, and when the page is hidden (a "hidden" event, "visible" on return,
+ *   in the browser only: the store app keeps its GPS in the background).
  *   The header (cached summary, status, nextSeq, lastRecordAt) is updated in the same transaction as the records.
  *   A failed write keeps the records in memory and retries (1 s, 2 s, 5 s, 10 s then every 30 s); snapshot.storage
  *   shows it. While the storage fails, the buffer size and the flush timer trigger no write (each attempt rewrites
@@ -958,7 +959,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     if (event === "visible") {
       if (!target.hidden) return;
       target.hidden = false;
-      pushEvent(target, "visible", now);
+      if (location.kind === "web") pushEvent(target, "visible", now);
       // Some browsers end the watch in the background: start() is idempotent and restarts it if needed
       startLocation(target.config);
       refresh({ announce: false });
@@ -968,7 +969,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     if (!target.hidden) {
       target.hidden = true;
       sampleSteps(target);
-      pushEvent(target, "hidden", now);
+      // The store app records the GPS in a foreground service: in the background the run goes on, nothing to note
+      if (location.kind === "web") pushEvent(target, "hidden", now);
     }
     void flush();
   }

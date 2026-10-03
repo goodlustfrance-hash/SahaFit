@@ -71,11 +71,11 @@ export interface FakeLocation extends LocationProvider {
   fail(code: LocationError["code"]): void;
 }
 
-export function createFakeLocation(): FakeLocation {
+export function createFakeLocation(kind: LocationProvider["kind"] = "web"): FakeLocation {
   let active = false;
   let listener: LocationListener | null = null;
   const fake: FakeLocation = {
-    kind: "web",
+    kind,
     watchesCreated: 0,
     lastListener: null,
     support: () => ({ supported: true, reason: null }),
@@ -298,6 +298,8 @@ export interface TrackerEnvOptions {
   repository?: (inner: RunRepository) => RunRepository;
   /** Account the page resolves now (RunTrackerDeps.currentOwner). */
   currentOwner?: () => string | null | undefined;
+  /** "native": the GPS of the store app, which keeps recording in the background. */
+  locationKind?: LocationProvider["kind"];
 }
 
 export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
@@ -305,7 +307,7 @@ export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
   const inner = createRunRepository(factory);
   const repository = options.repository ? options.repository(inner) : inner;
   const clock = options.clock ?? createFakeClock();
-  const location = createFakeLocation();
+  const location = createFakeLocation(options.locationKind);
   const steps = createFakeSteps();
   const wakeLock = createFakeWakeLock();
   const announcer = createFakeAnnouncer();

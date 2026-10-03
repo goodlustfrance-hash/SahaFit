@@ -66,7 +66,7 @@ export type RunEventType =
   | "auto_pause"
   | "auto_resume"
   | "lap" // manual lap
-  | "hidden" // the page went to the background (informational: GPS may stop)
+  | "hidden" // the page went to the background in a browser (informational: GPS may stop)
   | "visible"
   | "restore" // the run was reopened after the app was closed, reloaded or killed
   | "phase" // interval phase change (informational)

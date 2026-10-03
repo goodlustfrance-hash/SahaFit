@@ -19,6 +19,7 @@ import { useTrackerErrorText } from "../use-tracker-error-text";
 import type { RunTrackerSnapshot } from "../../service/run-tracker";
 
 import { cn } from "@/shared/lib/utils";
+import { useIsNativeApp } from "@/shared/lib/native/use-native-app";
 import { useWorkoutSession } from "@/features/workout-builder";
 
 interface QuickToggleProps {
@@ -55,6 +56,8 @@ function QuickToggle({ active, disabled, icon: Icon, label, onClick }: QuickTogg
  */
 export function LiveRunScreen({ snapshot }: { snapshot: RunTrackerSnapshot }) {
   const t = useI18n();
+  // The store app keeps the GPS on with the screen locked: the limit of the web version is not for it
+  const inApp = useIsNativeApp();
   const errorText = useTrackerErrorText();
   const [finishing, setFinishing] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
@@ -125,7 +128,9 @@ export function LiveRunScreen({ snapshot }: { snapshot: RunTrackerSnapshot }) {
       {!treadmill && <LiveMapPanel laps={summary.laps} snapshot={snapshot} />}
 
       <ScreenState snapshot={snapshot} />
-      {!treadmill && <p className="px-2 text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("running.web_notice")}</p>}
+      {!treadmill && !inApp && (
+        <p className="px-2 text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("running.web_notice")}</p>
+      )}
 
       {/* Last in the flow and sticky: always visible above the bottom navigation, whatever the scroll */}
       <RunControls
