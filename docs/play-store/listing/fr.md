@@ -34,7 +34,7 @@ COACH IA
 Pose tes questions d'entraînement ou de nutrition : le Coach IA s'appuie sur ton profil et ton activité, et t'ouvre directement le bon module. Si tu as un coach, il peut être prévenu en cas de douleur ou de blessure.
 
 CHEF IA
-Prends en photo ton frigo : SahaFit trouve des idées de plats et compose un menu adapté à ton objectif, avec les calories.
+Prends tes ingrédients en photo ou ajoute-les toi-même à la main : le Chef IA te propose des plats et compose un menu du jour adapté à ton objectif, avec les calories et les macros.
 
 OUTILS
 Calculateurs d'IMC, de calories, de 1RM et de zones de fréquence cardiaque, et mesure du pouls avec la caméra du téléphone.
