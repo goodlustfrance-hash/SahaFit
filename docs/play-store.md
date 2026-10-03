@@ -9,6 +9,7 @@ Fichiers prêts dans ce dossier :
 
 - `docs/play-store/icon-512.png` : icône 512 × 512.
 - `docs/play-store/feature-graphic.png` : bannière 1024 × 500 (sans texte à traduire, la même pour toutes les langues).
+- `docs/play-store/screenshots/fr/` : les 8 captures d'écran pour téléphone, 1080 × 1920, avec leur légende en français.
 - `docs/play-store/listing/<langue>.md` : nom, description courte et description complète, en 7 langues.
 
 ## 0. Avant la mise en production
@@ -37,22 +38,23 @@ Fichiers prêts dans ce dossier :
 
 ### 1.1 Captures d'écran
 
-Google refuse une image plus de deux fois plus haute que large : les captures brutes d'un téléphone récent (20:9) sont
-trop hautes. Prends les captures sur ton téléphone (bouton marche + volume bas), dans l'application, en français, avec
-un compte qui a des données d'exemple (séances, une course) :
+Les 8 captures sont prêtes dans `docs/play-store/screenshots/fr/`, dans l'ordre où les déposer :
 
-1. **Accueil** (« Tout SahaFit »).
-2. **Séance sur mesure** : l'étape 1 (le matériel), ou une séance en cours avec la démonstration d'un exercice.
-3. **HIIT / Tabata** : le minuteur en cours.
-4. **Combat** : un round guidé, ou la liste des techniques.
-5. **Course** : le résumé d'une course avec la carte.
-6. **Coach IA** : une conversation.
-7. **Chef IA** : le résultat d'une photo (les plats proposés).
-8. **Programmes** : un programme ouvert, ou tes statistiques.
+| Fichier | Légende |
+|---|---|
+| `01-accueil.png` | Muscu · HIIT · Course · Combat : Tout ton sport, dans une seule appli |
+| `02-seance-sur-mesure.png` | Séance sur mesure : Ta séance prête en 3 étapes |
+| `03-hiit-tabata.png` | HIIT & Tabata : Un minuteur qui te guide à la voix |
+| `04-combat.png` | Sports de combat : Techniques en vidéo, rounds à la voix |
+| `05-course.png` | Course au GPS : Ta course suivie même sans réseau |
+| `06-coach-ia.png` | Coach IA : Pose ta question, ton coach répond |
+| `07-chef-ia.png` | Chef IA : Ton plat en photo, calories et macros |
+| `08-espace-coach.png` | Espace coach : Crée tes programmes, suis tes élèves |
 
-Mets-les dans `docs/play-store/raw/` (noms `1-accueil.png`, `2-seance.png`, …), puis
-`git add docs/play-store/raw` + commit + push : elles seront recadrées en 1080 × 1920 avec une courte légende en
-français et en anglais.
+Elles viennent de captures de l'application prises le 3 octobre 2026. Elles ont été placées dans un cadre de téléphone,
+sans la barre d'état du téléphone ni l'onglet Admin. Google refuse une image plus de deux fois plus haute que large ;
+celles-ci font 9:16. Pour les refaire après un changement d'écran, prends de nouvelles captures sur le téléphone, en
+français, et envoie-les pour la même mise en page.
 
 ## 2. Paramètres de la fiche (Développer la présence sur le Store → Paramètres du Store)
 
