@@ -14,6 +14,7 @@ import { generateProgramSEOKeywords } from "@/features/programs/lib/program-meta
 import { getProgramBySlug } from "@/features/programs/actions/get-program-by-slug.action";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { pendingInvitationsFor } from "@/features/coach/model/program-invitations";
+import { hasBlocked } from "@/features/coach/model/coach-blocks";
 import { programSessionGate } from "@/features/billing/server/program-access.server";
 import { getAccess } from "@/features/billing/server/access.server";
 import { auth } from "@/features/auth/lib/better-auth";
@@ -74,12 +75,18 @@ export default async function ProgramDetailPageRoute({ params }: ProgramDetailPa
   const canSendProgram = owner !== null && parseFitnessProfile(owner.onboardingPreferences).accountType === "coach";
   // Sending programs is part of the coach plans; the catalogue beyond the beginner level is Premium
   const viewer = session?.user?.id && session.user.email ? { id: session.user.id, email: session.user.email } : null;
-  const [coachPlanActive, gate, [invitation]] = await Promise.all([
+  // Another account's program (a coach's): the viewer can report it or block its coach
+  const authorId = viewer && program.ownerId && program.ownerId !== viewer.id ? program.ownerId : null;
+  const [coachPlanActive, gate, [invitation], author, blocked] = await Promise.all([
     canSendProgram && ownerId ? getAccess(ownerId).then((access) => access.coachPlan !== null) : Promise.resolve(false),
     programSessionGate(session?.user?.id, program),
     // The coach's e-mail leads here: the member answers their invitation on the program's page
     viewer ? pendingInvitationsFor(prisma, viewer, program.id) : Promise.resolve([]),
+    authorId ? prisma.user.findUnique({ where: { id: authorId }, select: { firstName: true, lastName: true, name: true } }) : null,
+    viewer && authorId ? hasBlocked(prisma, viewer.id, authorId) : false,
   ]);
+  const moderation =
+    authorId && author ? { coachId: authorId, coachName: `${author.firstName} ${author.lastName}`.trim() || author.name, blocked } : null;
 
   // Generate Course structured data
   const localizedTitle = getProgramTitle(program, locale);
@@ -117,9 +124,10 @@ export default async function ProgramDetailPageRoute({ params }: ProgramDetailPa
       <ProgramDetailPage
         canSendProgram={canSendProgram}
         coachPlanActive={coachPlanActive}
-        invitation={invitation ? { id: invitation.id, coachName: invitation.coachName } : null}
+        invitation={invitation ? { id: invitation.id, coachId: invitation.coachId, coachName: invitation.coachName } : null}
         isAuthenticated={!!session}
         locked={gate === "premium"}
+        moderation={moderation}
         program={program}
       />
     </>

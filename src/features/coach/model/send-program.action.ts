@@ -12,6 +12,7 @@ import { ActionError, authenticatedActionClient } from "@/shared/api/safe-action
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { recordProgramInvitation } from "@/features/coach/model/program-invitations";
 import { countStudents, isStudentOf } from "@/features/coach/model/coach-seats";
+import { hasBlocked } from "@/features/coach/model/coach-blocks";
 import { getAccess } from "@/features/billing/server/access.server";
 import { canAddStudent } from "@/features/billing/model/access";
 
@@ -31,6 +32,8 @@ const EMAIL_SUBJECT = "Ton coach t'a envoyé un programme SahaFit";
  * - The client already follows this program: they are only reminded of it by e-mail.
  * - The e-mail cannot be delivered (e.g. SMTP not configured locally): the invitation is kept all the same, and for an
  *   address without an account the caller gets the link back so the coach can copy/paste it manually.
+ * - A member who blocked the coach (coach-blocks.ts) gets nothing: no invitation, no e-mail. The coach is told the same
+ *   as for any member, so that the block stays private.
  * - Sending is part of the coach plans, and a new student needs a free seat in the plan (5, 30 or unlimited): the
  *   caller gets "locked" otherwise (a student already followed can always receive another program).
  */
@@ -69,6 +72,9 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
   });
 
   if (client) {
+    const name = client.firstName || client.email;
+    if (await hasBlocked(prisma, client.id, ctx.user.id)) return { status: "pending" as const, name };
+
     const enrolled = await prisma.userProgramEnrollment.findUnique({
       where: { userId_programId: { userId: client.id, programId: program.id } },
       select: { id: true },
@@ -90,7 +96,6 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
       console.error(error);
     }
 
-    const name = client.firstName || client.email;
     return enrolled ? { status: "enrolled" as const, name, url: programUrl } : { status: "pending" as const, name };
   }
 

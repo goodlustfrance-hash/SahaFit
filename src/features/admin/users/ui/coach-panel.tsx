@@ -25,7 +25,7 @@ interface Student {
  * invitations not answered yet, with the seats of the coach plan.
  */
 export async function CoachPanel({ userId }: { userId: string }) {
-  const [programs, enrollments, invitations, enrolledCount, invitationCount, seats, access] = await Promise.all([
+  const [programs, enrollments, invitations, enrolledCount, invitationCount, seats, access, blockedBy] = await Promise.all([
     prisma.program.findMany({
       where: { ownerId: userId },
       orderBy: { createdAt: "desc" },
@@ -64,6 +64,8 @@ export async function CoachPanel({ userId }: { userId: string }) {
     prisma.programInvitation.count({ where: { coachId: userId } }),
     countStudents(userId),
     getAccess(userId),
+    // Members who blocked this account (coach-blocks.ts): a sign worth a look before banning
+    prisma.coachBlock.count({ where: { coachId: userId } }),
   ]);
 
   if (programs.length === 0 && invitations.length === 0) return null;
@@ -101,6 +103,11 @@ export async function CoachPanel({ userId }: { userId: string }) {
       <p className="text-xs text-base-content/60">
         Élèves : {seatsText} (inscrits et invitations en attente).
       </p>
+      {blockedBy > 0 && (
+        <p className="mt-1 text-xs font-semibold text-red-700 dark:text-red-300">
+          Bloqué par {blockedBy} membre{blockedBy > 1 ? "s" : ""}.
+        </p>
+      )}
 
       <h3 className="mt-4 text-sm font-black uppercase tracking-wide text-base-content/60">Programmes créés ({programs.length})</h3>
       <ul className="mt-2 divide-y divide-base-300">

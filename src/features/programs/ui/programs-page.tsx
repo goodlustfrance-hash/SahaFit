@@ -79,10 +79,12 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
               {invitations.map((invitation) => (
                 <ProgramInvitationCard
+                  coachId={invitation.coachId}
                   coachName={invitation.coachName}
                   invitationId={invitation.id}
                   key={invitation.id}
                   programHref={`/${locale}/programs/${getI18nField(invitation.program, "slug", locale) || invitation.program.slug}`}
+                  programId={invitation.program.id}
                   programTitle={getI18nField(invitation.program, "title", locale) || invitation.program.title}
                 />
               ))}

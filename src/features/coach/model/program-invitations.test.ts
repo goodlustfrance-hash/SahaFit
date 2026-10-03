@@ -99,15 +99,20 @@ describe("programs a coach sends", () => {
     expect(invitations).toHaveLength(1);
   });
 
-  it("lists the invitations to the member's address, for programs still offered that they do not follow", async () => {
+  it("lists the invitations to the member's address, for programs still offered that they do not follow, from coaches not blocked", async () => {
     let query: any;
     const db = {
       programInvitation: {
         findMany: async (args: any) => {
           query = args;
           return [
-            { id: "inv1", program: { id: "p1", slug: "force", title: "Force" }, coach: { firstName: "Karim", lastName: "Coach", name: "k" } },
-            { id: "inv2", program: { id: "p2", slug: "cardio", title: "Cardio" }, coach: { firstName: "", lastName: "", name: "Lina" } },
+            {
+              id: "inv1",
+              coachId: "c1",
+              program: { id: "p1", slug: "force", title: "Force" },
+              coach: { firstName: "Karim", lastName: "Coach", name: "k" },
+            },
+            { id: "inv2", coachId: "c2", program: { id: "p2", slug: "cardio", title: "Cardio" }, coach: { firstName: "", lastName: "", name: "Lina" } },
           ];
         },
       },
@@ -118,10 +123,11 @@ describe("programs a coach sends", () => {
       email: "amina@example.com",
       programId: "p1",
       program: { visibility: "PUBLISHED", isActive: true, enrollments: { none: { userId: "u1" } } },
+      coach: { blockedBy: { none: { memberId: "u1" } } },
     });
-    expect(pending.map((invitation) => [invitation.id, invitation.coachName, invitation.program.title])).toEqual([
-      ["inv1", "Karim Coach", "Force"],
-      ["inv2", "Lina", "Cardio"],
+    expect(pending.map((invitation) => [invitation.id, invitation.coachId, invitation.coachName, invitation.program.title])).toEqual([
+      ["inv1", "c1", "Karim Coach", "Force"],
+      ["inv2", "c2", "Lina", "Cardio"],
     ]);
   });
 });

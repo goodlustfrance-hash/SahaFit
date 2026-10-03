@@ -63,6 +63,10 @@ model User {
   // Programs this coach sent to e-mail addresses that had no account yet
   sentInvitations ProgramInvitation[]
 
+  // Coaches this member blocked, and the members who blocked this coach (CoachBlock)
+  blockedCoaches CoachBlock[] @relation("CoachBlockMember")
+  blockedBy      CoachBlock[] @relation("CoachBlockCoach")
+
   // AI coach: conversations, what it remembers about the member, alerts for coaches/admins, daily use
   aiConversations  AiConversation[]
   aiContext        AiMemberContext?
@@ -872,6 +876,22 @@ model ProgramInvitation {
   @@unique([email, programId])
   @@index([email])
   @@map("program_invitations")
+}
+
+/// A member who blocked a coach (src/features/coach/model/coach-blocks.ts): the coach can no longer send them a program,
+/// and the member left the coach's programs when blocking. The member can unblock from their profile.
+model CoachBlock {
+  id        String   @id @default(cuid())
+  memberId  String
+  coachId   String
+  createdAt DateTime @default(now())
+
+  member User @relation("CoachBlockMember", fields: [memberId], references: [id], onDelete: Cascade)
+  coach  User @relation("CoachBlockCoach", fields: [coachId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, coachId])
+  @@index([coachId])
+  @@map("coach_blocks")
 }
 
 // ========================================

@@ -41,6 +41,7 @@ const programFields = {
 
 export interface PendingInvitation {
   id: string;
+  coachId: string;
   coachName: string;
   /** The program's slugs and titles, in every language (translations-mapper picks one). */
   program: {
@@ -62,7 +63,8 @@ export interface PendingInvitation {
 
 /**
  * The invitations waiting for this person's answer, newest first: sent to their address, for a program still offered,
- * that they do not follow yet. `programId` narrows them to one program (its page).
+ * that they do not follow yet, by a coach they did not block (coach-blocks.ts). `programId` narrows them to one program
+ * (its page).
  */
 export async function pendingInvitationsFor(
   db: Pick<PrismaClient, "programInvitation">,
@@ -74,12 +76,19 @@ export async function pendingInvitationsFor(
       email: normalizeEmail(user.email),
       ...(programId ? { programId } : {}),
       program: { visibility: ProgramVisibility.PUBLISHED, isActive: true, enrollments: { none: { userId: user.id } } },
+      coach: { blockedBy: { none: { memberId: user.id } } },
     },
-    select: { id: true, program: { select: programFields }, coach: { select: { firstName: true, lastName: true, name: true } } },
+    select: {
+      id: true,
+      coachId: true,
+      program: { select: programFields },
+      coach: { select: { firstName: true, lastName: true, name: true } },
+    },
     orderBy: { createdAt: "desc" },
   });
-  return invitations.map(({ id, program, coach }) => ({
+  return invitations.map(({ id, coachId, program, coach }) => ({
     id,
+    coachId,
     coachName: `${coach.firstName ?? ""} ${coach.lastName ?? ""}`.trim() || coach.name,
     program,
   }));

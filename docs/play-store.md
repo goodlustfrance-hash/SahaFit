@@ -117,7 +117,15 @@ Lance le questionnaire IARC avec l'adresse contact@saha-fit.com.
   représentée.
 - **Les utilisateurs peuvent-ils interagir ou échanger du contenu ?** **Oui** : un coach envoie ses programmes (titre,
   logo) à ses élèves, qui acceptent son invitation, et un programme peut être partagé par son lien. Il n'y a pas de
-  messagerie entre membres.
+  messagerie entre membres. Questions qui suivent :
+  - le contenu des utilisateurs est-il la source principale du contenu ? **Non** ;
+  - bloquer des utilisateurs ? **Oui** (« Bloquer ce coach », sur l'invitation et la page du programme ; déblocage
+    depuis le profil) ;
+  - signaler des utilisateurs ou leur contenu ? **Oui** (« Signaler ce programme », e-mail à contact@ avec le lien de la
+    fiche admin du coach, où il peut être banni) ;
+  - modération des conversations ? **Non** (pas de conversation entre membres) ;
+  - interactions limitées aux amis invités ? **Oui** (un coach n'atteint que les personnes qu'il invite et qui
+    acceptent).
 - **L'application partage-t-elle la position actuelle de l'utilisateur avec d'autres utilisateurs ?** **Non** (la carte
   d'une course n'est partagée que si la personne le fait elle-même, depuis le partage du téléphone).
 - **Achats numériques** : **Oui** (abonnements Google Play).

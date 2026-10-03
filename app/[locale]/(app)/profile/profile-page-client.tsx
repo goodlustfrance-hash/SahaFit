@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 interface ProfilePageClientProps {
   /** Server-rendered coach area (logo + clients list), passed in so it can be fetched server-side. */
   coachTools: ReactNode;
+  /** Server-rendered list of the coaches the member blocked, to unblock them (nothing when there is none). */
+  blockedCoaches: ReactNode;
   /** Server-rendered "Mon abonnement" card. */
   subscription: ReactNode;
   /** Server-rendered account deletion (with what happens to the subscription). */
@@ -24,7 +26,7 @@ interface ProfilePageClientProps {
   serverUser: { name: string } | null;
 }
 
-export function ProfilePageClient({ coachTools, subscription, deleteAccount, serverUser }: ProfilePageClientProps) {
+export function ProfilePageClient({ coachTools, blockedCoaches, subscription, deleteAccount, serverUser }: ProfilePageClientProps) {
   const router = useRouter();
   const t = useI18n();
   const { data: sessions = [] } = useWorkoutSessions();
@@ -55,6 +57,7 @@ export function ProfilePageClient({ coachTools, subscription, deleteAccount, ser
           <FitnessProfileCard />
           {subscription}
           {coachTools}
+          {blockedCoaches}
         </div>
       )}
 

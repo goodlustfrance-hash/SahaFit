@@ -7,6 +7,7 @@ import { UserCheck } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { acceptProgramInvitationAction, declineProgramInvitationAction } from "../model/answer-program-invitation.action";
+import { CoachModeration } from "./coach-moderation";
 
 import { Button } from "@/components/ui/button";
 
@@ -14,7 +15,9 @@ export type InvitationAnswer = "accepted" | "declined";
 
 interface ProgramInvitationCardProps {
   invitationId: string;
+  coachId: string;
   coachName: string;
+  programId: string;
   programTitle: string;
   /** The program's page, to look at it before answering (left out on that page). */
   programHref?: string;
@@ -24,11 +27,20 @@ interface ProgramInvitationCardProps {
 /**
  * A coach's invitation to follow their program, answered by the member: accepting enrolls them and makes the coach
  * their coach (who may then receive their AI coach alerts), declining forgets it. Says so before the member answers.
+ * The member can also report the program or block the coach from here (CoachModeration).
  */
-export function ProgramInvitationCard({ invitationId, coachName, programTitle, programHref, onAnswered }: ProgramInvitationCardProps) {
+export function ProgramInvitationCard({
+  invitationId,
+  coachId,
+  coachName,
+  programId,
+  programTitle,
+  programHref,
+  onAnswered,
+}: ProgramInvitationCardProps) {
   const t = useI18n();
   const router = useRouter();
-  const [phase, setPhase] = useState<"idle" | "sending" | "error" | InvitationAnswer>("idle");
+  const [phase, setPhase] = useState<"idle" | "sending" | "error" | "blocked" | InvitationAnswer>("idle");
 
   const answer = async (choice: InvitationAnswer) => {
     setPhase("sending");
@@ -43,10 +55,12 @@ export function ProgramInvitationCard({ invitationId, coachName, programTitle, p
     router.refresh();
   };
 
-  if (phase === "accepted" || phase === "declined") {
+  if (phase === "accepted" || phase === "declined" || phase === "blocked") {
     return (
       <p className="rounded-2xl border border-amber-400/50 bg-amber-50 p-4 text-sm font-medium text-amber-900 dark:bg-amber-500/10 dark:text-amber-100" role="status">
-        {t(phase === "accepted" ? "coach_tools.invitation_accepted" : "coach_tools.invitation_declined")}
+        {phase === "blocked"
+          ? t("coach_tools.block_done", { name: coachName })
+          : t(phase === "accepted" ? "coach_tools.invitation_accepted" : "coach_tools.invitation_declined")}
       </p>
     );
   }
@@ -80,6 +94,16 @@ export function ProgramInvitationCard({ invitationId, coachName, programTitle, p
           {t("coach_tools.invitation_error")}
         </p>
       )}
+      <CoachModeration
+        className="mt-2 border-t border-amber-400/30 pt-1"
+        coachId={coachId}
+        coachName={coachName}
+        onBlocked={() => {
+          setPhase("blocked");
+          onAnswered?.("declined");
+        }}
+        programId={programId}
+      />
     </div>
   );
 }

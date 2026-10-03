@@ -39,6 +39,7 @@ import {
 } from "@/features/programs/lib/translations-mapper";
 import { SendProgramForm } from "@/features/coach/ui/send-program-form";
 import { ProgramInvitationCard } from "@/features/coach/ui/program-invitation-card";
+import { CoachModeration } from "@/features/coach/ui/coach-moderation";
 import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { useSession } from "@/features/auth/lib/auth-client";
 import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
@@ -55,7 +56,9 @@ interface ProgramDetailPageProps {
   /** A Premium program seen without Premium: the offer above the description. */
   locked?: boolean;
   /** The program's coach invited the viewer: they accept or decline it here before following it. */
-  invitation?: { id: string; coachName: string } | null;
+  invitation?: { id: string; coachId: string; coachName: string } | null;
+  /** A program made by another account than the viewer's: they can report it or block its coach. */
+  moderation?: { coachId: string; coachName: string; blocked: boolean } | null;
 }
 
 export function ProgramDetailPage({
@@ -65,6 +68,7 @@ export function ProgramDetailPage({
   coachPlanActive = false,
   locked = false,
   invitation = null,
+  moderation = null,
 }: ProgramDetailPageProps) {
   const [tab, setTab] = useQueryState("tab", parseAsString.withDefault("about"));
   const [selectedWeek, setSelectedWeek] = useQueryState("week", parseAsInteger.withDefault(1));
@@ -237,9 +241,11 @@ export function ProgramDetailPage({
         {invitation && (
           <div className="px-2 pt-4 sm:px-4">
             <ProgramInvitationCard
+              coachId={invitation.coachId}
               coachName={invitation.coachName}
               invitationId={invitation.id}
               onAnswered={(answer) => answer === "accepted" && loadCompletedSessions()}
+              programId={program.id}
               programTitle={programTitle}
             />
           </div>
@@ -373,6 +379,16 @@ export function ProgramDetailPage({
                 </div>
 
                 {locked && <PremiumLockCard feature="programs" />}
+
+                {/* Another account's program: report it, or block its coach (on the invitation card when there is one) */}
+                {moderation && !invitation && (
+                  <CoachModeration
+                    blocked={moderation.blocked}
+                    coachId={moderation.coachId}
+                    coachName={moderation.coachName}
+                    programId={program.id}
+                  />
+                )}
 
                 {/* Owner tools: a coach sends the program to a client (never an individual, who follows programs) */}
                 {isOwner &&

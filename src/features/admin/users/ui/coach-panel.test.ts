@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   enrollmentCount: vi.fn(),
   invitations: vi.fn(),
   invitationCount: vi.fn(),
+  blockCount: vi.fn(),
   getAccess: vi.fn(),
   countStudents: vi.fn(),
 }));
@@ -21,6 +22,7 @@ vi.mock("@/shared/lib/prisma", () => ({
     program: { findMany: mocks.programs },
     userProgramEnrollment: { findMany: mocks.enrollments, count: mocks.enrollmentCount },
     programInvitation: { findMany: mocks.invitations, count: mocks.invitationCount },
+    coachBlock: { count: mocks.blockCount },
   },
 }));
 vi.mock("@/features/billing/server/access.server", () => ({ getAccess: mocks.getAccess }));
@@ -59,6 +61,7 @@ describe("admin page of a coach: programs and students", () => {
     mocks.enrollmentCount.mockResolvedValue(2);
     mocks.invitations.mockResolvedValue([{ id: "i1", email: "new@example.com", createdAt: at(4), program: { title: "Force 4 semaines" } }]);
     mocks.invitationCount.mockResolvedValue(1);
+    mocks.blockCount.mockResolvedValue(0);
     mocks.countStudents.mockResolvedValue(2);
     mocks.getAccess.mockResolvedValue({ coachPlan: "coach_pro", maxStudents: 30 });
   });
@@ -85,6 +88,12 @@ describe("admin page of a coach: programs and students", () => {
     mocks.enrollments.mockResolvedValue([]);
     mocks.invitations.mockResolvedValue([]);
     expect(await CoachPanel({ userId: "coach" })).toBeNull();
+  });
+
+  it("tells the admin how many members blocked the account", async () => {
+    expect(await html()).not.toContain("Bloqué par");
+    mocks.blockCount.mockResolvedValue(3);
+    expect(await html()).toContain("Bloqué par 3 membres.");
   });
 
   it("says when the account has no coach plan", async () => {

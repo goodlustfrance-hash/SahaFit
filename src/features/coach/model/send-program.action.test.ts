@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   enrollmentFindUnique: vi.fn(),
   enrollmentUpsert: vi.fn(),
   enrollmentCreate: vi.fn(),
+  blockFindUnique: vi.fn(),
   recordProgramInvitation: vi.fn(),
   sendEmail: vi.fn(),
   getAccess: vi.fn(),
@@ -22,6 +23,7 @@ vi.mock("@/shared/lib/prisma", () => ({
     program: { findFirst: mocks.programFindFirst },
     user: { findUnique: mocks.userFindUnique, findFirst: mocks.userFindFirst },
     userProgramEnrollment: { findUnique: mocks.enrollmentFindUnique, upsert: mocks.enrollmentUpsert, create: mocks.enrollmentCreate },
+    coachBlock: { findUnique: mocks.blockFindUnique },
   },
 }));
 vi.mock("@/shared/lib/mail/sendEmail", () => ({ sendEmail: mocks.sendEmail }));
@@ -43,6 +45,7 @@ describe("a coach sends a program", () => {
     mocks.userFindUnique.mockResolvedValue({ firstName: "Karim", lastName: "Coach", name: "k", coachLogo: null, onboardingPreferences: { accountType: "coach" } });
     mocks.getAccess.mockResolvedValue({ coachPlan: "pro", maxStudents: 30 });
     mocks.sendEmail.mockResolvedValue(undefined);
+    mocks.blockFindUnique.mockResolvedValue(null);
   });
 
   it("never enrolls an existing member: the program waits for their answer", async () => {
@@ -54,6 +57,16 @@ describe("a coach sends a program", () => {
     expect(mocks.enrollmentUpsert).not.toHaveBeenCalled();
     expect(mocks.enrollmentCreate).not.toHaveBeenCalled();
     expect(mocks.sendEmail.mock.calls[0][0].text).toContain("Accepte-le");
+  });
+
+  it("sends nothing to a member who blocked the coach, and tells the coach the same as for anyone", async () => {
+    mocks.userFindFirst.mockResolvedValue({ id: "u1", firstName: "Amina", email: "amina@example.com" });
+    mocks.blockFindUnique.mockResolvedValue({ id: "b1" });
+
+    await expect(send("amina@example.com")).resolves.toEqual({ status: "pending", name: "Amina" });
+    expect(mocks.blockFindUnique).toHaveBeenCalledWith({ where: { memberId_coachId: { memberId: "u1", coachId: "coach" } }, select: { id: true } });
+    expect(mocks.recordProgramInvitation).not.toHaveBeenCalled();
+    expect(mocks.sendEmail).not.toHaveBeenCalled();
   });
 
   it("only reminds a member who already follows the program", async () => {
