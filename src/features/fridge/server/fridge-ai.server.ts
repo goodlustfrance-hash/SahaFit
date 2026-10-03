@@ -1,16 +1,18 @@
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import Anthropic from "@anthropic-ai/sdk";
 
-import { detectionAnswerSchema, mealPlanAnswerSchema, normalizeDetection, normalizeMealPlan } from "../model/fridge-schema";
-import { detectionSystemPrompt, detectionUserText, mealPlanSystemPrompt, mealPlanUserText } from "../model/fridge-prompts";
+import { detectionAnswerSchema, mealPlanAnswerSchema, normalizeDetection, normalizeMealPlan, normalizePlate, plateAnswerSchema } from "../model/fridge-schema";
+import { detectionSystemPrompt, detectionUserText, mealPlanSystemPrompt, mealPlanUserText, plateSystemPrompt, plateUserText } from "../model/fridge-prompts";
 
-import type { CookRequest, DetectRequest, Detection, MealPlan } from "../model/fridge-schema";
+import type { CookRequest, DetectRequest, Detection, MealPlan, PlateEstimate, PlateRequest } from "../model/fridge-schema";
 
 /**
  * Claude calls of "What's in my fridge" (server only: the API key never reaches the browser).
  * - Model: Claude Haiku 4.5, chosen by the owner for its cost (about a tenth of a larger model per use): reading food
- *   on a photo and writing everyday recipes does not need more. No extended thinking (the cheapest setting).
- * - Structured outputs: the answer is parsed against the zod schema, then cleaned (normalizeDetection / normalizeMealPlan).
+ *   on a photo, estimating a plate and writing everyday recipes does not need more. No extended thinking (the cheapest
+ *   setting).
+ * - Structured outputs: the answer is parsed against the zod schema, then cleaned (normalizeDetection, normalizeMealPlan
+ *   or normalizePlate).
  * - The tokens of each call are logged (no content), to follow the cost.
  */
 const MODEL = "claude-haiku-4-5";
@@ -34,7 +36,7 @@ function getClient(): Anthropic {
 }
 
 /** Tokens of a call, in the server logs (Vercel → Logs, "[fridge]"): input × $1 + output × $5 per million on Haiku 4.5. */
-function logUsage(step: "detect" | "cook", usage: Anthropic.Usage): void {
+function logUsage(step: "detect" | "cook" | "plate", usage: Anthropic.Usage): void {
   console.info(`[fridge] ${step} tokens: ${usage.input_tokens} in, ${usage.output_tokens} out (${MODEL})`);
 }
 
@@ -49,6 +51,20 @@ function asFridgeError(error: unknown): FridgeAiError {
   return new FridgeAiError("unavailable", error instanceof Error ? error.message : String(error));
 }
 
+/** The photos as image blocks, then the text that asks about them. */
+function photosMessage(images: DetectRequest["images"], text: string): Anthropic.MessageParam {
+  return {
+    role: "user",
+    content: [
+      ...images.map((image) => ({
+        type: "image" as const,
+        source: { type: "base64" as const, media_type: image.mediaType, data: image.data },
+      })),
+      { type: "text" as const, text },
+    ],
+  };
+}
+
 export async function detectIngredients(request: DetectRequest): Promise<Detection> {
   try {
     const response = await getClient().messages.parse({
@@ -56,18 +72,7 @@ export async function detectIngredients(request: DetectRequest): Promise<Detecti
       max_tokens: 8000,
       system: detectionSystemPrompt(request.locale),
       output_config: { format: zodOutputFormat(detectionAnswerSchema) },
-      messages: [
-        {
-          role: "user",
-          content: [
-            ...request.images.map((image) => ({
-              type: "image" as const,
-              source: { type: "base64" as const, media_type: image.mediaType, data: image.data },
-            })),
-            { type: "text" as const, text: detectionUserText },
-          ],
-        },
-      ],
+      messages: [photosMessage(request.images, detectionUserText)],
     });
     logUsage("detect", response.usage);
     if (response.stop_reason === "refusal") throw new FridgeAiError("refused", "The request was declined");
@@ -93,6 +98,25 @@ export async function planMeals(request: CookRequest): Promise<MealPlan> {
     const plan = normalizeMealPlan(response.parsed_output);
     if (plan.dishes.length === 0) throw new FridgeAiError("empty", "No usable dish in the answer");
     return plan;
+  } catch (error) {
+    throw asFridgeError(error);
+  }
+}
+
+/** No component in the estimate: no food on the photos (not an error, the page says so). */
+export async function analyzePlate(request: PlateRequest): Promise<PlateEstimate> {
+  try {
+    const response = await getClient().messages.parse({
+      model: MODEL,
+      max_tokens: 8000,
+      system: plateSystemPrompt(request.locale),
+      output_config: { format: zodOutputFormat(plateAnswerSchema) },
+      messages: [photosMessage(request.images, plateUserText)],
+    });
+    logUsage("plate", response.usage);
+    if (response.stop_reason === "refusal") throw new FridgeAiError("refused", "The request was declined");
+    if (!response.parsed_output) throw new FridgeAiError("empty", `No parsed answer (stop reason ${response.stop_reason})`);
+    return normalizePlate(response.parsed_output);
   } catch (error) {
     throw asFridgeError(error);
   }

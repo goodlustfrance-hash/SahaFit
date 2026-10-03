@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useI18n } from "locales/client";
 
-/** Usual length of each step (reading 1 to 3 photos, writing the recipes): the bar reaches about 90 % at that time. */
-const EXPECTED_MS = { detect: 10_000, cook: 25_000 } as const;
+/** Usual length of each step (reading 1 to 3 photos or a plate, writing the recipes): the bar reaches about 90 % then. */
+const EXPECTED_MS = { detect: 10_000, plate: 10_000, cook: 25_000 } as const;
 /** The bar never shows 100 % before the answer is there. */
 const CEILING = 97;
 
@@ -16,11 +16,11 @@ export function estimatedPercent(elapsedMs: number, expectedMs: number): number 
 }
 
 /**
- * Progress shown while the photos are read or the recipes written, estimated from the usual duration of each step (the
- * answer comes in one piece, the server cannot tell how far it is), with what SahaFit is doing at that moment. A panel
- * over the page, so the user sees it wherever they scrolled.
+ * Progress shown while the photos are read, the plate estimated or the recipes written, estimated from the usual duration
+ * of each step (the answer comes in one piece, the server cannot tell how far it is), with what SahaFit is doing at that
+ * moment. A panel over the page, so the user sees it wherever they scrolled.
  */
-export function FridgeProgress({ mode }: { mode: "detect" | "cook" }) {
+export function FridgeProgress({ mode }: { mode: keyof typeof EXPECTED_MS }) {
   const t = useI18n();
   const [elapsed, setElapsed] = useState(0);
 
@@ -33,7 +33,9 @@ export function FridgeProgress({ mode }: { mode: "detect" | "cook" }) {
   const messages =
     mode === "detect"
       ? [t("fridge.progress.detect_1"), t("fridge.progress.detect_2"), t("fridge.progress.detect_3"), t("fridge.progress.detect_4")]
-      : [t("fridge.progress.cook_1"), t("fridge.progress.cook_2"), t("fridge.progress.cook_3"), t("fridge.progress.cook_4"), t("fridge.progress.cook_5")];
+      : mode === "plate"
+        ? [t("fridge.progress.plate_1"), t("fridge.progress.plate_2"), t("fridge.progress.plate_3"), t("fridge.progress.plate_4")]
+        : [t("fridge.progress.cook_1"), t("fridge.progress.cook_2"), t("fridge.progress.cook_3"), t("fridge.progress.cook_4"), t("fridge.progress.cook_5")];
   const expected = EXPECTED_MS[mode];
   const percent = estimatedPercent(elapsed, expected);
   // One message per slice of the usual duration; the last one stays if it takes longer

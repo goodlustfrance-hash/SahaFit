@@ -2,17 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Camera, Check, ChefHat, Clock, ImagePlus, Loader2, Plus, RotateCcw, ShoppingBasket, Sparkles, Trash2, X } from "lucide-react";
+import { Camera, Check, ChefHat, Clock, Flame, ImagePlus, Loader2, Plus, Refrigerator, RotateCcw, Salad, ShoppingBasket, Sparkles, Trash2, X } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { FRIDGE_DIETS, FRIDGE_GOALS, FRIDGE_LIMITS, FRIDGE_LOCALES } from "../model/fridge-schema";
-import { chefReportKey, dishesReportText, menuReportText } from "../model/fridge-report";
+import { chefReportKey, dishesReportText, menuReportText, plateReportText } from "../model/fridge-report";
 import { canUse, FREE_FRIDGE_USES } from "../model/fridge-quota";
 import { preparePhoto } from "./resize-photo";
 import { FridgeProgress } from "./fridge-progress";
 
 import type { ReactNode } from "react";
-import type { Detection, Dish, FridgeDiet, FridgeGoal, FridgeLocale, MealPlan, MealType, Nutrition } from "../model/fridge-schema";
+import type { Detection, Dish, FridgeDiet, FridgeGoal, FridgeLocale, MealPlan, MealType, Nutrition, PlateConfidence, PlateEstimate } from "../model/fridge-schema";
 import type { FridgeAllowance } from "../model/fridge-quota";
 import type { PreparedPhoto } from "./resize-photo";
 
@@ -21,8 +21,12 @@ import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { useSession } from "@/features/auth/lib/auth-client";
 import { AiReportButton } from "@/features/ai-report/ui/ai-report-button";
 
-type Step = "photos" | "ingredients" | "results";
-type Busy = "detect" | "cook" | null;
+/** "plate": the estimate of a plate, after its photos. */
+type Step = "photos" | "ingredients" | "results" | "plate";
+type Busy = "detect" | "cook" | "plate" | null;
+/** What the photos are of: the ingredients (dishes and a menu) or a ready plate (its calories). */
+const MODES = ["ingredients", "plate"] as const;
+type Mode = (typeof MODES)[number];
 type ErrorKey =
   | "unauthorized"
   | "not_configured"
@@ -32,10 +36,12 @@ type ErrorKey =
   | "generic"
   | "timeout"
   | "no_food"
+  | "no_plate"
   | "image"
   | "too_big"
   | "offline"
   | "max_photos"
+  | "max_plate_photos"
   | "quota";
 /** A message, and for a server failure the status and code to quote when asking for help. */
 type FridgeError = { key: ErrorKey; code?: string };
@@ -126,6 +132,72 @@ function Macros({ value }: { value: Nutrition }) {
   );
 }
 
+/**
+ * What the photos are of, at the top of the first step: a radio group with one tab stop. With two options, any arrow key
+ * goes to the other one, whatever the reading direction.
+ */
+function ModeSwitch({ value, disabled, onChange }: { value: Mode; disabled: boolean; onChange: (mode: Mode) => void }) {
+  const t = useI18n();
+  const buttons = useRef<Partial<Record<Mode, HTMLButtonElement | null>>>({});
+  const options: Record<Mode, { label: string; hint: string; Icon: typeof Salad }> = {
+    ingredients: { label: t("fridge.mode.ingredients"), hint: t("fridge.mode.ingredients_hint"), Icon: Refrigerator },
+    plate: { label: t("fridge.mode.plate"), hint: t("fridge.mode.plate_hint"), Icon: Salad },
+  };
+  return (
+    <div
+      aria-label={t("fridge.mode.label")}
+      className="grid grid-cols-2 gap-1.5 rounded-3xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-800/60"
+      role="radiogroup"
+    >
+      {MODES.map((mode) => {
+        const { label, hint, Icon } = options[mode];
+        const selected = value === mode;
+        return (
+          <button
+            aria-checked={selected}
+            className={cn(
+              "flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-2 py-2 text-center transition-colors",
+              "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500",
+              selected
+                ? "bg-gradient-to-r from-emerald-500 to-teal-400 text-emerald-950 shadow-md shadow-emerald-500/25 rtl:bg-gradient-to-l"
+                : "text-slate-700 hover:bg-emerald-50 dark:text-slate-200 dark:hover:bg-emerald-500/10",
+            )}
+            disabled={disabled}
+            key={mode}
+            onClick={() => onChange(mode)}
+            onKeyDown={(event) => {
+              if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+              event.preventDefault();
+              const other = mode === "plate" ? "ingredients" : "plate";
+              onChange(other);
+              buttons.current[other]?.focus();
+            }}
+            ref={(node) => {
+              buttons.current[mode] = node;
+            }}
+            role="radio"
+            tabIndex={selected ? 0 : -1}
+            type="button"
+          >
+            <Icon aria-hidden className={cn("h-5 w-5 flex-none", !selected && "text-emerald-600 dark:text-emerald-400")} />
+            <span className="max-w-full break-words text-sm font-black leading-tight">{label}</span>
+            <span className={cn("max-w-full break-words text-xs leading-tight", selected ? "text-emerald-950/80" : "text-slate-500 dark:text-slate-400")}>
+              {hint}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Colour of the confidence of a plate estimate. */
+const CONFIDENCE_TONE: Record<PlateConfidence, string> = {
+  high: "bg-emerald-500 text-emerald-950",
+  medium: "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-100",
+  low: "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-100",
+};
+
 function DishCard({ dish, mealLabel }: { dish: Dish; mealLabel: string }) {
   const t = useI18n();
   const difficulty = dish.difficulty === "hard" ? t("fridge.difficulty.hard") : dish.difficulty === "medium" ? t("fridge.difficulty.medium") : t("fridge.difficulty.easy");
@@ -185,7 +257,9 @@ function DishCard({ dish, mealLabel }: { dish: Dish; mealLabel: string }) {
 /**
  * "What's in my fridge": 1. photos of the fridge (or typed ingredients), 2. the ingredients found, editable, with the
  * goal, diet, servings and an optional calorie target, 3. dishes and a day menu with calories and macros, each with a
- * discreet "Report" (Google Play policy on AI-generated content). Each step is one call to the API; nothing is stored.
+ * discreet "Report" (Google Play policy on AI-generated content). Or, switched at the top of the first step, 1 or 2
+ * photos of a ready plate → the dish, its portion, calories and macros, with its own "Report". Each step is one call to
+ * the API; nothing is stored.
  */
 export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllowance | null }) {
   const t = useI18n();
@@ -193,6 +267,7 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
   const locale: FridgeLocale = (FRIDGE_LOCALES as readonly string[]).includes(currentLocale) ? (currentLocale as FridgeLocale) : "en";
   const session = useSession();
   const [step, setStep] = useState<Step>("photos");
+  const [mode, setMode] = useState<Mode>("ingredients");
   const [photos, setPhotos] = useState<PreparedPhoto[]>([]);
   const [ingredients, setIngredients] = useState<string[]>([]);
   const [note, setNote] = useState("");
@@ -202,6 +277,7 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
   const [servings, setServings] = useState(1);
   const [calories, setCalories] = useState("");
   const [plan, setPlan] = useState<MealPlan | null>(null);
+  const [estimate, setEstimate] = useState<PlateEstimate | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<FridgeError | null>(null);
   // Free photo analyses and menus left (null: unknown, the server still checks every request)
@@ -232,6 +308,11 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
     const report = (kind: "dishes" | "menu", text: string) => ({ text, key: chefReportKey(kind, text) });
     return { dishes: report("dishes", dishesReportText(plan)), menu: report("menu", menuReportText(plan.dayMenu)) };
   }, [plan]);
+  const plateReport = useMemo(() => {
+    if (!estimate) return null;
+    const text = plateReportText(estimate);
+    return { text, key: chefReportKey("plate", text) };
+  }, [estimate]);
 
   const mealLabel = (meal: MealType) =>
     meal === "breakfast" ? t("fridge.meal.breakfast") : meal === "lunch" ? t("fridge.meal.lunch") : meal === "dinner" ? t("fridge.meal.dinner") : t("fridge.meal.snack");
@@ -254,11 +335,18 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
     generic: t("fridge.error.generic"),
     timeout: t("fridge.error.timeout"),
     no_food: t("fridge.error.no_food"),
+    no_plate: t("fridge.error.no_plate"),
     image: t("fridge.error.image"),
     too_big: t("fridge.error.too_big"),
     offline: t("fridge.error.offline"),
     max_photos: t("fridge.error.max_photos"),
+    max_plate_photos: t("fridge.error.max_plate_photos"),
     quota: t("fridge.error.quota"),
+  };
+  const confidenceLabel: Record<PlateConfidence, string> = {
+    low: t("fridge.plate.confidence.low"),
+    medium: t("fridge.plate.confidence.medium"),
+    high: t("fridge.plate.confidence.high"),
   };
 
   if (!mounted || session.isPending) return <div className="h-64 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />;
@@ -278,9 +366,12 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
   const addFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setError(null);
-    const room = FRIDGE_LIMITS.maxImages - photos.length;
+    // A plate takes fewer photos than the ingredients
+    const maxPhotos = mode === "plate" ? FRIDGE_LIMITS.maxPlateImages : FRIDGE_LIMITS.maxImages;
+    const tooMany: FridgeError = { key: mode === "plate" ? "max_plate_photos" : "max_photos" };
+    const room = maxPhotos - photos.length;
     if (room <= 0) {
-      setError({ key: "max_photos" });
+      setError(tooMany);
       return;
     }
     const picked = Array.from(files).slice(0, room);
@@ -292,8 +383,16 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
         setError({ key: "image" });
       }
     }
-    if (files.length > room) setError({ key: "max_photos" });
-    setPhotos((current) => [...current, ...prepared].slice(0, FRIDGE_LIMITS.maxImages));
+    if (files.length > room) setError(tooMany);
+    setPhotos((current) => [...current, ...prepared].slice(0, maxPhotos));
+  };
+
+  // Photos of the ingredients are not photos of a plate: another use starts with no photo
+  const switchMode = (next: Mode) => {
+    if (next === mode) return;
+    setMode(next);
+    setPhotos([]);
+    setError(null);
   };
 
   const analyze = async () => {
@@ -311,6 +410,26 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
     setStep("ingredients");
     // Nothing recognised: said plainly, the ingredients can still be typed
     if (result.value.ingredients.length === 0) setError({ key: "no_food" });
+  };
+
+  const estimatePlate = async () => {
+    setBusy("plate");
+    setError(null);
+    const result = await callApi<PlateEstimate>({ mode: "plate", locale, images: photos.map(({ mediaType, data }) => ({ mediaType, data })) });
+    setBusy(null);
+    if (result.allowance) setAllowance(result.allowance);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    // No food on the photos: said plainly, next to the photos to take again
+    if (result.value.components.length === 0) {
+      setError({ key: "no_plate" });
+      return;
+    }
+    setEstimate(result.value);
+    setStep("plate");
+    requestAnimationFrame(() => document.getElementById("fridge-plate")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
   const addIngredient = () => {
@@ -346,6 +465,7 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
     setIngredients([]);
     setNote("");
     setPlan(null);
+    setEstimate(null);
     setError(null);
   };
 
@@ -381,9 +501,11 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
     <div className="space-y-4">
       {busy && <FridgeProgress mode={busy} />}
 
+      {step === "photos" && <ModeSwitch disabled={busy !== null} onChange={switchMode} value={mode} />}
+
       {step === "photos" && (
-        <Section title={t("fridge.photo_title")}>
-          <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">{t("fridge.photo_hint")}</p>
+        <Section title={mode === "plate" ? t("fridge.plate.photo_title") : t("fridge.photo_title")}>
+          <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">{mode === "plate" ? t("fridge.plate.photo_hint") : t("fridge.photo_hint")}</p>
           <div className="grid grid-cols-2 gap-3">
             <button className={secondaryButton} disabled={busy !== null} onClick={() => cameraInput.current?.click()} type="button">
               <Camera aria-hidden className="h-5 w-5 text-emerald-600" />
@@ -436,32 +558,112 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
             </ul>
           )}
 
-          {canAnalyze ? (
+          {/* A plate spends a photo analysis, like the ingredients */}
+          {!canAnalyze ? (
+            quotaCard
+          ) : mode === "plate" ? (
+            <button className={cn(primaryButton, "mt-4")} disabled={photos.length === 0 || busy !== null} onClick={estimatePlate} type="button">
+              {busy === "plate" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <Flame aria-hidden className="h-5 w-5" />}
+              {busy === "plate" ? t("fridge.plate.estimating") : t("fridge.plate.estimate")}
+            </button>
+          ) : (
             <button className={cn(primaryButton, "mt-4")} disabled={photos.length === 0 || busy !== null} onClick={analyze} type="button">
               {busy === "detect" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <Sparkles aria-hidden className="h-5 w-5" />}
               {busy === "detect" ? t("fridge.analyzing") : t("fridge.analyze")}
             </button>
-          ) : (
-            quotaCard
           )}
           {quotaLine}
           {errorNotice}
-          <button
-            className="mt-3 w-full text-center text-sm font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-300"
-            disabled={busy !== null}
-            onClick={() => {
-              setError(null);
-              setStep("ingredients");
-            }}
-            type="button"
-          >
-            {t("fridge.no_photo")}
-          </button>
+          {mode === "ingredients" && (
+            <button
+              className="mt-3 w-full text-center text-sm font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-300"
+              disabled={busy !== null}
+              onClick={() => {
+                setError(null);
+                setStep("ingredients");
+              }}
+              type="button"
+            >
+              {t("fridge.no_photo")}
+            </button>
+          )}
           <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">{t("fridge.photo_privacy")}</p>
         </Section>
       )}
 
-      {step !== "photos" && (
+      {step === "plate" && estimate && (
+        <div className="scroll-mt-24 space-y-4" id="fridge-plate">
+          <article className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800/60">
+            <div className="bg-gradient-to-br from-emerald-50 to-amber-50 p-4 dark:from-emerald-500/10 dark:to-amber-500/10 sm:p-5 rtl:bg-gradient-to-bl">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">{t("fridge.plate.result_label")}</p>
+                <span className={cn("rounded-full px-3 py-1 text-xs font-bold", CONFIDENCE_TONE[estimate.confidence])}>{confidenceLabel[estimate.confidence]}</span>
+              </div>
+              <h2 className="mt-1 break-words text-xl font-black leading-snug text-slate-900 dark:text-white" dir="auto">
+                {estimate.name}
+              </h2>
+              {estimate.description && (
+                <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300" dir="auto">
+                  {estimate.description}
+                </p>
+              )}
+              {estimate.portion && (
+                <p className="mt-2 break-words text-sm font-semibold text-slate-700 dark:text-slate-200">{t("fridge.plate.portion", { portion: estimate.portion })}</p>
+              )}
+              <div className="mt-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 p-4 text-emerald-950 rtl:bg-gradient-to-l">
+                <p className="text-xs font-bold uppercase tracking-wide">{t("fridge.plate.total")}</p>
+                <p className="text-4xl font-black tabular-nums">{t("fridge.kcal", { n: estimate.total.calories })}</p>
+              </div>
+              <div className="mt-3">
+                <Macros value={estimate.total} />
+              </div>
+            </div>
+            <div className="p-4 sm:p-5">
+              <h3 className="font-black text-slate-900 dark:text-white">{t("fridge.plate.components_title")}</h3>
+              <ul className="mt-1 divide-y divide-slate-100 dark:divide-slate-700/60">
+                {estimate.components.map((item, index) => (
+                  <li className="flex items-center gap-3 py-2.5" key={`${item.name}-${index}`}>
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words font-semibold text-slate-800 dark:text-slate-100" dir="auto">
+                        {item.name}
+                      </span>
+                      {item.quantity && (
+                        <span className="block break-words text-xs text-slate-500 dark:text-slate-400" dir="auto">
+                          {item.quantity}
+                        </span>
+                      )}
+                    </span>
+                    <span className="flex-none font-black tabular-nums text-slate-900 dark:text-white">{t("fridge.kcal", { n: item.calories })}</span>
+                  </li>
+                ))}
+              </ul>
+              {estimate.note && (
+                <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-100" dir="auto">
+                  {estimate.note}
+                </p>
+              )}
+              {plateReport && (
+                <AiReportButton
+                  className="mt-2"
+                  excerpt={plateReport.text}
+                  key={plateReport.key}
+                  label={t("fridge.report.label_plate")}
+                  namespace="fridge"
+                  reportKey={plateReport.key}
+                  source="chef"
+                />
+              )}
+            </div>
+          </article>
+          <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("fridge.estimate_note")}</p>
+          <button className={cn(secondaryButton, "w-full")} disabled={busy !== null} onClick={restart} type="button">
+            <Camera aria-hidden className="h-5 w-5" />
+            {t("fridge.restart")}
+          </button>
+        </div>
+      )}
+
+      {(step === "ingredients" || step === "results") && (
         <Section title={t("fridge.ingredients_title")}>
           <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">{t("fridge.ingredients_hint")}</p>
           {note && <p className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">{note}</p>}

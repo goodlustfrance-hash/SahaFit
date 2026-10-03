@@ -6,13 +6,17 @@ import {
   cookRequestSchema,
   detectionAnswerSchema,
   detectRequestSchema,
+  fridgeRequestSchema,
   mealPlanAnswerSchema,
   normalizeDetection,
   normalizeMealPlan,
+  normalizePlate,
+  plateAnswerSchema,
+  plateRequestSchema,
 } from "./fridge-schema";
-import { detectionSystemPrompt, mealPlanSystemPrompt, mealPlanUserText } from "./fridge-prompts";
+import { detectionSystemPrompt, mealPlanSystemPrompt, mealPlanUserText, plateSystemPrompt, plateUserText } from "./fridge-prompts";
 
-import type { MealPlanAnswer } from "./fridge-schema";
+import type { MealPlanAnswer, PlateAnswer } from "./fridge-schema";
 
 const dish = (overrides: Partial<MealPlanAnswer["dishes"][number]> = {}): MealPlanAnswer["dishes"][number] => ({
   name: "Omelette aux épinards",
@@ -30,6 +34,30 @@ const dish = (overrides: Partial<MealPlanAnswer["dishes"][number]> = {}): MealPl
   ...overrides,
 });
 
+const component = (overrides: Partial<PlateAnswer["components"][number]> = {}): PlateAnswer["components"][number] => ({
+  name: "Riz blanc",
+  quantity: "150 g",
+  calories: 195,
+  proteinG: 4,
+  carbsG: 43,
+  fatG: 0,
+  ...overrides,
+});
+
+const plateAnswer = (overrides: Partial<PlateAnswer> = {}): PlateAnswer => ({
+  name: "Poulet grillé et riz",
+  description: "Un blanc de poulet grillé avec du riz et des haricots verts.",
+  portion: "environ 400 g",
+  components: [
+    component(),
+    component({ name: "Blanc de poulet grillé", quantity: "120 g", calories: 198, proteinG: 37, carbsG: 0, fatG: 5 }),
+    component({ name: "Huile de cuisson", quantity: "1 cuillère à soupe", calories: 90, proteinG: 0, carbsG: 0, fatG: 10 }),
+  ],
+  confidence: "high",
+  note: "L'huile de cuisson n'est pas visible : comptée à part.",
+  ...overrides,
+});
+
 describe("fridge requests", () => {
   it("accepts 1 to 3 base64 photos and refuses anything else", () => {
     const image = { mediaType: "image/jpeg", data: "A".repeat(200) };
@@ -38,6 +66,18 @@ describe("fridge requests", () => {
     expect(detectRequestSchema.safeParse({ mode: "detect", locale: "fr", images: [image, image, image, image] }).success).toBe(false);
     expect(detectRequestSchema.safeParse({ mode: "detect", locale: "fr", images: [{ ...image, data: "data:image/jpeg;base64,AAAA" }] }).success).toBe(false);
     expect(detectRequestSchema.safeParse({ mode: "detect", locale: "fr", images: [{ ...image, mediaType: "image/gif" }] }).success).toBe(false);
+  });
+
+  it("accepts 1 or 2 photos of a plate, with the same photo checks", () => {
+    const image = { mediaType: "image/jpeg", data: "A".repeat(200) };
+    expect(plateRequestSchema.safeParse({ mode: "plate", locale: "ar", images: [image, image] }).success).toBe(true);
+    expect(plateRequestSchema.safeParse({ mode: "plate", locale: "ar", images: [] }).success).toBe(false);
+    expect(plateRequestSchema.safeParse({ mode: "plate", locale: "ar", images: [image, image, image] }).success).toBe(false);
+    expect(plateRequestSchema.safeParse({ mode: "plate", locale: "ar", images: [{ ...image, data: "data:image/jpeg;base64,AAAA" }] }).success).toBe(false);
+    expect(plateRequestSchema.safeParse({ mode: "plate", locale: "de", images: [image] }).success).toBe(false);
+    // The API reads the mode first
+    expect(fridgeRequestSchema.safeParse({ mode: "plate", locale: "fr", images: [image] }).data?.mode).toBe("plate");
+    expect(fridgeRequestSchema.safeParse({ mode: "plate", locale: "fr", ingredients: ["riz"] }).success).toBe(false);
   });
 
   it("checks the cooking preferences", () => {
@@ -109,6 +149,66 @@ describe("fridge answers", () => {
   });
 });
 
+describe("plate estimate", () => {
+  it("keeps the components coherent and computes the total itself, never the model's", () => {
+    const estimate = normalizePlate(
+      plateAnswer({
+        components: [
+          component(),
+          // 4*30 + 4*0 + 9*10 = 210: a stated 900 is not believable
+          component({ name: "Saumon", quantity: "120 g", calories: 900, proteinG: 30, carbsG: 0, fatG: 10 }),
+        ],
+      }),
+    );
+    expect(estimate.components).toEqual([
+      { name: "Riz blanc", quantity: "150 g", calories: 195, proteinG: 4, carbsG: 43, fatG: 0 },
+      { name: "Saumon", quantity: "120 g", calories: 210, proteinG: 30, carbsG: 0, fatG: 10 },
+    ]);
+    expect(estimate.total).toEqual({ calories: 405, proteinG: 34, carbsG: 43, fatG: 10 });
+    expect(estimate).toMatchObject({ name: "Poulet grillé et riz", portion: "environ 400 g", confidence: "high" });
+  });
+
+  it("drops unusable components, keeps at most 12 and bounds the texts", () => {
+    const estimate = normalizePlate(
+      plateAnswer({
+        name: `  ${"Assiette ".repeat(30)}  `,
+        portion: "x".repeat(100),
+        components: [
+          component({ name: "   " }),
+          component({ name: "Absurde", proteinG: -5, carbsG: Number.POSITIVE_INFINITY }),
+          component({ name: "Rien", calories: 0, proteinG: 0, carbsG: 0, fatG: 0 }),
+          ...Array.from({ length: 15 }, (_, index) =>
+            component({ name: ` Légume ${index + 1} `, calories: 20, proteinG: 1, carbsG: 4, fatG: 0 }),
+          ),
+        ],
+      }),
+    );
+    expect(estimate.components).toHaveLength(12);
+    expect(estimate.components[0].name).toBe("Légume 1");
+    expect(estimate.total).toEqual({ calories: 240, proteinG: 12, carbsG: 48, fatG: 0 });
+    expect(estimate.name.length).toBeLessThanOrEqual(120);
+    expect(estimate.name.startsWith("Assiette")).toBe(true);
+    expect(estimate.portion).toHaveLength(60);
+  });
+
+  it("accepts a confidence the model translated, as medium", () => {
+    // "élevée" written in French although an English code was asked
+    const answer = plateAnswer({ confidence: "élevée" });
+    expect(plateAnswerSchema.safeParse(answer).success).toBe(true);
+    expect(normalizePlate(answer).confidence).toBe("medium");
+    expect(normalizePlate(plateAnswer({ confidence: "low" })).confidence).toBe("low");
+  });
+
+  it("comes back with no component when there is no food on the photos", () => {
+    const estimate = normalizePlate(
+      plateAnswer({ name: "", description: "", portion: "", components: [], confidence: "low", note: " La photo montre un clavier. " }),
+    );
+    expect(estimate.components).toEqual([]);
+    expect(estimate.total).toEqual({ calories: 0, proteinG: 0, carbsG: 0, fatG: 0 });
+    expect(estimate.note).toBe("La photo montre un clavier.");
+  });
+});
+
 describe("fridge prompts", () => {
   it("writes the answer in the page language and states the goal, diet and target", () => {
     expect(detectionSystemPrompt("fr")).toContain("French");
@@ -118,6 +218,18 @@ describe("fridge prompts", () => {
     expect(prompt).toContain("2800 kcal");
     expect(prompt).toContain("2 serving");
     expect(mealPlanSystemPrompt({ locale: "en", goal: "lose", diet: "none", servings: 1, calorieTarget: null })).toContain("No calorie target");
+  });
+
+  it("asks for a plate estimate in the page language, with English codes and coherent macros", () => {
+    const prompt = plateSystemPrompt("pt");
+    expect(prompt).toContain("European Portuguese");
+    expect(prompt).toContain("CIQUAL / USDA");
+    expect(prompt).toContain("4 kcal per g of protein and carbohydrate, 9 per g of fat");
+    expect(prompt).toContain("(low, medium, high)");
+    expect(prompt).toContain("return no components");
+    expect(prompt).toContain("Never give medical advice");
+    expect(plateSystemPrompt("fr")).toContain("\"tu\"");
+    expect(plateUserText).toContain("photos");
   });
 
   it("passes the typed ingredients as a list, on one line each", () => {

@@ -7,8 +7,9 @@ describe("fridge free allowance", () => {
     expect(FREE_FRIDGE_USES).toEqual({ analyses: 2, menus: 2 });
   });
 
-  it("spends an analysis on a detection and a menu on a cook", () => {
+  it("spends an analysis on a detection or a plate, and a menu on a cook", () => {
     expect(fridgeUseKind("detect")).toBe("analyses");
+    expect(fridgeUseKind("plate")).toBe("analyses");
     expect(fridgeUseKind("cook")).toBe("menus");
   });
 

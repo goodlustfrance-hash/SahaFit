@@ -34,7 +34,7 @@ AI COACH
 Ask your training or nutrition questions: the AI Coach draws on your profile and your activity, and takes you straight to the right module. If you have a coach, they can be notified in case of pain or injury.
 
 AI CHEF
-Take a photo of your ingredients or add them yourself by hand: the AI Chef suggests dishes and puts together a day menu that fits your goal, with the calories and macros.
+Take a photo of your ingredients or add them yourself by hand: the AI Chef suggests dishes and puts together a day menu that fits your goal, with the calories and macros. Or take a photo of your plate: it estimates its calories and macros.
 
 TOOLS
 BMI, calorie, 1RM and heart rate zone calculators, plus pulse measurement with your phone's camera.

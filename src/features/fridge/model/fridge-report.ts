@@ -1,4 +1,4 @@
-import type { MealPlan } from "./fridge-schema";
+import type { MealPlan, PlateEstimate } from "./fridge-schema";
 
 /**
  * The Chef IA results as text for a report (POST /api/ai/report): what the member saw, in their language. The Chef IA
@@ -26,8 +26,22 @@ export function menuReportText(menu: MealPlan["dayMenu"]): string {
   return [...menu.meals.map((meal) => `${meal.mealType}: ${meal.dish} (${meal.calories} kcal)`), menu.summary].filter(Boolean).join("\n");
 }
 
+/** The plate estimate: the dish with its portion and total, the components one a line, then the confidence and the note. */
+export function plateReportText({ name, description, portion, components, total, confidence, note }: PlateEstimate): string {
+  return [
+    `${name} (${[portion, `${total.calories} kcal`].filter(Boolean).join(", ")})`,
+    description,
+    `protein ${total.proteinG} g, carbs ${total.carbsG} g, fat ${total.fatG} g`,
+    ...components.map((item) => `- ${[item.quantity, item.name].filter(Boolean).join(" ")} (${item.calories} kcal)`),
+    `confidence: ${confidence}`,
+    note,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 /** Tells one result from the next (FNV-1a of its text): a new menu can be reported, the same one shows as reported. */
-export function chefReportKey(kind: "dishes" | "menu", text: string): string {
+export function chefReportKey(kind: "dishes" | "menu" | "plate", text: string): string {
   let hash = 0x811c9dc5;
   for (let index = 0; index < text.length; index += 1) {
     hash ^= text.charCodeAt(index);

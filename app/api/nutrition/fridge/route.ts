@@ -4,12 +4,12 @@ import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
 import { readJsonBody } from "@/features/running/server/read-json-body";
 import { fridgeLimiter } from "@/features/fridge/server/fridge-rate-limit";
 import { refundFridgeUse, reserveFridgeUse } from "@/features/fridge/server/fridge-quota.server";
-import { detectIngredients, FridgeAiError, planMeals } from "@/features/fridge/server/fridge-ai.server";
+import { analyzePlate, detectIngredients, FridgeAiError, planMeals } from "@/features/fridge/server/fridge-ai.server";
 import { fridgeRequestSchema } from "@/features/fridge/model/fridge-schema";
 import { fridgeUseKind } from "@/features/fridge/model/fridge-quota";
 
 export const runtime = "nodejs";
-/** Reading photos and writing recipes takes from a few seconds to about a minute. */
+/** Reading photos, estimating a plate and writing recipes takes from a few seconds to about a minute. */
 export const maxDuration = 120;
 
 /** Vercel refuses request bodies over 4.5 MB: three resized photos stay well under it. */
@@ -29,8 +29,10 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
  * POST /api/nutrition/fridge — "What's in my fridge", for signed-in users (each request is a paid call to Claude).
  * Body { mode: "detect", locale, images[] } → 200 { ingredients, note, allowance }: the food seen on 1 to 3 photos.
  * Body { mode: "cook", locale, ingredients[], goal, diet, servings, calorieTarget } → 200 { dishes, dayMenu, shoppingTips, allowance }.
- * A member has a free allowance of photo analyses and menus (fridge-quota.ts): a use is taken before the call and given
- * back if it fails; "allowance" is what is left after this request.
+ * Body { mode: "plate", locale, images[] } → 200 { name, description, portion, components, total, confidence, note,
+ * allowance }: the estimate of a ready plate on 1 or 2 photos; no component when no food was seen (the page says so).
+ * A member has a free allowance of photo analyses (ingredients or plate) and menus (fridge-quota.ts): a use is taken
+ * before the call and given back if it fails; "allowance" is what is left after this request.
  * Errors { error, allowance? }: 400 INVALID_INPUT, 401 UNAUTHORIZED, 402 QUOTA_EXCEEDED (free allowance used up), 413,
  * 415, 429 RATE_LIMITED or BUSY, 422 REFUSED, 502 UNAVAILABLE, 503 NOT_CONFIGURED (no ANTHROPIC_API_KEY on the server)
  * or QUOTA_UNAVAILABLE (the allowance could not be read: the fridge_usage migration is missing?).
@@ -66,6 +68,12 @@ export async function POST(req: NextRequest) {
       // Counts and timing only: never the photos or the food
       console.info(`[fridge] detect ok: ${parsed.data.images.length} photo(s), ${detection.ingredients.length} item(s), ${seconds()} s`);
       return json({ ...detection, allowance: reservation.allowance });
+    }
+    if (parsed.data.mode === "plate") {
+      const estimate = await analyzePlate(parsed.data);
+      // No component (no food seen) is an answer too: the use is spent, like a detection that finds nothing
+      console.info(`[fridge] plate ok: ${parsed.data.images.length} photo(s), ${estimate.components.length} component(s), ${seconds()} s`);
+      return json({ ...estimate, allowance: reservation.allowance });
     }
     const plan = await planMeals(parsed.data);
     console.info(`[fridge] cook ok: ${parsed.data.ingredients.length} ingredient(s), ${plan.dishes.length} dish(es), ${seconds()} s`);

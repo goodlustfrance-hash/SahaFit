@@ -1,6 +1,7 @@
 /**
  * "What's in my fridge": the user photographs a fridge (or types what is in it), SahaFit lists the ingredients, then
- * proposes dishes and a one-day menu with calories and macros per serving. The model answers are estimates from typical
+ * proposes dishes and a one-day menu with calories and macros per serving. Or the user photographs a ready plate and
+ * SahaFit estimates the dish, its portion, calories and macros. The model answers are estimates from typical
  * nutritional values, never measured: the UI says so.
  *
  * Two shapes live here:
@@ -8,7 +9,8 @@
  * - the answers asked from Claude (structured outputs, zod/v4 as the SDK helper requires). The answer schemas carry no
  *   numeric bounds and no enums: the SDK helper only turns an enum into a description, so a model writing "légume"
  *   instead of "vegetable" would make the whole answer fail validation. Codes are plain strings described in the
- *   schema; normalizeMealPlan() and normalizeDetection() map unknown codes to a default and bound the numbers.
+ *   schema; normalizeMealPlan(), normalizeDetection() and normalizePlate() map unknown codes to a default and bound the
+ *   numbers.
  */
 import * as z4 from "zod/v4";
 import { z } from "zod";
@@ -28,6 +30,8 @@ export type FridgeDiet = (typeof FRIDGE_DIETS)[number];
 
 export const FRIDGE_LIMITS = {
   maxImages: 3,
+  /** A plate: one photo from above, and one from the side if needed. */
+  maxPlateImages: 2,
   /** Base64 length of one photo (about 2.2 MB of JPEG): the browser resizes them well under it. */
   maxImageBase64: 3_000_000,
   maxIngredients: 40,
@@ -39,19 +43,23 @@ export const FRIDGE_LIMITS = {
 
 const localeSchema = z.enum(FRIDGE_LOCALES);
 
+const imageSchema = z.object({
+  mediaType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  // Plain base64, no data: prefix
+  data: z.string().min(100).max(FRIDGE_LIMITS.maxImageBase64).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+});
+
 export const detectRequestSchema = z.object({
   mode: z.literal("detect"),
   locale: localeSchema,
-  images: z
-    .array(
-      z.object({
-        mediaType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-        // Plain base64, no data: prefix
-        data: z.string().min(100).max(FRIDGE_LIMITS.maxImageBase64).regex(/^[A-Za-z0-9+/]+={0,2}$/),
-      }),
-    )
-    .min(1)
-    .max(FRIDGE_LIMITS.maxImages),
+  images: z.array(imageSchema).min(1).max(FRIDGE_LIMITS.maxImages),
+});
+
+/** A ready plate on 1 or 2 photos, same photo checks as the ingredients. */
+export const plateRequestSchema = z.object({
+  mode: z.literal("plate"),
+  locale: localeSchema,
+  images: z.array(imageSchema).min(1).max(FRIDGE_LIMITS.maxPlateImages),
 });
 
 export const cookRequestSchema = z.object({
@@ -65,9 +73,10 @@ export const cookRequestSchema = z.object({
   calorieTarget: z.number().int().min(FRIDGE_LIMITS.minCalories).max(FRIDGE_LIMITS.maxCalories).nullable(),
 });
 
-export const fridgeRequestSchema = z.discriminatedUnion("mode", [detectRequestSchema, cookRequestSchema]);
+export const fridgeRequestSchema = z.discriminatedUnion("mode", [detectRequestSchema, cookRequestSchema, plateRequestSchema]);
 export type DetectRequest = z.infer<typeof detectRequestSchema>;
 export type CookRequest = z.infer<typeof cookRequestSchema>;
+export type PlateRequest = z.infer<typeof plateRequestSchema>;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Answers asked from Claude
@@ -125,6 +134,24 @@ export const mealPlanAnswerSchema = z4.object({
 });
 export type MealPlanAnswer = z4.infer<typeof mealPlanAnswerSchema>;
 
+export const PLATE_CONFIDENCES = ["low", "medium", "high"] as const;
+export type PlateConfidence = (typeof PLATE_CONFIDENCES)[number];
+
+export const plateAnswerSchema = z4.object({
+  /** The dish as a menu would name it. */
+  name: z4.string(),
+  /** One short sentence on what is on the plate. */
+  description: z4.string(),
+  /** The whole plate, as text (e.g. "about 350 g"). */
+  portion: z4.string(),
+  /** What the user can recognise on the plate, each with the nutrition of its quantity. */
+  components: z4.array(z4.object({ name: z4.string(), quantity: z4.string(), ...nutrition })),
+  confidence: z4.string().describe(`One of these English codes, exactly: ${PLATE_CONFIDENCES.join(", ")}`),
+  /** What the photos cannot show (oil, butter, sauce underneath), or why there is no food; empty when nothing to say. */
+  note: z4.string(),
+});
+export type PlateAnswer = z4.infer<typeof plateAnswerSchema>;
+
 // ---------------------------------------------------------------------------------------------------------------
 // Cleaned results sent to the browser
 // ---------------------------------------------------------------------------------------------------------------
@@ -164,6 +191,23 @@ export interface MealPlan {
   shoppingTips: string[];
 }
 
+export interface PlateComponent extends Nutrition {
+  name: string;
+  quantity: string;
+}
+
+/** No component: no food was recognised on the photos (the note says why). */
+export interface PlateEstimate {
+  name: string;
+  description: string;
+  portion: string;
+  components: PlateComponent[];
+  /** The sum of the components. */
+  total: Nutrition;
+  confidence: PlateConfidence;
+  note: string;
+}
+
 const MAX_TEXT = 400;
 const MAX_NAME = 120;
 
@@ -190,6 +234,18 @@ export function coherentNutrition(raw: Partial<Record<keyof Nutrition, unknown>>
   if (calories <= 0) return null;
   return { calories, proteinG, carbsG, fatG };
 }
+
+/** The sum of the calories and macros of several items. */
+const sumNutrition = (items: readonly Nutrition[]): Nutrition =>
+  items.reduce<Nutrition>(
+    (sum, item) => ({
+      calories: sum.calories + item.calories,
+      proteinG: sum.proteinG + item.proteinG,
+      carbsG: sum.carbsG + item.carbsG,
+      fatG: sum.fatG + item.fatG,
+    }),
+    { calories: 0, proteinG: 0, carbsG: 0, fatG: 0 },
+  );
 
 const isOneOf = <T extends string>(values: readonly T[], value: unknown): value is T => typeof value === "string" && (values as readonly string[]).includes(value);
 
@@ -245,19 +301,35 @@ export function normalizeMealPlan(answer: MealPlanAnswer): MealPlan {
     meals.push({ mealType: isOneOf(MEAL_TYPES, meal.mealType) ? meal.mealType : "snack", dish, ...nutritionValues });
     if (meals.length >= 6) break;
   }
-  const total = meals.reduce<Nutrition>(
-    (sum, meal) => ({
-      calories: sum.calories + meal.calories,
-      proteinG: sum.proteinG + meal.proteinG,
-      carbsG: sum.carbsG + meal.carbsG,
-      fatG: sum.fatG + meal.fatG,
-    }),
-    { calories: 0, proteinG: 0, carbsG: 0, fatG: 0 },
-  );
 
   return {
     dishes,
-    dayMenu: { meals, total, summary: text(answer.dayMenu?.summary) },
+    dayMenu: { meals, total: sumNutrition(meals), summary: text(answer.dayMenu?.summary) },
     shoppingTips: (answer.shoppingTips ?? []).map((tip) => text(tip, 200)).filter(Boolean).slice(0, 5),
+  };
+}
+
+/**
+ * The plate estimate, cleaned: incoherent or unnamed components dropped (at most 12), the total computed here as the sum
+ * of the components kept (never a total written by the model). No component left: no food on the photos, the estimate
+ * comes back empty for the page to say so.
+ */
+export function normalizePlate(answer: PlateAnswer): PlateEstimate {
+  const components: PlateComponent[] = [];
+  for (const component of answer.components ?? []) {
+    const nutritionValues = coherentNutrition(component);
+    const name = text(component?.name, FRIDGE_LIMITS.maxIngredientLength);
+    if (!nutritionValues || !name) continue;
+    components.push({ name, quantity: text(component.quantity, 60), ...nutritionValues });
+    if (components.length >= 12) break;
+  }
+  return {
+    name: text(answer.name, MAX_NAME),
+    description: text(answer.description),
+    portion: text(answer.portion, 60),
+    components,
+    total: sumNutrition(components),
+    confidence: isOneOf(PLATE_CONFIDENCES, answer.confidence) ? answer.confidence : "medium",
+    note: text(answer.note),
   };
 }
