@@ -59,7 +59,7 @@ français, et envoie-les pour la même mise en page.
 ## 2. Paramètres de la fiche (Développer la présence sur le Store → Paramètres du Store)
 
 - **Application ou jeu** : Application.
-- **Catégorie** : Santé et remise en forme.
+- **Catégorie** : Santé et bien-être (pas « Sport », qui sert aux résultats et actualités sportives).
 - **Tags** : par exemple Fitness, Musculation, Course à pied, Entraînement, Arts martiaux (5 au maximum, parmi ceux
   que propose la console).
 - **Adresse e-mail** : contact@saha-fit.com
