@@ -124,6 +124,13 @@ Organisation ne devrait pas y être soumis (la Play Console l'indique à la cré
 Une nouvelle version de l'application n'est nécessaire que pour ce qui est natif (modules, icônes, autorisations,
 `capacitor.config.ts`) : le reste arrive avec le site.
 
+**R8** (depuis la 1.0.3) : la version Google Play est réduite et obscurcie (`minifyEnabled true`), comme le demande la
+Play Console. Le fichier de correspondance (`mapping.txt`) et les symboles natifs sont inclus dans l'AAB, et Google
+Play s'en sert pour lire les rapports de plantage. Une copie de `mapping.txt` est dans l'artefact. Si la Play Console
+le demande quand même : Explorateur d'app bundle → la version → Téléchargements → Fichier de désobscurcissement. La
+version de test (`assembleDebug`) n'est pas réduite : une nouvelle version passe donc par le **test interne** avant
+la production (liste ci-dessous), car une règle R8 manquante ne se voit qu'à l'usage.
+
 ## À vérifier sur un vrai téléphone avant la publication
 
 - **Course** : 30 minutes écran verrouillé sur un parcours connu ; la notification « SahaFit · course en cours »
@@ -133,6 +140,8 @@ Une nouvelle version de l'application n'est nécessaire que pour ce qui est nati
   Premium immédiat, puis résiliation dans Google Play.
 - **Notifications** : activer dans le profil, « Envoyer un test », toucher la notification ouvre la bonne page.
 - **Connexion Google**, caméra (Chef IA, fréquence cardiaque), minuteur HIIT (bips écran verrouillé), mode hors ligne.
+- **Barres du système** : fond sombre et icônes claires en haut (heure, batterie) et en bas ; rien du site caché
+  dessous, clavier ouvert compris (Coach IA).
 
 ## iOS (étape suivante)
 

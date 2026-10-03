@@ -1,21 +1,20 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
+# R8 rules of the SahaFit app (release build, see app/build.gradle).
 #
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Already covered by the libraries' own rules, merged by the build:
+# - Capacitor (capacitor-android): every plugin class and its @PluginMethod, @PermissionCallback and
+#   @ActivityCallback methods, called by name from the bridge;
+# - @capgo/capacitor-social-login: its classes, Capacitor, OkHttp, Google sign-in and Credential Manager;
+# - RevenueCat, Firebase Messaging and WorkManager (the geolocation plugin's geofence worker).
+# Services, receivers and activities declared in the manifests (the GPS foreground service among them) are kept by
+# the build. Methods annotated @JavascriptInterface are kept by proguard-android-optimize.txt.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Crash reports in Google Play keep their line numbers (decoded with the mapping file of the bundle)
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Plugins built without their own rules: the classes the bridge or Android reach by name
+-keep class com.capgo.capacitor_background_geolocation.** { *; }
+-keep class com.capacitorjs.plugins.app.** { *; }
+-keep class com.capacitorjs.plugins.browser.** { *; }
+-keep class com.capacitorjs.plugins.pushnotifications.** { *; }
+-keep class com.revenuecat.purchases.capacitor.** { *; }

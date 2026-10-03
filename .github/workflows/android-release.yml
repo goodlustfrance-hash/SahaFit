@@ -66,9 +66,13 @@ jobs:
           SAHAFIT_VERSION_NAME: ${{ inputs.version_name }}
         run: ./gradlew bundleRelease --no-daemon --stacktrace
 
+      # The bundle, with the R8 mapping file next to it: Google Play reads it from the bundle, the copy is there in case
+      # a crash report has to be decoded by hand
       - name: Upload the bundle
         uses: actions/upload-artifact@v4
         with:
           name: sahafit-android-release-${{ inputs.version_name }}-${{ github.run_number }}
-          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          path: |
+            mobile/android/app/build/outputs/bundle/release/app-release.aab
+            mobile/android/app/build/outputs/mapping/release/mapping.txt
           retention-days: 30

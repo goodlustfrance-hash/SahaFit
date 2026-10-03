@@ -41,8 +41,14 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8 shrinks and obfuscates the code (Google Play asks for it). The plugins bring their own keep rules;
+            // ours are in proguard-rules.pro. The mapping file and the native symbols go into the bundle, where
+            // Google Play reads them to decode crash reports. Resources are not shrunk: plugins look some up by name.
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            ndk {
+                debugSymbolLevel 'SYMBOL_TABLE'
+            }
             signingConfig System.getenv("SAHAFIT_UPLOAD_KEYSTORE") ? signingConfigs.release : null
         }
     }
@@ -57,6 +63,7 @@ repositories {
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.activity:activity:$androidxActivityVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')

@@ -37,6 +37,8 @@ const config: CapacitorConfig = {
       // The site is laid out with viewport-fit=cover and env(safe-area-inset-*)
       insetsHandling: "native",
       initialViewportFitValueHint: "cover",
+      // Light icons: the bars show the dark background of the app (styles.xml, MainActivity.java)
+      style: "DARK",
     },
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"],
