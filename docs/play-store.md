@@ -129,6 +129,12 @@ Lance le questionnaire IARC avec l'adresse contact@saha-fit.com.
 - **L'application partage-t-elle la position actuelle de l'utilisateur avec d'autres utilisateurs ?** **Non** (la carte
   d'une course n'est partagée que si la personne le fait elle-même, depuis le partage du téléphone).
 - **Achats numériques** : **Oui** (abonnements Google Play).
+- **Contenu en ligne** (contenu hors du téléchargement initial, « contenu généré par l'IA » compris) : **Oui** — réponses
+  du Coach IA et du Chef IA, vidéos d'exercices YouTube. Aux questions qui suivent sur un contenu choquant : **Non**.
+- **Partage de la position actuelle et précise avec d'autres utilisateurs** : **Non** (seul le tracé d'une course
+  terminée peut être partagé).
+- **Achats avec éléments aléatoires (loot boxes)**, **récompenses en espèces / NFT**, **produit d'actualité ou
+  d'éducation** : **Non**.
 - **Accès illimité à Internet / navigateur** : **Non** (l'appli n'ouvre que saha-fit.com ; les liens externes s'ouvrent
   dans le navigateur du téléphone).
 - **Contenu généré par l'IA / chatbot**, si la question est posée : **Oui** (Coach IA et Chef IA, avec un bouton
