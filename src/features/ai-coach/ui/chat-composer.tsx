@@ -68,7 +68,7 @@ export function ChatComposer(props: ChatComposerProps) {
       className={cn(
         "sticky z-20 -mx-3 mt-2 border-t border-slate-200/70 bg-white/90 px-3 pb-2 pt-2 backdrop-blur-xl dark:border-slate-700/60 dark:bg-[#232324]/90 sm:-mx-6 sm:px-6",
         // Above the navigation (about 4.4rem tall), which grows by the home indicator inset (iPhone, installed app)
-        raised ? "bottom-[calc(7rem+env(safe-area-inset-bottom))]" : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]",
+        raised ? "bottom-[calc(7rem+env(safe-area-inset-bottom))] lg:bottom-16" : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-0",
       )}
       onSubmit={(event) => {
         event.preventDefault();

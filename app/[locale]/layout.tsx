@@ -323,9 +323,10 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
             <ThemeSynchronizer />
             <NextTopLoader color="#f59e0b" delay={100} showSpinner={false} />
 
-            <div className="flex items-center justify-center min-h-screen w-full max-sm:min-h-full">
-              <div className="flex items-start gap-2 w-full max-sm:gap-0 justify-center">
-                <div className="min-w-0 sm:min-w-auto w-full sm:w-auto">{children}</div>
+            {/* Computers (lg): the app takes the whole screen */}
+            <div className="flex items-center justify-center min-h-screen w-full max-sm:min-h-full lg:items-stretch">
+              <div className="flex items-start gap-2 w-full max-sm:gap-0 justify-center lg:items-stretch">
+                <div className="min-w-0 sm:min-w-auto w-full sm:w-auto lg:w-full">{children}</div>
               </div>
             </div>
 

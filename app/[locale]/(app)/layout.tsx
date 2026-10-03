@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { RunningMiniBar } from "@/features/running/ui/running-mini-bar";
 import { Header } from "@/features/layout/Header";
 import { Footer } from "@/features/layout/Footer";
+import { DesktopSidebar } from "@/features/layout/DesktopSidebar";
 import { BottomNavigation } from "@/features/layout/BottomNavigation";
 import { HiitMiniBar } from "@/features/hiit/ui/hiit-mini-bar";
 
@@ -13,23 +14,33 @@ interface RootLayoutProps {
   children: ReactNode;
 }
 
+/**
+ * Phones and tablets: a centred card with the bottom bar. Computers (lg, 1024 px and up): the whole screen, the menu
+ * on the side (DesktopSidebar) and the pages in a wide column.
+ */
 export default async function RootLayout({ children }: RootLayoutProps) {
   return (
-    <div className="mx-auto card w-full max-w-3xl min-h-[500px] max-sm:min-h-screen bg-white dark:bg-[#232324] shadow-xl border border-base-200 dark:border-slate-700 flex flex-col max-sm:rounded-none rounded-lg">
-      <Header />
-      {/* Run in progress on another page, or unfinished run to recover: in the flow, never over the bottom bars.
-          Suspense: the bar reads the query (a run summary open on /running), which static pages only know in the browser. */}
-      <Suspense fallback={null}>
-        <RunningMiniBar />
-      </Suspense>
-      {/* HIIT session running or paused while the user is on another page (same place, same rules as the running bar) */}
-      <Suspense fallback={null}>
-        <HiitMiniBar />
-      </Suspense>
-      {/* Clears the docked BottomNavigation (fixed at every width), including its home indicator inset on iPhone. */}
-      <div className="flex-1 flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))]">{children}</div>
-      <BottomNavigation />
-      <Footer />
+    <div className="mx-auto card w-full max-w-3xl min-h-[500px] max-sm:min-h-screen bg-white dark:bg-[#232324] shadow-xl border border-base-200 dark:border-slate-700 flex flex-col max-sm:rounded-none rounded-lg lg:min-h-screen lg:max-w-none lg:flex-row lg:rounded-none lg:border-0 lg:shadow-none">
+      <DesktopSidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Header />
+        {/* Run in progress on another page, or unfinished run to recover: in the flow, never over the bottom bars.
+            Suspense: the bar reads the query (a run summary open on /running), which static pages only know in the browser. */}
+        <Suspense fallback={null}>
+          <RunningMiniBar />
+        </Suspense>
+        {/* HIIT session running or paused while the user is on another page (same place, same rules as the running bar) */}
+        <Suspense fallback={null}>
+          <HiitMiniBar />
+        </Suspense>
+        {/* Clears the docked BottomNavigation (below lg), including its home indicator inset on iPhone. On a computer the
+            pages get a wide, centred column. */}
+        <div className="flex-1 flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
+          <div className="flex w-full flex-1 flex-col lg:mx-auto lg:max-w-[1400px] lg:px-4 xl:px-8">{children}</div>
+        </div>
+        <BottomNavigation />
+        <Footer />
+      </div>
     </div>
   );
 }

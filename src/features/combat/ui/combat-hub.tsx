@@ -93,38 +93,41 @@ export async function CombatHub({ locale }: { locale: Locale }) {
           </Link>
         </div>
 
-        {DISCIPLINES.map((discipline) => {
-          const drills = refsByDiscipline[discipline].map((ref) => bySlug.get(ref)).filter((e): e is NonNullable<typeof e> => Boolean(e));
-          return (
-            <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/60" key={discipline}>
-              <div className="relative h-28">
-                <Image alt="" className="object-cover opacity-40" fill sizes="(max-width: 768px) 100vw, 768px" src={COVERS[discipline]} />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent" />
-                <div className="absolute inset-0 flex items-end justify-between p-4">
-                  <div>
-                    <h2 className="text-2xl font-black text-white">{labels[discipline]}</h2>
-                    <p className="text-sm text-amber-200">{t("combat.techniques_count", { count: drills.length })}</p>
+        {/* Two disciplines side by side on a computer */}
+        <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+          {DISCIPLINES.map((discipline) => {
+            const drills = refsByDiscipline[discipline].map((ref) => bySlug.get(ref)).filter((e): e is NonNullable<typeof e> => Boolean(e));
+            return (
+              <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/60" key={discipline}>
+                <div className="relative h-28">
+                  <Image alt="" className="object-cover opacity-40" fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 768px, 700px" src={COVERS[discipline]} />
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent" />
+                  <div className="absolute inset-0 flex items-end justify-between p-4">
+                    <div>
+                      <h2 className="text-2xl font-black text-white">{labels[discipline]}</h2>
+                      <p className="text-sm text-amber-200">{t("combat.techniques_count", { count: drills.length })}</p>
+                    </div>
+                    <Link className="rounded-full bg-amber-500 px-4 py-2 text-sm font-bold text-amber-950 !no-underline" href={`/programs#${discipline}`}>
+                      {t("combat.see_programs")}
+                    </Link>
                   </div>
-                  <Link className="rounded-full bg-amber-500 px-4 py-2 text-sm font-bold text-amber-950 !no-underline" href={`/programs#${discipline}`}>
-                    {t("combat.see_programs")}
-                  </Link>
                 </div>
-              </div>
-              <CombatTechniqueList
-                drills={drills.map((e) => ({
-                  id: e.id,
-                  name: exerciseName(e, locale, names),
-                  nameEn: e.nameEn,
-                  nameFr: e.name,
-                  description: e.description,
-                  descriptionEn: e.descriptionEn,
-                  fullVideoUrl: e.fullVideoUrl,
-                  fullVideoImageUrl: e.fullVideoImageUrl,
-                }))}
-              />
-            </article>
-          );
-        })}
+                <CombatTechniqueList
+                  drills={drills.map((e) => ({
+                    id: e.id,
+                    name: exerciseName(e, locale, names),
+                    nameEn: e.nameEn,
+                    nameFr: e.name,
+                    description: e.description,
+                    descriptionEn: e.descriptionEn,
+                    fullVideoUrl: e.fullVideoUrl,
+                    fullVideoImageUrl: e.fullVideoImageUrl,
+                  }))}
+                />
+              </article>
+            );
+          })}
+        </div>
       </section>
     </main>
   );

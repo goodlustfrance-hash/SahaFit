@@ -40,7 +40,8 @@ export function WorkoutSessionTimer() {
   // It sits right above the bottom navigation, which grows by the home indicator inset (iPhone, installed app).
   if (!isWorkoutPage(pathname)) {
     return (
-      <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-1/2 z-40 w-full max-w-3xl -translate-x-1/2 border-t border-amber-500/40 bg-amber-500 px-3 py-2 text-amber-950">
+      // On a computer (no bottom bar), a floating pill at the bottom right
+      <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-1/2 z-40 w-full max-w-3xl -translate-x-1/2 border-t border-amber-500/40 bg-amber-500 px-3 py-2 text-amber-950 lg:bottom-4 lg:left-auto lg:right-6 lg:w-auto lg:min-w-80 lg:max-w-md lg:translate-x-0 lg:rounded-2xl lg:border lg:shadow-xl rtl:lg:left-6 rtl:lg:right-auto">
         <div className="flex items-center gap-3">
           <span className="font-mono text-sm font-bold tabular-nums">
             <Timer initialSeconds={0} isRunning={isTimerRunning} key={resetCount} />

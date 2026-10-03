@@ -69,76 +69,81 @@ export async function HomePage({ locale }: { locale: string }) {
   };
 
   return (
-    <main className="space-y-6 bg-gradient-to-b from-slate-50 to-slate-100 px-3 pb-8 pt-3 sm:px-6 dark:from-transparent dark:to-transparent">
-      {/* Hero: dark and gold in both themes (the brand), the mascot, the main action */}
-      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0c0a09] via-[#1c1917] to-[#451a03] p-5 text-white shadow-xl ring-1 ring-amber-400/25 sm:p-7 rtl:bg-gradient-to-bl">
-        <div aria-hidden className="pointer-events-none absolute -end-16 -top-20 h-56 w-56 rounded-full bg-amber-500/30 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-24 -start-10 h-48 w-48 rounded-full bg-orange-600/20 blur-3xl" />
-        <div className="relative flex items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-amber-300">SahaFit</p>
-            <h1 className="mt-1 text-2xl font-black leading-tight tracking-tight sm:text-3xl">
-              <HomeGreeting />
-            </h1>
-            <p className="mt-1 text-lg font-bold text-amber-200">{t("home.hero_title")}</p>
+    <main className="space-y-6 bg-gradient-to-b from-slate-50 to-slate-100 px-3 pb-8 pt-3 sm:px-6 lg:pt-6 dark:from-transparent dark:to-transparent">
+      {/* Wide screens: the hero on two thirds, the week and the challenge of the day beside it */}
+      <div className="space-y-6 xl:grid xl:grid-cols-3 xl:gap-6 xl:space-y-0">
+        {/* Hero: dark and gold in both themes (the brand), the mascot, the main action */}
+        <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0c0a09] via-[#1c1917] to-[#451a03] p-5 text-white shadow-xl ring-1 ring-amber-400/25 sm:p-7 xl:col-span-2 xl:flex xl:flex-col xl:justify-center rtl:bg-gradient-to-bl">
+          <div aria-hidden className="pointer-events-none absolute -end-16 -top-20 h-56 w-56 rounded-full bg-amber-500/30 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-24 -start-10 h-48 w-48 rounded-full bg-orange-600/20 blur-3xl" />
+          <div className="relative flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-amber-300">SahaFit</p>
+              <h1 className="mt-1 text-2xl font-black leading-tight tracking-tight sm:text-3xl">
+                <HomeGreeting />
+              </h1>
+              <p className="mt-1 text-lg font-bold text-amber-200">{t("home.hero_title")}</p>
+            </div>
+            <Image
+              alt=""
+              className="h-24 w-24 flex-none drop-shadow-[0_8px_24px_rgba(245,158,11,0.45)] motion-safe:animate-float sm:h-32 sm:w-32"
+              height={128}
+              priority
+              src="/images/emojis/SahaFitBiceps.png"
+              width={128}
+            />
           </div>
-          <Image
-            alt=""
-            className="h-24 w-24 flex-none drop-shadow-[0_8px_24px_rgba(245,158,11,0.45)] motion-safe:animate-float sm:h-32 sm:w-32"
-            height={128}
-            priority
-            src="/images/emojis/SahaFitBiceps.png"
-            width={128}
-          />
-        </div>
-        {/* Full width under the greeting and the mascot: the presentation for members and coaches is several sentences long */}
-        <p className="relative mt-3 max-w-2xl text-sm leading-relaxed text-white/85">
-          {t("home.hero_subtitle", {
-            brand: <strong className="font-black text-amber-300">SahaFit</strong>,
-            members: <strong className="font-bold text-sky-300">{t("home.hero_members")}</strong>,
-            coaches: <strong className="font-bold text-emerald-300">{t("home.hero_coaches")}</strong>,
-          })}
-        </p>
-        <div className="relative mt-5 flex flex-wrap gap-2">
-          <Link
-            className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] px-5 text-base font-black text-amber-950 !no-underline shadow-lg shadow-amber-500/30 transition active:scale-[0.98] rtl:bg-gradient-to-l"
-            href={`/${locale}/seance`}
-          >
-            <Dumbbell aria-hidden className="h-5 w-5" />
-            {t("home.hero_cta")}
-          </Link>
-          <Link
-            className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-4 text-sm font-bold text-white !no-underline backdrop-blur transition hover:bg-white/20"
-            href={`${hiitVideosHref(locale)}#express`}
-          >
-            <Zap aria-hidden className="h-4 w-4 text-amber-300" />
-            {t("home.hero_quick")}
-          </Link>
-        </div>
-      </section>
+          {/* Full width under the greeting and the mascot: the presentation for members and coaches is several sentences long */}
+          <p className="relative mt-3 max-w-2xl text-sm leading-relaxed text-white/85">
+            {t("home.hero_subtitle", {
+              brand: <strong className="font-black text-amber-300">SahaFit</strong>,
+              members: <strong className="font-bold text-sky-300">{t("home.hero_members")}</strong>,
+              coaches: <strong className="font-bold text-emerald-300">{t("home.hero_coaches")}</strong>,
+            })}
+          </p>
+          <div className="relative mt-5 flex flex-wrap gap-2">
+            <Link
+              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] px-5 text-base font-black text-amber-950 !no-underline shadow-lg shadow-amber-500/30 transition active:scale-[0.98] rtl:bg-gradient-to-l"
+              href={`/${locale}/seance`}
+            >
+              <Dumbbell aria-hidden className="h-5 w-5" />
+              {t("home.hero_cta")}
+            </Link>
+            <Link
+              className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-4 text-sm font-bold text-white !no-underline backdrop-blur transition hover:bg-white/20"
+              href={`${hiitVideosHref(locale)}#express`}
+            >
+              <Zap aria-hidden className="h-4 w-4 text-amber-300" />
+              {t("home.hero_quick")}
+            </Link>
+          </div>
+        </section>
 
-      <WeekProgressCard />
+        <div className="space-y-6 xl:flex xl:flex-col xl:gap-6 xl:space-y-0">
+          <WeekProgressCard />
 
-      {/* Challenge of the day: the same for everybody on a given day */}
-      <Link
-        className="group relative block overflow-hidden rounded-3xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 p-5 text-amber-950 !no-underline shadow-lg shadow-amber-500/20 transition hover:-translate-y-0.5 hover:shadow-xl rtl:bg-gradient-to-bl"
-        href={challenge.localizedHref}
-      >
-        <Trophy aria-hidden className="pointer-events-none absolute -bottom-4 -end-3 h-28 w-28 -rotate-12 text-amber-950/15" />
-        <div className="relative flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-950/90 px-3 py-1 text-xs font-black uppercase tracking-wide text-amber-300">
-            <Target aria-hidden className="h-3.5 w-3.5" />
-            {t("home.challenge.label")}
-          </span>
-          <span className="rounded-full bg-white/40 px-2.5 py-1 text-xs font-bold">{t("home.challenge.minutes", { n: challenge.minutes })}</span>
+          {/* Challenge of the day: the same for everybody on a given day */}
+          <Link
+            className="group relative block overflow-hidden rounded-3xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 p-5 text-amber-950 !no-underline shadow-lg shadow-amber-500/20 transition hover:-translate-y-0.5 hover:shadow-xl xl:flex-1 rtl:bg-gradient-to-bl"
+            href={challenge.localizedHref}
+          >
+            <Trophy aria-hidden className="pointer-events-none absolute -bottom-4 -end-3 h-28 w-28 -rotate-12 text-amber-950/15" />
+            <div className="relative flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-950/90 px-3 py-1 text-xs font-black uppercase tracking-wide text-amber-300">
+                <Target aria-hidden className="h-3.5 w-3.5" />
+                {t("home.challenge.label")}
+              </span>
+              <span className="rounded-full bg-white/40 px-2.5 py-1 text-xs font-bold">{t("home.challenge.minutes", { n: challenge.minutes })}</span>
+            </div>
+            <h2 className="relative mt-3 text-xl font-black">{challengeText[challenge.key].title}</h2>
+            <p className="relative mt-1 max-w-md text-sm font-medium leading-relaxed text-amber-950/85">{challengeText[challenge.key].text}</p>
+            <span className="relative mt-3 inline-flex items-center gap-1 text-sm font-black">
+              {t("home.challenge.cta")}
+              <ChevronRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+            </span>
+          </Link>
         </div>
-        <h2 className="relative mt-3 text-xl font-black">{challengeText[challenge.key].title}</h2>
-        <p className="relative mt-1 max-w-md text-sm font-medium leading-relaxed text-amber-950/85">{challengeText[challenge.key].text}</p>
-        <span className="relative mt-3 inline-flex items-center gap-1 text-sm font-black">
-          {t("home.challenge.cta")}
-          <ChevronRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
-        </span>
-      </Link>
+      </div>
 
       {/* Every service */}
       <section aria-labelledby="home-services-title" className="space-y-3">
@@ -148,7 +153,7 @@ export async function HomePage({ locale }: { locale: string }) {
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300">{t("home.services_subtitle")}</p>
         </div>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-5">
           {tiles.map((tile) => {
             const Icon = tile.icon;
             return (
@@ -164,7 +169,7 @@ export async function HomePage({ locale }: { locale: string }) {
                     alt=""
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                     fill
-                    sizes="(max-width: 640px) 50vw, 240px"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 240px, 280px"
                     src={tilePhoto(tile.key)}
                   />
                   <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/5" />
