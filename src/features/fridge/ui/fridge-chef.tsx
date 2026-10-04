@@ -297,7 +297,8 @@ export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefPro
   // Nothing is sent before the member accepts the card (the API checks it too)
   const [consented, setConsented] = useState(initialConsented);
   const [consentPending, setConsentPending] = useState(false);
-  const [consentFailed, setConsentFailed] = useState(false);
+  // The server's answer when the agreement could not be saved (status and code, to quote when asking for help)
+  const [consentFailed, setConsentFailed] = useState<string | null>(null);
   const errorBox = useRef<HTMLDivElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -381,11 +382,15 @@ export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefPro
 
   const acceptConsent = async () => {
     setConsentPending(true);
-    setConsentFailed(false);
+    setConsentFailed(null);
     const response = await fetch(CONSENT_API, { method: "POST" }).catch(() => null);
     setConsentPending(false);
-    if (response?.ok) setConsented(true);
-    else setConsentFailed(true);
+    if (response?.ok) {
+      setConsented(true);
+      return;
+    }
+    const body = response ? ((await response.json().catch(() => null)) as { error?: unknown } | null) : null;
+    setConsentFailed(response ? [response.status, typeof body?.error === "string" ? body.error : ""].filter(Boolean).join(" ") : "network");
   };
 
   // The photos and ingredients already chosen stay: the member finds them after accepting

@@ -10,9 +10,9 @@ import type { LucideIcon } from "lucide-react";
 /**
  * Shown once, before anything is sent: what the Chef IA reads, that the photos, ingredients and choices go to the AI
  * provider (Anthropic), that SahaFit keeps no photo, and that the numbers are estimates. Accepting is recorded server
- * side (the API sends nothing without it); "Not now" goes back to the tools.
+ * side (the API sends nothing without it), and a failure shows the server's code; "Not now" goes back to the tools.
  */
-export function FridgeConsentCard({ onAccept, pending, failed }: { onAccept(): void; pending: boolean; failed: boolean }) {
+export function FridgeConsentCard({ onAccept, pending, failed }: { onAccept(): void; pending: boolean; failed: string | null }) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const points: Array<{ icon: LucideIcon; text: string }> = [
@@ -47,6 +47,7 @@ export function FridgeConsentCard({ onAccept, pending, failed }: { onAccept(): v
         {failed && (
           <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300" role="alert">
             {t("fridge.consent.failed")}
+            <span className="mt-1 block text-xs opacity-75">{t("fridge.error.code", { code: failed })}</span>
           </p>
         )}
         <button
