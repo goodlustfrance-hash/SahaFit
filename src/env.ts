@@ -52,6 +52,12 @@ export const env = createEnv({
     // Notifications of the store app (Firebase Cloud Messaging): the JSON key of a Firebase service account, as is or
     // base64. Without it only the website's notifications (Web Push) are sent.
     FIREBASE_SERVICE_ACCOUNT: z.string().optional(),
+    // Sign in with Apple in the iOS app (docs/app-ios.md): the "Sign in with Apple" key of the Apple developer account
+    // (team id, key id, contents of the .p8 file). Signing in works without it; with it, the member's Apple tokens are
+    // revoked when they delete their account, as Apple asks.
+    APPLE_TEAM_ID: z.string().optional(),
+    APPLE_KEY_ID: z.string().optional(),
+    APPLE_PRIVATE_KEY: z.string().optional(),
   },
   /**
    * If you add `client` environment variables, you need to add them to

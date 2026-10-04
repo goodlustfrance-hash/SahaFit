@@ -26,11 +26,10 @@ export function nativePlatform(): NativePlatform | null {
 }
 
 /**
- * Native push can be registered: always on iOS, and on Android only in a build made with its Firebase config (the app
- * then says "SahaFitPush/fcm" in its user agent). Without it the push plugin would stop the app.
+ * Native push can be registered: only in an app build made with its Firebase config (the app then says
+ * "SahaFitPush/fcm" in its user agent). Without it the push plugin would stop the Android app, and the iOS app would get
+ * an Apple token that the server, which sends through Firebase, cannot use (docs/app-ios.md).
  */
 export function hasNativePush(userAgent: string = typeof navigator === "undefined" ? "" : navigator.userAgent): boolean {
-  const platform = nativePlatform();
-  if (platform === "ios") return true;
-  return platform === "android" && /\bSahaFitPush\/fcm\b/.test(userAgent);
+  return nativePlatform() !== null && /\bSahaFitPush\/fcm\b/.test(userAgent);
 }

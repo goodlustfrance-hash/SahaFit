@@ -171,5 +171,8 @@ export const billingZhCN = {
     managed_on_web: "此订阅是在 saha-fit.com 上开通的：请在网站上管理。",
     secure: "由 {store} 安全支付，可随时在 {store} 中取消。",
     terms: "订阅即表示你接受{link}。",
+    renewal: "订阅会在每个周期结束时自动续订，除非你在续订日期之前在 {store} 中取消。",
+    /** App Store: Apple asks for the 24-hour notice */
+    renewal_ios: "订阅会在每个周期结束时自动续订，除非你至少提前 24 小时在 {store} 中取消。",
   },
 } as const;

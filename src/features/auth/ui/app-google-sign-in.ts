@@ -3,9 +3,11 @@
 import { authClient } from "../lib/auth-client";
 import { handoffChallenge, parseAppReturn, randomHandoffToken, safeNextPath } from "../lib/app-google-handoff";
 
+import { nativePlatform } from "@/shared/lib/native/native-app";
+
 /**
- * The store app's side of the Google sign-in through a Chrome tab (see lib/app-google-handoff.ts): start it, then finish
- * it when Android opens the app again with the one-time token.
+ * The store app's side of the Google sign-in through the phone's browser (a Chrome tab on Android, Safari on iOS; see
+ * lib/app-google-handoff.ts): start it, then finish it when the phone opens the app again with the one-time token.
  */
 
 const PENDING_KEY = "sahafit:google-handoff";
@@ -56,13 +58,17 @@ export async function startAppGoogleSignIn(target: string): Promise<void> {
 }
 
 /**
- * Android opened the app with an address: when it ends a Google sign-in started here, the session is fetched for the
+ * The phone opened the app with an address: when it ends a Google sign-in started here, the session is fetched for the
  * app. Without a sign-in in progress (an old launch address, a link from elsewhere) nothing happens. A closed Google
- * page (access_denied) stays silent; other failures show the sign-in error.
+ * page (access_denied) stays silent; other failures show the sign-in error. On iOS the Safari page stays open above
+ * the app (Android brings the app to the front): it is closed here.
  */
 export function finishAppGoogleSignIn(url: string): void {
   const result = parseAppReturn(url);
   if (!result) return;
+  if (nativePlatform() === "ios") {
+    void import("@capacitor/browser").then(({ Browser }) => Browser.close()).catch(() => undefined);
+  }
   const pending = takePending();
   if (!pending) return;
   if ("error" in result) {

@@ -7,6 +7,7 @@ import { Prisma } from "@prisma/client";
 
 const mocks = vi.hoisted(() => ({
   cancelStripeSubscriptions: vi.fn(),
+  revokeAppleTokens: vi.fn(),
   // What cancelStripeSubscriptions throws when a subscription is billed but STRIPE_SECRET_KEY is not set
   BillingError: class BillingError extends Error {},
 }));
@@ -25,6 +26,7 @@ const prisma = vi.hoisted(() => {
   };
 });
 vi.mock("@/shared/lib/prisma", () => ({ prisma }));
+vi.mock("@/features/auth/server/apple-tokens.server", () => ({ revokeAppleTokens: mocks.revokeAppleTokens }));
 vi.mock("@/features/billing/server/billing.server", () => ({
   BillingError: mocks.BillingError,
   cancelStripeSubscriptions: mocks.cancelStripeSubscriptions,
@@ -45,6 +47,7 @@ const steps = () => prisma.$transaction.mock.calls[0][0] as Step[];
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.cancelStripeSubscriptions.mockResolvedValue(0);
+  mocks.revokeAppleTokens.mockResolvedValue(0);
   prisma.$transaction.mockImplementation(async (queries: unknown[]) => queries);
 });
 
@@ -86,6 +89,15 @@ describe("deleteAccount", () => {
     expect(failure).toBeInstanceOf(StripeCancellationError);
     expect((failure as Error).cause).toBe(down);
     expect(prisma.$transaction).not.toHaveBeenCalled();
+    // Nothing is deleted, so the member's Apple sign-in keeps working
+    expect(mocks.revokeAppleTokens).not.toHaveBeenCalled();
+  });
+
+  it("revokes the member's Apple tokens after Stripe and before the deletion", async () => {
+    await deleteAccount("u1");
+    expect(mocks.revokeAppleTokens).toHaveBeenCalledWith("u1");
+    expect(mocks.cancelStripeSubscriptions.mock.invocationCallOrder[0]).toBeLessThan(mocks.revokeAppleTokens.mock.invocationCallOrder[0]);
+    expect(mocks.revokeAppleTokens.mock.invocationCallOrder[0]).toBeLessThan(prisma.$transaction.mock.invocationCallOrder[0]);
   });
 
   it("deletes nothing when a subscription is billed but Stripe is not configured", async () => {

@@ -178,5 +178,8 @@ export const billingPt = {
     managed_on_web: "Esta assinatura foi feita em saha-fit.com: gere-se a partir do site.",
     secure: "Pagamento seguro pela {store}. Pode cancelar a qualquer momento na {store}.",
     terms: "Ao subscrever, aceita as {link}.",
+    renewal: "A subscrição renova-se automaticamente no fim de cada período, salvo se a cancelar na {store} antes da data de renovação.",
+    /** App Store: Apple asks for the 24-hour notice */
+    renewal_ios: "A subscrição renova-se automaticamente no fim de cada período, salvo se a cancelar na {store} pelo menos 24 horas antes.",
   },
 } as const;

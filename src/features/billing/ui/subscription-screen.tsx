@@ -552,16 +552,28 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
         <ShieldCheck aria-hidden className="h-4 w-4 flex-none text-emerald-500" />
         {inStore ? t("billing.store.secure", { store }) : t("billing.secure")}
       </p>
+      {/* The stores ask for the renewal terms and working links to the terms of use and the privacy policy */}
       {inStore && (
-        <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-          {t("billing.store.terms", {
-            link: (
-              <Link className="font-bold text-amber-700 underline dark:text-amber-300" href={`/${locale}/legal/sales`}>
-                {t("billing.consent_terms_link")}
-              </Link>
-            ),
-          })}
-        </p>
+        <div className="space-y-1 text-center text-xs text-slate-500 dark:text-slate-400">
+          <p>{props.store?.platform === "ios" ? t("billing.store.renewal_ios", { store }) : t("billing.store.renewal", { store })}</p>
+          <p>
+            {t("billing.store.terms", {
+              link: (
+                <Link className="font-bold text-amber-700 underline dark:text-amber-300" href={`/${locale}/legal/sales`}>
+                  {t("billing.consent_terms_link")}
+                </Link>
+              ),
+            })}
+          </p>
+          <p className="flex flex-wrap justify-center gap-x-3">
+            <Link className="font-bold text-amber-700 underline dark:text-amber-300" href={`/${locale}/legal/terms`}>
+              {t("commons.terms")}
+            </Link>
+            <Link className="font-bold text-amber-700 underline dark:text-amber-300" href={`/${locale}/legal/privacy`}>
+              {t("commons.privacy")}
+            </Link>
+          </p>
+        </div>
       )}
 
       {/* FAQ */}

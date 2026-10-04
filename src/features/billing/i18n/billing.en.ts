@@ -174,5 +174,8 @@ export const billingEn = {
     managed_on_web: "This subscription was taken on saha-fit.com: it is managed from the website.",
     secure: "Secure payment by {store}. Cancel anytime in {store}.",
     terms: "By subscribing, you accept the {link}.",
+    renewal: "The subscription renews automatically at the end of each period unless you cancel it in {store} before the renewal date.",
+    /** App Store: Apple asks for the 24-hour notice */
+    renewal_ios: "The subscription renews automatically at the end of each period unless you cancel it in {store} at least 24 hours before.",
   },
 } as const;

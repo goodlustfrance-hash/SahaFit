@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Check, Copy, Download, MessageCircle, Share2, Smartphone } from "lucide-react";
 import { useI18n } from "locales/client";
 
+import { isNativeApp } from "@/shared/lib/native/native-app";
 import { SiteConfig } from "@/shared/config/site-config";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -21,8 +22,11 @@ const detectPlatform = (): Platform => {
   return "desktop";
 };
 
+/** Installed: the home-screen web app, or the store app (where the install steps of the website make no sense). */
 const isStandalone = () =>
-  window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  isNativeApp() ||
+  window.matchMedia("(display-mode: standalone)").matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 export function ShareAppPage() {
   const t = useI18n();

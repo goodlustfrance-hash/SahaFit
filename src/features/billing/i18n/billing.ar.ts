@@ -175,5 +175,8 @@ export const billingAr = {
     managed_on_web: "تم الاشتراك عبر saha-fit.com: تتم إدارته من الموقع.",
     secure: "دفع آمن عبر {store}. يمكن الإلغاء في أي وقت من {store}.",
     terms: "باشتراكك، أنت توافق على {link}.",
+    renewal: "يتجدد الاشتراك تلقائيًا في نهاية كل فترة، ما لم تلغه من {store} قبل تاريخ التجديد.",
+    /** App Store: Apple asks for the 24-hour notice */
+    renewal_ios: "يتجدد الاشتراك تلقائيًا في نهاية كل فترة، ما لم تلغه من {store} قبل 24 ساعة على الأقل.",
   },
 } as const;

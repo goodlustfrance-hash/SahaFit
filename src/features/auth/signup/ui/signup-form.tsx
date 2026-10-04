@@ -12,6 +12,7 @@ import type { SignUpSchema } from "../schema/signup.schema";
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
 import { ProviderButton } from "@/features/auth/ui/ProviderButton";
+import { AppleSignInButton } from "@/features/auth/ui/AppleSignInButton";
 import { useSignUp } from "@/features/auth/signup/model/useSignUp";
 import { authQuery } from "@/features/auth/lib/auth-query";
 import { Input } from "@/components/ui/input";
@@ -171,6 +172,7 @@ export const SignUpForm = () => {
         </div>
       </Form>
       <div className="mt-2 flex flex-col gap-2">
+        <AppleSignInButton action="signup" />
         <ProviderButton action="signup" providerId="google" variant="default" />
       </div>
       

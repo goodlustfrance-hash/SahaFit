@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
 import { ProviderButton } from "@/features/auth/ui/ProviderButton";
+import { AppleSignInButton } from "@/features/auth/ui/AppleSignInButton";
 import { loginSchema, LoginSchema } from "@/features/auth/signin/schema/signin.schema";
 import { useSignIn } from "@/features/auth/signin/model/useSignIn";
 import { authQuery } from "@/features/auth/lib/auth-query";
@@ -81,6 +82,7 @@ export function CredentialsLoginForm({ className, ...props }: React.ComponentPro
         <span aria-hidden className="h-px flex-1 bg-slate-300 dark:bg-white/20" />
       </div>
 
+      <AppleSignInButton action="signin" className="w-full" />
       <ProviderButton action="signin" className="w-full" providerId="google" variant="outline" />
 
       <div className="text-center text-sm">

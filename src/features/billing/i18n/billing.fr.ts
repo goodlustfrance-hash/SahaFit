@@ -175,5 +175,8 @@ export const billingFr = {
     managed_on_web: "Cet abonnement a été pris sur saha-fit.com : il se gère depuis le site.",
     secure: "Paiement sécurisé par {store}. Résiliable à tout moment dans {store}.",
     terms: "En t'abonnant, tu acceptes les {link}.",
+    renewal: "L'abonnement se renouvelle automatiquement à la fin de chaque période, sauf si tu le résilies dans {store} avant la date de renouvellement.",
+    /** App Store: Apple asks for the 24-hour notice */
+    renewal_ios: "L'abonnement se renouvelle automatiquement à la fin de chaque période, sauf si tu le résilies dans {store} au moins 24 heures avant.",
   },
 } as const;

@@ -7,6 +7,7 @@ import { VerifyEmail } from "@emails/VerifyEmail";
 import { ResetPasswordEmail } from "@emails/ResetPasswordEmail";
 
 import { prisma } from "@/shared/lib/prisma";
+import { SAHAFIT_APP_ID } from "@/shared/lib/native/store-app";
 import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { resolveAccess } from "@/features/billing/model/access";
@@ -171,6 +172,16 @@ export const auth = betterAuth({
           role: UserRole.user,
         };
       },
+    },
+    // Sign in with Apple in the iOS app only: the app gets an identity token from the phone (ui/apple-sign-in.ts),
+    // checked against the app's bundle id. No web flow (it would need a Services ID), so no client secret here.
+    apple: {
+      enabled: true,
+      clientId: SAHAFIT_APP_ID,
+      clientSecret: "",
+      appBundleIdentifier: SAHAFIT_APP_ID,
+      // Apple's token has no name: the app sends the one the phone gave, right after (ui/apple-sign-in.ts)
+      mapProfileToUser: () => ({ firstName: "", lastName: "", role: UserRole.user }),
     },
   },
 });
