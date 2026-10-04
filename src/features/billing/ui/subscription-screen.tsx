@@ -534,7 +534,8 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                     t("billing.features.coach_logo"),
                     t("billing.features.coach_programs"),
                     t("billing.features.coach_alerts"),
-                    ...(definition.studentDiscount ? [t("billing.features.coach_discount")] : []),
+                    // The students' discount is a website offer (Stripe coupon): not promised in the store app
+                    ...(definition.studentDiscount && !inStore ? [t("billing.features.coach_discount")] : []),
                   ]}
                 />
                 <div className="mt-5">{planAction(plan, highlight)}</div>
@@ -580,7 +581,7 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
       <section className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#1a1714]">
         <h2 className="mb-3 text-lg font-black text-slate-900 dark:text-white">{t("billing.faq_title")}</h2>
         <div className="divide-y divide-slate-200 dark:divide-white/10">
-          {(["cancel", "trial", "coach", "student"] as const).map((key) => (
+          {(inStore ? (["cancel", "trial", "coach"] as const) : (["cancel", "trial", "coach", "student"] as const)).map((key) => (
             <details className="group py-3" key={key}>
               <summary className="cursor-pointer list-none font-bold text-slate-800 dark:text-slate-100">{t(`billing.faq.${key}_q`)}</summary>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{t(`billing.faq.${key}_a`)}</p>

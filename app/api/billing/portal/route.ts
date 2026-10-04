@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { locales } from "locales/types";
 
 import { prisma } from "@/shared/lib/prisma";
+import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
 import { getStripe } from "@/features/billing/server/stripe.server";
 import { createPortalUrl } from "@/features/billing/server/billing.server";
@@ -13,9 +14,11 @@ const bodySchema = z.object({ locale: z.enum(locales).default("fr") });
 
 /**
  * POST /api/billing/portal — { locale } → { url }: the Stripe customer portal (change plan or card, invoices, cancel in
- * a few clicks). 401 not signed in, 404 never subscribed, 503 payments not set up.
+ * a few clicks). 401 not signed in, 403 asked from the store app (its plan changes would be bought outside the store),
+ * 404 never subscribed, 503 payments not set up.
  */
 export async function POST(req: NextRequest) {
+  if (storeAppFromUserAgent(req.headers.get("user-agent"))) return NextResponse.json({ error: "STORE_APP" }, { status: 403 });
   const session = await getMobileCompatibleSession(req);
   if (!session?.user) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   const parsed = bodySchema.safeParse(await req.json().catch(() => ({})));
