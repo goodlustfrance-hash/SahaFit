@@ -1789,9 +1789,9 @@ export default {
   },
   share_app: {
     title: "Share SahaFit",
-    subtitle: "Invite your friends, your students or your club. The app is free.",
+    subtitle: "Invite your friends, your students or your club. Signing up is free.",
     share_button: "Share the app",
-    share_text: "Train with me on SahaFit: boxing, MMA, grappling and fitness, free.",
+    share_text: "Train with me on SahaFit: boxing, MMA, grappling and fitness. Signing up is free.",
     whatsapp: "Send on WhatsApp",
     copy_link: "Copy the link",
     copied: "Link copied!",

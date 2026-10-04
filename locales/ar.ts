@@ -1736,9 +1736,9 @@ export default {
   },
   share_app: {
     title: "مشاركة SahaFit",
-    subtitle: "ادعُ أصدقاءك أو طلابك أو ناديك. التطبيق مجاني.",
+    subtitle: "ادعُ أصدقاءك أو طلابك أو ناديك. التسجيل مجاني.",
     share_button: "مشاركة التطبيق",
-    share_text: "تدرّب معي على SahaFit: ملاكمة، MMA، جرابلنغ ولياقة بدنية، مجانًا.",
+    share_text: "تدرّب معي على SahaFit: ملاكمة، MMA، جرابلنغ ولياقة بدنية. التسجيل مجاني.",
     whatsapp: "إرسال عبر WhatsApp",
     copy_link: "نسخ الرابط",
     copied: "تم نسخ الرابط!",

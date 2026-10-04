@@ -1707,9 +1707,9 @@ export default {
   },
   share_app: {
     title: "分享 SahaFit",
-    subtitle: "邀请朋友、学员或您的俱乐部。应用完全免费。",
+    subtitle: "邀请朋友、学员或您的俱乐部。注册免费。",
     share_button: "分享应用",
-    share_text: "和我一起在 SahaFit 训练：拳击、综合格斗、缠斗和健身，免费。",
+    share_text: "和我一起在 SahaFit 训练：拳击、综合格斗、缠斗和健身。注册免费。",
     whatsapp: "通过 WhatsApp 发送",
     copy_link: "复制链接",
     copied: "链接已复制！",

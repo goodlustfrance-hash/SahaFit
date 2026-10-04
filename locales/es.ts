@@ -1767,9 +1767,9 @@ export default {
   },
   share_app: {
     title: "Compartir SahaFit",
-    subtitle: "Invita a tus amigos, tus alumnos o tu club. La aplicación es gratuita.",
+    subtitle: "Invita a tus amigos, tus alumnos o tu club. Registrarse es gratis.",
     share_button: "Compartir la aplicación",
-    share_text: "Entrena conmigo en SahaFit: boxeo, MMA, grappling y fitness, gratis.",
+    share_text: "Entrena conmigo en SahaFit: boxeo, MMA, grappling y fitness. Registrarse es gratis.",
     whatsapp: "Enviar por WhatsApp",
     copy_link: "Copiar el enlace",
     copied: "¡Enlace copiado!",
