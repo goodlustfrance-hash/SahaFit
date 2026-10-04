@@ -16,6 +16,8 @@ vi.mock("@/shared/api/safe-actions", () => {
   return { ActionError: class ActionError extends Error {}, authenticatedActionClient: client };
 });
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+// Apple is never called by these tests (no Apple account); the real module would read the server environment
+vi.mock("@/features/auth/server/apple-tokens.server", () => ({ revokeAppleTokens: vi.fn(async () => 0) }));
 vi.mock("@/features/billing/server/billing.server", () => ({
   BillingError: class BillingError extends Error {},
   cancelStripeSubscriptions: mocks.cancelStripeSubscriptions,
