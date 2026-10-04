@@ -143,8 +143,7 @@ la production (liste ci-dessous), car une règle R8 manquante ne se voit qu'à l
 - **Barres du système** : fond sombre et icônes claires en haut (heure, batterie) et en bas ; rien du site caché
   dessous, clavier ouvert compris (Coach IA).
 
-## iOS (étape suivante)
+## iOS
 
-Même projet Capacitor (`npx cap add ios`), compilé sur un Mac ou par GitHub Actions (macOS). À prévoir : compte Apple
-Developer (99 $/an, D-U-N-S), clé APNs dans Firebase et jeton FCM côté iOS, « Se connecter avec Apple » (obligatoire
-avec Google), clé RevenueCat `REVENUECAT_IOS_API_KEY`.
+Même projet Capacitor, compilé par GitHub sur ses Mac : voir [app-ios.md](app-ios.md) (réglages, envoi sur TestFlight)
+et [app-store.md](app-store.md) (fiche et déclarations App Store Connect).
