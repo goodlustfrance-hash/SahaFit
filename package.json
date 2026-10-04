@@ -26,6 +26,7 @@
     "mobile:www": "node mobile/scripts/build-www.mjs",
     "mobile:sync": "node mobile/scripts/build-www.mjs && cap sync android",
     "mobile:open": "cap open android",
+    "mobile:sync:ios": "node mobile/scripts/build-www.mjs && cap sync ios",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -128,6 +129,7 @@
   "devDependencies": {
     "@capacitor/android": "8.5.2",
     "@capacitor/cli": "8.5.2",
+    "@capacitor/ios": "8.5.2",
     "@eslint/compat": "^1.2.7",
     "@eslint/eslintrc": "^3.3.1",
     "@eslint/js": "^9.28.0",

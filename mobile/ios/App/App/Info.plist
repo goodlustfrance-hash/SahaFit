@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CAPACITOR_DEBUG</key>
+	<string>$(CAPACITOR_DEBUG)</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>SahaFit</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<!-- The languages of the site: the web view asks saha-fit.com for the phone's language among them -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>fr</string>
+		<string>es</string>
+		<string>pt-PT</string>
+		<string>ru</string>
+		<string>zh-Hans</string>
+		<string>ar</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<!-- End of the Google sign-in in Safari: saha-fit.com opens com.software4u.sahafit://auth?token=… -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.software4u.sahafit</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.software4u.sahafit</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<!-- Only HTTPS and Apple's own encryption: no export compliance documents -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<!-- The texts of the permission requests; their translations are in InfoPlist.xcstrings -->
+	<key>NSCameraUsageDescription</key>
+	<string>SahaFit uses the camera to photograph your fridge or your dish for the AI Chef, and to measure your pulse with your fingertip on the lens.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>SahaFit keeps recording the run you started while the screen is locked or you use another app, so your route, distance and pace stay complete. Tracking stops when you end the run.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>SahaFit uses your location during a run you start, to draw your route and measure your distance and pace.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>SahaFit saves to your photos the images you choose to keep, such as the map of your run.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SahaFit opens your photos when you pick a picture of your fridge or your dish for the AI Chef, or your coach logo.</string>
+	<!-- A run keeps its GPS with the screen locked (@capgo/background-geolocation, started by the member) -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<true/>
+</dict>
+</plist>

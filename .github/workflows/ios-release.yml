@@ -1,0 +1,112 @@
+name: ios-release
+
+# The iOS app, signed and sent to App Store Connect, where it appears in TestFlight after Apple's processing (about 15
+# minutes), then can be submitted for review. Started by hand: Actions → ios-release → Run workflow. Signing needs no
+# Mac: the App Store Connect API key creates the distribution certificate (from the private key kept in the secrets)
+# and the App Store profile on the first run, then reuses them. Secrets and first steps: docs/app-ios.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version shown in the App Store (e.g. 1.0.0)"
+        required: true
+        default: "1.0.0"
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+      CERTIFICATE_PRIVATE_KEY: ${{ secrets.IOS_CERTIFICATE_PRIVATE_KEY }}
+    steps:
+      - name: Check the inputs and the secrets
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          if ! [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "The version must look like 1.0.0 (got '$VERSION_NAME')." >&2
+            exit 1
+          fi
+          missing=""
+          for name in APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_KEY_IDENTIFIER APP_STORE_CONNECT_PRIVATE_KEY CERTIFICATE_PRIVATE_KEY; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "Missing repository secrets:$missing (docs/app-ios.md, step 'Secrets GitHub')." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync the web assets and plugins
+        run: pnpm mobile:sync:ios
+
+      # Each upload to App Store Connect needs a higher build number: this run's number
+      - name: Version and build number
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          sed -i '' -E \
+            -e "s/MARKETING_VERSION = [^;]+;/MARKETING_VERSION = $VERSION_NAME;/" \
+            -e "s/CURRENT_PROJECT_VERSION = [^;]+;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/" \
+            mobile/ios/App/App.xcodeproj/project.pbxproj
+          grep -E "MARKETING_VERSION|CURRENT_PROJECT_VERSION" mobile/ios/App/App.xcodeproj/project.pbxproj
+
+      - name: Install the Codemagic CLI tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/codemagic"
+          "$RUNNER_TEMP/codemagic/bin/pip" install --quiet codemagic-cli-tools
+          echo "$RUNNER_TEMP/codemagic/bin" >> "$GITHUB_PATH"
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      # The bundle id must exist in the Apple developer account, with Sign In with Apple (docs/app-ios.md)
+      - name: Signing files (created on the first run)
+        run: |
+          keychain initialize
+          app-store-connect fetch-signing-files com.software4u.sahafit \
+            --platform IOS \
+            --type IOS_APP_STORE \
+            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles --project mobile/ios/App/App.xcodeproj
+
+      - name: Build the signed app (IPA)
+        run: |
+          xcode-project build-ipa \
+            --project mobile/ios/App/App.xcodeproj \
+            --scheme App \
+            --archive-flags="-destination generic/platform=iOS -skipPackagePluginValidation -skipMacroValidation"
+
+      - name: Send to App Store Connect
+        run: app-store-connect publish --path "$(ls build/ios/ipa/*.ipa | head -1)"
+
+      - name: Keep the IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: sahafit-ios-${{ inputs.version_name }}-${{ github.run_number }}
+          path: build/ios/ipa/*.ipa
+          retention-days: 30
+
+      - name: Remove the temporary keychain
+        if: always()
+        run: keychain use-login || true

@@ -9,10 +9,10 @@ import type { CapacitorConfig } from "@capacitor/cli";
  * - `SAHAFIT_APP_URL` (optional) points a development build at another server.
  * - errorPath: public/offline.html, copied into mobile/www by `pnpm mobile:sync`, shown when the very first load fails
  *   (afterwards the service worker answers offline).
- * - The user agent ends with "SahaFitApp/android": the server shows the Google Play offers instead of Stripe. It also
- *   says "SahaFitPush/fcm" when the build has its Firebase config (mobile/android/app/google-services.json): without
- *   it, the push plugin must not be called (it would stop the app).
- * See docs/app-android.md.
+ * - The user agent ends with "SahaFitApp/android" (or "SahaFitApp/ios"): the server shows the store's offers instead of
+ *   Stripe. On Android it also says "SahaFitPush/fcm" when the build has its Firebase config
+ *   (mobile/android/app/google-services.json): without it, the push plugin must not be called (it would stop the app).
+ * See docs/app-android.md and docs/app-ios.md.
  */
 /** Read when `cap sync` runs (from the repository root). */
 const hasFirebase = existsSync("mobile/android/app/google-services.json");
@@ -32,6 +32,16 @@ const config: CapacitorConfig = {
     // @capgo/background-geolocation: without it, positions stop after 5 minutes in the background
     useLegacyBridge: true,
   },
+  ios: {
+    path: "mobile/ios",
+    // No "SahaFitPush/fcm": the iOS build has no Firebase Messaging yet, so the site offers no native push (docs/app-ios.md)
+    appendUserAgent: "SahaFitApp/ios",
+    // The page draws under the status bar and the home indicator and keeps clear of them with env(safe-area-inset-*)
+    contentInset: "never",
+    backgroundColor: "#0f0f10",
+    // A long press on a link opens SahaFit's own page, not Safari's preview
+    allowsLinkPreview: false,
+  },
   plugins: {
     SystemBars: {
       // The site is laid out with viewport-fit=cover and env(safe-area-inset-*)
@@ -44,8 +54,8 @@ const config: CapacitorConfig = {
       presentationOptions: ["badge", "sound", "alert"],
     },
     SocialLogin: {
-      // Only Google on Android (Sign in with Apple comes with iOS)
-      providers: { google: true, facebook: false, apple: false, twitter: false },
+      // Sign in with Apple on iOS (src/features/auth/ui/apple-sign-in.ts); Google goes through the browser on both
+      providers: { google: true, facebook: false, apple: true, twitter: false },
       logLevel: 1,
     },
   },

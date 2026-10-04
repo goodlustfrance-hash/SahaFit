@@ -9,6 +9,7 @@ on:
     paths:
       - "capacitor.config.ts"
       - "mobile/**"
+      - "!mobile/ios/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "public/offline.html"
@@ -18,6 +19,7 @@ on:
     paths:
       - "capacitor.config.ts"
       - "mobile/**"
+      - "!mobile/ios/**"
       - "package.json"
       - "pnpm-lock.yaml"
   workflow_dispatch:

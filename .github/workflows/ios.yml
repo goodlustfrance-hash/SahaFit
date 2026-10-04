@@ -1,0 +1,64 @@
+name: ios
+
+# The iOS app (Capacitor, mobile/ios) still compiles: an unsigned build for iPhone at each change of the native side.
+# Nothing to install from it (an iPhone only takes signed apps): the build for TestFlight and the App Store is
+# ios-release, described in docs/app-ios.md. macOS minutes count ten times on a private repository, hence the paths.
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - "capacitor.config.ts"
+      - "mobile/ios/**"
+      - "mobile/scripts/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "capacitor.config.ts"
+      - "mobile/ios/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+  workflow_dispatch:
+
+jobs:
+  unsigned-build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync the web assets and plugins
+        run: pnpm mobile:sync:ios
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Build for iPhone (unsigned)
+        working-directory: mobile/ios/App
+        run: >
+          xcodebuild build
+          -project App.xcodeproj
+          -scheme App
+          -configuration Release
+          -destination "generic/platform=iOS"
+          -derivedDataPath "$RUNNER_TEMP/DerivedData"
+          -skipPackagePluginValidation
+          -skipMacroValidation
+          CODE_SIGNING_ALLOWED=NO
+          CODE_SIGNING_REQUIRED=NO
+          CODE_SIGN_IDENTITY=""

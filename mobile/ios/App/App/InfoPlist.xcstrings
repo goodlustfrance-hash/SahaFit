@@ -1,0 +1,241 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم SahaFit الكاميرا لتصوير ثلاجتك أو طبقك للشيف الذكي، ولقياس نبضك بوضع طرف إصبعك على العدسة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit uses the camera to photograph your fridge or your dish for the AI Chef, and to measure your pulse with your fingertip on the lens."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit usa la cámara para fotografiar tu nevera o tu plato para el Chef IA, y para medir tu pulso con la yema del dedo sobre el objetivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit utilise l'appareil photo pour photographier ton frigo ou ton plat pour le Chef IA, et pour mesurer ton pouls avec le bout du doigt sur l'objectif."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O SahaFit utiliza a câmara para fotografar o seu frigorífico ou o seu prato para o Chef IA, e para medir o seu pulso com a ponta do dedo sobre a objetiva."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit использует камеру, чтобы сфотографировать твой холодильник или блюдо для ИИ-шефа и измерить пульс, когда кончик пальца лежит на объективе."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit 使用相机为 AI 大厨拍摄你的冰箱或菜品，并在你将指尖放在镜头上时测量脉搏。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح SahaFit صورك عندما تختار صورة لثلاجتك أو طبقك للشيف الذكي، أو شعارك كمدرب."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit opens your photos when you pick a picture of your fridge or your dish for the AI Chef, or your coach logo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit abre tus fotos cuando eliges una imagen de tu nevera o de tu plato para el Chef IA, o tu logo de coach."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit ouvre tes photos quand tu choisis une image de ton frigo ou de ton plat pour le Chef IA, ou ton logo de coach."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O SahaFit abre as suas fotografias quando escolhe uma imagem do seu frigorífico ou do seu prato para o Chef IA, ou o seu logótipo de treinador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit открывает твои фото, когда ты выбираешь снимок холодильника или блюда для ИИ-шефа или свой логотип тренера."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当你为 AI 大厨选择冰箱或菜品的照片，或选择你的教练标志时，SahaFit 会打开你的照片。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحفظ SahaFit في صورك الصور التي تختار الاحتفاظ بها، مثل خريطة جريك."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit saves to your photos the images you choose to keep, such as the map of your run."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit guarda en tus fotos las imágenes que decides conservar, como el mapa de tu carrera."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit enregistre dans tes photos les images que tu choisis de garder, comme la carte de ta course."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O SahaFit guarda nas suas fotografias as imagens que decide manter, como o mapa da sua corrida."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit сохраняет в твои фото изображения, которые ты хочешь оставить, например карту пробежки."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit 会把你选择保留的图片（例如跑步路线地图）保存到你的照片中。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم SahaFit موقعك أثناء الجري الذي تبدؤه، لرسم مسارك وقياس المسافة والوتيرة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit uses your location during a run you start, to draw your route and measure your distance and pace."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit usa tu ubicación durante una carrera que inicias, para trazar tu recorrido y medir tu distancia y tu ritmo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit utilise ta position pendant une course que tu lances, pour tracer ton parcours et mesurer ta distance et ton allure."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O SahaFit utiliza a sua localização durante uma corrida que inicia, para traçar o percurso e medir a distância e o ritmo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit использует твоё местоположение во время запущенной тобой пробежки, чтобы нарисовать маршрут и измерить расстояние и темп."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你开始的跑步过程中，SahaFit 使用你的位置来绘制路线，并测量距离和配速。"
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يواصل SahaFit تسجيل الجري الذي بدأته عندما تكون الشاشة مقفلة أو عندما تستخدم تطبيقًا آخر، ليبقى مسارك ومسافتك ووتيرتك كاملة. يتوقف التسجيل عند إنهاء الجري."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit keeps recording the run you started while the screen is locked or you use another app, so your route, distance and pace stay complete. Tracking stops when you end the run."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit sigue registrando la carrera que iniciaste cuando la pantalla está bloqueada o usas otra app, para que tu recorrido, tu distancia y tu ritmo queden completos. El seguimiento se detiene cuando terminas la carrera."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit continue d'enregistrer la course que tu as lancée quand l'écran est verrouillé ou que tu utilises une autre appli, pour garder ton parcours, ta distance et ton allure complets. Le suivi s'arrête quand tu termines la course."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O SahaFit continua a registar a corrida que iniciou quando o ecrã está bloqueado ou utiliza outra aplicação, para que o percurso, a distância e o ritmo fiquem completos. O registo termina quando terminar a corrida."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit продолжает записывать запущенную тобой пробежку, когда экран заблокирован или ты пользуешься другим приложением, чтобы маршрут, расстояние и темп были полными. Запись прекращается, когда ты завершаешь пробежку."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕锁定或你使用其他应用时，SahaFit 会继续记录你已开始的跑步，让路线、距离和配速保持完整。结束跑步后即停止记录。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
