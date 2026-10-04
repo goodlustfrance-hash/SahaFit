@@ -15,12 +15,14 @@ const mocks = vi.hoisted(() => ({
   analyzePlate: vi.fn(),
   detectIngredients: vi.fn(),
   planMeals: vi.fn(),
+  consented: vi.fn(),
 }));
 
 vi.mock("@/shared/api/mobile-auth", () => ({
   getMobileCompatibleSession: async () => (mocks.user ? { user: mocks.user } : null),
 }));
 vi.mock("@/features/fridge/server/fridge-quota.server", () => ({ reserveFridgeUse: mocks.reserve, refundFridgeUse: mocks.refund }));
+vi.mock("@/features/fridge/server/fridge-consent.server", () => ({ hasFridgeConsent: mocks.consented }));
 // The real FridgeAiError, the calls to Claude replaced
 vi.mock("@/features/fridge/server/fridge-ai.server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/fridge/server/fridge-ai.server")>()),
@@ -67,6 +69,7 @@ beforeEach(() => {
   mocks.analyzePlate.mockReset().mockResolvedValue(ESTIMATE);
   mocks.detectIngredients.mockReset();
   mocks.planMeals.mockReset();
+  mocks.consented.mockReset().mockResolvedValue(true);
   vi.spyOn(console, "info").mockImplementation(() => undefined);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
@@ -124,5 +127,44 @@ describe("POST /api/nutrition/fridge, plate mode", () => {
     expect(response.status).toBe(402);
     expect(await response.json()).toEqual({ error: "QUOTA_EXCEEDED", allowance: used });
     expect(mocks.analyzePlate).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/nutrition/fridge, the member's agreement", () => {
+  const INGREDIENTS = { mode: "cook", locale: "fr", ingredients: ["oeufs", "tomates"], goal: "maintain", diet: "none", servings: 1, calorieTarget: null };
+
+  it("sends nothing to Claude, in any mode, before the member accepted the Chef IA card", async () => {
+    signIn("user-no-consent");
+    mocks.consented.mockResolvedValue(false);
+    for (const body of [
+      { mode: "plate", locale: "fr", images: [PHOTO] },
+      { mode: "detect", locale: "fr", images: [PHOTO] },
+      INGREDIENTS,
+    ]) {
+      const response = await post(body);
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({ error: "CONSENT_REQUIRED" });
+    }
+    expect(mocks.consented).toHaveBeenCalledWith("user-no-consent");
+    expect(mocks.reserve).not.toHaveBeenCalled();
+    expect(mocks.analyzePlate).not.toHaveBeenCalled();
+    expect(mocks.detectIngredients).not.toHaveBeenCalled();
+    expect(mocks.planMeals).not.toHaveBeenCalled();
+  });
+
+  it("keeps the tool closed when the agreement cannot be read: unknown is not yes", async () => {
+    signIn("user-consent-down");
+    mocks.consented.mockRejectedValue(new Error("column \"consentAt\" does not exist"));
+    const response = await post({ mode: "plate", locale: "fr", images: [PHOTO] });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "QUOTA_UNAVAILABLE" });
+    expect(mocks.reserve).not.toHaveBeenCalled();
+    expect(mocks.analyzePlate).not.toHaveBeenCalled();
+  });
+
+  it("does not ask a visitor for it: signing in comes first", async () => {
+    const response = await post({ mode: "plate", locale: "fr", images: [PHOTO] });
+    expect(response.status).toBe(401);
+    expect(mocks.consented).not.toHaveBeenCalled();
   });
 });

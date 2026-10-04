@@ -27,6 +27,16 @@ export const fridgePt = {
   no_photo: "Sem fotografia? Escreva os ingredientes",
   photo_privacy:
     "As suas fotografias são enviadas à Anthropic (Claude), o nosso fornecedor de IA, apenas para a análise: o SahaFit não as guarda.",
+  consent: {
+    title: "Antes de cozinhar com o Chef IA",
+    what: "O Chef IA lê as suas fotografias (ingredientes ou prato) e a sua lista de ingredientes para lhe propor pratos, um menu do dia ou uma estimativa das calorias.",
+    provider: "Para isso, as suas fotografias, os seus ingredientes e as suas escolhas (objetivo, regime, porções, calorias pretendidas) são enviados à Anthropic (Claude), o fornecedor de IA do SahaFit.",
+    photos: "O SahaFit não guarda as suas fotografias: servem apenas para a análise.",
+    estimates: "As calorias e os macros são estimativas, não um conselho médico nem dietético.",
+    accept: "Aceito, vamos cozinhar",
+    later: "Agora não",
+    failed: "Não funcionou. Tente novamente.",
+  },
   plate: {
     photo_title: "O seu prato em fotografias",
     photo_hint: "Tire 1 ou 2 fotografias bem iluminadas do seu prato pronto a comer: uma de cima e outra de lado. Deixe os talheres ou a sua mão na imagem para ajudar a avaliar a porção.",

@@ -849,12 +849,15 @@ model RunTrackChunk {
 }
 
 /// "What's in my fridge": how many of the free photo analyses and menus a member has used (each one is a paid call to
-/// Claude). A premium member or an admin is not counted.
+/// Claude; a premium member or an admin is not counted), and their agreement to send their data to the AI provider.
 model FridgeUsage {
   userId    String   @id
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   analyses  Int      @default(0)
   menus     Int      @default(0)
+  /// When the member agreed that their photos, ingredients and choices go to the AI provider (Anthropic); nothing is
+  /// sent before (App Store rule 5.1.2(i))
+  consentAt DateTime?
   updatedAt DateTime @updatedAt
 
   @@map("fridge_usage")

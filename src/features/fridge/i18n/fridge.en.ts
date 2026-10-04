@@ -26,6 +26,17 @@ export const fridgeEn = {
   analyzing: "The AI Chef is looking at your ingredients…",
   no_photo: "No photo? Type your ingredients",
   photo_privacy: "Your photos are sent to Anthropic (Claude), our AI provider, only for the analysis: SahaFit does not keep them.",
+  /** Asked once, before anything is sent to the AI provider (App Store rule 5.1.2(i)) */
+  consent: {
+    title: "Before you cook with the AI Chef",
+    what: "The AI Chef reads your photos (ingredients or plate) and your ingredient list to suggest dishes, a day menu or a calorie estimate.",
+    provider: "To do this, your photos, your ingredients and your choices (goal, diet, servings, calorie target) are sent to Anthropic (Claude), SahaFit's AI provider.",
+    photos: "SahaFit does not keep your photos: they are only used for the analysis.",
+    estimates: "Calories and macros are estimates, not medical or dietary advice.",
+    accept: "I agree, let's cook",
+    later: "Not now",
+    failed: "That didn't work. Please try again.",
+  },
   plate: {
     photo_title: "Your plate in pictures",
     photo_hint: "Take 1 or 2 well-lit photos of your ready meal: one from above, one from the side. Keep the cutlery or your hand in the frame to help judge the portion.",

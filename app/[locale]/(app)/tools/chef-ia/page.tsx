@@ -4,6 +4,7 @@ import { getI18n } from "locales/server";
 
 import { FridgeChef } from "@/features/fridge/ui/fridge-chef";
 import { getFridgeAllowance } from "@/features/fridge/server/fridge-quota.server";
+import { hasFridgeConsent } from "@/features/fridge/server/fridge-consent.server";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,6 +18,8 @@ export default async function FridgePage() {
   const user = await serverAuth();
   // Unknown (database not migrated yet, or down): the page still shows, the API answers when a photo is sent.
   const allowance = user ? await getFridgeAllowance(user.id).catch(() => null) : null;
+  // Unknown counts as not given: the card is shown, and accepting it records the agreement
+  const consented = user ? await hasFridgeConsent(user.id).catch(() => false) : false;
   return (
     <main className="mx-auto w-full max-w-2xl space-y-4 px-3 pb-8 pt-3 sm:px-6">
       <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#064e3b] via-[#065f46] to-[#b45309] p-5 text-white shadow-lg rtl:bg-gradient-to-bl sm:p-6">
@@ -35,7 +38,7 @@ export default async function FridgePage() {
           />
         </div>
       </header>
-      <FridgeChef initialAllowance={allowance} />
+      <FridgeChef initialAllowance={allowance} initialConsented={consented} />
     </main>
   );
 }

@@ -10,6 +10,7 @@ import { chefReportKey, dishesReportText, menuReportText, plateReportText } from
 import { canUse, FREE_FRIDGE_USES } from "../model/fridge-quota";
 import { preparePhoto } from "./resize-photo";
 import { FridgeProgress } from "./fridge-progress";
+import { FridgeConsentCard } from "./fridge-consent-card";
 
 import type { ReactNode } from "react";
 import type { Detection, Dish, FridgeDiet, FridgeGoal, FridgeLocale, MealPlan, MealType, Nutrition, PlateConfidence, PlateEstimate } from "../model/fridge-schema";
@@ -47,6 +48,7 @@ type ErrorKey =
 type FridgeError = { key: ErrorKey; code?: string };
 
 const API = "/api/nutrition/fridge";
+const CONSENT_API = "/api/nutrition/fridge/consent";
 
 const card = "rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/60 sm:p-5";
 const chip = (selected: boolean) =>
@@ -84,7 +86,10 @@ function readAllowance(value: unknown): FridgeAllowance | undefined {
   return { unlimited: allowance.unlimited, analysesLeft: allowance.analysesLeft, menusLeft: allowance.menusLeft };
 }
 
-type ApiResult<T> = { ok: true; value: T; allowance?: FridgeAllowance } | { ok: false; error: FridgeError; allowance?: FridgeAllowance };
+/** consentRequired: the member has not accepted the Chef IA card (on another device it may have been never shown). */
+type ApiResult<T> =
+  | { ok: true; value: T; allowance?: FridgeAllowance }
+  | { ok: false; error: FridgeError; allowance?: FridgeAllowance; consentRequired?: boolean };
 
 async function callApi<T>(body: object): Promise<ApiResult<T>> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { ok: false, error: { key: "offline" } };
@@ -92,6 +97,7 @@ async function callApi<T>(body: object): Promise<ApiResult<T>> {
     const response = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const json = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
     const allowance = readAllowance(json);
+    if (response.status === 403 && json?.error === "CONSENT_REQUIRED") return { ok: false, error: { key: "generic" }, consentRequired: true };
     if (!response.ok || !json) {
       const code = [response.status, typeof json?.error === "string" ? json.error : ""].filter(Boolean).join(" ");
       // The allowance used up is not a failure to quote: no code
@@ -254,14 +260,20 @@ function DishCard({ dish, mealLabel }: { dish: Dish; mealLabel: string }) {
   );
 }
 
+interface FridgeChefProps {
+  initialAllowance: FridgeAllowance | null;
+  /** The member accepted the Chef IA card (read on the server; false when unknown) */
+  initialConsented: boolean;
+}
+
 /**
  * "What's in my fridge": 1. photos of the fridge (or typed ingredients), 2. the ingredients found, editable, with the
  * goal, diet, servings and an optional calorie target, 3. dishes and a day menu with calories and macros, each with a
  * discreet "Report" (Google Play policy on AI-generated content). Or, switched at the top of the first step, 1 or 2
  * photos of a ready plate → the dish, its portion, calories and macros, with its own "Report". Each step is one call to
- * the API; nothing is stored.
+ * the API; nothing is stored. Before the first one, the member accepts the consent card (FridgeConsentCard).
  */
-export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllowance | null }) {
+export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefProps) {
   const t = useI18n();
   const currentLocale = useCurrentLocale();
   const locale: FridgeLocale = (FRIDGE_LOCALES as readonly string[]).includes(currentLocale) ? (currentLocale as FridgeLocale) : "en";
@@ -282,6 +294,10 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
   const [error, setError] = useState<FridgeError | null>(null);
   // Free photo analyses and menus left (null: unknown, the server still checks every request)
   const [allowance, setAllowance] = useState<FridgeAllowance | null>(initialAllowance);
+  // Nothing is sent before the member accepts the card (the API checks it too)
+  const [consented, setConsented] = useState(initialConsented);
+  const [consentPending, setConsentPending] = useState(false);
+  const [consentFailed, setConsentFailed] = useState(false);
   const errorBox = useRef<HTMLDivElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -363,6 +379,24 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
     );
   }
 
+  const acceptConsent = async () => {
+    setConsentPending(true);
+    setConsentFailed(false);
+    const response = await fetch(CONSENT_API, { method: "POST" }).catch(() => null);
+    setConsentPending(false);
+    if (response?.ok) setConsented(true);
+    else setConsentFailed(true);
+  };
+
+  // The photos and ingredients already chosen stay: the member finds them after accepting
+  if (!consented) return <FridgeConsentCard failed={consentFailed} onAccept={() => void acceptConsent()} pending={consentPending} />;
+
+  /** A refused request: the card again when the agreement is missing, the message otherwise. */
+  const fail = (result: { error: FridgeError; consentRequired?: boolean }) => {
+    if (result.consentRequired) setConsented(false);
+    else setError(result.error);
+  };
+
   const addFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setError(null);
@@ -402,7 +436,7 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
     setBusy(null);
     if (result.allowance) setAllowance(result.allowance);
     if (!result.ok) {
-      setError(result.error);
+      fail(result);
       return;
     }
     setIngredients(result.value.ingredients.map((item) => (item.quantity ? `${item.name} (${item.quantity})` : item.name)));
@@ -419,7 +453,7 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
     setBusy(null);
     if (result.allowance) setAllowance(result.allowance);
     if (!result.ok) {
-      setError(result.error);
+      fail(result);
       return;
     }
     // No food on the photos: said plainly, next to the photos to take again
@@ -451,7 +485,7 @@ export function FridgeChef({ initialAllowance }: { initialAllowance: FridgeAllow
     setBusy(null);
     if (result.allowance) setAllowance(result.allowance);
     if (!result.ok) {
-      setError(result.error);
+      fail(result);
       return;
     }
     setPlan(result.value);
