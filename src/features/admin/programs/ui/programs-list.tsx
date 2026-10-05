@@ -1,13 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Eye, Edit, Users, Dumbbell } from "lucide-react";
+import { getI18n } from "locales/server";
 
 import { getPrograms } from "../actions/get-programs.action";
 import { VisibilityBadge } from "./visibility-badge";
 import { DeleteProgramButton } from "./delete-program-button";
 
 export async function ProgramsList() {
-  const programs = await getPrograms();
+  const [programs, t] = await Promise.all([getPrograms(), getI18n()]);
 
   if (programs.length === 0) {
     return (
@@ -51,7 +52,7 @@ export async function ProgramsList() {
                       <div className={`badge badge-xs ${program.isPremium ? "badge-primary" : "badge-secondary"}`}>
                         {program.isPremium ? "Premium" : "Gratuit"}
                       </div>
-                      <div className="badge badge-xs badge-outline">{program.level}</div>
+                      <div className="badge badge-xs badge-outline">{t(`levels.${program.level}` as keyof typeof t)}</div>
                       <div className="badge badge-xs badge-ghost">{program.category}</div>
                     </div>
                   </div>

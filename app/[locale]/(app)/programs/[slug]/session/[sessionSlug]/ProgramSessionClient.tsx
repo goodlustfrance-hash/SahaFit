@@ -112,16 +112,25 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
       const orders = session.exercises.map((ex) => ex.order);
 
       // Extract equipment and muscles from session exercises
-      const equipment = session.exercises.flatMap((ex) =>
-        ex.exercise.attributes
-          .filter((attr) => attr.attributeName === ExerciseAttributeNameEnum.EQUIPMENT)
-          .map((attr) => attr.attributeValue),
+      // Each value once: the session history shows these muscles as badges
+      const equipment = Array.from(
+        new Set(
+          session.exercises.flatMap((ex) =>
+            ex.exercise.attributes
+              .filter((attr) => attr.attributeName === ExerciseAttributeNameEnum.EQUIPMENT)
+              .map((attr) => attr.attributeValue),
+          ),
+        ),
       );
 
-      const muscles = session.exercises.flatMap((ex) =>
-        ex.exercise.attributes
-          .filter((attr) => attr.attributeName === ExerciseAttributeNameEnum.PRIMARY_MUSCLE)
-          .map((attr) => attr.attributeValue),
+      const muscles = Array.from(
+        new Set(
+          session.exercises.flatMap((ex) =>
+            ex.exercise.attributes
+              .filter((attr) => attr.attributeName === ExerciseAttributeNameEnum.PRIMARY_MUSCLE)
+              .map((attr) => attr.attributeValue),
+          ),
+        ),
       );
 
       // Convert suggestedSets to workout format
@@ -224,12 +233,12 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
     const note = locale === "fr" ? exercise.instructions : exercise.instructionsEn;
     return (
       <button
-        className="flex w-full items-center gap-3 rounded-lg bg-gray-50 p-3 text-left transition-colors hover:bg-amber-500/10 dark:bg-gray-700 dark:hover:bg-gray-600 sm:p-4"
+        className="flex w-full items-center gap-2.5 rounded-lg bg-gray-50 p-3 text-left sm:gap-3 transition-colors hover:bg-amber-500/10 dark:bg-gray-700 dark:hover:bg-gray-600 sm:p-4"
         key={exercise.id}
         onClick={() => setOpenExercise(toLibraryExercise(exercise))}
         type="button"
       >
-        <div className="relative h-14 w-14 flex-none overflow-hidden rounded-lg">
+        <div className="relative h-12 w-12 flex-none overflow-hidden rounded-lg sm:h-14 sm:w-14">
           <ExerciseThumbnail alt="" className="h-full w-full" imageUrl={exercise.exercise.fullVideoImageUrl} videoUrl={exercise.exercise.fullVideoUrl} />
           <span className="absolute inset-0 flex items-center justify-center bg-black/25">
             <Play className="h-5 w-5 fill-white text-white drop-shadow" />
@@ -242,11 +251,12 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
           </h3>
           {note && <p className="mt-0.5 line-clamp-2 text-xs text-gray-500 dark:text-gray-400">{note}</p>}
         </div>
-        <div className="flex-none text-right">
+        {/* Narrow on phones, the caption on two lines: the exercise name keeps the width */}
+        <div className="max-w-[5.5rem] flex-none text-right sm:max-w-none">
           <span className="block text-base font-bold text-amber-600 dark:text-amber-400">
             {formatSuggestedSets(exercise.suggestedSets) ?? exercise.suggestedSets.length}
           </span>
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <span className="block text-[11px] leading-tight text-gray-500 dark:text-gray-400 sm:text-xs">
             {exercise.suggestedSets.some((set) => set.types.includes("TIME"))
               ? t("programs.set", { count: exercise.suggestedSets.length })
               : t("program_generator.sets_reps")}

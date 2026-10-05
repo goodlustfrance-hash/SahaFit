@@ -922,6 +922,7 @@ export default {
 
     // Additional Information
     bmi_range: "Диапазон ИМТ",
+    who_classification: "(классификация ВОЗ)",
     ideal_weight: "Идеальный Диапазон Веса",
     weight_to_lose: "Вес для Снижения",
     weight_to_gain: "Вес для Набора",
@@ -1008,6 +1009,7 @@ export default {
     BEGINNER: "Начальный",
     INTERMEDIATE: "Средний",
     ADVANCED: "Профессиональный",
+    EXPERT: "Эксперт",
   },
   email_sent: "Письмо отправлено",
   cant_send_email: "Не удается отправить письмо",
@@ -1019,7 +1021,7 @@ export default {
   signin_error_subtitle: "Пожалуйста, проверьте ваши учетные данные и попробуйте снова.",
   register_title: "Создать аккаунт",
   register_description: "Введите ваши данные ниже, чтобы создать аккаунт",
-  register_terms: "Регистрируясь, вы соглашаетесь с нашими",
+  register_terms: "Регистрируясь, вы соглашаетесь с нашей",
   register_privacy: "Политикой конфиденциальности",
   register_privacy_link: "и нашей",
   register_privacy_link_2: "Политикой конфиденциальности",
@@ -1184,6 +1186,13 @@ export default {
       forearms: "Предплечья",
       traps: "Трапеции",
       obliques: "Косые мышцы",
+      neck: "Шея",
+      groin: "Пах",
+      full_body: "Все тело",
+      rotator_cuff: "Вращательная манжета",
+      hip_flexor: "Сгибатель бедра",
+      achilles_tendon: "Ахиллово сухожилие",
+      fingers: "Пальцы",
     },
     exercise: {
       watch_video: "Смотреть видео",

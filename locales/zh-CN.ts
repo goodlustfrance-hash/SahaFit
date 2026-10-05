@@ -152,6 +152,7 @@ export default {
     BEGINNER: "初学者",
     INTERMEDIATE: "中级",
     ADVANCED: "高级",
+    EXPERT: "专家",
   },
   email_sent: "邮件已发送",
   cant_send_email: "无法发送邮件",
@@ -324,6 +325,13 @@ export default {
       forearms: "前臂",
       traps: "斜方肌",
       obliques: "腹斜肌",
+      neck: "颈部",
+      groin: "腹股沟",
+      full_body: "全身",
+      rotator_cuff: "肩袖",
+      hip_flexor: "髋屈肌",
+      achilles_tendon: "跟腱",
+      fingers: "手指",
     },
     exercise: {
       watch_video: "观看视频",
@@ -1374,6 +1382,7 @@ export default {
 
     // Additional Information
     bmi_range: "BMI范围",
+    who_classification: "（世界卫生组织分类）",
     ideal_weight: "理想体重范围",
     weight_to_lose: "需要减重",
     weight_to_gain: "需要增重",

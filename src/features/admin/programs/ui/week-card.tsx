@@ -21,20 +21,21 @@ export function WeekCard({ week }: WeekCardProps) {
     <div className="card bg-base-100 shadow-xl">
       {/* Header avec boutons séparés du collapse */}
       <div className="card-body">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        {/* The buttons go under the title on phones: side by side they squeezed it to a word per line */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
             <button className="btn btn-ghost btn-sm p-1" onClick={() => setIsExpanded(!isExpanded)}>
               {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
             </button>
-            <div>
+            <div className="min-w-0">
               <h3 className="text-lg font-bold">
                 Semaine {week.weekNumber}: {week.title}
               </h3>
               <p className="text-sm text-base-content/60 mt-1">{week.description}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="badge badge-outline">
+          <div className="flex flex-none flex-wrap items-center gap-2">
+            <div className="badge badge-outline whitespace-nowrap">
               {week.sessions.length} séance{week.sessions.length !== 1 ? "s" : ""}
             </div>
             <button className="btn btn-sm btn-ghost" onClick={() => setIsEditWeekModalOpen(true)} title="Éditer la semaine">

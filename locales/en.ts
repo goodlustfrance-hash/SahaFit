@@ -837,6 +837,7 @@ export default {
 
     // Additional Information
     bmi_range: "BMI Range",
+    who_classification: "(WHO classification)",
     ideal_weight: "Ideal Weight Range",
     weight_to_lose: "Weight to Lose",
     weight_to_gain: "Weight to Gain",
@@ -1039,6 +1040,7 @@ export default {
     BEGINNER: "Beginner",
     INTERMEDIATE: "Intermediate",
     ADVANCED: "Advanced",
+    EXPERT: "Expert",
   },
   email_sent: "Email sent",
   cant_send_email: "Can't send email",
@@ -1213,6 +1215,13 @@ export default {
       traps: "Traps",
       obliques: "Obliques",
       lats: "Lats",
+      neck: "Neck",
+      groin: "Groin",
+      full_body: "Full body",
+      rotator_cuff: "Rotator cuff",
+      hip_flexor: "Hip flexor",
+      achilles_tendon: "Achilles tendon",
+      fingers: "Fingers",
     },
     exercise: {
       watch_video: "Watch video",

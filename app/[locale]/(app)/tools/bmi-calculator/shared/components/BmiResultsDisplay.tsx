@@ -136,7 +136,7 @@ export function BmiResultsDisplay({ result }: BmiResultsDisplayProps) {
             {t(`bmi-calculator.category_${result.category}` as keyof typeof t)}
           </div>
           <div className="text-sm text-base-content/60 mt-2">
-            BMI: {result.detailedInfo.bmiRange.min} - {result.detailedInfo.bmiRange.max}
+            {t("bmi-calculator.bmi_range")} : {result.detailedInfo.bmiRange.min} - {result.detailedInfo.bmiRange.max}
           </div>
         </div>
 
@@ -177,7 +177,7 @@ export function BmiResultsDisplay({ result }: BmiResultsDisplayProps) {
       {/* Detailed BMI Range Reference */}
       <div className="bg-gradient-to-br from-primary/5 to-primary/10 dark:from-primary/10 dark:to-primary/5 rounded-2xl p-6 border border-primary/20">
         <h3 className="text-lg font-semibold mb-3 text-base-content dark:text-base-content/90">
-          {t("bmi-calculator.bmi_range")} (WHO Classification)
+          {t("bmi-calculator.bmi_range")} {t("bmi-calculator.who_classification")}
         </h3>
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">

@@ -152,6 +152,7 @@ export default {
     BEGINNER: "Principiante",
     INTERMEDIATE: "Intermedio",
     ADVANCED: "Avanzado",
+    EXPERT: "Experto",
   },
   email_sent: "Email enviado",
   cant_send_email: "No se puede enviar el email",
@@ -163,7 +164,7 @@ export default {
   signin_error_subtitle: "Por favor verifica tus credenciales e intenta de nuevo.",
   register_title: "Crear una cuenta",
   register_description: "Ingresa tu información para crear tu cuenta",
-  register_terms: "Al registrarte, aceptas nuestros",
+  register_terms: "Al registrarte, aceptas nuestra",
   register_privacy: "Política de privacidad",
   register_privacy_link: "y nuestra",
   register_privacy_link_2: "Política de privacidad",
@@ -324,6 +325,13 @@ export default {
       forearms: "Antebrazos",
       traps: "Trapecios",
       obliques: "Oblicuos",
+      neck: "Cuello",
+      groin: "Ingle",
+      full_body: "Cuerpo completo",
+      rotator_cuff: "Manguito rotador",
+      hip_flexor: "Flexor de cadera",
+      achilles_tendon: "Tendón de Aquiles",
+      fingers: "Dedos",
     },
     exercise: {
       watch_video: "Ver video",
@@ -1431,6 +1439,7 @@ export default {
 
     // Additional Information
     bmi_range: "Rango IMC",
+    who_classification: "(clasificación de la OMS)",
     ideal_weight: "Rango de Peso Ideal",
     weight_to_lose: "Peso a Perder",
     weight_to_gain: "Peso a Ganar",

@@ -12,6 +12,8 @@ import { VisibilityBadge } from "./visibility-badge";
 import { EditProgramModal } from "./edit-program-modal";
 import { AddWeekModal } from "./add-week-modal";
 
+import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
+
 interface ProgramBuilderProps {
   program: ProgramWithFullDetails;
   mode?: "admin" | "owner";
@@ -50,33 +52,34 @@ export function ProgramBuilder({ program, mode = "admin" }: ProgramBuilderProps)
       {/* Program Overview */}
       <div className="card bg-base-100 shadow-xl">
         <div className="card-body">
-          <div className="flex items-start justify-between">
-            <div className="flex items-start gap-4">
-              <div className="relative w-24 h-24 rounded-lg overflow-hidden">
+          {/* Stacked on phones: picture and text first, the edit button and the participants below */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 items-start gap-4">
+              <div className="relative h-16 w-16 flex-none overflow-hidden rounded-lg sm:h-24 sm:w-24">
                 <Image alt={program.title} className="object-cover" fill src={program.image} />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-2">
                   {isOwnerMode ? (
-                    <h2 className="text-2xl font-bold">{program.title}</h2>
+                    <h2 className="break-words text-xl font-bold sm:text-2xl">{program.title}</h2>
                   ) : (
-                    <h1 className="text-2xl font-bold">{program.title}</h1>
+                    <h1 className="break-words text-xl font-bold sm:text-2xl">{program.title}</h1>
                   )}
                 </div>
                 <p className="text-base-content/60 mb-3">{program.description}</p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {!isOwnerMode && <VisibilityBadge currentVisibility={program.visibility} programId={program.id} />}
                   {!isOwnerMode && (
                     <div className={`badge ${program.isPremium ? "badge-primary" : "badge-secondary"}`}>
                       {program.isPremium ? "Premium" : "Gratuit"}
                     </div>
                   )}
-                  <div className="badge badge-outline">{program.level}</div>
+                  <div className="badge badge-outline">{t(`levels.${program.level}` as keyof typeof t)}</div>
                   <div className="badge badge-outline">{program.category}</div>
                 </div>
               </div>
             </div>
-            <div className="flex flex-col items-end gap-2">
+            <div className="flex flex-none items-center justify-between gap-2 sm:flex-col sm:items-end">
               <button className="btn btn-sm btn-ghost" onClick={() => setIsEditProgramModalOpen(true)} title="Éditer le programme">
                 <Edit className="h-4 w-4" />
               </button>
@@ -89,7 +92,7 @@ export function ProgramBuilder({ program, mode = "admin" }: ProgramBuilderProps)
             </div>
           </div>
           <div className="divider"></div>
-          <div className="grid grid-cols-4 gap-4 text-sm">
+          <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4 text-base-content/60" />
               <span>{program.durationWeeks} semaines</span>
@@ -103,8 +106,8 @@ export function ProgramBuilder({ program, mode = "admin" }: ProgramBuilderProps)
               <span>{program.sessionsPerWeek} séances/semaine</span>
             </div>
             <div>
-              <span className="text-base-content/60">Équipement: </span>
-              <span>{program.equipment.join(", ") || "Aucun"}</span>
+              <span className="text-base-content/60">Équipement : </span>
+              <span>{program.equipment.map((value) => getAttributeValueLabel(value, t)).join(", ") || "Aucun"}</span>
             </div>
           </div>
         </div>

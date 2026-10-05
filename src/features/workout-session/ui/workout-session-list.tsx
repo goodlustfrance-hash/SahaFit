@@ -123,132 +123,138 @@ export function WorkoutSessionList() {
   };
 
   return (
-    <div className="space-y-4 mt-10">
-      <h2 className="text-xl font-bold mt-5 mb-2 text-slate-900 dark:text-slate-200">
+    <div className="mt-10 space-y-4">
+      <h2 className="mb-2 mt-5 text-xl font-bold text-slate-900 dark:text-slate-200">
         {t("workout_builder.session.history", { count: sessions.length })}
       </h2>
       {sessions.length === 0 && <div className="text-slate-500 dark:text-slate-400">{t("workout_builder.session.no_workout_yet")}</div>}
-      <ul className="divide-y divide-slate-200 dark:divide-slate-700/50">
+      {/* One card per session: date and actions on top, then muscles and exercises across the whole width, so a long
+          list wraps on full lines instead of squeezing the names into a narrow column */}
+      <ul className="space-y-3">
         {sessions.map((session) => {
           const isActive = session.status === "active";
           const isHiit = isHiitSession(session.id);
           const hiitDuration = isHiit ? hiitDurationLabel(session.duration) : null;
+          // Sessions started from a program saved one muscle per exercise: each muscle is shown once
+          const muscles = Array.from(new Set(session.muscles ?? []));
           return (
             <li
-              className="px-2 flex flex-col sm:flex-row items-start sm:items-center justify-between py-4 gap-2 sm:gap-0 hover:bg-slate-50 dark:hover:bg-slate-800/70 rounded-lg space-x-4"
+              className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700/60 dark:bg-slate-800/40"
               key={session.id}
             >
-              <div className="flex items-center flex-col">
-                <span className="font-bold text-base tabular-nums text-slate-900 dark:text-slate-200">
-                  {new Date(session.startedAt).toLocaleDateString(locale)}
-                </span>
-                <span className="text-xs text-slate-700 dark:text-slate-300 tabular-nums">
-                  {t("workout_builder.session.start") || "start"}
-                  {" : "}
-                  {new Date(session.startedAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
-                </span>
-                {session.endedAt && (
-                  <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                    {t("workout_builder.session.end") || "end"}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-base font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                      {new Date(session.startedAt).toLocaleDateString(locale)}
+                    </span>
+                    {isHiit && (
+                      // "HIIT" is the same word in every language; the duration is digits only, so no translation is needed
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-600 bg-amber-500 px-2 py-0.5 text-xs font-bold text-amber-950 dark:border-amber-400 dark:bg-amber-400">
+                        HIIT
+                        {hiitDuration && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="tabular-nums" dir="ltr">
+                              {hiitDuration}
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    )}
+                    {isActive && (
+                      <span className="relative rounded-full border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                        {t("commons.in_progress")}
+                        <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-ping rounded-full bg-emerald-500" />
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                    {t("workout_builder.session.start")}
                     {" : "}
-                    {new Date(session.endedAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
-                  </span>
-                )}
-                {isHiit && (
-                  // "HIIT" is the same word in every language; the duration is digits only, so no translation is needed
-                  <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-amber-600 bg-amber-500 px-2 py-0.5 text-xs font-bold text-amber-950 dark:border-amber-400 dark:bg-amber-400">
-                    HIIT
-                    {hiitDuration && (
+                    {new Date(session.startedAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
+                    {session.endedAt && (
                       <>
-                        <span aria-hidden="true">·</span>
-                        <span className="tabular-nums" dir="ltr">
-                          {hiitDuration}
-                        </span>
+                        {" · "}
+                        {t("workout_builder.session.end")}
+                        {" : "}
+                        {new Date(session.endedAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
                       </>
                     )}
-                  </span>
-                )}
-                {session.muscles && session.muscles.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-1 justify-center">
-                    {session.muscles.map((muscle, idx) => (
-                      <span
-                        className={`inline-block border rounded-full px-2 py-0.5 text-xs font-semibold ${BADGE_COLORS[idx % BADGE_COLORS.length]}`}
-                        key={muscle}
-                      >
-                        {t(("workout_builder.muscles." + muscle.toLowerCase()) as keyof typeof t)}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {session.status === "active" && (
-                  <div className="relative mt-1">
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-semibold">
-                      {t("commons.in_progress")}
-                    </span>
-                    <span className="absolute top-0 right-0 w-2 h-2 bg-emerald-500 rounded-full animate-ping"></span>
-                  </div>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2 flex-1">
-                {session.exercises?.map((ex, idx) => {
-                  const exerciseName = nameOf(ex);
-                  return (
-                    <span
-                      className={`inline-block border rounded-full px-1 text-xs font-semibold ${BADGE_COLORS[idx % BADGE_COLORS.length]}`}
-                      // The same exercise can appear twice in one session: the index keeps the keys unique
-                      key={`${ex.id}-${idx}`}
-                    >
-                      {exerciseName?.toUpperCase() || t("workout_builder.session.exercise")}
-                    </span>
-                  );
-                })}
-              </div>
-              <div className="mt-2 flex flex-col items-center gap-1 sm:mt-0">
-                <div className="flex gap-2 items-center">
+                  </p>
+                </div>
+                <div className="flex flex-none items-center gap-1">
                   {isActive && (
-                    <Link className="w-auto flex items-center gap-2 flex-col" href={paths.workout} variant="nav">
-                      <Play className="w-7 h-7 text-amber-500 dark:text-amber-400" />
-                      <span className="sr-only">{t("workout_builder.session.back_to_workout")}</span>
-                      <span>{t("workout_builder.session.back_to_workout")}</span>
+                    <Link
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-amber-500 px-3 text-sm font-bold text-amber-950 !no-underline hover:bg-amber-400"
+                      href={paths.workout}
+                    >
+                      <Play aria-hidden className="h-4 w-4" />
+                      {t("workout_builder.session.back_to_workout")}
                     </Link>
                   )}
                   {!isActive && (
-                    // Above the button: at the left edge of a phone a side tooltip is cut off
+                    // Above the button: at the edge of a phone a side tooltip is cut off
                     <div className="tooltip tooltip-top" data-tip={t("workout_builder.session.repeat")}>
                       <Button
                         aria-label={t("workout_builder.session.repeat")}
-                        className="w-12 h-12"
+                        className="h-11 w-11"
                         // Repeating a HIIT session opens the timer and leaves the builder's active session untouched
                         disabled={!isHiit && !!activeSession}
                         onClick={() => handleRepeat(session.id)}
                         size="icon"
                         variant="ghost"
                       >
-                        <Repeat2 className="w-7 h-7 text-amber-500 dark:text-amber-400" />
+                        <Repeat2 className="h-6 w-6 text-amber-500 dark:text-amber-400" />
                       </Button>
                     </div>
                   )}
-
                   {!isActive && (
-                    <div className="tooltip" data-tip={t("workout_builder.session.delete")}>
+                    <div className="tooltip tooltip-top" data-tip={t("workout_builder.session.delete")}>
                       <Button
                         aria-label={t("workout_builder.session.delete")}
+                        className="h-11 w-11"
                         onClick={() => handleDelete(session.id)}
                         size="icon"
                         variant="ghost"
                       >
-                        <Trash2 className="w-7 h-7 text-red-500 dark:text-red-400" />
+                        <Trash2 className="h-6 w-6 text-red-500 dark:text-red-400" />
                       </Button>
                     </div>
                   )}
                 </div>
-                {/* Why "repeat" is greyed out, written out: a touch screen shows no tooltip on a disabled button */}
-                {!isActive && !isHiit && activeSession && (
-                  <p className="max-w-56 text-center text-xs leading-snug text-slate-500 dark:text-slate-400">
-                    {t("workout_builder.session.already_have_a_active_session")}
-                  </p>
-                )}
               </div>
+              {muscles.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {muscles.map((muscle, idx) => (
+                    <span
+                      className={`inline-block rounded-full border px-2 py-0.5 text-xs font-semibold ${BADGE_COLORS[idx % BADGE_COLORS.length]}`}
+                      key={muscle}
+                    >
+                      {t(("workout_builder.muscles." + muscle.toLowerCase()) as keyof typeof t)}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {session.exercises?.length > 0 && (
+                <ol className="mt-3 flex flex-wrap gap-1.5">
+                  {session.exercises.map((ex, idx) => (
+                    <li
+                      className="max-w-full break-words rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700 dark:bg-slate-700/60 dark:text-slate-200"
+                      // The same exercise can appear twice in one session: the index keeps the keys unique
+                      key={`${ex.id}-${idx}`}
+                    >
+                      {nameOf(ex) || t("workout_builder.session.exercise")}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {/* Why "repeat" is greyed out, written out: a touch screen shows no tooltip on a disabled button */}
+              {!isActive && !isHiit && activeSession && (
+                <p className="mt-2 text-xs leading-snug text-slate-500 dark:text-slate-400">
+                  {t("workout_builder.session.already_have_a_active_session")}
+                </p>
+              )}
             </li>
           );
         })}

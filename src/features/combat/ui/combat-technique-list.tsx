@@ -45,7 +45,8 @@ export function CombatTechniqueList({ drills }: { drills: CombatDrill[] }) {
 
   return (
     <div className="p-3 sm:p-4">
-      <ul className="grid gap-2 sm:grid-cols-2">
+      {/* grid-cols-1: a lone auto column would grow to the longest name and push the rows out of the card on phones */}
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {visible.map((drill) => {
           const isGif = /\.gif(\?.*)?$/i.test(drill.fullVideoImageUrl ?? "");
           return (

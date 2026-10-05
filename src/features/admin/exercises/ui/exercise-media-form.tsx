@@ -138,7 +138,7 @@ export function ExerciseMediaForm({ exercise, storageConfigured }: ExerciseMedia
           {!storageConfigured && (
             <p className="text-xs text-base-content/60">
               Import de fichiers désactivé : le stockage n&apos;est pas encore configuré (voir{" "}
-              <Link className="link" href="/admin/media">
+              <Link className="link text-xs" href="/admin/media">
                 Médiathèque
               </Link>
               ).

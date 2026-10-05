@@ -9,6 +9,8 @@ import { EditSetsModal } from "./edit-sets-modal";
 import { EditSessionModal } from "./edit-session-modal";
 import { AddExerciseModal } from "./add-exercise-modal";
 
+import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
+
 interface SessionCardProps {
   session: SessionWithExercises;
 }
@@ -24,13 +26,14 @@ export function SessionCard({ session }: SessionCardProps) {
     <div className="card bg-base-100 shadow-sm border-l-4 border-l-primary">
       {/* Header avec boutons séparés du collapse */}
       <div className="card-body">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        {/* Same as the week card: the buttons go under the text on phones */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
             <button className="btn btn-ghost btn-sm p-1" onClick={() => setIsExpanded(!isExpanded)}>
               {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
             </button>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
+            <div className="min-w-0">
+              <div className="mb-1 flex flex-wrap items-center gap-2">
                 <h4 className="font-semibold">
                   {t("programs.session")} {session.sessionNumber}: {session.title}
                 </h4>
@@ -39,12 +42,12 @@ export function SessionCard({ session }: SessionCardProps) {
                 </div>
               </div>
               <p className="text-sm text-base-content/60">{session.description}</p>
-              <div className="flex items-center gap-4 mt-2 text-sm text-base-content/60">
-                <div className="flex items-center gap-1">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-base-content/60">
+                <div className="flex items-center gap-1 whitespace-nowrap">
                   <Clock className="h-3 w-3" />
                   <span>{session.estimatedMinutes} min</span>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 whitespace-nowrap">
                   <Dumbbell className="h-3 w-3" />
                   <span>
                     {session.exercises.length} exercice{session.exercises.length !== 1 ? "s" : ""}
@@ -53,13 +56,13 @@ export function SessionCard({ session }: SessionCardProps) {
                 {session.equipment.length > 0 && (
                   <div className="flex items-center gap-1">
                     <Settings className="h-3 w-3" />
-                    <span>{session.equipment.join(", ")}</span>
+                    <span>{session.equipment.map((value) => getAttributeValueLabel(value, t)).join(", ")}</span>
                   </div>
                 )}
               </div>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-none gap-2">
             <button className="btn btn-sm btn-outline" onClick={() => setIsEditSessionModalOpen(true)} title="Éditer la séance">
               <Edit className="h-4 w-4" />
             </button>
