@@ -7,10 +7,18 @@ import Link from "next/link";
 
 import { updateExerciseMediaAction } from "../actions/exercise-media.action";
 
+import { youtubeThumbnailUrl } from "@/shared/lib/youtube";
 import { MediaUploadButton } from "@/features/admin/media/ui/media-upload-button";
 
 interface ExerciseMediaFormProps {
-  exercise: { id: string; name: string; nameEn: string | null; slugEn: string | null; fullVideoUrl: string | null; fullVideoImageUrl: string | null };
+  exercise: {
+    id: string;
+    name: string;
+    nameEn: string | null;
+    slugEn: string | null;
+    fullVideoUrl: string | null;
+    fullVideoImageUrl: string | null;
+  };
   /** False when the media storage (Vercel Blob) is not set up: the import buttons stay visible but disabled. */
   storageConfigured: boolean;
 }
@@ -71,6 +79,8 @@ export function ExerciseMediaForm({ exercise, storageConfigured }: ExerciseMedia
 
   const isGif = /\.gif(\?.*)?$/i.test(imageUrl);
   const isDirectVideo = DIRECT_VIDEO.test(videoUrl);
+  // A YouTube video is a visual too: its preview image is what the members see when the exercise has no photo
+  const youtubePreview = isDirectVideo ? null : youtubeThumbnailUrl(videoUrl);
 
   return (
     <form className="card min-w-0 border border-base-300 bg-base-100 p-3 sm:p-4" onSubmit={handleSubmit}>
@@ -82,6 +92,11 @@ export function ExerciseMediaForm({ exercise, storageConfigured }: ExerciseMedia
           ) : isDirectVideo ? (
             // "#t=0.1": iPhones show the first frame instead of a black box
             <video className="h-28 w-28 rounded-lg bg-black object-cover" muted playsInline preload="metadata" src={`${videoUrl}#t=0.1`} />
+          ) : youtubePreview ? (
+            <div className="relative h-28 w-28 overflow-hidden rounded-lg bg-black">
+              <img alt="" className="h-full w-full object-cover" src={youtubePreview} />
+              <span className="absolute inset-x-0 bottom-0 bg-black/70 py-0.5 text-center text-[10px] font-semibold text-white">Aperçu YouTube</span>
+            </div>
           ) : (
             <div className="flex h-28 w-28 items-center justify-center rounded-lg bg-base-200 text-xs text-base-content/50">Aucun visuel</div>
           )}
@@ -100,10 +115,10 @@ export function ExerciseMediaForm({ exercise, storageConfigured }: ExerciseMedia
               Vidéo (lien YouTube ou fichier .mp4)
             </label>
             <input
-              className="input input-bordered input-sm w-full min-w-0"
+              className="input input-bordered input-sm w-full min-w-0 placeholder:italic placeholder:text-base-content/35"
               id={`${fieldId}-video`}
               onChange={(e) => setVideoUrl(e.target.value)}
-              placeholder="https://www.youtube.com/watch?v=… ou https://media.saha-fit.com/jab.mp4"
+              placeholder="Exemple : https://www.youtube.com/watch?v=…"
               type="url"
               value={videoUrl}
             />
@@ -120,10 +135,10 @@ export function ExerciseMediaForm({ exercise, storageConfigured }: ExerciseMedia
               GIF ou photo (lien direct vers le fichier)
             </label>
             <input
-              className="input input-bordered input-sm w-full min-w-0"
+              className="input input-bordered input-sm w-full min-w-0 placeholder:italic placeholder:text-base-content/35"
               id={`${fieldId}-image`}
               onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://media.saha-fit.com/jab.gif"
+              placeholder="Exemple : https://…/jab.gif (vide = aperçu de la vidéo)"
               type="url"
               value={imageUrl}
             />
