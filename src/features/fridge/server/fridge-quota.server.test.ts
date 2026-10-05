@@ -20,9 +20,9 @@ vi.mock("@/features/ai-credits/server/credits.server", () => ({
 
 import { refundFridgeUse, reserveFridgeUse } from "./fridge-quota.server";
 
-const premium = { premium: true, source: "stripe", subscription: { status: "active" } };
-const trial = { premium: true, source: "store", subscription: { status: "trialing" } };
-const free = { premium: false, source: null, subscription: null };
+const premium = { premium: true, source: "stripe", trialOnly: false };
+const trial = { premium: true, source: "store", trialOnly: true };
+const free = { premium: false, source: null, trialOnly: false };
 const { prisma } = mocks;
 
 beforeEach(() => {
@@ -79,12 +79,23 @@ describe("Chef IA allowance", () => {
     expect(reservation.allowance.monthly).toBeNull();
   });
 
-  it("gives a failed Premium use back to today's row", async () => {
+  it("gives a failed Premium use back to the row it was taken from, even after midnight", async () => {
     mocks.getAccess.mockResolvedValue(premium);
-    await refundFridgeUse("u1", "analyses", "monthly");
-    expect(prisma.aiUsageDay.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: expect.objectContaining({ userId: "u1", chefUses: { gt: 0 } }), data: { chefUses: { decrement: 1 } } }),
-    );
+    const reserved = new Date("2026-10-04T00:00:00Z");
+    await refundFridgeUse("u1", "analyses", "monthly", reserved);
+    expect(prisma.aiUsageDay.updateMany).toHaveBeenCalledWith({ where: { userId: "u1", day: reserved, chefUses: { gt: 0 } }, data: { chefUses: { decrement: 1 } } });
     expect(prisma.fridgeUsage.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("gives back a use of the month that a request of the day before pushed over the limit", async () => {
+    mocks.getAccess.mockResolvedValue(premium);
+    prisma.aiUsageDay.aggregate.mockResolvedValueOnce({ _sum: { chefUses: 29 } }).mockResolvedValue({ _sum: { chefUses: 30 } });
+    prisma.aiUsageDay.findUnique.mockResolvedValue({ chefUses: 1 });
+    mocks.spendCredits.mockResolvedValue(true);
+    const reservation = await reserveFridgeUse("u1", "analyses");
+    expect(prisma.aiUsageDay.updateMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ chefUses: { gt: 0 } }), data: { chefUses: { decrement: 1 } } }),
+    );
+    expect(reservation.paidWith).not.toBe("monthly");
   });
 });

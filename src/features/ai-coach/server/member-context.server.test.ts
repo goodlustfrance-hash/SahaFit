@@ -28,6 +28,7 @@ const COACH_PLAN: Access = {
   coachPlan: "coach_pro",
   maxStudents: 30,
   subscription: null,
+  trialOnly: false,
 };
 
 /** An active enrollment as the snapshot query selects it, in a program owned by `owner`. */

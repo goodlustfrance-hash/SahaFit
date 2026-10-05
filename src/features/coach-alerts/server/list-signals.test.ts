@@ -21,6 +21,7 @@ const COACH_PLAN: Access = {
   coachPlan: "coach_elite",
   maxStudents: null,
   subscription: null,
+  trialOnly: false,
 };
 
 const asCoach = (access: Access) => {

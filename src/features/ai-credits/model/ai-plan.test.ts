@@ -2,16 +2,37 @@ import { describe, expect, it } from "vitest";
 
 import { aiPlanOf, usageMonth } from "./ai-plan";
 
-const sub = (status: string) => ({ plan: "premium_monthly" as const, status }) as never;
+import { resolveAccess } from "@/features/billing/model/access";
 
-describe("aiPlanOf", () => {
-  it("tells the AI allowance of each member", () => {
-    expect(aiPlanOf({ premium: true, source: "admin", subscription: null })).toBe("unlimited");
-    expect(aiPlanOf({ premium: false, source: null, subscription: null })).toBe("free");
-    expect(aiPlanOf({ premium: true, source: "stripe", subscription: sub("active") })).toBe("premium");
-    expect(aiPlanOf({ premium: true, source: "store", subscription: sub("trialing") })).toBe("trial");
-    // Premium given by the admin is not a trial, even beside a trialing subscription
-    expect(aiPlanOf({ premium: true, source: "grant", subscription: sub("trialing") })).toBe("premium");
+const now = new Date("2026-10-05T12:00:00Z");
+const base = { role: "user", isPremium: false, premiumUntil: null, subscriptions: [], coachGrant: null, now };
+const sub = (plan: string, status: string) => ({ plan, status, currentPeriodEnd: null, cancelAtPeriodEnd: false, trialEnd: null });
+const planOf = (input: Partial<Parameters<typeof resolveAccess>[0]>) => aiPlanOf(resolveAccess({ ...base, ...input }));
+
+describe("aiPlanOf (through resolveAccess, as the server reads it)", () => {
+  it("free, admin and paying members", () => {
+    expect(planOf({})).toBe("free");
+    expect(planOf({ role: "admin" })).toBe("unlimited");
+    expect(planOf({ subscriptions: [sub("premium_monthly", "active")] })).toBe("premium");
+    expect(planOf({ subscriptions: [sub("premium_monthly", "past_due")] })).toBe("premium");
+    expect(planOf({ isPremium: true })).toBe("premium");
+    expect(planOf({ coachGrant: "coach_starter" })).toBe("premium");
+  });
+
+  it("the free trial alone gets the trial allowance", () => {
+    expect(planOf({ subscriptions: [sub("premium_monthly", "trialing")] })).toBe("trial");
+    expect(planOf({ subscriptions: [{ ...sub("coach_pro", "trialing"), provider: "store" as const }] })).toBe("trial");
+  });
+
+  it("a trial beside something that already gives Premium keeps the Premium allowance", () => {
+    // Premium or a coach plan given by the admin, then a trial started on top of it
+    expect(planOf({ isPremium: true, subscriptions: [sub("coach_starter", "trialing")] })).toBe("premium");
+    expect(planOf({ isPremium: true, premiumUntil: new Date("2026-12-31"), subscriptions: [sub("premium_monthly", "trialing")] })).toBe("premium");
+    expect(planOf({ coachGrant: "coach_elite", subscriptions: [sub("premium_monthly", "trialing")] })).toBe("premium");
+    // A paid Premium, then a trial of a higher coach plan (which ranks first)
+    expect(planOf({ subscriptions: [sub("premium_monthly", "active"), sub("coach_pro", "trialing")] })).toBe("premium");
+    // An admin grant that has ended does not count
+    expect(planOf({ isPremium: true, premiumUntil: new Date("2026-09-01"), subscriptions: [sub("premium_monthly", "trialing")] })).toBe("trial");
   });
 
   it("starts the month on the 1st, UTC", () => {

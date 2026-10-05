@@ -23,6 +23,7 @@ const COACH_PLAN: Access = {
   coachPlan: "coach_starter",
   maxStudents: 5,
   subscription: null,
+  trialOnly: false,
 };
 
 const signal = {

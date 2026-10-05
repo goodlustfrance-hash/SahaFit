@@ -54,6 +54,11 @@ export interface Access {
   maxStudents: number | null;
   /** The subscription shown in "Mon abonnement" (the best one in force), null without one. */
   subscription: (SubscriptionState & { plan: PlanKey }) | null;
+  /**
+   * Premium rests only on the free trial of a subscription: no paying subscription in force, no premium access or coach
+   * plan given by an administrator. The AI tools then get a smaller allowance (ai-credits/model/ai-plan.ts).
+   */
+  trialOnly: boolean;
 }
 
 export const LIVE_STATUSES: readonly string[] = ["trialing", "active", "past_due"];
@@ -61,7 +66,15 @@ export const LIVE_STATUSES: readonly string[] = ["trialing", "active", "past_due
 /** Plans from the most to the least generous: the one shown when a member somehow has two. */
 const RANK: PlanKey[] = ["coach_elite", "coach_pro", "coach_starter", "premium_yearly", "premium_monthly"];
 
-export const FREE_ACCESS: Access = { tier: "free", premium: false, source: null, coachPlan: null, maxStudents: 0, subscription: null };
+export const FREE_ACCESS: Access = {
+  tier: "free",
+  premium: false,
+  source: null,
+  coachPlan: null,
+  maxStudents: 0,
+  subscription: null,
+  trialOnly: false,
+};
 
 export function resolveAccess({ role, isPremium, premiumUntil, subscriptions, coachGrant = null, now }: AccessInput): Access {
   const live = subscriptions
@@ -73,9 +86,20 @@ export function resolveAccess({ role, isPremium, premiumUntil, subscriptions, co
   const grantIsBetter =
     coachGrant !== null && (subscribedCoachPlan === null || RANK.indexOf(coachGrant) < RANK.indexOf(subscribedCoachPlan));
   const coachPlan = grantIsBetter ? coachGrant : subscribedCoachPlan;
+  const granted = Boolean(isPremium) && (!premiumUntil || premiumUntil.getTime() > now.getTime());
+  // Every subscription in force is a trial, and nothing else gives Premium: a cancelled trial must cost little
+  const trialOnly = live.length > 0 && live.every((subscription) => subscription.status === "trialing") && !granted && coachGrant === null;
 
   if (role === "admin") {
-    return { tier: "coach_elite", premium: true, source: "admin", coachPlan: "coach_elite", maxStudents: null, subscription: best };
+    return {
+      tier: "coach_elite",
+      premium: true,
+      source: "admin",
+      coachPlan: "coach_elite",
+      maxStudents: null,
+      subscription: best,
+      trialOnly: false,
+    };
   }
   if (best) {
     return {
@@ -85,12 +109,20 @@ export function resolveAccess({ role, isPremium, premiumUntil, subscriptions, co
       coachPlan,
       maxStudents: coachPlan ? PLANS[coachPlan].maxStudents : 0,
       subscription: best,
+      trialOnly,
     };
   }
   if (coachPlan) {
-    return { tier: coachPlan, premium: true, source: "grant", coachPlan, maxStudents: PLANS[coachPlan].maxStudents, subscription: null };
+    return {
+      tier: coachPlan,
+      premium: true,
+      source: "grant",
+      coachPlan,
+      maxStudents: PLANS[coachPlan].maxStudents,
+      subscription: null,
+      trialOnly: false,
+    };
   }
-  const granted = Boolean(isPremium) && (!premiumUntil || premiumUntil.getTime() > now.getTime());
   if (granted) return { ...FREE_ACCESS, tier: "premium", premium: true, source: "grant" };
   return FREE_ACCESS;
 }

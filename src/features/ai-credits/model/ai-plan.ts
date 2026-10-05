@@ -7,11 +7,11 @@ import type { Access } from "@/features/billing/model/access";
  */
 export type AiPlan = "unlimited" | "premium" | "trial" | "free";
 
-export function aiPlanOf(access: Pick<Access, "premium" | "source" | "subscription">): AiPlan {
+export function aiPlanOf(access: Pick<Access, "premium" | "source" | "trialOnly">): AiPlan {
   if (access.source === "admin") return "unlimited";
   if (!access.premium) return "free";
-  const paid = access.source === "stripe" || access.source === "store";
-  return paid && access.subscription?.status === "trialing" ? "trial" : "premium";
+  // Decided by resolveAccess, which sees the subscriptions and what an administrator gave together
+  return access.trialOnly ? "trial" : "premium";
 }
 
 /** The first day of the month (UTC): Premium allowances start again on the 1st. */

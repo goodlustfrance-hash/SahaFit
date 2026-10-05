@@ -32,6 +32,7 @@ vi.mock("@/features/fridge/server/fridge-ai.server", async (importOriginal) => (
 }));
 
 const PHOTO = { mediaType: "image/jpeg", data: "A".repeat(200) };
+const RESERVED_DAY = new Date("2026-10-05T00:00:00Z");
 const AFTER: FridgeAllowance = { unlimited: false, analysesLeft: 1, menusLeft: 2, credits: 0, monthly: null };
 const REFUNDED: FridgeAllowance = { unlimited: false, analysesLeft: 2, menusLeft: 2, credits: 0, monthly: null };
 
@@ -64,7 +65,7 @@ const post = (body: unknown) =>
 
 beforeEach(() => {
   mocks.user = null;
-  mocks.reserve.mockReset().mockResolvedValue({ ok: true, allowance: AFTER, paidWith: "free" });
+  mocks.reserve.mockReset().mockResolvedValue({ ok: true, allowance: AFTER, paidWith: "free", day: RESERVED_DAY });
   mocks.refund.mockReset().mockResolvedValue(REFUNDED);
   mocks.analyzePlate.mockReset().mockResolvedValue(ESTIMATE);
   mocks.detectIngredients.mockReset();
@@ -107,7 +108,8 @@ describe("POST /api/nutrition/fridge, plate mode", () => {
     const response = await post({ mode: "plate", locale: "fr", images: [PHOTO] });
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({ error: "REFUSED", allowance: REFUNDED });
-    expect(mocks.refund).toHaveBeenCalledWith("user-refused", "analyses", "free");
+    // Given back where it came from, to the day it was taken on
+    expect(mocks.refund).toHaveBeenCalledWith("user-refused", "analyses", "free", RESERVED_DAY);
   });
 
   it("refuses a third photo before counting anything", async () => {

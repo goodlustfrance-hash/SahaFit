@@ -25,6 +25,7 @@ const COACH_PLAN: Access = {
   coachPlan: "coach_pro",
   maxStudents: 30,
   subscription: null,
+  trialOnly: false,
 };
 const PREMIUM_ONLY: Access = { ...FREE_ACCESS, tier: "premium", premium: true, source: "stripe" };
 

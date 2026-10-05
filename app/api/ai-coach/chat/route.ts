@@ -71,7 +71,8 @@ export async function POST(request: Request) {
   const paidWithCredit = !reservation.ok && (await spendCredits(user.id, AI_CREDIT_COST.coachMessage));
   if (!reservation.ok && !paidWithCredit) return fail("quota");
   // What the member got nothing for is given back where it came from
-  const giveBack = () => (paidWithCredit ? refundCredits(user.id, AI_CREDIT_COST.coachMessage) : refundMessage(user.id));
+  const giveBack = () =>
+    paidWithCredit ? refundCredits(user.id, AI_CREDIT_COST.coachMessage) : refundMessage(user.id, allowance, reservation.day);
   const credits = await creditBalance(user.id);
 
   const conversationId = await resolveConversation(user.id, parsed.data.conversationId, message);
@@ -116,7 +117,7 @@ export async function POST(request: Request) {
           await discardUnansweredMessage(question.id, conversationId);
           emit({ type: "error", code: "unavailable" });
         }
-        await recordTokens(user.id, result.inputTokens, result.outputTokens);
+        await recordTokens(user.id, result.inputTokens, result.outputTokens, reservation.day);
       } catch (error) {
         const code = error instanceof CoachAiError ? error.code : "unavailable";
         console.error(`[ai-coach] answer failed (${code})`, error instanceof Error ? error.message : error);

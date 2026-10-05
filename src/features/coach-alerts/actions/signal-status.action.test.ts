@@ -24,6 +24,7 @@ const COACH_PLAN: Access = {
   coachPlan: "coach_pro",
   maxStudents: 30,
   subscription: null,
+  trialOnly: false,
 };
 
 const resolve = () => setSignalStatusAction({ signalId: "signal-1", status: "resolved" });

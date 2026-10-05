@@ -212,8 +212,8 @@ export function UserManagePanel({ user, lockedReason }: UserManagePanelProps) {
           {premium.kind === "expired" && `Accès premium terminé le ${longDate(premium.until.toISOString())}.`}
         </p>
         <p className="mt-1 text-xs text-base-content/60">
-          Débloque aujourd&apos;hui le « Chef IA » sans limite (analyses photo et menus). Les prochaines fonctions payantes utiliseront le
-          même accès. Une durée part d&apos;aujourd&apos;hui.
+          Débloque tout Premium, dont chaque mois 100 messages au Coach IA et 30 analyses photo ou menus du Chef IA (ensuite
+          les crédits IA). Une durée part d&apos;aujourd&apos;hui.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {PREMIUM_GRANTS.map((grant) => (
@@ -319,8 +319,8 @@ export function UserManagePanel({ user, lockedReason }: UserManagePanelProps) {
           Solde : {user.aiCredits} crédit{user.aiCredits > 1 ? "s" : ""}
         </p>
         <p className="mt-1 text-xs text-base-content/60">
-          Utilisés après les messages du jour et les utilisations offertes : 1 crédit par message au Coach IA, 5 par analyse ou
-          menu du Chef IA. Les crédits offerts s&apos;ajoutent au solde et n&apos;expirent pas.
+          Utilisés après les messages et analyses offerts (ou ceux du mois avec Premium) : 1 crédit par message au Coach IA, 5
+          par analyse ou menu du Chef IA. Les crédits offerts s&apos;ajoutent au solde et n&apos;expirent pas.
         </p>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {CREDIT_GIFTS.map((credits) => (

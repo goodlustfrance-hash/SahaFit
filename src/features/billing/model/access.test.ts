@@ -81,6 +81,7 @@ describe("resolveAccess", () => {
       coachPlan: "coach_elite",
       maxStudents: null,
       subscription: null,
+      trialOnly: false,
     });
     // A subscription to a lesser plan keeps its management, the offered plan sets the seats
     expect(resolveAccess({ ...base, coachGrant: "coach_pro", subscriptions: [sub("premium_monthly", "active")] })).toMatchObject({

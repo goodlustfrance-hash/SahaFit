@@ -54,9 +54,17 @@ export interface FridgeReservation {
   allowance: FridgeAllowance;
   /** What paid for the use: Premium's of the month, a free one, or bought credits (given back the same way on failure). */
   paidWith: "monthly" | "free" | "credits" | null;
+  /** The usage row a use of the month was taken from: a refund goes back to it, even after midnight */
+  day: Date;
 }
 
-/** One Premium use of the month, if the days before (of the month) and today leave one. */
+const giveBackMonthlyUse = (userId: string, day: Date) =>
+  prisma.aiUsageDay.updateMany({ where: { userId, day, chefUses: { gt: 0 } }, data: { chefUses: { decrement: 1 } } });
+
+/**
+ * One Premium use of the month, if the days before (of the month) and today leave one. A request still counting on the
+ * day before, around midnight, could take one too: the month is read again and this use given back when it went over.
+ */
 async function takeMonthlyUse(userId: string, limit: number, now: Date): Promise<boolean> {
   const day = usageDay(now);
   const { before } = await monthlyUses(userId, now);
@@ -64,7 +72,11 @@ async function takeMonthlyUse(userId: string, limit: number, now: Date): Promise
   if (cap <= 0) return false;
   await prisma.aiUsageDay.upsert({ where: { userId_day: { userId, day } }, create: { userId, day }, update: {} });
   const { count } = await prisma.aiUsageDay.updateMany({ where: { userId, day, chefUses: { lt: cap } }, data: { chefUses: { increment: 1 } } });
-  return count === 1;
+  if (count !== 1) return false;
+  const after = await monthlyUses(userId, now);
+  if (after.before + after.today <= limit) return true;
+  await giveBackMonthlyUse(userId, day);
+  return false;
 }
 
 /** One of the uses of `kind` the account is offered once. */
@@ -83,25 +95,32 @@ async function takeFreeUse(userId: string, kind: FridgeUseKind): Promise<boolean
  */
 export async function reserveFridgeUse(userId: string, kind: FridgeUseKind): Promise<FridgeReservation> {
   const plan = await planOf(userId);
-  if (plan === "unlimited") return { ok: true, allowance: allowanceFrom(null, true), paidWith: "free" };
-
   const now = new Date();
+  if (plan === "unlimited") return { ok: true, allowance: allowanceFrom(null, true), paidWith: "free", day: usageDay(now) };
+
   const limit = monthlyLimitOf(plan);
   let paidWith: FridgeReservation["paidWith"] = null;
   if (limit !== null && (await takeMonthlyUse(userId, limit, now))) paidWith = "monthly";
   else if (await takeFreeUse(userId, kind)) paidWith = "free";
   else if (await spendCredits(userId, FRIDGE_CREDIT_COST)) paidWith = "credits";
-  return { ok: paidWith !== null, allowance: await readAllowance(userId, plan, now), paidWith };
+  return { ok: paidWith !== null, allowance: await readAllowance(userId, plan, now), paidWith, day: usageDay(now) };
 }
 
-/** Gives back a use taken for a call that failed (the user got nothing for it), where it came from. */
-export async function refundFridgeUse(userId: string, kind: FridgeUseKind, paidWith: FridgeReservation["paidWith"] = "free"): Promise<FridgeAllowance> {
+/**
+ * Gives back a use taken for a call that failed (the user got nothing for it), where it came from: a use of the month
+ * to the day it was taken on (`day`, from the reservation), even when the call ended after midnight.
+ */
+export async function refundFridgeUse(
+  userId: string,
+  kind: FridgeUseKind,
+  paidWith: FridgeReservation["paidWith"] = "free",
+  day: Date = usageDay(new Date()),
+): Promise<FridgeAllowance> {
   const plan = await planOf(userId);
   if (plan !== "unlimited") {
     if (paidWith === "credits") await refundCredits(userId, FRIDGE_CREDIT_COST);
-    else if (paidWith === "monthly") {
-      await prisma.aiUsageDay.updateMany({ where: { userId, day: usageDay(new Date()), chefUses: { gt: 0 } }, data: { chefUses: { decrement: 1 } } });
-    } else if (paidWith === "free") {
+    else if (paidWith === "monthly") await giveBackMonthlyUse(userId, day);
+    else if (paidWith === "free") {
       await prisma.fridgeUsage.updateMany({ where: { userId, [kind]: { gt: 0 } }, data: { [kind]: { decrement: 1 } } });
     }
   }

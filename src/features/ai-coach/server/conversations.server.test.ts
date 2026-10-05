@@ -5,63 +5,101 @@ const prisma = vi.hoisted(() => ({
 }));
 vi.mock("@/shared/lib/prisma", () => ({ prisma }));
 
-import { messagesUsed, reserveMessage } from "./conversations.server";
+import { messagesUsed, refundMessage, reserveMessage } from "./conversations.server";
 
 const now = new Date("2026-10-05T18:00:00Z");
 const today = new Date("2026-10-05T00:00:00Z");
+const monthStart = new Date("2026-10-01T00:00:00Z");
+const once = { limit: 20, period: "once" as const };
+const month = { limit: 100, period: "month" as const };
+
+/** The usage rows: the sums of the days before today, and today's row (read again after an increment). */
+function rows(before: { messages: number; monthMessages: number }, ...todays: Array<{ messages: number; monthMessages: number }>) {
+  prisma.aiUsageDay.aggregate.mockResolvedValue({ _sum: before });
+  for (const row of todays) prisma.aiUsageDay.findUnique.mockResolvedValueOnce(row);
+  prisma.aiUsageDay.findUnique.mockResolvedValue(todays.at(-1) ?? null);
+}
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   prisma.aiUsageDay.upsert.mockResolvedValue({});
   prisma.aiUsageDay.updateMany.mockResolvedValue({ count: 1 });
-  prisma.aiUsageDay.findUnique.mockResolvedValue({ messages: 3 });
-  prisma.aiUsageDay.aggregate.mockResolvedValue({ _sum: { messages: 15 } });
 });
 
 describe("Coach IA allowance in the database", () => {
-  it("offered once: today's row may only take what the days before left", async () => {
-    const reservation = await reserveMessage("u1", { limit: 20, period: "once" }, now);
-    expect(prisma.aiUsageDay.aggregate).toHaveBeenCalledWith({ where: { userId: "u1", day: { lt: today } }, _sum: { messages: true } });
+  it("offered once: every message so far counts, today's row capped by what the days before left", async () => {
+    rows({ messages: 15, monthMessages: 0 }, { messages: 3, monthMessages: 0 });
+    const reservation = await reserveMessage("u1", once, now);
+    expect(prisma.aiUsageDay.aggregate).toHaveBeenCalledWith({
+      where: { userId: "u1", day: { lt: today } },
+      _sum: { messages: true, monthMessages: true },
+    });
     expect(prisma.aiUsageDay.updateMany).toHaveBeenCalledWith({
       where: { userId: "u1", day: today, messages: { lt: 5 } },
       data: { messages: { increment: 1 } },
     });
-    expect(reservation).toEqual({ ok: true, used: 18 });
+    expect(reservation).toEqual({ ok: true, used: 18, day: today });
   });
 
   it("offered once and all used on earlier days: refused without touching the counter", async () => {
-    prisma.aiUsageDay.aggregate.mockResolvedValue({ _sum: { messages: 20 } });
-    prisma.aiUsageDay.findUnique.mockResolvedValue({ messages: 0 });
-    const reservation = await reserveMessage("u1", { limit: 20, period: "once" }, now);
+    rows({ messages: 20, monthMessages: 0 }, { messages: 0, monthMessages: 0 });
+    const reservation = await reserveMessage("u1", once, now);
     expect(prisma.aiUsageDay.updateMany).not.toHaveBeenCalled();
-    expect(reservation).toEqual({ ok: false, used: 20 });
+    expect(reservation).toMatchObject({ ok: false, used: 20 });
   });
 
-  it("each month (Premium): the days of the month before today, then today's row", async () => {
-    const reservation = await reserveMessage("u1", { limit: 100, period: "month" }, now);
+  it("Premium month: only the messages taken from the month's allowance count, not the free ones sent before", async () => {
+    // 20 free messages sent this month (messages), 10 Premium ones (monthMessages)
+    rows({ messages: 30, monthMessages: 10 }, { messages: 2, monthMessages: 2 });
+    const reservation = await reserveMessage("u1", month, now);
     expect(prisma.aiUsageDay.aggregate).toHaveBeenCalledWith({
-      where: { userId: "u1", day: { gte: new Date("2026-10-01T00:00:00Z"), lt: today } },
-      _sum: { messages: true },
+      where: { userId: "u1", day: { gte: monthStart, lt: today } },
+      _sum: { messages: true, monthMessages: true },
     });
     expect(prisma.aiUsageDay.updateMany).toHaveBeenCalledWith({
-      where: { userId: "u1", day: today, messages: { lt: 85 } },
-      data: { messages: { increment: 1 } },
+      where: { userId: "u1", day: today, monthMessages: { lt: 90 } },
+      data: { messages: { increment: 1 }, monthMessages: { increment: 1 } },
     });
-    expect(reservation.used).toBe(18);
+    expect(reservation).toEqual({ ok: true, used: 12, day: today });
   });
 
-  it("not counted (admin): always taken", async () => {
+  it("gives the message back when a request of the day before went over the limit at midnight", async () => {
+    // Before: 99 of the month; this one takes today's first, and a request of yesterday finished meanwhile
+    prisma.aiUsageDay.aggregate.mockResolvedValueOnce({ _sum: { messages: 99, monthMessages: 99 } });
+    prisma.aiUsageDay.aggregate.mockResolvedValue({ _sum: { messages: 100, monthMessages: 100 } });
+    prisma.aiUsageDay.findUnique.mockResolvedValue({ messages: 1, monthMessages: 1 });
+    const reservation = await reserveMessage("u1", month, now);
+    expect(prisma.aiUsageDay.updateMany).toHaveBeenLastCalledWith({
+      where: { userId: "u1", day: today, monthMessages: { gt: 0 } },
+      data: { messages: { decrement: 1 }, monthMessages: { decrement: 1 } },
+    });
+    expect(reservation.ok).toBe(false);
+  });
+
+  it("not counted (admin): always taken, in all messages only", async () => {
+    rows({ messages: 0, monthMessages: 0 }, { messages: 1, monthMessages: 0 });
     await reserveMessage("u1", { limit: null, period: "month" }, now);
+    expect(prisma.aiUsageDay.aggregate).not.toHaveBeenCalled();
     expect(prisma.aiUsageDay.updateMany).toHaveBeenCalledWith({ where: { userId: "u1", day: today }, data: { messages: { increment: 1 } } });
   });
 
-  it("reads what was used: every message for an offered allowance, the month's for Premium", async () => {
-    expect(await messagesUsed("u1", { limit: 20, period: "once" }, now)).toBe(18);
-    expect(prisma.aiUsageDay.aggregate).toHaveBeenLastCalledWith({ where: { userId: "u1", day: { lt: today } }, _sum: { messages: true } });
-    expect(await messagesUsed("u1", { limit: 100, period: "month" }, now)).toBe(18);
-    expect(prisma.aiUsageDay.aggregate).toHaveBeenLastCalledWith({
-      where: { userId: "u1", day: { gte: new Date("2026-10-01T00:00:00Z"), lt: today } },
-      _sum: { messages: true },
+  it("refunds to the day the message was taken on, from the counter it came from", async () => {
+    const yesterday = new Date("2026-10-04T00:00:00Z");
+    await refundMessage("u1", month, yesterday);
+    expect(prisma.aiUsageDay.updateMany).toHaveBeenCalledWith({
+      where: { userId: "u1", day: yesterday, monthMessages: { gt: 0 } },
+      data: { messages: { decrement: 1 }, monthMessages: { decrement: 1 } },
     });
+    await refundMessage("u1", once, yesterday);
+    expect(prisma.aiUsageDay.updateMany).toHaveBeenLastCalledWith({
+      where: { userId: "u1", day: yesterday, messages: { gt: 0 } },
+      data: { messages: { decrement: 1 } },
+    });
+  });
+
+  it("reads what was used for each allowance", async () => {
+    rows({ messages: 30, monthMessages: 10 }, { messages: 2, monthMessages: 1 });
+    expect(await messagesUsed("u1", once, now)).toBe(32);
+    expect(await messagesUsed("u1", month, now)).toBe(11);
   });
 });

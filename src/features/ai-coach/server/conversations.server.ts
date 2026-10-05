@@ -32,50 +32,78 @@ export async function recordConsent(userId: string): Promise<void> {
   await prisma.aiMemberContext.upsert({ where: { userId }, create: { userId, consentAt: now }, update: { consentAt: now } });
 }
 
-export async function messagesUsedToday(userId: string, now = new Date()): Promise<number> {
-  const row = await prisma.aiUsageDay.findUnique({ where: { userId_day: { userId, day: usageDay(now) } }, select: { messages: true } });
-  return row?.messages ?? 0;
-}
+/** The column an allowance counts: Premium's messages of the month, or every message for those offered once. */
+const counterOf = (allowance: MessageAllowance) => (allowance.period === "month" ? "monthMessages" : "messages");
 
 /**
  * Messages of the days before today counted in the allowance (since the 1st of the month, or ever for messages offered
  * once): they do not change any more, a message is only given back on its own day.
  */
-async function messagesBeforeToday(userId: string, allowance: MessageAllowance, now: Date): Promise<number> {
+async function usedBeforeToday(userId: string, allowance: MessageAllowance, now: Date): Promise<number> {
   const day = allowance.period === "month" ? { gte: usageMonth(now), lt: usageDay(now) } : { lt: usageDay(now) };
-  const { _sum } = await prisma.aiUsageDay.aggregate({ where: { userId, day }, _sum: { messages: true } });
-  return _sum.messages ?? 0;
+  const { _sum } = await prisma.aiUsageDay.aggregate({ where: { userId, day }, _sum: { messages: true, monthMessages: true } });
+  return _sum[counterOf(allowance)] ?? 0;
 }
 
-/** Messages counted against the allowance: those of the month, or every message so far for messages offered once. */
+async function usedOn(userId: string, allowance: MessageAllowance, day: Date): Promise<number> {
+  const row = await prisma.aiUsageDay.findUnique({ where: { userId_day: { userId, day } }, select: { messages: true, monthMessages: true } });
+  return row ? row[counterOf(allowance)] : 0;
+}
+
+/**
+ * Messages counted against the allowance: Premium's of the month (the free ones sent before do not count in it), or
+ * every message so far for messages offered once.
+ */
 export async function messagesUsed(userId: string, allowance: MessageAllowance, now = new Date()): Promise<number> {
-  const [before, today] = await Promise.all([messagesBeforeToday(userId, allowance, now), messagesUsedToday(userId, now)]);
+  const [before, today] = await Promise.all([usedBeforeToday(userId, allowance, now), usedOn(userId, allowance, usageDay(now))]);
   return before + today;
+}
+
+export interface MessageReservation {
+  ok: boolean;
+  /** Messages of the allowance used, this one included */
+  used: number;
+  /** The usage row the message was taken from: a refund goes back to it, even after midnight */
+  day: Date;
 }
 
 /**
  * Takes one message of the allowance before calling Claude: one conditional UPDATE of today's row, so two messages
  * sent at the same time cannot both take the last one. Today's row may only reach what the days before (of the month,
- * or ever) left: they no longer change. `limit` null = not counted against a limit (still recorded).
+ * or ever) left. A request still counting on the day before, around midnight, could take one too: the total is read
+ * again and this message given back when it went over. `limit` null = not counted against a limit (still recorded).
  */
-export async function reserveMessage(userId: string, allowance: MessageAllowance, now = new Date()): Promise<{ ok: boolean; used: number }> {
+export async function reserveMessage(userId: string, allowance: MessageAllowance, now = new Date()): Promise<MessageReservation> {
   const day = usageDay(now);
-  const before = allowance.limit !== null ? await messagesBeforeToday(userId, allowance, now) : 0;
-  const cap = allowance.limit === null ? null : allowance.limit - before;
+  const limit = allowance.limit;
+  const counter = counterOf(allowance);
+  // Premium's messages count in every message (statistics, offered allowance) and in those of the month
+  const monthly = limit !== null && allowance.period === "month";
+  const before = limit !== null ? await usedBeforeToday(userId, allowance, now) : 0;
+  const cap = limit === null ? null : limit - before;
   await prisma.aiUsageDay.upsert({ where: { userId_day: { userId, day } }, create: { userId, day }, update: {} });
-  const { count } =
-    cap !== null && cap <= 0
-      ? { count: 0 }
-      : await prisma.aiUsageDay.updateMany({
-          where: { userId, day, ...(cap === null ? {} : { messages: { lt: cap } }) },
-          data: { messages: { increment: 1 } },
-        });
-  return { ok: count === 1, used: before + (await messagesUsedToday(userId, now)) };
+  let ok = false;
+  if (cap === null || cap > 0) {
+    const { count } = await prisma.aiUsageDay.updateMany({
+      where: { userId, day, ...(cap === null ? {} : { [counter]: { lt: cap } }) },
+      data: monthly ? { messages: { increment: 1 }, monthMessages: { increment: 1 } } : { messages: { increment: 1 } },
+    });
+    ok = count === 1;
+  }
+  if (ok && limit !== null && (await messagesUsed(userId, allowance, now)) > limit) {
+    await refundMessage(userId, allowance, day);
+    ok = false;
+  }
+  return { ok, used: limit === null ? await usedOn(userId, allowance, day) : await messagesUsed(userId, allowance, now), day };
 }
 
-/** Gives the message back when the member got no answer at all */
-export async function refundMessage(userId: string, now = new Date()): Promise<void> {
-  await prisma.aiUsageDay.updateMany({ where: { userId, day: usageDay(now), messages: { gt: 0 } }, data: { messages: { decrement: 1 } } });
+/** Gives the message back to the row it was taken from, when the member got no answer at all */
+export async function refundMessage(userId: string, allowance: MessageAllowance, day: Date): Promise<void> {
+  const monthly = allowance.limit !== null && allowance.period === "month";
+  await prisma.aiUsageDay.updateMany({
+    where: { userId, day, ...(monthly ? { monthMessages: { gt: 0 } } : { messages: { gt: 0 } }) },
+    data: monthly ? { messages: { decrement: 1 }, monthMessages: { decrement: 1 } } : { messages: { decrement: 1 } },
+  });
 }
 
 export async function recordTokens(userId: string, inputTokens: number, outputTokens: number, now = new Date()): Promise<void> {
