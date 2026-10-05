@@ -6,6 +6,7 @@ import { ExerciseAttributeNameEnum } from "@prisma/client";
 import { useWorkoutSessionService } from "@/shared/lib/workout-session/use-workout-session.service";
 import { useWorkoutFeedback } from "@/shared/hooks/use-workout-feedback";
 import { paths } from "@/shared/constants/paths";
+import { useWorkoutSessionStore } from "@/features/workout-session/model/workout-session.store";
 import { useWorkoutSessions } from "@/features/workout-session/model/use-workout-sessions";
 import { useWorkoutBuilderStore } from "@/features/workout-builder/model/workout-builder.store";
 import { formatDuration, NO_VALUE } from "@/features/running/model/format";
@@ -46,15 +47,19 @@ export function WorkoutSessionList() {
 
   const { data: sessions = [], refetch } = useWorkoutSessions();
   const activeSession = sessions.find((s) => s.status === "active");
+  const runningSessionId = useWorkoutSessionStore((state) => state.session?.id ?? null);
+  const quitWorkout = useWorkoutSessionStore((state) => state.quitWorkout);
 
-  const handleDelete = async (id: string) => {
-    const confirmed = window.confirm(t("workout_builder.confirm_delete"));
+  /** Deletes a session; the one in progress is abandoned too, so the workout bar and the builder let it go. */
+  const handleDelete = async (id: string, inProgress = false) => {
+    const confirmed = window.confirm(inProgress ? t("workout_timer.quit_confirm") : t("workout_builder.confirm_delete"));
 
     if (!confirmed) return;
 
     try {
       feedback.onDelete();
       await remove(id);
+      if (inProgress && runningSessionId === id) quitWorkout();
       // Its HIIT history entry goes too: the summary and "repeat" of a deleted session must not come back
       if (isHiitSession(id)) getHiitController().forgetSession(id);
       refetch();
@@ -200,19 +205,18 @@ export function WorkoutSessionList() {
                       </Button>
                     </div>
                   )}
-                  {!isActive && (
-                    <div className="tooltip tooltip-top" data-tip={t("workout_builder.session.delete")}>
-                      <Button
-                        aria-label={t("workout_builder.session.delete")}
-                        className="h-11 w-11"
-                        onClick={() => handleDelete(session.id)}
-                        size="icon"
-                        variant="ghost"
-                      >
-                        <Trash2 className="h-6 w-6 text-red-500 dark:text-red-400" />
-                      </Button>
-                    </div>
-                  )}
+                  {/* The session in progress can be deleted here too (it is abandoned) */}
+                  <div className="tooltip tooltip-top" data-tip={t("workout_builder.session.delete")}>
+                    <Button
+                      aria-label={t("workout_builder.session.delete")}
+                      className="h-11 w-11"
+                      onClick={() => handleDelete(session.id, isActive)}
+                      size="icon"
+                      variant="ghost"
+                    >
+                      <Trash2 className="h-6 w-6 text-red-500 dark:text-red-400" />
+                    </Button>
+                  </div>
                 </div>
               </div>
               {/* On its own line: beside the date, its long label squeezed the date and the badge on a phone */}
