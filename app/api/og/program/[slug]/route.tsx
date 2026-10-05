@@ -13,15 +13,33 @@ const publicUrl = (process.env.NEXT_PUBLIC_APP_URL || SiteConfig.prodUrl).replac
 /** The built-in font has Latin letters only: titles in those languages are shown in English. */
 const NON_LATIN = new Set(["ru", "zh-CN", "ar"]);
 
-/** An image as a data URL (fetched here, so a missing one leaves a gap instead of failing the preview). */
+/** Picture formats the preview renderer (next/og) can draw */
+const DRAWABLE = ["image/png", "image/jpeg", "image/gif"];
+
+/**
+ * An image as a data URL (fetched here, so a missing one leaves a gap instead of failing the preview). next/og cannot
+ * draw WebP or AVIF (the Pilates covers, pictures uploaded in those formats): they are turned into PNG first.
+ */
 async function imageData(source: string | null | undefined): Promise<string | null> {
   if (!source) return null;
-  if (source.startsWith("data:image/")) return source;
   try {
-    const response = await fetch(source.startsWith("/") ? `${publicUrl}${source}` : source);
-    const type = response.headers.get("content-type") ?? "";
-    if (!response.ok || !type.startsWith("image/")) return null;
-    return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString("base64")}`;
+    // A coach logo is stored as a data URL; anything else is fetched
+    const inline = source.match(/^data:(image\/[\w+.-]+);base64,(.*)$/);
+    let type: string;
+    let bytes: Buffer;
+    if (inline) {
+      type = inline[1];
+      bytes = Buffer.from(inline[2], "base64");
+    } else {
+      const response = await fetch(source.startsWith("/") ? `${publicUrl}${source}` : source);
+      type = (response.headers.get("content-type") ?? "").split(";")[0].trim();
+      if (!response.ok || !type.startsWith("image/")) return null;
+      bytes = Buffer.from(await response.arrayBuffer());
+    }
+    if (DRAWABLE.includes(type)) return `data:${type};base64,${bytes.toString("base64")}`;
+    if (type !== "image/webp" && type !== "image/avif") return null;
+    const { default: sharp } = await import("sharp");
+    return `data:image/png;base64,${(await sharp(bytes).png().toBuffer()).toString("base64")}`;
   } catch {
     return null;
   }

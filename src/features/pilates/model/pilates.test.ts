@@ -11,7 +11,13 @@ import { PILATES_MOVES, pilatesMovesByLevel } from "./pilates-moves";
 import type { Pattern } from "@/features/program-generator/model/generator-templates";
 
 import { COOL_DOWN, PATTERNS, SESSION_TEMPLATES, WARM_UP, WEEKLY_PLANS } from "@/features/program-generator/model/generator-templates";
-import { buildProgramPlan, equipmentFor, generatorInputSchema, type GeneratorInput } from "@/features/program-generator/model/build-program-plan";
+import {
+  buildProgramPlan,
+  equipmentFor,
+  exerciseCountFor,
+  generatorInputSchema,
+  type GeneratorInput,
+} from "@/features/program-generator/model/build-program-plan";
 
 const levelOf = new Map(PILATES_MOVES.map((move) => [move.slug as string, move.level]));
 const pilatesOptions = (Object.values(PATTERNS) as Pattern[]).flatMap((pattern) => pattern.options).filter((o) => o.ref.startsWith("sf-pilates-"));
@@ -120,6 +126,17 @@ describe("Pilates in the program generator", () => {
     expect(intermediate.has("sf-pilates-roll-up")).toBe(true);
     expect(advanced.has("sf-pilates-teaser")).toBe(true);
     expect(intermediate.has("sf-pilates-teaser")).toBe(false);
+  });
+
+  it("fills every session up to an hour, at every level", () => {
+    for (const level of ["beginner", "intermediate", "advanced"] as const) {
+      for (const sessionMinutes of [20, 30, 45, 60]) {
+        for (const session of buildProgramPlan({ ...base, level, sessionMinutes, weeks: 2 }).flatMap((week) => week.sessions)) {
+          const main = session.exercises.filter((exercise) => exercise.block === "main").length;
+          expect({ level, sessionMinutes, kind: session.kind, main }).toEqual({ level, sessionMinutes, kind: session.kind, main: exerciseCountFor(sessionMinutes) });
+        }
+      }
+    }
   });
 
   it("ignores the equipment chosen: Pilates is done on a mat", () => {

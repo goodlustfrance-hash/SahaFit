@@ -250,16 +250,30 @@ export const PATTERNS = {
   pClam: { scheme: "control", options: [body("sf-pilates-clam")] },
   pBirdDog: { scheme: "control", options: [body("sf-pilates-quadruped-reach")] },
   pLegPullFront: { scheme: "control", options: [mat("sf-pilates-leg-pull-front", "intermediate"), body("sf-pilates-quadruped-reach")] },
-  pLegPullBack: { scheme: "control", options: [mat("sf-pilates-leg-pull-back", "advanced")] },
-  pSideBend: { scheme: "control", options: [mat("sf-pilates-side-bend", "intermediate"), body("sf-pilates-mermaid")] },
+  pLegPullBack: {
+    scheme: "control",
+    options: [mat("sf-pilates-leg-pull-back", "advanced"), mat("sf-pilates-shoulder-bridge", "intermediate"), body("Butt_Lift_Bridge")],
+  },
+  pSideBend: { scheme: "control", options: [mat("sf-pilates-side-bend", "intermediate"), body("sf-pilates-mermaid"), body("sf-pilates-side-kick")] },
   pPushUp: { scheme: "control", options: [mat("sf-pilates-push-up", "intermediate"), body("Pushups")] },
   pTeaser: {
     scheme: "control",
-    options: [mat("sf-pilates-teaser", "advanced"), mat("sf-pilates-single-leg-teaser", "intermediate"), body("sf-pilates-half-roll-back")],
+    options: [
+      mat("sf-pilates-teaser", "advanced"),
+      mat("sf-pilates-single-leg-teaser", "intermediate"),
+      body("sf-pilates-half-roll-back"),
+      body("sf-pilates-chest-lift"),
+    ],
   },
-  pOpenLegRocker: { scheme: "control", options: [mat("sf-pilates-open-leg-rocker", "intermediate"), body("sf-pilates-rolling-like-a-ball")] },
-  pCorkscrew: { scheme: "control", options: [mat("sf-pilates-corkscrew", "intermediate"), body("sf-pilates-leg-circles")] },
-  pRollOver: { scheme: "control", options: [mat("sf-pilates-roll-over", "advanced")] },
+  pOpenLegRocker: {
+    scheme: "control",
+    options: [mat("sf-pilates-open-leg-rocker", "intermediate"), body("sf-pilates-rolling-like-a-ball"), body("sf-pilates-single-leg-stretch")],
+  },
+  pCorkscrew: {
+    scheme: "control",
+    options: [mat("sf-pilates-corkscrew", "intermediate"), body("sf-pilates-leg-circles"), body("sf-pilates-toe-taps")],
+  },
+  pRollOver: { scheme: "control", options: [mat("sf-pilates-roll-over", "advanced"), body("sf-pilates-spine-stretch-forward")] },
 } satisfies Record<string, Pattern>;
 
 export type PatternKey = keyof typeof PATTERNS;

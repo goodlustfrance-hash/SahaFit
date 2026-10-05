@@ -6,7 +6,7 @@ export const AI_MODULES = {
   fridge: { path: "/tools/chef-ia", description: "Chef IA (AI Chef): photo or list of the ingredients → dishes and menus with calories; photo of a ready plate → its calories and macros" },
   combat: { path: "/combat", description: "Combat: boxing, Muay Thai, MMA and grappling workouts and technique" },
   bag_rounds: { path: "/tools/bag-rounds", description: "Guided heavy-bag rounds with voice-called combinations" },
-  pilates: { path: "/pilates", description: "Pilates: mat moves with photos and videos, follow-along Pilates classes, beginner to advanced programs" },
+  pilates: { path: "/pilates", description: "Pilates: mat moves with pictures, instructions and demo videos, and beginner to advanced Pilates programs" },
   programs: { path: "/programs", description: "Programmes: guided weeks of fitness, combat and Pilates, session after session" },
   program_generator: { path: "/programs/generate", description: "Create a personalised program" },
   workout_builder: { path: "/seance", description: "Séance sur mesure: workout generated in 3 steps (equipment, muscles, exercises)" },

@@ -106,12 +106,8 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
               aria-pressed={input.discipline === value}
               className={chip(input.discipline === value)}
               key={value}
-              // Pilates is done on a mat: no equipment to choose (see equipmentFor)
-              onClick={() =>
-                value === "pilates"
-                  ? setInput((current) => ({ ...current, discipline: value, equipment: "bodyweight" }))
-                  : update("discipline", value)
-              }
+              // Pilates ignores the equipment (equipmentFor): the choice is kept for the other disciplines
+              onClick={() => update("discipline", value)}
               type="button"
             >
               {disciplineLabels[value]}
