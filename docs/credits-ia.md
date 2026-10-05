@@ -31,7 +31,8 @@ Une seule chose à vérifier : dans Stripe → **Développeurs → Webhooks** �
 
 ## 2. Google Play Console
 
-1. **Monétiser → Produits → Produits intégrés à l'application** → **Créer un produit**, trois fois :
+1. **Monétiser avec Play → Produits → Produits ponctuels** (anciennement « Produits intégrés à l'application ») →
+   **Créer un produit ponctuel**, trois fois :
 
    | ID du produit | Nom | Description | Prix (France) |
    |---|---|---|---|
@@ -39,8 +40,12 @@ Une seule chose à vérifier : dans Stripe → **Développeurs → Webhooks** �
    | `sahafit_credits_300` | 300 crédits IA | 300 messages au Coach IA ou 60 analyses du Chef IA | 6,99 € |
    | `sahafit_credits_1000` | 1 000 crédits IA | 1 000 messages au Coach IA ou 200 analyses du Chef IA | 19,99 € |
 
-2. Pour chacun : **Activer**. Ce sont des produits **consommables** : on peut en acheter plusieurs fois (l'application
-   les consomme, RevenueCat s'en charge).
+2. Pour chacun : ajoute une **option d'achat** « Acheter », avec le prix, disponible dans tous les pays, puis
+   **Activer** l'option d'achat **et** le produit (les deux doivent être « Actif »). Ce sont des produits
+   **consommables** : on peut en acheter plusieurs fois (l'application les consomme, RevenueCat s'en charge).
+3. Un produit tout juste activé peut mettre quelques heures à apparaître dans l'application. Tant qu'il manque, sa
+   carte reste grisée avec un trait à la place du prix, et la ligne « Détail » dit lesquels Google n'a pas renvoyés
+   (« 0/3 · sahafit_credits_100, … »).
 
 ## 3. App Store Connect
 

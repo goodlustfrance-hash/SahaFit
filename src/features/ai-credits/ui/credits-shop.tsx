@@ -13,6 +13,7 @@ import type { StoreContext } from "@/features/billing/ui/use-store-purchases";
 import type { AiCreditPackId } from "../model/credits";
 
 import { cn } from "@/shared/lib/utils";
+import { useIsNativeApp } from "@/shared/lib/native/use-native-app";
 import { storeName } from "@/features/billing/ui/use-store-purchases";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -43,6 +44,8 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
   const money = useMemo(() => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }), [locale]);
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const inStore = store !== null;
+  // The store app sells through its store only: never the website's payment, even if the page missed the app
+  const nativeWithoutStore = useIsNativeApp() && !inStore;
   const storeLabel = store ? storeName(store.platform) : "";
 
   /** The store's own price in the app (its currency and taxes), the site's price in euros elsewhere. */
@@ -88,7 +91,9 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
     }
   };
 
-  const available = inStore ? storeCredits.status === "ready" : payments;
+  const available = inStore ? storeCredits.status === "ready" : payments && !nativeWithoutStore;
+  /** Why packs are greyed in the app, for whoever sets the store up */
+  const unavailableDetail = inStore ? storeCredits.detail : nativeWithoutStore ? "NO_STORE_CONTEXT" : null;
 
   return (
     <div className="mt-4">
@@ -156,9 +161,14 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
           ? storeCredits.status === "unavailable"
             ? t("ai_credits.store_unavailable")
             : t("ai_credits.store_secure", { store: storeLabel })
-          : payments
-            ? t("ai_credits.secure")
-            : t("billing.payments_off")}
+          : nativeWithoutStore
+            ? t("ai_credits.store_unavailable")
+            : payments
+              ? t("ai_credits.secure")
+              : t("billing.payments_off")}
+        {unavailableDetail && (
+          <span className="mt-1 block break-words font-mono">{t("ai_credits.error_detail", { detail: unavailableDetail })}</span>
+        )}
       </p>
       {error && (
         <p className="mt-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200" role="alert">

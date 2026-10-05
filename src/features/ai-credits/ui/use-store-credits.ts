@@ -24,7 +24,12 @@ export type StoreCreditsOutcome =
 interface State {
   status: "loading" | "ready" | "unavailable";
   products: Partial<Record<AiCreditPackId, PurchasesStoreProduct>>;
+  /** Why some packs are missing (no RevenueCat key, products the store did not return, its error), shown under them */
+  detail: string | null;
 }
+
+/** The store answers in a second or two: past this, the packs are said to be unavailable instead of loading forever. */
+const PRODUCTS_TIMEOUT_MS = 20_000;
 
 /** The server reads the member's store purchases again; the new balance, null when it could not. */
 async function syncServer(): Promise<number | null> {
@@ -37,27 +42,41 @@ async function syncServer(): Promise<number | null> {
 export function useStoreCredits(store: StoreContext | null) {
   const apiKey = store?.apiKey ?? null;
   const userId = store?.userId ?? null;
-  const [state, setState] = useState<State>({ status: apiKey && userId ? "loading" : "unavailable", products: {} });
+  const [state, setState] = useState<State>(() =>
+    apiKey && userId
+      ? { status: "loading", products: {}, detail: null }
+      : { status: "unavailable", products: {}, detail: apiKey ? "NOT_SIGNED_IN" : "NO_REVENUECAT_KEY" },
+  );
 
   useEffect(() => {
     if (!apiKey || !userId) return;
     let cancelled = false;
-    (async () => {
+    const wanted = AI_CREDIT_PACK_IDS.map((id) => AI_CREDIT_PACKS[id].storeProductId);
+    const load = (async () => {
       const { Purchases } = await purchasesFor(apiKey, userId);
       const { products } = await Purchases.getProducts({
-        productIdentifiers: AI_CREDIT_PACK_IDS.map((id) => AI_CREDIT_PACKS[id].storeProductId),
+        productIdentifiers: wanted,
         // Consumables (ignored on iOS, which tells them apart itself)
         type: "NON_SUBSCRIPTION" as PRODUCT_CATEGORY,
       });
-      const byPack: State["products"] = {};
-      for (const product of products) {
-        const pack = packOfStoreProduct(product.identifier);
-        if (pack) byPack[pack.id] = product;
-      }
-      if (!cancelled) setState({ status: Object.keys(byPack).length > 0 ? "ready" : "unavailable", products: byPack });
-    })().catch(() => {
-      if (!cancelled) setState({ status: "unavailable", products: {} });
-    });
+      return products;
+    })();
+    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("TIMEOUT")), PRODUCTS_TIMEOUT_MS));
+    Promise.race([load, timeout])
+      .then((products) => {
+        const byPack: State["products"] = {};
+        for (const product of products) {
+          const pack = packOfStoreProduct(product.identifier);
+          if (pack) byPack[pack.id] = product;
+        }
+        // "1/3 · sahafit_credits_300, sahafit_credits_1000": the products the store did not return
+        const missing = AI_CREDIT_PACK_IDS.filter((id) => !byPack[id]).map((id) => AI_CREDIT_PACKS[id].storeProductId);
+        const detail = missing.length > 0 ? `${wanted.length - missing.length}/${wanted.length} · ${missing.join(", ")}` : null;
+        if (!cancelled) setState({ status: Object.keys(byPack).length > 0 ? "ready" : "unavailable", products: byPack, detail });
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setState({ status: "unavailable", products: {}, detail: purchaseErrorDetail(error) });
+      });
     return () => {
       cancelled = true;
     };
