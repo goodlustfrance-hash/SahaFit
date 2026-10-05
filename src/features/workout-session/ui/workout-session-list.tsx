@@ -145,7 +145,7 @@ export function WorkoutSessionList() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-base font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                    <span className="whitespace-nowrap text-base font-bold tabular-nums text-slate-900 dark:text-slate-100">
                       {new Date(session.startedAt).toLocaleDateString(locale)}
                     </span>
                     {isHiit && (
@@ -163,7 +163,7 @@ export function WorkoutSessionList() {
                       </span>
                     )}
                     {isActive && (
-                      <span className="relative rounded-full border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                      <span className="relative whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                         {t("commons.in_progress")}
                         <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-ping rounded-full bg-emerald-500" />
                       </span>
@@ -184,15 +184,6 @@ export function WorkoutSessionList() {
                   </p>
                 </div>
                 <div className="flex flex-none items-center gap-1">
-                  {isActive && (
-                    <Link
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-amber-500 px-3 text-sm font-bold text-amber-950 !no-underline hover:bg-amber-400"
-                      href={paths.workout}
-                    >
-                      <Play aria-hidden className="h-4 w-4" />
-                      {t("workout_builder.session.back_to_workout")}
-                    </Link>
-                  )}
                   {!isActive && (
                     // Above the button: at the edge of a phone a side tooltip is cut off
                     <div className="tooltip tooltip-top" data-tip={t("workout_builder.session.repeat")}>
@@ -224,6 +215,16 @@ export function WorkoutSessionList() {
                   )}
                 </div>
               </div>
+              {/* On its own line: beside the date, its long label squeezed the date and the badge on a phone */}
+              {isActive && (
+                <Link
+                  className="mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-amber-500 px-4 text-sm font-bold text-amber-950 !no-underline hover:bg-amber-400 sm:inline-flex sm:w-auto"
+                  href={paths.workout}
+                >
+                  <Play aria-hidden className="h-4 w-4 flex-none" />
+                  {t("workout_builder.session.back_to_workout")}
+                </Link>
+              )}
               {muscles.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {muscles.map((muscle, idx) => (
