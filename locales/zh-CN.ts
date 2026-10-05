@@ -1605,6 +1605,8 @@ export default {
     coach_title: "AI 教练",
     coach_left: "今天：{left} / {limit} 条消息",
     coach_hint: "计数每晚清零。",
+    coach_left_free: "赠送：{left} / {limit} 条消息",
+    coach_hint_free: "免费账户一次性赠送。开通 Premium：每天 {premium} 条消息。",
     chef_title: "AI 大厨",
     chef_left: "照片分析：{analyses} · 菜单：{menus}",
     chef_hint: "免费账户赠送。开通 Premium 后 AI 大厨不限次数。",
@@ -1612,7 +1614,7 @@ export default {
   },
   ai_credits: {
     balance_label: "可用额度",
-    how: "先使用当天的消息和免费次数。之后，向 AI 教练发送一条消息消耗 {coach} 个额度，AI 大厨的一次照片分析或一份菜单消耗 {chef} 个额度。额度永不过期。",
+    how: "先使用赠送的消息（Premium 为当天的消息）。之后，向 AI 教练发送一条消息消耗 {coach} 个额度，AI 大厨的一次照片分析或一份菜单消耗 {chef} 个额度。额度永不过期。",
     buy_title: "购买额度",
     pack: "{credits} 个额度",
     pack_detail: "{messages} 条 AI 教练消息或 {chef} 次 AI 大厨分析",

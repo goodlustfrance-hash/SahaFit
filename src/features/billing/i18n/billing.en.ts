@@ -31,7 +31,7 @@ export const billingEn = {
     free_timers: "Tabata, HIIT and round timers",
     free_calculators: "Calculators: BMI, calories, 1RM, heart rate zones",
     free_beginner: "Beginner programs and videos",
-    free_ai: "2 free AI photo analyses, AI coach 20 messages a day",
+    free_ai: "2 AI photo analyses and 20 AI coach messages, free",
     premium_levels: "Every program and video, all levels: fitness, boxing, MMA, Muay Thai, grappling",
     premium_gps: "GPS running: route, pace, steps and calories",
     premium_rounds: "Guided bag and shadow rounds, all levels",
@@ -156,7 +156,7 @@ export const billingEn = {
     coach:
       "Coach plans: each plan sets a maximum number of students (5, 30 or unlimited). A student counts as soon as they follow one of the coach's programs or an invitation was sent to them.",
     credits:
-      "AI credits: packs of 100, 300 or 1,000 credits can be bought as a one-time payment, with no subscription, on saha-fit.com or in the app (in-app purchase, under the app store's terms). They are used once the daily messages and free uses are spent: 1 credit per AI Coach message, 5 credits per AI Chef photo analysis or menu. A credit taken for a request that fails is given back automatically. Credits never expire, cannot be refunded (unless the law requires it) or exchanged for money, and are deleted with the account. The waiver of the right of withdrawal described above also applies to purchases on the website.",
+      "AI credits: packs of 100, 300 or 1,000 credits can be bought as a one-time payment, with no subscription, on saha-fit.com or in the app (in-app purchase, under the app store's terms). They are used once the messages and uses offered with the account (or the daily messages with Premium) are spent: 1 credit per AI Coach message, 5 credits per AI Chef photo analysis or menu. A credit taken for a request that fails is given back automatically. Credits never expire, cannot be refunded (unless the law requires it) or exchanged for money, and are deleted with the account. The waiver of the right of withdrawal described above also applies to purchases on the website.",
     changes:
       "Price changes: a new price never applies to a running subscription before being announced by e-mail at least 30 days in advance, with the option to cancel.",
     law: "Governing law: these terms are subject to French law for consumers living in France. In case of dispute, you can use a consumer mediator free of charge.",

@@ -1,60 +1,59 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AI_PROVIDER_DISCLOSED_AT, hasConsented, recordConsent } from "./conversations.server";
-
-const mocks = vi.hoisted(() => ({
-  contexts: new Map<string, { consentAt: Date | null }>(),
+const prisma = vi.hoisted(() => ({
+  aiUsageDay: { aggregate: vi.fn(), upsert: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn() },
 }));
+vi.mock("@/shared/lib/prisma", () => ({ prisma }));
 
-interface ConsentUpsert {
-  where: { userId: string };
-  create: { consentAt: Date };
-  update: { consentAt: Date };
-}
+import { messagesUsed, reserveMessage } from "./conversations.server";
 
-vi.mock("@/shared/lib/prisma", () => ({
-  prisma: {
-    aiMemberContext: {
-      findUnique: async ({ where }: { where: { userId: string } }) => mocks.contexts.get(where.userId) ?? null,
-      upsert: async ({ where, create, update }: ConsentUpsert) => {
-        const existing = mocks.contexts.get(where.userId);
-        mocks.contexts.set(where.userId, existing ? { ...existing, ...update } : { consentAt: create.consentAt });
-      },
-    },
-  },
-}));
+const now = new Date("2026-10-05T18:00:00Z");
+const today = new Date("2026-10-05T00:00:00Z");
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-10-03T09:00:00Z"));
-  mocks.contexts.clear();
-  mocks.contexts.set("before-disclosure", { consentAt: new Date("2026-09-15T08:00:00Z") });
-  mocks.contexts.set("after-disclosure", { consentAt: new Date("2026-10-05T08:00:00Z") });
-  mocks.contexts.set("memory-only", { consentAt: null });
+  vi.clearAllMocks();
+  prisma.aiUsageDay.upsert.mockResolvedValue({});
+  prisma.aiUsageDay.updateMany.mockResolvedValue({ count: 1 });
+  prisma.aiUsageDay.findUnique.mockResolvedValue({ messages: 3 });
+  prisma.aiUsageDay.aggregate.mockResolvedValue({ _sum: { messages: 15 } });
 });
 
-afterEach(() => {
-  vi.useRealTimers();
-});
-
-describe("hasConsented", () => {
-  it("counts only a consent given to the card that names the AI provider", async () => {
-    expect(await hasConsented("after-disclosure")).toBe(true);
-    // Accepted the card without Anthropic: sees the new card once more
-    expect(await hasConsented("before-disclosure")).toBe(false);
-    expect(await hasConsented("memory-only")).toBe(false);
-    expect(await hasConsented("never-opened")).toBe(false);
+describe("Coach IA allowance in the database", () => {
+  it("offered once: today's row may only take what the days before left", async () => {
+    const reservation = await reserveMessage("u1", { limit: 20, period: "once" }, now);
+    expect(prisma.aiUsageDay.aggregate).toHaveBeenCalledWith({ where: { userId: "u1", day: { lt: today } }, _sum: { messages: true } });
+    expect(prisma.aiUsageDay.updateMany).toHaveBeenCalledWith({
+      where: { userId: "u1", day: today, messages: { lt: 5 } },
+      data: { messages: { increment: 1 } },
+    });
+    expect(reservation).toEqual({ ok: true, used: 18 });
   });
 
-  it("counts a consent given exactly at the disclosure date", async () => {
-    mocks.contexts.set("on-the-day", { consentAt: new Date(AI_PROVIDER_DISCLOSED_AT) });
-    expect(await hasConsented("on-the-day")).toBe(true);
+  it("offered once and all used on earlier days: refused without touching the counter", async () => {
+    prisma.aiUsageDay.aggregate.mockResolvedValue({ _sum: { messages: 20 } });
+    prisma.aiUsageDay.findUnique.mockResolvedValue({ messages: 0 });
+    const reservation = await reserveMessage("u1", { limit: 20, period: "once" }, now);
+    expect(prisma.aiUsageDay.updateMany).not.toHaveBeenCalled();
+    expect(reservation).toEqual({ ok: false, used: 20 });
   });
 
-  it("lets a member who accepted the old card accept the new one", async () => {
-    await recordConsent("before-disclosure");
-    expect(await hasConsented("before-disclosure")).toBe(true);
-    await recordConsent("never-opened");
-    expect(await hasConsented("never-opened")).toBe(true);
+  it("each day (Premium): only today's row counts", async () => {
+    const reservation = await reserveMessage("u1", { limit: 60, period: "day" }, now);
+    expect(prisma.aiUsageDay.aggregate).not.toHaveBeenCalled();
+    expect(prisma.aiUsageDay.updateMany).toHaveBeenCalledWith({
+      where: { userId: "u1", day: today, messages: { lt: 60 } },
+      data: { messages: { increment: 1 } },
+    });
+    expect(reservation.used).toBe(3);
+  });
+
+  it("not counted (admin): always taken", async () => {
+    await reserveMessage("u1", { limit: null, period: "day" }, now);
+    expect(prisma.aiUsageDay.updateMany).toHaveBeenCalledWith({ where: { userId: "u1", day: today }, data: { messages: { increment: 1 } } });
+  });
+
+  it("reads what was used: every message for an offered allowance, today's for a daily one", async () => {
+    expect(await messagesUsed("u1", { limit: 20, period: "once" }, now)).toBe(18);
+    expect(await messagesUsed("u1", { limit: 60, period: "day" }, now)).toBe(3);
   });
 });

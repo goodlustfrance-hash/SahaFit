@@ -5,7 +5,7 @@ import { locales } from "locales/types";
 import { creditBalance, refundCredits, spendCredits } from "@/features/ai-credits/server/credits.server";
 import { AI_CREDIT_COST, messagesAvailable } from "@/features/ai-credits/model/credits";
 import { loadMemberSnapshot } from "@/features/ai-coach/server/member-context.server";
-import { coachBurstLimiter, dailyLimitOf } from "@/features/ai-coach/server/limits.server";
+import { coachBurstLimiter, messageAllowanceOf } from "@/features/ai-coach/server/limits.server";
 import {
   discardUnansweredMessage,
   hasConsented,
@@ -65,9 +65,9 @@ export async function POST(request: Request) {
   if (!(await hasConsented(user.id))) return fail("consent_required");
   if (!coachBurstLimiter.take(user.id)) return fail("too_many");
 
-  const limit = await dailyLimitOf(user.id);
-  const reservation = await reserveMessage(user.id, limit);
-  // Today's messages used up: a bought credit pays for this one, when the member has some
+  const allowance = await messageAllowanceOf(user.id);
+  const reservation = await reserveMessage(user.id, allowance);
+  // Offered or daily messages used up: a bought credit pays for this one, when the member has some
   const paidWithCredit = !reservation.ok && (await spendCredits(user.id, AI_CREDIT_COST.coachMessage));
   if (!reservation.ok && !paidWithCredit) return fail("quota");
   // What the member got nothing for is given back where it came from
@@ -99,7 +99,7 @@ export async function POST(request: Request) {
         }
       };
 
-      emit({ type: "start", conversationId, remaining: messagesAvailable(remainingMessages(limit, reservation.used), credits) });
+      emit({ type: "start", conversationId, remaining: messagesAvailable(remainingMessages(allowance.limit, reservation.used), credits) });
       try {
         const result = await runCoachTurn({ userId: user.id, locale, member, history, signal: abort.signal, emit });
         if (result.text.trim() || result.modules.length) {

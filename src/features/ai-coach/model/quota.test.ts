@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { AI_DAILY_MESSAGES, dailyLimitFor, remainingMessages, usageDay } from "./quota";
+import { AI_FREE_MESSAGES, AI_PREMIUM_DAILY_MESSAGES, messageAllowanceFor, remainingMessages, usageDay } from "./quota";
 
-describe("AI coach daily allowance", () => {
-  it("counts members and premium members, not admins", () => {
-    expect(dailyLimitFor({ isAdmin: false, isPremium: false })).toBe(AI_DAILY_MESSAGES.member);
-    expect(dailyLimitFor({ isAdmin: false, isPremium: true })).toBe(AI_DAILY_MESSAGES.premium);
-    expect(dailyLimitFor({ isAdmin: true, isPremium: false })).toBeNull();
+describe("AI coach allowance", () => {
+  it("offers a free account its messages once, gives Premium members theirs each day, and does not count admins", () => {
+    expect(messageAllowanceFor({ isAdmin: false, isPremium: false })).toEqual({ limit: AI_FREE_MESSAGES, period: "once" });
+    expect(messageAllowanceFor({ isAdmin: false, isPremium: true })).toEqual({ limit: AI_PREMIUM_DAILY_MESSAGES, period: "day" });
+    expect(messageAllowanceFor({ isAdmin: true, isPremium: false }).limit).toBeNull();
   });
 
   it("never goes below zero and has no end without a limit", () => {

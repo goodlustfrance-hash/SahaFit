@@ -73,9 +73,11 @@ export interface AiConversationState {
   consented: boolean;
   conversationId: string | null;
   messages: AiChatMessage[];
-  /** Messages left today, null when there is no limit (admins) */
+  /** Messages left (offered or today's, plus the credits'), null when there is no limit (admins) */
   remaining: number | null;
+  /** The allowance's number of messages: offered once with a free account, or each day with Premium */
   dailyLimit: number | null;
+  allowancePeriod?: "once" | "day";
   configured: boolean;
 }
 

@@ -34,7 +34,7 @@ export const billingPt = {
     free_timers: "Temporizadores Tabata, HIIT e de rounds",
     free_calculators: "Calculadoras: IMC, calorias, 1RM, zonas cardíacas",
     free_beginner: "Programas e vídeos de nível Principiante",
-    free_ai: "2 análises de fotografias com IA oferecidas, coach IA com 20 mensagens por dia",
+    free_ai: "2 análises de fotografias com IA e 20 mensagens ao coach IA oferecidas",
     premium_levels: "Todos os programas e vídeos, todos os níveis: fitness, boxe, MMA, muay thai, grappling",
     premium_gps: "Corrida com GPS: percurso, ritmo, passos e calorias",
     premium_rounds: "Rounds guiados no saco e em shadow boxing, todos os níveis",
@@ -160,7 +160,7 @@ export const billingPt = {
     coach:
       "Planos para treinadores: cada plano fixa um número máximo de alunos (5, 30 ou ilimitado). Um aluno é contabilizado a partir do momento em que segue um dos programas do treinador ou em que lhe é enviado um convite.",
     credits:
-      "Créditos IA: podem ser comprados pacotes de 100, 300 ou 1000 créditos com pagamento único, sem subscrição, em saha-fit.com ou na aplicação (compra integrada, nas condições da loja de aplicações). São usados depois de esgotadas as mensagens do dia e as utilizações gratuitas: 1 crédito por mensagem ao Coach IA, 5 créditos por análise de foto ou menu do Chef IA. Um crédito usado num pedido que falha é devolvido automaticamente. Os créditos não expiram, não são reembolsáveis (salvo obrigação legal) nem convertíveis em dinheiro, e são eliminados com a conta. A renúncia ao direito de livre resolução descrita acima aplica-se também à sua compra no site.",
+      "Créditos IA: podem ser comprados pacotes de 100, 300 ou 1000 créditos com pagamento único, sem subscrição, em saha-fit.com ou na aplicação (compra integrada, nas condições da loja de aplicações). São usados depois de esgotadas as mensagens e utilizações oferecidas com a conta (ou as mensagens do dia com Premium): 1 crédito por mensagem ao Coach IA, 5 créditos por análise de foto ou menu do Chef IA. Um crédito usado num pedido que falha é devolvido automaticamente. Os créditos não expiram, não são reembolsáveis (salvo obrigação legal) nem convertíveis em dinheiro, e são eliminados com a conta. A renúncia ao direito de livre resolução descrita acima aplica-se também à sua compra no site.",
     changes:
       "Alteração de preços: um novo preço nunca se aplica a uma subscrição em curso sem ter sido anunciado por e-mail com pelo menos 30 dias de antecedência, com a possibilidade de cancelar.",
     law: "Lei aplicável: estas condições estão sujeitas à lei francesa para os consumidores residentes em França. Em caso de litígio, pode recorrer gratuitamente a um mediador de consumo.",

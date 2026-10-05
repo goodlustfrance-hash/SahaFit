@@ -1711,6 +1711,8 @@ export default {
     coach_title: "Coach IA",
     coach_left: "Aujourd'hui : {left} / {limit} messages",
     coach_hint: "Le compteur repart à zéro chaque nuit.",
+    coach_left_free: "Offerts : {left} / {limit} messages",
+    coach_hint_free: "Offerts une seule fois avec le compte gratuit. Avec Premium : {premium} messages par jour.",
     chef_title: "Chef IA",
     chef_left: "Analyses photo : {analyses} · Menus : {menus}",
     chef_hint: "Offerts avec le compte gratuit. Premium rend le Chef IA illimité.",
@@ -1718,7 +1720,7 @@ export default {
   },
   ai_credits: {
     balance_label: "Crédits disponibles",
-    how: "Tes messages du jour et tes utilisations offertes passent d'abord. Ensuite, un message au Coach IA utilise {coach} crédit, une analyse photo ou un menu du Chef IA {chef} crédits. Tes crédits n'expirent pas.",
+    how: "Tes messages offerts (ou ceux du jour avec Premium) passent d'abord. Ensuite, un message au Coach IA utilise {coach} crédit, une analyse photo ou un menu du Chef IA {chef} crédits. Tes crédits n'expirent pas.",
     buy_title: "Acheter des crédits",
     pack: "{credits} crédits",
     pack_detail: "{messages} messages Coach IA ou {chef} analyses Chef IA",

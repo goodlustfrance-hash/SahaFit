@@ -4,7 +4,9 @@ import { usageDay } from "../model/quota";
 import { parseModuleLinks, type AiModuleLink } from "../model/modules";
 
 import type Anthropic from "@anthropic-ai/sdk";
+import type { MessageAllowance } from "../model/quota";
 import type { AiChatMessage } from "../model/protocol";
+
 
 import { prisma } from "@/shared/lib/prisma";
 
@@ -34,18 +36,39 @@ export async function messagesUsedToday(userId: string, now = new Date()): Promi
   return row?.messages ?? 0;
 }
 
+/** Messages of the days before today: they do not change any more (a message is only given back on its own day). */
+async function messagesBeforeToday(userId: string, now: Date): Promise<number> {
+  const { _sum } = await prisma.aiUsageDay.aggregate({ where: { userId, day: { lt: usageDay(now) } }, _sum: { messages: true } });
+  return _sum.messages ?? 0;
+}
+
+/** Messages counted against the allowance: today's for a daily one, every message so far for messages offered once. */
+export async function messagesUsed(userId: string, allowance: MessageAllowance, now = new Date()): Promise<number> {
+  const [before, today] = await Promise.all([
+    allowance.period === "once" ? messagesBeforeToday(userId, now) : Promise.resolve(0),
+    messagesUsedToday(userId, now),
+  ]);
+  return before + today;
+}
+
 /**
- * Takes one message of today's allowance before calling Claude: one conditional UPDATE, so two messages sent at the
- * same time cannot both take the last one. `limit` null = not counted against a limit (still recorded).
+ * Takes one message of the allowance before calling Claude: one conditional UPDATE of today's row, so two messages
+ * sent at the same time cannot both take the last one. For messages offered once, today's row may only reach what the
+ * days before left (they no longer change). `limit` null = not counted against a limit (still recorded).
  */
-export async function reserveMessage(userId: string, limit: number | null, now = new Date()): Promise<{ ok: boolean; used: number }> {
+export async function reserveMessage(userId: string, allowance: MessageAllowance, now = new Date()): Promise<{ ok: boolean; used: number }> {
   const day = usageDay(now);
+  const before = allowance.period === "once" && allowance.limit !== null ? await messagesBeforeToday(userId, now) : 0;
+  const cap = allowance.limit === null ? null : allowance.limit - before;
   await prisma.aiUsageDay.upsert({ where: { userId_day: { userId, day } }, create: { userId, day }, update: {} });
-  const { count } = await prisma.aiUsageDay.updateMany({
-    where: { userId, day, ...(limit === null ? {} : { messages: { lt: limit } }) },
-    data: { messages: { increment: 1 } },
-  });
-  return { ok: count === 1, used: await messagesUsedToday(userId, now) };
+  const { count } =
+    cap !== null && cap <= 0
+      ? { count: 0 }
+      : await prisma.aiUsageDay.updateMany({
+          where: { userId, day, ...(cap === null ? {} : { messages: { lt: cap } }) },
+          data: { messages: { increment: 1 } },
+        });
+  return { ok: count === 1, used: before + (await messagesUsedToday(userId, now)) };
 }
 
 /** Gives the message back when the member got no answer at all */

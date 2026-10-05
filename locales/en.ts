@@ -1687,6 +1687,8 @@ export default {
     coach_title: "AI Coach",
     coach_left: "Today: {left} / {limit} messages",
     coach_hint: "The counter resets every night.",
+    coach_left_free: "Free: {left} / {limit} messages",
+    coach_hint_free: "Offered once with the free account. With Premium: {premium} messages a day.",
     chef_title: "AI Chef",
     chef_left: "Photo analyses: {analyses} · Menus: {menus}",
     chef_hint: "Included with the free account. Premium makes the AI Chef unlimited.",
@@ -1694,7 +1696,7 @@ export default {
   },
   ai_credits: {
     balance_label: "Credits available",
-    how: "Your daily messages and free uses come first. After that, an AI Coach message uses {coach} credit and an AI Chef photo analysis or menu uses {chef} credits. Your credits never expire.",
+    how: "Your free messages (or your daily ones with Premium) come first. After that, an AI Coach message uses {coach} credit and an AI Chef photo analysis or menu uses {chef} credits. Your credits never expire.",
     buy_title: "Buy credits",
     pack: "{credits} credits",
     pack_detail: "{messages} AI Coach messages or {chef} AI Chef analyses",

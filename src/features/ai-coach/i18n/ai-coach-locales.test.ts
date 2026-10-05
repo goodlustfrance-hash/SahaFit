@@ -52,7 +52,8 @@ describe("ai_coach namespace in English (the reference)", () => {
   });
 
   it("has a message for every error the chat can show", () => {
-    expect(Object.keys(aiCoachEn.errors).sort()).toEqual([...CHAT_ERROR_CODES, "quota_generic"].sort());
+    // Two more texts for the quota: without the number of messages, and for the messages offered once
+    expect(Object.keys(aiCoachEn.errors).sort()).toEqual([...CHAT_ERROR_CODES, "quota_generic", "quota_free"].sort());
   });
 });
 

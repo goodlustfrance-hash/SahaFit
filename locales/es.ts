@@ -1665,6 +1665,8 @@ export default {
     coach_title: "Coach IA",
     coach_left: "Hoy: {left} / {limit} mensajes",
     coach_hint: "El contador vuelve a cero cada noche.",
+    coach_left_free: "Gratis: {left} / {limit} mensajes",
+    coach_hint_free: "Regalados una sola vez con la cuenta gratuita. Con Premium: {premium} mensajes al día.",
     chef_title: "Chef IA",
     chef_left: "Análisis de fotos: {analyses} · Menús: {menus}",
     chef_hint: "Incluidos con la cuenta gratuita. Premium hace el Chef IA ilimitado.",
@@ -1672,7 +1674,7 @@ export default {
   },
   ai_credits: {
     balance_label: "Créditos disponibles",
-    how: "Primero se usan tus mensajes del día y tus usos gratuitos. Después, un mensaje al Coach IA usa {coach} crédito, y un análisis de foto o un menú del Chef IA, {chef} créditos. Tus créditos no caducan.",
+    how: "Primero se usan tus mensajes gratuitos (o los del día con Premium). Después, un mensaje al Coach IA usa {coach} crédito, y un análisis de foto o un menú del Chef IA, {chef} créditos. Tus créditos no caducan.",
     buy_title: "Comprar créditos",
     pack: "{credits} créditos",
     pack_detail: "{messages} mensajes Coach IA o {chef} análisis Chef IA",

@@ -16,7 +16,7 @@ ce qui compte : douleurs, blessures, baisses de motivation, retours de séance, 
 | | `model/protocol.ts` | Événements NDJSON du streaming, parseur côté client, types partagés. |
 | | `model/prompts.ts` | Prompt système fixe, contexte membre, prompt de l'analyse. |
 | | `model/signals.ts` | Types d'alertes, destinataires, regroupement, schéma de la sortie structurée de l'analyse. |
-| | `model/quota.ts` | Messages par jour (20 membres, 60 premium, illimité admin). |
+| | `model/quota.ts` | Messages : 20 offerts une seule fois au compte gratuit, 60 par jour en Premium, illimité admin ; ensuite les crédits IA. |
 | Serveur | `server/member-context.server.ts` | Profil, IMC, séances, courses, programmes et mémoire IA du membre, relus à chaque message. |
 | | `server/chat.server.ts` | Boucle Claude en streaming avec les outils `open_module` et `get_recent_activity`. |
 | | `server/analyzer.server.ts` | Analyse en tâche de fond du dernier message : alertes, mémoire, e-mail si urgent. |
@@ -54,8 +54,9 @@ acceptant.
 
 ## Déroulé d'un message
 
-1. `POST /api/ai-coach/chat` vérifie la session, le consentement, une limite de 6 messages par minute et le quota du
-   jour (réservé avant l'appel, rendu si aucune réponse).
+1. `POST /api/ai-coach/chat` vérifie la session, le consentement, une limite de 6 messages par minute et le quota :
+   messages offerts une seule fois au compte gratuit, ou du jour en Premium (réservé avant l'appel, rendu si aucune
+   réponse). Au-delà, un crédit IA paie le message.
 2. Le message est enregistré, puis le serveur construit le prompt :
    - les instructions fixes (rôle, modules, règles de sécurité), identiques pour tous ;
    - le contexte du membre, relu dans la base ;

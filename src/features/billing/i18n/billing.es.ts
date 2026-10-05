@@ -31,7 +31,7 @@ export const billingEs = {
     free_timers: "Temporizadores Tabata, HIIT y de asaltos",
     free_calculators: "Calculadoras: IMC, calorías, 1RM, zonas cardíacas",
     free_beginner: "Programas y vídeos de nivel Principiante",
-    free_ai: "2 análisis de fotos con IA gratis, coach IA con 20 mensajes al día",
+    free_ai: "2 análisis de fotos con IA y 20 mensajes al coach IA, gratis",
     premium_levels: "Todos los programas y vídeos, todos los niveles: fitness, boxeo, MMA, muay thai, grappling",
     premium_gps: "Carrera con GPS: recorrido, ritmo, pasos y calorías",
     premium_rounds: "Asaltos guiados en el saco y de sombra, todos los niveles",
@@ -157,7 +157,7 @@ export const billingEs = {
     coach:
       "Planes para entrenadores: cada plan fija un número máximo de alumnos (5, 30 o ilimitados). Un alumno cuenta en cuanto sigue uno de los programas del entrenador o se le ha enviado una invitación.",
     credits:
-      "Créditos IA: se pueden comprar paquetes de 100, 300 o 1000 créditos con un pago único, sin suscripción, en saha-fit.com o en la aplicación (compra integrada, según las condiciones de la tienda de aplicaciones). Se usan una vez agotados los mensajes del día y los usos gratuitos: 1 crédito por mensaje al Coach IA, 5 créditos por análisis de foto o menú del Chef IA. Un crédito usado en una solicitud que falla se devuelve automáticamente. Los créditos no caducan, no son reembolsables (salvo obligación legal) ni canjeables por dinero, y se eliminan con la cuenta. La renuncia al derecho de desistimiento descrita más arriba se aplica también a su compra en el sitio web.",
+      "Créditos IA: se pueden comprar paquetes de 100, 300 o 1000 créditos con un pago único, sin suscripción, en saha-fit.com o en la aplicación (compra integrada, según las condiciones de la tienda de aplicaciones). Se usan una vez agotados los mensajes y usos gratuitos de la cuenta (o los mensajes del día con Premium): 1 crédito por mensaje al Coach IA, 5 créditos por análisis de foto o menú del Chef IA. Un crédito usado en una solicitud que falla se devuelve automáticamente. Los créditos no caducan, no son reembolsables (salvo obligación legal) ni canjeables por dinero, y se eliminan con la cuenta. La renuncia al derecho de desistimiento descrita más arriba se aplica también a su compra en el sitio web.",
     changes:
       "Cambios de precio: un nuevo precio nunca se aplica a una suscripción en curso sin haberse anunciado antes por correo electrónico con al menos 30 días de antelación, con la posibilidad de cancelar.",
     law: "Legislación aplicable: estas condiciones se rigen por el derecho francés para los consumidores que residen en Francia. En caso de litigio, puedes recurrir gratuitamente a un mediador de consumo.",

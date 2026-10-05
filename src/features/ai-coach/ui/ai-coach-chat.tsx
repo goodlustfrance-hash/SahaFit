@@ -107,6 +107,8 @@ export function AiCoachChat() {
   const errorText = (code: ChatErrorCode): string => {
     switch (code) {
       case "quota":
+        // Free account: messages offered once, nothing to wait for; Premium: tomorrow's messages
+        if (chat.allowancePeriod === "once") return t("ai_coach.errors.quota_free", { limit: chat.dailyLimit ?? 0 });
         return chat.dailyLimit ? t("ai_coach.errors.quota", { limit: chat.dailyLimit }) : t("ai_coach.errors.quota_generic");
       case "too_long":
         return t("ai_coach.errors.too_long", { max: AI_MESSAGE_MAX_LENGTH });
@@ -274,7 +276,13 @@ export function AiCoachChat() {
         onChange={setDraft}
         onSend={() => void submit(draft, { fromComposer: true })}
         onStop={chat.stop}
-        placeholder={quotaReached ? t("ai_coach.composer.placeholder_quota") : t("ai_coach.composer.placeholder")}
+        placeholder={
+          quotaReached
+            ? chat.allowancePeriod === "once"
+              ? t("ai_coach.composer.placeholder_quota_free")
+              : t("ai_coach.composer.placeholder_quota")
+            : t("ai_coach.composer.placeholder")
+        }
         raised={workoutBar}
         rootRef={composerRef}
         textareaRef={textareaRef}
