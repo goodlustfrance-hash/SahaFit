@@ -21,7 +21,7 @@ import {
 } from "./generator-texts";
 import { allExerciseRefs, type EquipmentTier } from "./generator-templates";
 import { DISCIPLINE_WEEK_TIPS } from "./discipline-week-tips";
-import { buildProgramPlan, goalsOf, type GeneratorInput } from "./build-program-plan";
+import { buildProgramPlan, equipmentFor, goalsOf, type GeneratorInput } from "./build-program-plan";
 
 const slug = (text: string) => slugify(text, { lower: true, strict: true, locale: "fr" });
 
@@ -35,6 +35,8 @@ const PROGRAM_IMAGES: Record<GeneratorInput["discipline"], string> = {
   mma: `${IMAGE_BASE}/One-Arm_Kettlebell_Swings/0.jpg`,
   muay_thai: `${IMAGE_BASE}/Rope_Jumping/0.jpg`,
   grappling: `${IMAGE_BASE}/Pullups/0.jpg`,
+  // The open dataset has no Pilates photo: SahaFit's own cover (public/images/pilates)
+  pilates: "/images/pilates/cover.webp",
 };
 
 const LEVELS: Record<GeneratorInput["level"], ProgramLevel> = {
@@ -165,7 +167,7 @@ ${tip[lang]}`
         ...columns("title", SESSION_TITLES[session.kind]),
         ...columns("slug", sessionSlug),
         ...columns("description", FAMILY_DESCRIPTIONS[SESSION_FAMILY[session.kind]]),
-        equipment: EQUIPMENT[input.equipment],
+        equipment: EQUIPMENT[equipmentFor(input)],
         estimatedMinutes: session.estimatedMinutes,
         isPremium: false,
       });
@@ -187,10 +189,15 @@ ${tip[lang]}`
     }
   }
 
-  // Shown as the kind of training on the program page
+  // Shown as the kind of training on the program page; Pilates is stabilisation work whatever the goal
   const cardioGoal = goals.includes("lose_weight") || goals.includes("improve_endurance");
   const striking = input.discipline === "boxing" || input.discipline === "muay_thai";
-  const type = cardioGoal || striking ? ExerciseAttributeValueEnum.CARDIO : ExerciseAttributeValueEnum.STRENGTH;
+  const type =
+    input.discipline === "pilates"
+      ? ExerciseAttributeValueEnum.STABILIZATION
+      : cardioGoal || striking
+        ? ExerciseAttributeValueEnum.CARDIO
+        : ExerciseAttributeValueEnum.STRENGTH;
 
   // 4. Write. A fixed slug replaces the previous version of the same catalogue program.
   await prisma.$transaction(
@@ -217,7 +224,7 @@ ${tip[lang]}`
           durationWeeks: input.weeks,
           sessionsPerWeek: input.sessionsPerWeek,
           sessionDurationMin: input.sessionMinutes,
-          equipment: EQUIPMENT[input.equipment],
+          equipment: EQUIPMENT[equipmentFor(input)],
           isPremium: false,
           isActive: true,
           visibility: ProgramVisibility.PUBLISHED,

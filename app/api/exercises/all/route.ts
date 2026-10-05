@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
+import { ExerciseAttributeValueEnum } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
 
@@ -7,8 +8,9 @@ const paginationSchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(100).default(20),
   search: z.string().optional(),
-  muscle: z.string().optional(),
-  equipment: z.string().optional(),
+  // Enum values only: an unknown one is a 400, not a database error (500)
+  muscle: z.nativeEnum(ExerciseAttributeValueEnum).optional(),
+  equipment: z.nativeEnum(ExerciseAttributeValueEnum).optional(),
 });
 
 export async function GET(request: NextRequest) {

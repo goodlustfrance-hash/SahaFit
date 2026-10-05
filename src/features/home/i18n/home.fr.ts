@@ -5,7 +5,7 @@
 export const homeFr = {
   meta_title: "SahaFit : ton coach sport, commence gratuitement",
   meta_description:
-    "Séances sur mesure, HIIT et Tabata guidés, course, sports de combat, programmes et séances vidéo : commence gratuitement, va plus loin avec Premium.",
+    "Séances sur mesure, HIIT et Tabata guidés, Pilates, course, sports de combat, programmes et séances vidéo : commence gratuitement, va plus loin avec Premium.",
   greeting_morning: "Hello",
   greeting_afternoon: "Hello",
   greeting_evening: "Hello",
@@ -14,7 +14,7 @@ export const homeFr = {
   welcome: "Bienvenue sur SahaFit !",
   hero_title: "Prêt à bouger ?",
   hero_subtitle:
-    "Avec {brand}, chacun trouve sa place. {members}, crée ton profil et profite de séances sur mesure : HIIT, course, sports de combat et vidéos guidées. {coaches}, crée ton profil professionnel et conçois des programmes personnalisés pour tes élèves. Une expérience sportive pensée pour chaque ambition, toujours à portée de main.",
+    "Avec {brand}, chacun trouve sa place. {members}, crée ton profil et profite de séances sur mesure : HIIT, Pilates, course, sports de combat et vidéos guidées. {coaches}, crée ton profil professionnel et conçois des programmes personnalisés pour tes élèves. Une expérience sportive pensée pour chaque ambition, toujours à portée de main.",
   hero_members: "Sportif ou sportive",
   hero_coaches: "Coach",
   hero_cta: "Créer ma séance",
@@ -46,6 +46,7 @@ export const homeFr = {
     walk: { title: "Marche active à la maison", text: "20 minutes sans sauts, parfait pour reprendre en douceur." },
     builder: { title: "Ta séance sur mesure", text: "Choisis ton matériel et tes muscles, SahaFit prépare les exercices." },
     no_jump: { title: "Cardio sans sauts", text: "15 minutes qui font transpirer sans déranger les voisins." },
+    pilates: { title: "Pilates au tapis", text: "15 minutes pour le centre et la posture : le Cent, le Roll up et le Cygne." },
   },
   services_title: "Tout SahaFit",
   services_subtitle: "Choisis ton terrain de jeu.",
@@ -55,6 +56,7 @@ export const homeFr = {
     hiit: { title: "HIIT & Tabata", text: "Intervalles guidés par la voix, avec la démo de chaque mouvement." },
     videos: { title: "Séances vidéo", text: "Perte de poids : suis un coach en vidéo." },
     running: { title: "Course", text: "GPS, allure, objectifs et historique." },
+    pilates: { title: "Pilates", text: "Centre, posture et souplesse, au tapis." },
     combat: { title: "Combat", text: "Boxe, boxe thaï, MMA et grappling." },
     programs: { title: "Programmes", text: "Des semaines guidées, séance après séance." },
     tools: { title: "Outils", text: "Calories, IMC, zones cardio et plus." },

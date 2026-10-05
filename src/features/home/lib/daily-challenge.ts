@@ -10,6 +10,7 @@ export const DAILY_CHALLENGES = [
   { key: "walk", minutes: 20, href: "/hiit/videos#walking" },
   { key: "builder", minutes: 30, href: "/seance" },
   { key: "no_jump", minutes: 15, href: "/hiit/videos#low_impact" },
+  { key: "pilates", minutes: 15, href: "/pilates#moves" },
 ] as const;
 
 export type DailyChallenge = (typeof DAILY_CHALLENGES)[number];

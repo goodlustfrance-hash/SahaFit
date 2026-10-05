@@ -13,6 +13,7 @@ export const DISCIPLINE_NAMES = {
   mma: l("MMA", "MMA", "MMA", "MMA", "ММА", "综合格斗"),
   muay_thai: l("Boxe thaï", "Muay Thai", "Muay Thai", "Muay Thai", "Тайский бокс", "泰拳"),
   grappling: l("Grappling", "Grappling", "Grappling", "Grappling", "Грэпплинг", "缠斗"),
+  pilates: l("Pilates", "Pilates", "Pilates", "Pilates", "Пилатес", "普拉提"),
 } as const;
 
 export const LEVEL_NAMES = {
@@ -231,9 +232,57 @@ export const SESSION_TITLES: Record<SessionKind, Localized> = {
     "Техника грэпплинга: болевые и выходы",
     "缠斗技术：降服与逃脱",
   ),
+  pilates_mat: l(
+    "Pilates au sol : les fondamentaux",
+    "Mat Pilates: the fundamentals",
+    "Pilates en el suelo: los fundamentos",
+    "Pilates no solo: os fundamentos",
+    "Пилатес на коврике: основы",
+    "垫上普拉提：基础动作",
+  ),
+  pilates_core: l(
+    "Pilates : centre et sangle abdominale",
+    "Pilates: core and deep abs",
+    "Pilates: centro y abdominales profundos",
+    "Pilates: centro e abdominais profundos",
+    "Пилатес: центр и глубокие мышцы пресса",
+    "普拉提：核心与深层腹肌",
+  ),
+  pilates_back: l(
+    "Pilates : dos et posture",
+    "Pilates: back and posture",
+    "Pilates: espalda y postura",
+    "Pilates: costas e postura",
+    "Пилатес: спина и осанка",
+    "普拉提：背部与体态",
+  ),
+  pilates_lower: l(
+    "Pilates : fessiers et jambes",
+    "Pilates: glutes and legs",
+    "Pilates: glúteos y piernas",
+    "Pilates: glúteos e pernas",
+    "Пилатес: ягодицы и ноги",
+    "普拉提：臀部与腿部",
+  ),
+  pilates_flow: l(
+    "Pilates flow : enchaînements",
+    "Pilates flow: linked sequences",
+    "Pilates flow: secuencias encadenadas",
+    "Pilates flow: sequências encadeadas",
+    "Пилатес-флоу: связки",
+    "普拉提流动：连贯组合",
+  ),
+  pilates_strength: l(
+    "Pilates tonique : gainage et bras",
+    "Power Pilates: planks and arms",
+    "Pilates tonificante: plancha y brazos",
+    "Pilates tonificante: prancha e braços",
+    "Тонизирующий пилатес: планка и руки",
+    "力量普拉提：平板支撑与手臂",
+  ),
 };
 
-export type SessionFamily = "strength" | "conditioning" | "rounds" | "core" | "ground" | "power" | "technique";
+export type SessionFamily = "strength" | "conditioning" | "rounds" | "core" | "ground" | "power" | "technique" | "pilates";
 
 export const SESSION_FAMILY: Record<SessionKind, SessionFamily> = {
   full_body_a: "strength",
@@ -272,6 +321,12 @@ export const SESSION_FAMILY: Record<SessionKind, SessionFamily> = {
   thai_kicks_b: "technique",
   mma_technique_b: "technique",
   grappling_technique_b: "technique",
+  pilates_mat: "pilates",
+  pilates_core: "pilates",
+  pilates_back: "pilates",
+  pilates_lower: "pilates",
+  pilates_flow: "pilates",
+  pilates_strength: "pilates",
 };
 
 export const FAMILY_DESCRIPTIONS: Record<SessionFamily, Localized> = {
@@ -331,9 +386,20 @@ export const FAMILY_DESCRIPTIONS: Record<SessionFamily, Localized> = {
     "Техническая тренировка. Каждое движение отрабатывайте медленно, в обе стороны, по возможности перед зеркалом. Скорость придёт, когда движение станет чистым. Закончите раундами, чтобы применить отработанное.",
     "技术课。每个动作慢速练习，左右两侧都要练，最好对着镜子。动作干净后再提速。最后用回合练习来运用刚学的内容。",
   ),
+  pilates: l(
+    "Séance de Pilates au tapis. Engage ton centre (nombril vers la colonne), garde la nuque longue et respire à chaque phase du mouvement. Lentement, avec précision : la qualité de chaque répétition compte plus que le nombre. Une douleur dans le dos ou la nuque, et tu passes à la version plus simple.",
+    "Mat Pilates session. Engage your centre (navel to spine), keep a long neck and breathe on every phase of the movement. Slowly and precisely: the quality of each rep matters more than the number. Any pain in the back or neck, switch to the easier version.",
+    "Sesión de Pilates en esterilla. Activa tu centro (ombligo hacia la columna), mantén el cuello largo y respira en cada fase del movimiento. Despacio y con precisión: la calidad de cada repetición cuenta más que el número. Si te duele la espalda o el cuello, pasa a la versión más sencilla.",
+    "Sessão de Pilates no colchonete. Ative o centro (umbigo em direção à coluna), mantenha o pescoço alongado e respire em cada fase do movimento. Devagar e com precisão: a qualidade de cada repetição conta mais do que o número. Se sentir dor nas costas ou no pescoço, passe para a versão mais simples.",
+    "Пилатес на коврике. Включите центр (пупок к позвоночнику), держите шею длинной и дышите на каждой фазе движения. Медленно и точно: качество каждого повторения важнее количества. При боли в спине или шее переходите к более простому варианту.",
+    "垫上普拉提。收紧核心（肚脐贴向脊柱），保持颈部延长，动作的每个阶段都配合呼吸。慢而精准：每次动作的质量比次数更重要。背部或颈部疼痛时，换成更简单的版本。",
+  ),
 };
 
-export const EXERCISE_NOTES: Record<"main" | "accessory" | "power" | "core" | "hold" | "interval" | "round" | "technique", Localized> = {
+export const EXERCISE_NOTES: Record<
+  "main" | "accessory" | "power" | "core" | "hold" | "interval" | "round" | "technique" | "control",
+  Localized
+> = {
   main: l(
     "Exercice principal : technique propre, 90 à 120 s de repos.",
     "Main lift: clean technique, 90 to 120 s rest.",
@@ -397,6 +463,14 @@ export const EXERCISE_NOTES: Record<"main" | "accessory" | "power" | "core" | "h
     "Técnica: repetições por lado, devagar e depois em velocidade real.",
     "Техника: повторения на каждую сторону, сначала медленно, потом в полную скорость.",
     "技术：每侧重复，先慢后快。",
+  ),
+  control: l(
+    "Pilates : lentement et avec contrôle, expire sur l'effort, 30 s de repos.",
+    "Pilates: slow and controlled, breathe out on the effort, 30 s rest.",
+    "Pilates: despacio y con control, exhala en el esfuerzo, 30 s de descanso.",
+    "Pilates: devagar e com controle, expire no esforço, 30 s de descanso.",
+    "Пилатес: медленно и подконтрольно, выдох на усилии, отдых 30 с.",
+    "普拉提：缓慢受控，发力时呼气，休息 30 秒。",
   ),
 };
 

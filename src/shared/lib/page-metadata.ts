@@ -11,6 +11,7 @@ const HREFLANG: ReadonlyArray<[string, string]> = [
   ["pt-PT", "pt"],
   ["ru-RU", "ru"],
   ["zh-CN", "zh-CN"],
+  ["ar", "ar"],
 ];
 
 /** Open Graph locales of the site's pages (the root layout's are replaced here, since openGraph is set as a whole). */
@@ -20,11 +21,11 @@ const OG_LOCALE: Record<string, string> = { fr: "fr_FR", en: "en_US", es: "es_ES
 const OG_IMAGE: Record<string, string> = { fr: "fr", en: "en", es: "es", pt: "pt", ru: "ru", "zh-CN": "zh" };
 
 /**
- * Canonical, alternates and share card of a page of the HIIT module (`path` without the locale, e.g. "/hiit"): without
- * them a page inherits the home page's (canonical, hreflang, og:url and title) and reads as a duplicate of it. Nested
- * metadata objects replace the parent's whole: every share field is set here.
+ * Canonical, alternates and share card of a page (`path` without the locale, e.g. "/hiit"): without them a page inherits
+ * the home page's (canonical, hreflang, og:url and title) and reads as a duplicate of it. Nested metadata objects replace
+ * the parent's whole: every share field is set here.
  */
-export function hiitPageMetadata(options: { locale: string; path: string; title: string; description: string }): Metadata {
+export function pageMetadata(options: { locale: string; path: string; title: string; description: string }): Metadata {
   const { locale, path, title, description } = options;
   const base = getServerUrl();
   const canonical = `${base}/${locale}${path}`;

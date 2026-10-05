@@ -3,7 +3,7 @@ import fs from "fs";
 
 import { describe, expect, it } from "vitest";
 
-import { allExerciseRefs, SESSION_TEMPLATES, WEEKLY_PLANS } from "./generator-templates";
+import { allExerciseRefs, drillRefsForDiscipline, SESSION_TEMPLATES, WEEKLY_PLANS } from "./generator-templates";
 import { buildProgramPlan, exerciseCountFor, type GeneratorInput } from "./build-program-plan";
 
 const base: GeneratorInput = {
@@ -24,7 +24,15 @@ describe("program generator content", () => {
     expect(unknown).toEqual([]);
   });
 
-  it("has a template for every session of every weekly plan", () => {
+  it("lists the drills of a combat discipline without the suspension-strap exercises", () => {
+    for (const discipline of ["boxing", "muay_thai", "mma", "grappling"] as const) {
+      const refs = drillRefsForDiscipline(discipline);
+      expect(refs.length).toBeGreaterThan(10);
+      expect(refs.filter((ref) => ref.startsWith("sf-trx-") || ref.startsWith("sf-pilates-"))).toEqual([]);
+    }
+  });
+
+    it("has a template for every session of every weekly plan", () => {
     for (const kinds of Object.values(WEEKLY_PLANS)) {
       expect(kinds).toHaveLength(6);
       for (const kind of kinds) expect(SESSION_TEMPLATES[kind].length).toBeGreaterThanOrEqual(9);

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { emptyFitnessProfile, fitnessProfileSchema, isFitnessProfileComplete, parseFitnessProfile } from "./fitness-profile.schema";
+import { DISCIPLINES, emptyFitnessProfile, fitnessProfileSchema, isFitnessProfileComplete, parseFitnessProfile } from "./fitness-profile.schema";
+
+import { GENERATOR_DISCIPLINES } from "@/features/program-generator/model/build-program-plan";
 
 describe("parseFitnessProfile", () => {
   it("returns the empty profile when nothing is stored", () => {
@@ -23,6 +25,18 @@ describe("parseFitnessProfile", () => {
     expect(profile.goal).toBeNull();
     expect(profile.weightKg).toBeNull();
     expect(profile.disciplines).toEqual(["boxing", "mma"]);
+  });
+
+  it("keeps the known disciplines when the list holds one this version does not know", () => {
+    // A newer mobile app may send a discipline the web does not offer yet: the others are kept
+    expect(parseFitnessProfile({ disciplines: ["pilates", "yoga", "boxing", "boxing", 3] }).disciplines).toEqual(["pilates", "boxing"]);
+    expect(parseFitnessProfile({ disciplines: "pilates" }).disciplines).toEqual([]);
+  });
+});
+
+describe("disciplines", () => {
+  it("are the ones a program can be generated for", () => {
+    expect([...DISCIPLINES]).toEqual([...GENERATOR_DISCIPLINES]);
   });
 });
 

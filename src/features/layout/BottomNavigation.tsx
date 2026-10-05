@@ -76,8 +76,8 @@ export function BottomNavigation() {
                 <span
                   className={cn(
                     "sm:text-xs font-semibold transition-all duration-300 ease-out leading-tight truncate max-w-full text-center",
-                    // Six tabs (admins) on a phone: a notch smaller so "Programmes" still fits
-                    tabs.length > 5 ? "text-[10px] tracking-tight" : "text-[11px]",
+                    // Six tabs on a phone (seven for admins): a notch smaller so "Programmes" still fits
+                    tabs.length > 6 ? "text-[9px] tracking-tighter" : tabs.length > 5 ? "text-[10px] tracking-tight" : "text-[11px]",
                     isActive
                         ? "text-transparent bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] bg-clip-text"
                         : "text-gray-600 dark:text-gray-400 group-hover:text-gray-800 dark:group-hover:text-gray-200",

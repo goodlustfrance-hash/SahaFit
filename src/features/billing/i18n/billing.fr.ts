@@ -32,7 +32,7 @@ export const billingFr = {
     free_calculators: "Calculateurs : IMC, calories, 1RM, zones cardio",
     free_beginner: "Programmes et vidéos niveau Débutant",
     free_ai: "2 analyses photo IA et 20 messages au coach IA offerts",
-    premium_levels: "Tous les programmes et vidéos, tous niveaux : fitness, boxe, MMA, boxe thaï, grappling",
+    premium_levels: "Tous les programmes et vidéos, tous niveaux : fitness, Pilates, boxe, MMA, boxe thaï, grappling",
     premium_gps: "Course à pied avec GPS : parcours, allure, pas et calories",
     premium_rounds: "Rounds guidés au sac et en shadow, tous niveaux",
     premium_fridge: "Chef IA : 30 analyses photo ou menus par mois (recettes et macros)",
@@ -117,7 +117,7 @@ export const billingFr = {
     },
     programs: {
       title: "Ce programme est réservé à Premium",
-      text: "Les programmes Débutant sont gratuits. Premium débloque tous les programmes de fitness et de combat.",
+      text: "Les programmes Débutant sont gratuits. Premium débloque tous les programmes de fitness, de Pilates et de combat.",
     },
     fridge: {
       title: "Tes analyses offertes sont utilisées",

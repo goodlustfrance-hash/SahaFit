@@ -2,7 +2,7 @@
 export const homeEn = {
   meta_title: "SahaFit: your fitness coach, start for free",
   meta_description:
-    "Custom workouts, guided HIIT and Tabata, running, combat sports, programs and video sessions: start for free, go further with Premium.",
+    "Custom workouts, guided HIIT and Tabata, Pilates, running, combat sports, programs and video sessions: start for free, go further with Premium.",
   greeting_morning: "Good morning",
   greeting_afternoon: "Good afternoon",
   greeting_evening: "Good evening",
@@ -11,7 +11,7 @@ export const homeEn = {
   welcome: "Welcome to SahaFit!",
   hero_title: "Ready to move?",
   hero_subtitle:
-    "With {brand}, everyone finds their place. {members}, create your profile and enjoy custom workouts: HIIT, running, combat sports and guided videos. {coaches}, create your professional profile and design personalized programs for your students. A fitness experience built for every ambition, always at hand.",
+    "With {brand}, everyone finds their place. {members}, create your profile and enjoy custom workouts: HIIT, Pilates, running, combat sports and guided videos. {coaches}, create your professional profile and design personalized programs for your students. A fitness experience built for every ambition, always at hand.",
   hero_members: "Athletes",
   hero_coaches: "Coaches",
   hero_cta: "Build my workout",
@@ -43,6 +43,7 @@ export const homeEn = {
     walk: { title: "Indoor power walk", text: "20 minutes without jumps, perfect for an easy restart." },
     builder: { title: "Your custom workout", text: "Pick your equipment and muscles, SahaFit prepares the exercises." },
     no_jump: { title: "No-jump cardio", text: "15 sweaty minutes that won't bother the neighbors." },
+    pilates: { title: "Mat Pilates", text: "15 minutes for your core and posture: the Hundred, the Roll up and the Swan." },
   },
   services_title: "All of SahaFit",
   services_subtitle: "Pick your playground.",
@@ -52,6 +53,7 @@ export const homeEn = {
     hiit: { title: "HIIT & Tabata", text: "Voice-guided intervals, with a demo of every move." },
     videos: { title: "Video sessions", text: "Weight loss: follow a coach on video." },
     running: { title: "Running", text: "GPS, pace, goals and history." },
+    pilates: { title: "Pilates", text: "Core, posture and flexibility, on a mat." },
     combat: { title: "Combat", text: "Boxing, Muay Thai, MMA and grappling." },
     programs: { title: "Programs", text: "Guided weeks, session after session." },
     tools: { title: "Tools", text: "Calories, BMI, heart-rate zones and more." },

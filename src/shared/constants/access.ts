@@ -12,6 +12,7 @@ export const MEMBERS_ONLY_SECTIONS: readonly string[] = [
   "hiit",
   "running",
   "combat",
+  "pilates",
   "programs",
   "tools",
   "statistics",

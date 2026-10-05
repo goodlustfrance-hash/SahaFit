@@ -10,10 +10,22 @@ import { Link } from "@/components/ui/link";
 const COVER_VIDEO_ID = (VIDEO_ROUTINES.find((routine) => routine.language === "fr") ?? VIDEO_ROUTINES[0]).videoId;
 
 /**
- * Entry card of the /hiit/videos page (HIIT setup screen, programs page). Texts come from the caller, so that server and
- * client components can both render it.
+ * Entry card of the /hiit/videos page (HIIT setup screen, programs page), also used for the Pilates page with its own
+ * picture. Texts come from the caller, so that server and client components can both render it.
  */
-export function VideoRoutinesLink({ href, title, hint, className }: { href: string; title: string; hint: string; className?: string }) {
+export function VideoRoutinesLink({
+  href,
+  title,
+  hint,
+  className,
+  imageSrc = routineThumbnailUrl(COVER_VIDEO_ID),
+}: {
+  href: string;
+  title: string;
+  hint: string;
+  className?: string;
+  imageSrc?: string;
+}) {
   return (
     <Link
       className={cn(
@@ -23,7 +35,7 @@ export function VideoRoutinesLink({ href, title, hint, className }: { href: stri
       href={href}
     >
       <span className="relative h-16 w-24 flex-none overflow-hidden rounded-xl bg-black sm:h-[4.5rem] sm:w-28">
-        <Image alt="" className="object-cover" fill sizes="112px" src={routineThumbnailUrl(COVER_VIDEO_ID)} />
+        <Image alt="" className="object-cover" fill sizes="112px" src={imageSrc} />
       </span>
       <span className="flex-1">
         <span className="block font-bold text-slate-900 dark:text-white">{title}</span>

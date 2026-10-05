@@ -170,6 +170,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         "pt-PT": "https://saha-fit.com/pt",
         "ru-RU": "https://saha-fit.com/ru",
         "zh-CN": "https://saha-fit.com/zh-CN",
+        ar: "https://saha-fit.com/ar",
         "x-default": "https://saha-fit.com",
       },
     },
@@ -268,6 +269,7 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
           <link href="https://saha-fit.com/pt" hrefLang="pt" rel="alternate" />
           <link href="https://saha-fit.com/ru" hrefLang="ru" rel="alternate" />
           <link href="https://saha-fit.com/zh-CN" hrefLang="zh-CN" rel="alternate" />
+          <link href="https://saha-fit.com/ar" hrefLang="ar" rel="alternate" />
           <link href="https://saha-fit.com" hrefLang="x-default" rel="alternate" />
 
           {/* Theme color for PWA */}

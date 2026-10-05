@@ -16,17 +16,17 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 import { SiteConfig } from "@/shared/config/site-config";
 
-type FeatureKey = "builder" | "ai_coach" | "combat" | "hiit" | "videos" | "running" | "programs" | "fridge" | "tools" | "stats";
+type FeatureKey = "builder" | "ai_coach" | "pilates" | "combat" | "hiit" | "videos" | "running" | "programs" | "fridge" | "tools" | "stats";
 
-const FEATURES: FeatureKey[] = ["builder", "ai_coach", "combat", "hiit", "videos", "running", "programs", "fridge", "tools", "stats"];
+const FEATURES: FeatureKey[] = ["builder", "ai_coach", "pilates", "combat", "hiit", "videos", "running", "programs", "fridge", "tools", "stats"];
 const photo = (key: FeatureKey) => `/images/home/${key}.webp`;
 // The photo rows of the hero on phones, each shown twice in a row so the loop has no seam
-const ROWS: FeatureKey[][] = [FEATURES.slice(0, 5), FEATURES.slice(4)];
+const ROWS: FeatureKey[][] = [FEATURES.slice(0, 6), FEATURES.slice(5)];
 // The photo wall of the hero on larger screens: three columns, shown twice too
 const WALL: FeatureKey[][] = [
   ["combat", "running", "fridge"],
-  ["builder", "hiit", "programs"],
-  ["videos", "tools", "stats"],
+  ["builder", "pilates", "programs"],
+  ["videos", "hiit", "stats"],
 ];
 
 const eyebrow = "text-sm font-bold uppercase tracking-[0.18em] text-amber-400";
@@ -144,6 +144,7 @@ export function DiscoverPage() {
   const firstLineWords = t("discover.hero_title_1").split(" ").length;
   const marqueeWords = [
     t("discover.sport_fitness"),
+    t("discover.sport_pilates"),
     t("discover.sport_boxing"),
     t("discover.sport_muay_thai"),
     t("discover.sport_mma"),

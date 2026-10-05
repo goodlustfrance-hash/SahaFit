@@ -62,6 +62,7 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
     mma: t("fitness_profile.discipline_mma"),
     muay_thai: t("fitness_profile.discipline_muay_thai"),
     grappling: t("fitness_profile.discipline_grappling"),
+    pilates: t("fitness_profile.discipline_pilates"),
   };
   const levelLabels = {
     beginner: t("fitness_profile.level_beginner"),
@@ -105,7 +106,12 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
               aria-pressed={input.discipline === value}
               className={chip(input.discipline === value)}
               key={value}
-              onClick={() => update("discipline", value)}
+              // Pilates is done on a mat: no equipment to choose (see equipmentFor)
+              onClick={() =>
+                value === "pilates"
+                  ? setInput((current) => ({ ...current, discipline: value, equipment: "bodyweight" }))
+                  : update("discipline", value)
+              }
               type="button"
             >
               {disciplineLabels[value]}
@@ -118,7 +124,13 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
         <legend className={legendClass}>{t("fitness_profile.level")}</legend>
         <div className="flex flex-wrap gap-2">
           {GENERATOR_LEVELS.map((value) => (
-            <button aria-pressed={input.level === value} className={chip(input.level === value)} key={value} onClick={() => update("level", value)} type="button">
+            <button
+              aria-pressed={input.level === value}
+              className={chip(input.level === value)}
+              key={value}
+              onClick={() => update("level", value)}
+              type="button"
+            >
               {levelLabels[value]}
             </button>
           ))}
@@ -153,30 +165,40 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
 
       <fieldset className={sectionClass}>
         <legend className={legendClass}>{t("program_generator.equipment")}</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {EQUIPMENT_TIERS.map((value) => (
-            <button
-              aria-pressed={input.equipment === value}
-              className={cn(
-                "flex flex-col gap-1 rounded-xl border-2 p-3 text-left transition-colors",
-                input.equipment === value ? "border-amber-500 bg-amber-500/10" : "border-slate-300 hover:border-amber-400 dark:border-slate-600",
-              )}
-              key={value}
-              onClick={() => update("equipment", value)}
-              type="button"
-            >
-              <span className="font-semibold text-slate-900 dark:text-white">{equipmentLabels[value].label}</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">{equipmentLabels[value].hint}</span>
-            </button>
-          ))}
-        </div>
+        {input.discipline === "pilates" ? (
+          <p className="rounded-xl border-2 border-amber-500 bg-amber-500/10 p-3 text-sm text-slate-700 dark:text-slate-200">
+            {t("program_generator.equipment_pilates_hint")}
+          </p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {EQUIPMENT_TIERS.map((value) => (
+              <button
+                aria-pressed={input.equipment === value}
+                className={cn(
+                  "flex flex-col gap-1 rounded-xl border-2 p-3 text-left transition-colors",
+                  input.equipment === value
+                    ? "border-amber-500 bg-amber-500/10"
+                    : "border-slate-300 hover:border-amber-400 dark:border-slate-600",
+                )}
+                key={value}
+                onClick={() => update("equipment", value)}
+                type="button"
+              >
+                <span className="font-semibold text-slate-900 dark:text-white">{equipmentLabels[value].label}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{equipmentLabels[value].hint}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </fieldset>
 
       <fieldset className={sectionClass}>
         <legend className={legendClass}>{t("fitness_profile.rhythm")}</legend>
         <div className="space-y-4">
           <div>
-            <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">{t("fitness_profile.weekly_frequency")}</span>
+            <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              {t("fitness_profile.weekly_frequency")}
+            </span>
             <div className="flex flex-wrap gap-2">
               {[2, 3, 4, 5, 6].map((value) => (
                 <button
@@ -208,10 +230,18 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
             </div>
           </div>
           <div>
-            <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">{t("program_generator.program_length")}</span>
+            <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              {t("program_generator.program_length")}
+            </span>
             <div className="flex flex-wrap gap-2">
               {GENERATOR_WEEKS.map((value) => (
-                <button aria-pressed={input.weeks === value} className={chip(input.weeks === value)} key={value} onClick={() => update("weeks", value)} type="button">
+                <button
+                  aria-pressed={input.weeks === value}
+                  className={chip(input.weeks === value)}
+                  key={value}
+                  onClick={() => update("weeks", value)}
+                  type="button"
+                >
                   {value} {t("program_generator.weeks")}
                 </button>
               ))}

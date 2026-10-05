@@ -16,15 +16,17 @@ interface ExerciseThumbnailProps {
   className?: string;
   /** The open dataset's photos have white margins: zoomed in to fill the box. */
   zoomPhoto?: boolean;
+  /** Shown when the photo and the video's preview image are missing or fail to load (before the SahaFit tile). */
+  fallbackImageUrl?: string | null;
 }
 
 /**
  * The picture of an exercise, the same box for every exercise of a list: its photo, else the preview image of its
  * video, else a SahaFit tile (gold on dark). A picture that fails to load gives way to the next one.
  */
-export function ExerciseThumbnail({ imageUrl, videoUrl, alt, className, zoomPhoto = false }: ExerciseThumbnailProps) {
+export function ExerciseThumbnail({ imageUrl, videoUrl, alt, className, zoomPhoto = false, fallbackImageUrl = null }: ExerciseThumbnailProps) {
   const [failed, setFailed] = useState<string[]>([]);
-  const sources = [imageUrl, youtubeThumbnailUrl(videoUrl)].filter((source): source is string => Boolean(source));
+  const sources = [imageUrl, youtubeThumbnailUrl(videoUrl), fallbackImageUrl].filter((source): source is string => Boolean(source));
   const src = sources.find((source) => !failed.includes(source));
   const image = useRef<HTMLImageElement>(null);
 

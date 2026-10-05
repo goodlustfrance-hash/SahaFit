@@ -143,4 +143,38 @@ export const DISCIPLINE_WEEK_TIPS: Record<string, Localized[]> = {
       "峰值周：比赛强度回合，5 个 5 分钟，休息 1 分钟。每晚拉伸髋部和颈部。",
     ),
   ],
+  pilates: [
+    l(
+      "Objectif de la semaine : les bases du Pilates. Trouve ton bassin neutre, ta respiration latérale (les côtes s'ouvrent sur les côtés) et engage ton centre avant chaque mouvement. Peu de répétitions, mais parfaites : tête et épaules restent posées si la nuque tire.",
+      "Focus this week: the Pilates basics. Find a neutral pelvis and lateral breathing (the ribs open sideways), and engage your centre before every movement. Few reps, but perfect ones: keep head and shoulders down if your neck strains.",
+      "Objetivo de la semana: las bases del Pilates. Encuentra la pelvis neutra y la respiración lateral, y activa tu centro antes de cada movimiento. Pocas repeticiones, pero perfectas.",
+      "Objetivo da semana: as bases do Pilates. Encontre a pelve neutra e a respiração lateral, e ative o centro antes de cada movimento. Poucas repetições, mas perfeitas.",
+      "Цель недели: основы пилатеса. Найдите нейтральное положение таза и боковое дыхание, включайте центр перед каждым движением. Мало повторений, но идеальных.",
+      "本周目标：普拉提基础。找到骨盆中立位和侧向呼吸，每个动作前先收紧核心。次数少，但要标准。",
+    ),
+    l(
+      "Objectif : la fluidité. Enchaîne les mouvements sans t'affaler entre deux, en gardant le centre engagé. Une inspiration pour préparer, une expiration pour bouger. Si une version est trop facile, garde-la quand même jusqu'à ce qu'elle soit lente et précise.",
+      "Focus: flow. Link the movements without slumping in between, keeping your centre engaged. Breathe in to prepare, breathe out to move. If a version feels easy, keep it until it is slow and precise.",
+      "Objetivo: la fluidez. Encadena los movimientos sin desplomarte entre ellos, con el centro activo. Inhala para preparar, exhala para moverte.",
+      "Objetivo: a fluidez. Encadeie os movimentos sem relaxar entre eles, com o centro ativo. Inspire para preparar, expire para mover.",
+      "Цель: плавность. Связывайте движения, не расслабляясь между ними, держите центр включённым. Вдох — подготовка, выдох — движение.",
+      "目标：流畅。动作之间不要松懈，保持核心收紧。吸气准备，呼气发力。",
+    ),
+    l(
+      "Objectif : la précision. Une série de plus : ralentis encore, surtout dans les phases de retour (enroulés, descentes de jambes). Le bas du dos ne doit pas se creuser : réduis l'amplitude plutôt que de perdre l'alignement.",
+      "Focus: precision. One more set: slow down even more, especially on the way back (roll-downs, lowering the legs). Your lower back must not arch: shorten the range rather than lose your alignment.",
+      "Objetivo: la precisión. Una serie más: ve aún más despacio, sobre todo al volver. La zona lumbar no debe arquearse: reduce la amplitud antes que perder la alineación.",
+      "Objetivo: a precisão. Mais uma série: vá ainda mais devagar, sobretudo na volta. A lombar não deve arquear: reduza a amplitude em vez de perder o alinhamento.",
+      "Цель: точность. На один подход больше: ещё медленнее, особенно в обратной фазе. Поясница не прогибается: лучше уменьшить амплитуду, чем потерять положение.",
+      "目标：精准。多做一组：动作更慢，尤其是回程阶段。下背不要塌：宁可减小幅度，也不要失去对位。",
+    ),
+    l(
+      "Semaine la plus intense du cycle. Tiens la qualité jusqu'à la dernière répétition et termine par 5 minutes d'étirements. Le Pilates se pratique bien tous les jours : les jours sans séance, 10 minutes de respiration et d'enroulés suffisent.",
+      "Hardest week of the cycle. Keep the quality up to the last rep and finish with 5 minutes of stretching. Pilates can be done every day: on rest days, 10 minutes of breathing and roll-downs are enough.",
+      "La semana más intensa del ciclo. Mantén la calidad hasta la última repetición y termina con 5 minutos de estiramientos.",
+      "A semana mais intensa do ciclo. Mantenha a qualidade até a última repetição e termine com 5 minutos de alongamento.",
+      "Самая интенсивная неделя цикла. Держите качество до последнего повторения и закончите 5 минутами растяжки.",
+      "本周期最难的一周。保持动作质量直到最后一次，结束时做 5 分钟拉伸。",
+    ),
+  ],
 };

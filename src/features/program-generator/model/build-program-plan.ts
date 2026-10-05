@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   EQUIPMENT_TIERS,
+  OPTION_LEVELS,
   PATTERNS,
   SESSION_TEMPLATES,
   SESSION_VARIANTS,
@@ -9,6 +10,7 @@ import {
   COOL_DOWN,
   WEEKLY_PLANS,
   type EquipmentTier,
+  type ExerciseOption,
   type Pattern,
   type PatternKey,
   type Scheme,
@@ -18,8 +20,8 @@ import {
 
 import type { ExerciseBlock } from "./exercise-blocks";
 
-export const GENERATOR_DISCIPLINES = ["fitness", "boxing", "mma", "muay_thai", "grappling"] as const;
-export const GENERATOR_LEVELS = ["beginner", "intermediate", "advanced"] as const;
+export const GENERATOR_DISCIPLINES = ["fitness", "boxing", "mma", "muay_thai", "grappling", "pilates"] as const;
+export const GENERATOR_LEVELS = OPTION_LEVELS;
 export const GENERATOR_GOALS = ["lose_weight", "build_muscle", "get_stronger", "improve_endurance", "stay_fit", "competition"] as const;
 export const GENERATOR_WEEKS = [4, 6, 8, 12] as const;
 export const GENERATOR_DURATIONS = [20, 30, 45, 60, 75, 90] as const;
@@ -127,6 +129,9 @@ function baseDose(scheme: Scheme, goal: GeneratorGoal, level: GeneratorInput["le
     case "technique":
       // Repetitions per side; the note tells the user to do both sides
       return { sets: 3, reps: beginner ? 8 : advanced ? 12 : 10 };
+    case "control":
+      // Pilates: few slow repetitions, the quality of each one counts more than the number
+      return { sets: beginner ? 2 : 3, reps: beginner ? 6 : advanced ? 10 : 8 };
   }
 }
 
@@ -158,6 +163,19 @@ const GOAL_FINISHERS: Partial<Record<GeneratorGoal, PatternKey[]>> = {
 };
 /** Sessions shorter than this keep their time for the main work */
 const FINISHER_MIN_MINUTES = 30;
+/** Pilates sessions keep their calm and their mat: no burpees or battle ropes at the end */
+const NO_FINISHER: ReadonlyArray<GeneratorInput["discipline"]> = ["pilates"];
+
+/**
+ * Pilates is done on a mat: whatever equipment was chosen, its programs list no dumbbells or machines (its moves only
+ * have bodyweight options anyway).
+ */
+export const equipmentFor = (input: Pick<GeneratorInput, "discipline" | "equipment">): EquipmentTier =>
+  input.discipline === "pilates" ? "bodyweight" : input.equipment;
+
+/** Whether the member's level reaches the option (harder Pilates versions are kept for the levels above beginner) */
+const levelAllows = (option: ExerciseOption, level: GeneratorInput["level"]) =>
+  !option.minLevel || OPTION_LEVELS.indexOf(level) >= OPTION_LEVELS.indexOf(option.minLevel);
 
 /** Progressive overload over a 4-week cycle, then the cycle restarts slightly higher. */
 function progress(dose: Dose, scheme: Scheme, weekNumber: number): Dose {
@@ -220,7 +238,9 @@ export function exerciseCountFor(minutes: number): number {
 export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: string) => boolean = () => true): PlanWeek[] {
   const kinds = WEEKLY_PLANS[input.discipline].slice(0, input.sessionsPerWeek) as SessionKind[];
   const wanted = exerciseCountFor(input.sessionMinutes);
-  const allowed = ALLOWED_TIERS[input.equipment];
+  const allowed = ALLOWED_TIERS[equipmentFor(input)];
+  const usable = (option: ExerciseOption, used: Set<string>) =>
+    allowed.includes(option.tier) && levelAllows(option, input.level) && !used.has(option.ref) && isAvailable(option.ref);
 
   const weeks: PlanWeek[] = [];
   for (let weekNumber = 1; weekNumber <= input.weeks; weekNumber++) {
@@ -233,9 +253,7 @@ export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: strin
       // Warm-up before, cool-down after: short, fixed, and never counted in the exercise budget
       const resolveBlock = (slots: Slot[], block: ExerciseBlock, seconds: number, sets: number): PlanExercise[] =>
         slots.flatMap(([patternKey]) => {
-          const option = (PATTERNS[patternKey] as Pattern).options.find(
-            (o) => allowed.includes(o.tier) && !used.has(o.ref) && isAvailable(o.ref),
-          );
+          const option = (PATTERNS[patternKey] as Pattern).options.find((o) => usable(o, used));
           if (!option) return [];
           used.add(option.ref);
           return [{ ref: option.ref, scheme: (PATTERNS[patternKey] as Pattern).scheme, block, sets: toSets({ sets, seconds }, false) }];
@@ -247,7 +265,7 @@ export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: strin
       const resolved = slots
         .map(([patternKey, priority], order) => {
           const pattern: Pattern = PATTERNS[patternKey];
-          const option = pattern.options.find((o) => allowed.includes(o.tier) && !used.has(o.ref) && isAvailable(o.ref));
+          const option = pattern.options.find((o) => usable(o, used));
           if (!option) return null;
           used.add(option.ref);
           return { option, scheme: pattern.scheme, priority, order };
@@ -260,7 +278,7 @@ export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: strin
         .sort((a, b) => a.order - b.order);
 
       const turn = index + weekNumber - 1;
-      const finisherGoals = goalsOf(input).filter((goal) => GOAL_FINISHERS[goal]);
+      const finisherGoals = NO_FINISHER.includes(input.discipline) ? [] : goalsOf(input).filter((goal) => GOAL_FINISHERS[goal]);
       const finisherGoal = finisherGoals.length > 0 ? finisherGoals[turn % finisherGoals.length] : null;
       const finisherPatterns = (finisherGoal && GOAL_FINISHERS[finisherGoal]) || [];
       const finisher =
@@ -269,7 +287,7 @@ export function buildProgramPlan(input: GeneratorInput, isAvailable: (ref: strin
               .map((_, step) => finisherPatterns[(turn + step) % finisherPatterns.length])
               .map((patternKey) => {
                 const pattern: Pattern = PATTERNS[patternKey];
-                const option = pattern.options.find((o) => allowed.includes(o.tier) && !used.has(o.ref) && isAvailable(o.ref));
+                const option = pattern.options.find((o) => usable(o, used));
                 return option ? { option, scheme: pattern.scheme } : null;
               })
               .find((choice) => choice !== null)

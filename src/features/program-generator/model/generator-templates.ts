@@ -2,7 +2,7 @@
  * Content of the program generator: movement patterns, session templates and one weekly plan per discipline.
  *
  * Exercises are referenced by their id in the open free-exercise-db dataset (imported with `pnpm run import:exercise-db`)
- * or by the slug of a SahaFit combat drill (`sf-...`, created with `pnpm run seed:programs`).
+ * or by the slug of a SahaFit drill (`sf-...`: combat, TRX and Pilates moves, created with `pnpm run seed:programs`).
  * This file has no dependency on the database, so that it can be tested and reused by scripts.
  */
 
@@ -16,7 +16,12 @@ export type EquipmentTier = (typeof EQUIPMENT_TIERS)[number];
  * core: abdominal reps - hold: static hold in seconds - interval: short timed effort - round: combat round in minutes
  */
 /** technique: repetitions of a movement, both sides, quality before speed */
-export type Scheme = "main" | "accessory" | "power" | "core" | "hold" | "interval" | "round" | "technique";
+/** control: Pilates repetitions, slow and precise, one breath per phase of the movement */
+export type Scheme = "main" | "accessory" | "power" | "core" | "hold" | "interval" | "round" | "technique" | "control";
+
+/** Levels of the generator, from the easiest (same order as GENERATOR_LEVELS) */
+export const OPTION_LEVELS = ["beginner", "intermediate", "advanced"] as const;
+export type OptionLevel = (typeof OPTION_LEVELS)[number];
 
 export interface ExerciseOption {
   /** free-exercise-db id, or `sf-...` slug of a SahaFit combat drill */
@@ -24,6 +29,8 @@ export interface ExerciseOption {
   tier: EquipmentTier;
   /** true when the set is done with an external load (the user logs a weight) */
   loaded?: boolean;
+  /** Lowest level the option is given to: a harder version of a move goes first, its easier version after it */
+  minLevel?: Exclude<OptionLevel, "beginner">;
 }
 
 export interface Pattern {
@@ -36,6 +43,8 @@ const gym = (ref: string): ExerciseOption => ({ ref, tier: "gym", loaded: true }
 const home = (ref: string, loaded = true): ExerciseOption => ({ ref, tier: "home", loaded });
 const body = (ref: string): ExerciseOption => ({ ref, tier: "bodyweight" });
 const trx = (ref: string): ExerciseOption => ({ ref, tier: "trx" });
+/** A Pilates mat move kept for members who already have the level (no equipment) */
+const mat = (ref: string, minLevel: Exclude<OptionLevel, "beginner">): ExerciseOption => ({ ref, tier: "bodyweight", minLevel });
 
 export const PATTERNS = {
   // Lower body
@@ -209,6 +218,48 @@ export const PATTERNS = {
   toreandoPass: { scheme: "technique", options: [body("sf-toreando-pass-solo")] },
   backTakeHipHeist: { scheme: "technique", options: [body("sf-back-take-hip-heist")] },
   turtleToStand: { scheme: "technique", options: [body("sf-turtle-to-stand")] },
+
+  // Pilates mat work: the classical moves, each with its easier version for the levels below
+  pBreathing: { scheme: "hold", options: [body("sf-pilates-breathing")] },
+  pPelvicCurl: { scheme: "control", options: [body("sf-pilates-pelvic-curl")] },
+  pSpineMobility: { scheme: "hold", options: [body("Cat_Stretch")] },
+  pMermaid: { scheme: "hold", options: [body("sf-pilates-mermaid")] },
+  pHundred: { scheme: "hold", options: [body("sf-pilates-hundred")] },
+  pRollUp: { scheme: "control", options: [mat("sf-pilates-roll-up", "intermediate"), body("sf-pilates-half-roll-back")] },
+  pNeckPull: {
+    scheme: "control",
+    options: [mat("sf-pilates-neck-pull", "advanced"), mat("sf-pilates-roll-up", "intermediate"), body("sf-pilates-chest-lift")],
+  },
+  pChestLift: { scheme: "control", options: [body("sf-pilates-chest-lift")] },
+  pToeTaps: { scheme: "control", options: [body("sf-pilates-toe-taps")] },
+  pLegCircles: { scheme: "control", options: [body("sf-pilates-leg-circles")] },
+  pRolling: { scheme: "control", options: [mat("sf-pilates-seal", "advanced"), body("sf-pilates-rolling-like-a-ball")] },
+  pSingleLegStretch: { scheme: "control", options: [body("sf-pilates-single-leg-stretch")] },
+  pDoubleLegStretch: { scheme: "control", options: [mat("sf-pilates-double-leg-stretch", "intermediate"), body("sf-pilates-toe-taps")] },
+  pScissors: { scheme: "control", options: [mat("sf-pilates-scissors", "intermediate"), body("sf-pilates-toe-taps")] },
+  pCrissCross: { scheme: "control", options: [mat("sf-pilates-criss-cross", "intermediate"), body("sf-pilates-chest-lift")] },
+  pSpineStretch: { scheme: "control", options: [body("sf-pilates-spine-stretch-forward")] },
+  pSaw: { scheme: "control", options: [body("sf-pilates-saw")] },
+  pSpineTwist: { scheme: "control", options: [body("sf-pilates-spine-twist")] },
+  pSwan: { scheme: "control", options: [body("sf-pilates-swan")] },
+  pSwimming: { scheme: "control", options: [body("sf-pilates-swimming")] },
+  pSingleLegKick: { scheme: "control", options: [body("sf-pilates-single-leg-kick")] },
+  pDoubleLegKick: { scheme: "control", options: [mat("sf-pilates-double-leg-kick", "intermediate"), body("sf-pilates-swan")] },
+  pShoulderBridge: { scheme: "control", options: [mat("sf-pilates-shoulder-bridge", "intermediate"), body("Butt_Lift_Bridge")] },
+  pSideKick: { scheme: "control", options: [body("sf-pilates-side-kick")] },
+  pClam: { scheme: "control", options: [body("sf-pilates-clam")] },
+  pBirdDog: { scheme: "control", options: [body("sf-pilates-quadruped-reach")] },
+  pLegPullFront: { scheme: "control", options: [mat("sf-pilates-leg-pull-front", "intermediate"), body("sf-pilates-quadruped-reach")] },
+  pLegPullBack: { scheme: "control", options: [mat("sf-pilates-leg-pull-back", "advanced")] },
+  pSideBend: { scheme: "control", options: [mat("sf-pilates-side-bend", "intermediate"), body("sf-pilates-mermaid")] },
+  pPushUp: { scheme: "control", options: [mat("sf-pilates-push-up", "intermediate"), body("Pushups")] },
+  pTeaser: {
+    scheme: "control",
+    options: [mat("sf-pilates-teaser", "advanced"), mat("sf-pilates-single-leg-teaser", "intermediate"), body("sf-pilates-half-roll-back")],
+  },
+  pOpenLegRocker: { scheme: "control", options: [mat("sf-pilates-open-leg-rocker", "intermediate"), body("sf-pilates-rolling-like-a-ball")] },
+  pCorkscrew: { scheme: "control", options: [mat("sf-pilates-corkscrew", "intermediate"), body("sf-pilates-leg-circles")] },
+  pRollOver: { scheme: "control", options: [mat("sf-pilates-roll-over", "advanced")] },
 } satisfies Record<string, Pattern>;
 
 export type PatternKey = keyof typeof PATTERNS;
@@ -250,6 +301,12 @@ export const SESSION_KINDS = [
   "thai_kicks_b",
   "mma_technique_b",
   "grappling_technique_b",
+  "pilates_mat",
+  "pilates_core",
+  "pilates_back",
+  "pilates_lower",
+  "pilates_flow",
+  "pilates_strength",
 ] as const;
 export type SessionKind = (typeof SESSION_KINDS)[number];
 
@@ -669,6 +726,74 @@ export const SESSION_TEMPLATES: Record<SessionKind, Slot[]> = {
     ["bridge", 8],
     ["deadHang", 9],
   ],
+
+  // Pilates: the classical mat order first, then one session per goal of the method (centre, back, hips, flow, strength)
+  pilates_mat: [
+    ["pHundred", 1],
+    ["pRollUp", 2],
+    ["pLegCircles", 4],
+    ["pRolling", 6],
+    ["pSingleLegStretch", 3],
+    ["pDoubleLegStretch", 5],
+    ["pSpineStretch", 7],
+    ["pSwan", 8],
+    ["pSideKick", 9],
+  ],
+  pilates_core: [
+    ["pHundred", 1],
+    ["pSingleLegStretch", 2],
+    ["pDoubleLegStretch", 3],
+    ["pScissors", 4],
+    ["pCrissCross", 5],
+    ["deadBug", 7],
+    ["pNeckPull", 6],
+    ["pTeaser", 8],
+    ["plank", 9],
+  ],
+  pilates_back: [
+    ["pSwan", 1],
+    ["pBirdDog", 3],
+    ["pSwimming", 2],
+    ["pSingleLegKick", 4],
+    ["pDoubleLegKick", 7],
+    ["pSpineTwist", 5],
+    ["pSaw", 6],
+    ["pSpineStretch", 8],
+    ["backExtension", 9],
+  ],
+  pilates_lower: [
+    ["pShoulderBridge", 1],
+    ["pSideKick", 2],
+    ["pClam", 3],
+    ["pLegCircles", 4],
+    ["pBirdDog", 6],
+    ["pSingleLegKick", 5],
+    ["pLegPullBack", 7],
+    ["pCorkscrew", 8],
+    ["sidePlank", 9],
+  ],
+  pilates_flow: [
+    ["pRollUp", 1],
+    ["pRolling", 4],
+    ["pOpenLegRocker", 2],
+    ["pCorkscrew", 3],
+    ["pSaw", 5],
+    ["pTeaser", 6],
+    ["pSideBend", 7],
+    ["pRollOver", 8],
+    ["pSpineTwist", 9],
+  ],
+  pilates_strength: [
+    ["pHundred", 5],
+    ["pLegPullFront", 1],
+    ["plank", 2],
+    ["pPushUp", 3],
+    ["pSideBend", 4],
+    ["sidePlank", 6],
+    ["pSwimming", 7],
+    ["pLegPullBack", 8],
+    ["pTeaser", 9],
+  ],
 };
 
 /** On even weeks, these sessions are replaced by their variant so that the technique work keeps changing */
@@ -695,6 +820,7 @@ export const WEEKLY_PLANS = {
     "grappling_conditioning",
     "grappling_push_neck",
   ],
+  pilates: ["pilates_mat", "pilates_core", "pilates_back", "pilates_lower", "pilates_flow", "pilates_strength"],
 } satisfies Record<string, SessionKind[]>;
 
 /**
@@ -727,6 +853,12 @@ export const WARM_UP: Record<string, Slot[]> = {
     ["hipCirclesProne", 2],
     ["hipEscape", 3],
   ],
+  // Breathing first, then the spine is woken up gently: no jumping before a Pilates session
+  pilates: [
+    ["pBreathing", 1],
+    ["pPelvicCurl", 2],
+    ["pSpineMobility", 3],
+  ],
 };
 export const COOL_DOWN: Record<string, Slot[]> = {
   fitness: [
@@ -754,6 +886,11 @@ export const COOL_DOWN: Record<string, Slot[]> = {
     ["adductorGroin", 2],
     ["sideNeckStretch", 3],
   ],
+  pilates: [
+    ["pMermaid", 1],
+    ["childsPose", 2],
+    ["hamstringStretch", 3],
+  ],
 };
 
 /** Every exercise reference used by the generator */
@@ -765,7 +902,11 @@ export function allExerciseRefs(): string[] {
   return [...refs];
 }
 
-/** SahaFit drills (`sf-...`) used by the sessions of one discipline, technique sessions first, in template order */
+/**
+ * SahaFit drills (`sf-...`) used by the sessions of one discipline, technique sessions first, in template order. The
+ * suspension-strap versions (trx tier) only replace an exercise for members training with straps: they are not moves of
+ * the discipline.
+ */
 export function drillRefsForDiscipline(discipline: keyof typeof WEEKLY_PLANS): string[] {
   const refs: string[] = [];
   const kinds = WEEKLY_PLANS[discipline] as SessionKind[];
@@ -773,7 +914,7 @@ export function drillRefsForDiscipline(discipline: keyof typeof WEEKLY_PLANS): s
   for (const kind of withVariants) {
     for (const [patternKey] of SESSION_TEMPLATES[kind]) {
       for (const option of (PATTERNS[patternKey] as Pattern).options) {
-        if (option.ref.startsWith("sf-") && !refs.includes(option.ref)) refs.push(option.ref);
+        if (option.tier !== "trx" && option.ref.startsWith("sf-") && !refs.includes(option.ref)) refs.push(option.ref);
       }
     }
   }

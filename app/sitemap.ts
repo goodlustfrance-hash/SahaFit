@@ -8,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const currentDate = new Date().toISOString();
 
   // Static routes with locale support
-  const locales = ["fr", "en", "es", "pt", "ru", "zh-CN"];
+  const locales = ["fr", "en", "es", "pt", "ru", "zh-CN", "ar"];
 
   const staticRoutes = [
     // Home page (root)
@@ -181,8 +181,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ]),
   ];
 
-  // Get dynamic program data for sitemap
-  const programsData = await getSitemapData();
+  // Program pages are members-only today (dropped by the last filter): no database query for them on every request
+  const programsData = isMembersOnlyPath("/programs") ? [] : await getSitemapData();
 
   // Generate dynamic routes
   const dynamicRoutes: MetadataRoute.Sitemap = [];

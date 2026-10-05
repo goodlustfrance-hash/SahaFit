@@ -3,8 +3,8 @@ import { getI18n } from "locales/server";
 
 import { loadHiitMoveMedia } from "./load-move-media.action";
 
+import { pageMetadata } from "@/shared/lib/page-metadata";
 import { HiitScreen } from "@/features/hiit/ui/hiit-screen";
-import { hiitPageMetadata } from "@/features/hiit/hiit-metadata";
 
 /**
  * The move data changes only when an exercise or its media is edited: an hour of caching keeps the page fast and the
@@ -12,11 +12,11 @@ import { hiitPageMetadata } from "@/features/hiit/hiit-metadata";
  */
 export const revalidate = 3600;
 
-/** Its own canonical, alternates and share card (hiitPageMetadata): otherwise the page reads as a copy of the home page. */
+/** Its own canonical, alternates and share card (pageMetadata): otherwise the page reads as a copy of the home page. */
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getI18n();
-  return hiitPageMetadata({ locale, path: "/hiit", title: t("hiit.meta_title"), description: t("hiit.meta_description") });
+  return pageMetadata({ locale, path: "/hiit", title: t("hiit.meta_title"), description: t("hiit.meta_description") });
 }
 
 /**

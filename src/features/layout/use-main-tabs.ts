@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Footprints, Grid, Hammer, Home, ShieldCheck, Swords } from "lucide-react";
+import { Footprints, Grid, Hammer, Home, PersonStanding, ShieldCheck, Swords } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import type { LucideIcon } from "lucide-react";
@@ -12,7 +12,7 @@ import { isHiitPath } from "@/features/hiit/hiit-paths";
 import { useIsAdmin } from "@/features/auth/lib/auth-client";
 
 export interface MainTab {
-  id: "home" | "programs" | "running" | "combat" | "tools" | "admin";
+  id: "home" | "programs" | "running" | "combat" | "pilates" | "tools" | "admin";
   label: string;
   href: string;
   icon: LucideIcon;
@@ -21,6 +21,8 @@ export interface MainTab {
 }
 
 const isWorkoutBuilderPath = (pathname: string) => /^(\/[a-z]{2}(-[A-Z]{2})?)?\/seance\/?$/.test(pathname);
+// The Pilates page and its anchors, not a page whose name only starts with "pilates"
+const isPilatesPath = (pathname: string) => /^(\/[a-z]{2}(-[A-Z]{2})?)?\/pilates(\/|$)/.test(pathname);
 
 /**
  * The app's main sections, shared by the bottom bar (phones, the store app) and the side menu (computers): one tab
@@ -32,7 +34,7 @@ export function useMainTabs(): MainTab[] {
   const locale = useCurrentLocale();
   // Guided rounds live under /tools but belong to the Combat tab: only one tab is active at a time
   const isBagRounds = pathname.includes("/tools/bag-rounds");
-  // Only administrators get the sixth tab; the session is known in the browser only, so it appears after loading
+  // Only administrators get the admin tab; the session is known in the browser only, so it appears after loading
   const isAdmin = useIsAdmin();
 
   return [
@@ -70,12 +72,20 @@ export function useMainTabs(): MainTab[] {
       isActive: pathname.includes("/combat") || isBagRounds,
     },
     {
+      id: "pilates",
+      label: t("pilates.tab"),
+      href: `/${locale}/pilates`,
+      icon: PersonStanding,
+      description: t("pilates.tab_tooltip"),
+      isActive: isPilatesPath(pathname),
+    },
+    {
       id: "tools",
       label: t("bottom_navigation.tools"),
       href: `/${locale}/tools`,
       icon: Hammer,
       description: t("bottom_navigation.tools_tooltip"),
-      // The HIIT timer is entered from the Tools page: its tab stays lit there (one tab per module, no sixth tab)
+      // The HIIT timer is entered from the Tools page: its tab stays lit there
       isActive: (pathname.includes("/tools") && !isBagRounds) || isHiitPath(pathname),
     },
     ...(isAdmin

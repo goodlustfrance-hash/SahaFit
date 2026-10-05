@@ -1,5 +1,23 @@
 import Image from "next/image";
-import { Activity, BarChart3, Calculator, ChefHat, ChevronRight, Dumbbell, Footprints, Grid, PlayCircle, Share2, Sparkles, Swords, Target, Trophy, User, Zap } from "lucide-react";
+import {
+  Activity,
+  BarChart3,
+  Calculator,
+  ChefHat,
+  ChevronRight,
+  Dumbbell,
+  Footprints,
+  Grid,
+  PersonStanding,
+  PlayCircle,
+  Share2,
+  Sparkles,
+  Swords,
+  Target,
+  Trophy,
+  User,
+  Zap,
+} from "lucide-react";
 import { getI18n } from "locales/server";
 
 import { dailyChallenge } from "../lib/daily-challenge";
@@ -16,7 +34,7 @@ import { Link } from "@/components/ui/link";
 const tilePhoto = (key: ServiceTile["key"]) => `/images/home/${key}.webp`;
 
 interface ServiceTile {
-  key: "builder" | "ai_coach" | "hiit" | "videos" | "fridge" | "running" | "combat" | "programs" | "tools" | "stats";
+  key: "builder" | "ai_coach" | "pilates" | "hiit" | "videos" | "fridge" | "running" | "combat" | "programs" | "tools" | "stats";
   href: string;
   icon: LucideIcon;
   /** Background of the tile, seen under the photo while it loads. */
@@ -35,6 +53,7 @@ export async function HomePage({ locale }: { locale: string }) {
   const tiles: ServiceTile[] = [
     { key: "builder", href: `/${locale}/seance`, icon: Dumbbell, gradient: "from-amber-500 to-orange-600" },
     { key: "ai_coach", href: `/${locale}/ai-coach`, icon: Sparkles, gradient: "from-[#1c1917] via-[#451a03] to-amber-500", isNew: true },
+    { key: "pilates", href: `/${locale}/pilates`, icon: PersonStanding, gradient: "from-amber-300 to-teal-800", isNew: true },
     { key: "hiit", href: hiitHref(locale), icon: Zap, gradient: "from-orange-500 to-rose-600", isNew: true },
     { key: "videos", href: hiitVideosHref(locale), icon: PlayCircle, gradient: "from-rose-500 to-fuchsia-600", isNew: true },
     { key: "fridge", href: `/${locale}/tools/chef-ia`, icon: ChefHat, gradient: "from-emerald-500 to-amber-600", isNew: true },
@@ -48,6 +67,7 @@ export async function HomePage({ locale }: { locale: string }) {
   const tileText: Record<ServiceTile["key"], { title: string; text: string }> = {
     builder: { title: t("home.services.builder.title"), text: t("home.services.builder.text") },
     ai_coach: { title: t("home.services.ai_coach.title"), text: t("home.services.ai_coach.text") },
+    pilates: { title: t("home.services.pilates.title"), text: t("home.services.pilates.text") },
     hiit: { title: t("home.services.hiit.title"), text: t("home.services.hiit.text") },
     videos: { title: t("home.services.videos.title"), text: t("home.services.videos.text") },
     fridge: { title: t("fridge.home_tile_title"), text: t("fridge.home_tile_text") },
@@ -66,6 +86,7 @@ export async function HomePage({ locale }: { locale: string }) {
     walk: { title: t("home.challenges.walk.title"), text: t("home.challenges.walk.text") },
     builder: { title: t("home.challenges.builder.title"), text: t("home.challenges.builder.text") },
     no_jump: { title: t("home.challenges.no_jump.title"), text: t("home.challenges.no_jump.text") },
+    pilates: { title: t("home.challenges.pilates.title"), text: t("home.challenges.pilates.text") },
   };
 
   return (

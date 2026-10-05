@@ -1,5 +1,5 @@
 /**
- * Adds the SahaFit combat drills (shadow boxing, heavy bag, sprawls...) to the exercise library,
+ * Adds the SahaFit drills (combat: shadow boxing, heavy bag, sprawls...; TRX; Pilates mat moves) to the exercise library,
  * then fills the public catalogue with one generated program per discipline and level.
  *
  * Usage: pnpm run seed:programs
@@ -13,6 +13,7 @@ import { ExerciseAttributeNameEnum as N, ExerciseAttributeValueEnum as V, Prisma
 import { saveGeneratedProgram } from "../src/features/program-generator/model/save-program";
 import { allExerciseRefs } from "../src/features/program-generator/model/generator-templates";
 import { type GeneratorInput } from "../src/features/program-generator/model/build-program-plan";
+import { PILATES_PROGRAMS } from "../src/features/pilates/model/pilates-programs";
 import { ALL_DRILLS } from "./technique-drills";
 
 for (const file of [".env.local", ".env"]) {
@@ -159,6 +160,7 @@ const CATALOGUE: Array<GeneratorInput & { slug: string }> = [
     weeks: 8,
     equipment: "gym",
   },
+  ...PILATES_PROGRAMS,
 ];
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -236,7 +238,7 @@ async function seedDrills() {
 async function main() {
   await waitForDatabase();
 
-  console.log("Combat drills:");
+  console.log("SahaFit drills:");
   await seedDrills();
 
   const missing = allExerciseRefs().filter((ref) => ref.startsWith("sf-") && !DRILLS.some((d) => d.slug === ref));

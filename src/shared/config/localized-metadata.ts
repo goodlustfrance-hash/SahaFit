@@ -2,7 +2,7 @@ export const LocalizedMetadata = {
   ar: {
     title: "SahaFit",
     description: "منصة تدريب رياضي حديثة: ملاكمة، مواي تاي، فنون قتالية مختلطة، مصارعة ولياقة بدنية، مع مكتبة تمارين كاملة",
-    keywords: ["لياقة بدنية", "تمارين", "ملاكمة", "مواي تاي", "فنون قتالية مختلطة", "تدريب", "كمال أجسام", "برنامج تدريبي"],
+    keywords: ["لياقة بدنية", "تمارين", "بيلاتس", "ملاكمة", "مواي تاي", "فنون قتالية مختلطة", "تدريب", "كمال أجسام", "برنامج تدريبي"],
     ogAlt: "SahaFit - منصة لياقة بدنية حديثة",
     applicationName: "SahaFit",
     category: "fitness",
@@ -14,6 +14,7 @@ export const LocalizedMetadata = {
     keywords: [
       "fitness",
       "workout",
+      "pilates",
       "exercise",
       "training",
       "muscle building",
@@ -34,6 +35,7 @@ export const LocalizedMetadata = {
     keywords: [
       "fitness",
       "entraînement",
+      "pilates",
       "exercice",
       "musculation",
       "sport",
@@ -54,6 +56,7 @@ export const LocalizedMetadata = {
     keywords: [
       "fitness",
       "entrenamiento",
+      "pilates",
       "ejercicio",
       "musculación",
       "deporte",
@@ -74,6 +77,7 @@ export const LocalizedMetadata = {
     keywords: [
       "fitness",
       "treino",
+      "pilates",
       "exercício",
       "musculação",
       "esporte",
@@ -94,6 +98,7 @@ export const LocalizedMetadata = {
     keywords: [
       "фитнес",
       "тренировка",
+      "пилатес",
       "упражнение",
       "бодибилдинг",
       "спорт",
@@ -111,7 +116,7 @@ export const LocalizedMetadata = {
   "zh-CN": {
     title: "SahaFit",
     description: "现代健身教练平台，拥有全面的运动数据库",
-    keywords: ["健身", "锻炼", "运动", "训练", "肌肉训练", "力量训练", "健美", "健身应用", "锻炼计划", "运动数据库"],
+    keywords: ["健身", "锻炼", "普拉提", "运动", "训练", "肌肉训练", "力量训练", "健美", "健身应用", "锻炼计划", "运动数据库"],
     ogAlt: "SahaFit - 现代健身平台",
     applicationName: "SahaFit",
     category: "健身",

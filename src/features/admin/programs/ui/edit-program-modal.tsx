@@ -6,6 +6,7 @@ import { X, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "locales/client";
 import { ProgramLevel, ExerciseAttributeValueEnum } from "@prisma/client";
 
+import { PROGRAM_CATEGORIES } from "../model/program-categories";
 import { updateProgram } from "../actions/update-program.action";
 
 import { allEquipmentValues, getEquipmentTranslation } from "@/shared/lib/workout-session/equipments";
@@ -350,13 +351,22 @@ export function EditProgramModal({ program, open, onOpenChange }: EditProgramMod
               <label className="label">
                 <span className="label-text">Catégorie</span>
               </label>
-              <input
-                className="input input-bordered w-full"
+              {/* A discipline of the catalogue; an older free-text category stays selectable until it is changed */}
+              <select
+                className="select select-bordered w-full"
                 disabled={isSaving}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                type="text"
                 value={formData.category}
-              />
+              >
+                {!PROGRAM_CATEGORIES.some((option) => option.value === formData.category) && (
+                  <option value={formData.category}>{formData.category}</option>
+                )}
+                {PROGRAM_CATEGORIES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="label">

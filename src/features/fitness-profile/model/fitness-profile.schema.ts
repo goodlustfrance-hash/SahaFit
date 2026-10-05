@@ -5,7 +5,18 @@ export type AccountType = (typeof ACCOUNT_TYPES)[number];
 export const SEXES = ["male", "female", "other"] as const;
 export const FITNESS_LEVELS = ["beginner", "intermediate", "advanced"] as const;
 export const GOALS = ["lose_weight", "build_muscle", "get_stronger", "improve_endurance", "stay_fit", "competition"] as const;
-export const DISCIPLINES = ["fitness", "boxing", "mma", "muay_thai", "grappling"] as const;
+/** Same list as the program generator's (GENERATOR_DISCIPLINES): a discipline of the profile is one a program can be made for */
+export const DISCIPLINES = ["fitness", "boxing", "mma", "muay_thai", "grappling", "pilates"] as const;
+type Discipline = (typeof DISCIPLINES)[number];
+
+/**
+ * The known disciplines of a stored list, without repeats: a discipline this version does not know yet (sent by a newer
+ * mobile app) is left out instead of emptying the whole list.
+ */
+const knownDisciplines = (value: unknown): unknown =>
+  Array.isArray(value)
+    ? [...new Set(value.filter((item): item is Discipline => (DISCIPLINES as readonly unknown[]).includes(item)))]
+    : value;
 
 const currentYear = new Date().getFullYear();
 
@@ -59,6 +70,7 @@ export function parseFitnessProfile(raw: unknown): FitnessProfile {
     ...emptyFitnessProfile,
     ...source,
     goal: source.goal ?? (Array.isArray(source.goals) ? source.goals[0] : null) ?? null,
+    disciplines: knownDisciplines(source.disciplines ?? emptyFitnessProfile.disciplines),
   };
   const parsed = fitnessProfileSchema.safeParse(candidate);
   if (parsed.success) return parsed.data;

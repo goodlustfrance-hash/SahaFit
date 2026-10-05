@@ -209,7 +209,8 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
         exercises?: Array<{ slugEn?: string | null; id: string; name: string }>;
       };
       const list = json.data ?? json.exercises ?? [];
-      const exercise = list.find((e) => e.slugEn === DRILL_SLUG[settings.mode]) ?? list[0];
+      // The exercise of these rounds only: another one of the search (bag kicks, knees...) would log the wrong work
+      const exercise = list.find((e) => e.slugEn === DRILL_SLUG[settings.mode]);
       if (!exercise) throw new Error("exercise not found");
 
       const now = new Date();

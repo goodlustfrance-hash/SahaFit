@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
+import { disciplineLabel } from "../lib/discipline-label";
 import { getProgramProgress } from "../actions/get-program-progress.action";
 import { ProgramDetail } from "../actions/get-program-by-slug.action";
 
@@ -229,11 +230,13 @@ export function ProgramDetailPage({
                   <Users size={12} />
                   {program.participantCount}+
                 </span>
-                {/* TODO: i18n category */}
+                {disciplineLabel(program.category, t) && (
+                  <span className="bg-white/20 text-white px-3 py-1 rounded-full text-xs font-medium backdrop-blur">
+                    {disciplineLabel(program.category, t)}
+                  </span>
+                )}
               </div>
               <h1 className="text-3xl font-bold mb-2">{programTitle}</h1>
-              {/* TODO: i18n category */}
-              {/* <p className="text-white/90 text-sm">{program.category}</p> */}
             </div>
           </div>
         </div>

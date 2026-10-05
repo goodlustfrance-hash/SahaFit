@@ -22,7 +22,7 @@ interface ProgramsPageProps {
   locale: Locale;
 }
 
-const DISCIPLINE_ORDER = ["fitness", "boxing", "muay_thai", "mma", "grappling"] as const;
+const DISCIPLINE_ORDER = ["fitness", "pilates", "boxing", "muay_thai", "mma", "grappling"] as const;
 
 export async function ProgramsPage({ locale }: ProgramsPageProps) {
   const t = await getI18n();
@@ -41,6 +41,7 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
     mma: t("fitness_profile.discipline_mma"),
     muay_thai: t("fitness_profile.discipline_muay_thai"),
     grappling: t("fitness_profile.discipline_grappling"),
+    pilates: t("fitness_profile.discipline_pilates"),
   };
 
   // Catalogue grouped by discipline; programs made in the admin area with another category come last
@@ -121,7 +122,7 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
             <span className="block text-lg font-bold text-slate-900 dark:text-white">{t("program_generator.cta_title")}</span>
             <span className="block text-sm text-slate-600 dark:text-slate-300">{t("program_generator.cta_description")}</span>
           </span>
-          <ChevronRight className="h-6 w-6 flex-none text-amber-600 transition-transform group-hover:translate-x-1 dark:text-amber-400" />
+          <ChevronRight className="h-6 w-6 flex-none text-amber-600 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 dark:text-amber-400" />
         </Link>
 
         {/* Follow-along weight-loss sessions on video (HIIT module) */}
@@ -129,6 +130,14 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
           hint={t("hiit.videos.programs_card_hint")}
           href={hiitVideosHref(locale)}
           title={t("hiit.videos.programs_card_title")}
+        />
+
+        {/* The Pilates page: its moves in photos and videos, follow-along classes and its programs (listed below too) */}
+        <VideoRoutinesLink
+          hint={t("pilates.programs_card_hint")}
+          href={`/${locale}/pilates`}
+          imageSrc="/images/pilates/cover.webp"
+          title={t("pilates.programs_card_title")}
         />
 
         {ownedPrograms.length > 0 && (

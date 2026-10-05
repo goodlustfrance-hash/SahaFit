@@ -7,6 +7,8 @@ import { getPrograms } from "../actions/get-programs.action";
 import { VisibilityBadge } from "./visibility-badge";
 import { DeleteProgramButton } from "./delete-program-button";
 
+import { programCategoryLabel } from "@/features/admin/programs/model/program-categories";
+
 export async function ProgramsList() {
   const [programs, t] = await Promise.all([getPrograms(), getI18n()]);
 
@@ -53,7 +55,7 @@ export async function ProgramsList() {
                         {program.isPremium ? "Premium" : "Gratuit"}
                       </div>
                       <div className="badge badge-xs badge-outline">{t(`levels.${program.level}` as keyof typeof t)}</div>
-                      <div className="badge badge-xs badge-ghost">{program.category}</div>
+                      <div className="badge badge-xs badge-ghost">{programCategoryLabel(program.category)}</div>
                     </div>
                   </div>
                 </div>

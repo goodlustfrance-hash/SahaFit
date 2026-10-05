@@ -13,6 +13,7 @@ import { EditProgramModal } from "./edit-program-modal";
 import { AddWeekModal } from "./add-week-modal";
 
 import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
+import { programCategoryLabel } from "@/features/admin/programs/model/program-categories";
 
 interface ProgramBuilderProps {
   program: ProgramWithFullDetails;
@@ -77,7 +78,7 @@ export function ProgramBuilder({ program, mode = "admin", canCustomize = false }
                     </div>
                   )}
                   <div className="badge badge-outline">{t(`levels.${program.level}` as keyof typeof t)}</div>
-                  <div className="badge badge-outline">{program.category}</div>
+                  <div className="badge badge-outline">{programCategoryLabel(program.category)}</div>
                 </div>
               </div>
             </div>

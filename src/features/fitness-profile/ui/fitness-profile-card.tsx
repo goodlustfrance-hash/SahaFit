@@ -40,6 +40,7 @@ export function FitnessProfileCard() {
     mma: t("fitness_profile.discipline_mma"),
     muay_thai: t("fitness_profile.discipline_muay_thai"),
     grappling: t("fitness_profile.discipline_grappling"),
+    pilates: t("fitness_profile.discipline_pilates"),
   };
 
   const tags = [

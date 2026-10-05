@@ -32,7 +32,7 @@ export const billingEn = {
     free_calculators: "Calculators: BMI, calories, 1RM, heart rate zones",
     free_beginner: "Beginner programs and videos",
     free_ai: "2 AI photo analyses and 20 AI coach messages, free",
-    premium_levels: "Every program and video, all levels: fitness, boxing, MMA, Muay Thai, grappling",
+    premium_levels: "Every program and video, all levels: fitness, Pilates, boxing, MMA, Muay Thai, grappling",
     premium_gps: "GPS running: route, pace, steps and calories",
     premium_rounds: "Guided bag and shadow rounds, all levels",
     premium_fridge: "AI Chef: 30 photo analyses or menus a month (recipes and macros)",
@@ -117,7 +117,7 @@ export const billingEn = {
     },
     programs: {
       title: "This program is a Premium feature",
-      text: "Beginner programs are free. Premium unlocks every fitness and combat program.",
+      text: "Beginner programs are free. Premium unlocks every fitness, Pilates and combat program.",
     },
     fridge: {
       title: "Your free analyses are used",

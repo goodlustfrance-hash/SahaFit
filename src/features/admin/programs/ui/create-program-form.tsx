@@ -7,6 +7,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { ProgramLevel, ExerciseAttributeValueEnum } from "@prisma/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { PROGRAM_CATEGORIES } from "../model/program-categories";
 import { createProgram } from "../actions/create-program.action";
 
 const programSchema = z.object({
@@ -69,6 +70,7 @@ const TYPE_OPTIONS = [
   { value: ExerciseAttributeValueEnum.CARDIO, label: "Cardio" },
   { value: ExerciseAttributeValueEnum.BODYWEIGHT, label: "Poids du corps" },
   { value: ExerciseAttributeValueEnum.STRETCHING, label: "Étirements" },
+  { value: ExerciseAttributeValueEnum.STABILIZATION, label: "Stabilisation / Pilates" },
   { value: ExerciseAttributeValueEnum.CALISTHENIC, label: "Callisthénie" },
 ];
 
@@ -301,7 +303,17 @@ export function CreateProgramForm({ currentStep, onStepComplete, onSuccess, onCa
               <label className="label" htmlFor="category">
                 <span className="label-text">Catégorie</span>
               </label>
-              <input className="input input-bordered" id="category" {...register("category")} placeholder="ex: Musculation" />
+              {/* One of the disciplines the catalogue groups by (a free text would land under "Other programs") */}
+              <select className="select select-bordered" defaultValue="" id="category" {...register("category")}>
+                <option disabled value="">
+                  Choisir une discipline
+                </option>
+                {PROGRAM_CATEGORIES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
               {errors.category && <div className="text-sm text-error mt-1">{errors.category.message}</div>}
             </div>
             <div className="form-control">

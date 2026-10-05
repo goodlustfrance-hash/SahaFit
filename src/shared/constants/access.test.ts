@@ -12,10 +12,10 @@ describe("members-only access", () => {
   });
 
   it("reserves the training sections, not the home page, the custom workout, sign-up or legal pages", () => {
-    for (const path of ["/fr/hiit", "/en/hiit/videos", "/running/history", "/ar/combat", "/fr/programs/abc", "/fr/tools/chef-ia", "/tools/chef-ia", "/fr/tools/bag-rounds", "/statistics", "/fr/leaderboard", "/fr/profile", "/fr/ai-coach", "/coach/alerts"]) {
+    for (const path of ["/fr/hiit", "/en/hiit/videos", "/running/history", "/ar/combat", "/fr/pilates", "/pilates", "/es/pilates", "/fr/programs/abc", "/fr/tools/chef-ia", "/tools/chef-ia", "/fr/tools/bag-rounds", "/statistics", "/fr/leaderboard", "/fr/profile", "/fr/ai-coach", "/coach/alerts"]) {
       expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: true });
     }
-    for (const path of ["/", "/fr", "/fr/seance", "/seance", "/fr/auth/signup", "/fr/auth/signin", "/fr/legal/terms", "/fr/about", "/fr/share", "/fr/hiit-like-page", "/fr/decouvrir", "/decouvrir"]) {
+    for (const path of ["/", "/fr", "/fr/seance", "/seance", "/fr/auth/signup", "/fr/auth/signin", "/fr/legal/terms", "/fr/about", "/fr/share", "/fr/hiit-like-page", "/fr/pilates-studio", "/fr/decouvrir", "/decouvrir"]) {
       expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: false });
     }
   });

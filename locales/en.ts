@@ -1,5 +1,6 @@
 import { runningEn } from "@/features/running/i18n/running.en";
 import { runningHistoryEn } from "@/features/running/i18n/running-history.en";
+import { pilatesEn } from "@/features/pilates/i18n/pilates.en";
 import { oneRepMaxEn } from "@/features/one-rep-max/i18n/one-rep-max.en";
 import { homeEn } from "@/features/home/i18n/home.en";
 import { hiitEn } from "@/features/hiit/i18n/hiit.en";
@@ -1129,6 +1130,7 @@ export default {
     discipline_mma: "MMA",
     discipline_muay_thai: "Muay Thai",
     discipline_grappling: "Grappling",
+    discipline_pilates: "Pilates",
     rhythm: "Your rhythm",
     weekly_frequency: "Sessions per week",
     sessions_per_week: "per week",
@@ -1156,6 +1158,10 @@ export default {
     title: "What's New",
     release_notes: "Release Notes",
     notes: {
+      note_2026_10_05: {
+        title: "🧘 New: Pilates",
+        content: "<strong>Pilates comes to SahaFit.</strong> 36 moves explained with pictures, the key moves on video, and three programs from beginner to advanced to strengthen your core, posture and flexibility. You can also create your own Pilates program.",
+      },
       note_2026_09_21: {
         title: "✨ Welcome to SahaFit!",
         content: "<strong>Your body. Your pace. Your wins.</strong> Custom workouts, HIIT, running, combat sports and nutrition: SahaFit is with you at every workout, bringing you closer to your best self, session after session.",
@@ -1763,6 +1769,7 @@ export default {
     equipment: "Available equipment",
     equipment_bodyweight: "No equipment",
     equipment_bodyweight_hint: "Bodyweight only",
+    equipment_pilates_hint: "Pilates is done on a mat, without equipment: the program only needs a thick mat.",
     goals_title: "Your goals",
     goals_hint: "Pick up to 3 goals: the sessions combine them.",
     equipment_home: "At home",
@@ -1782,7 +1789,7 @@ export default {
     error: "The program could not be created. Please try again in a moment.",
     limit: "You have reached 20 programs. Delete one to create a new one.",
     cta_title: "Generate my program",
-    cta_description: "Boxing, MMA, Muay Thai, grappling or fitness: a tailor-made program with sets and reps.",
+    cta_description: "Fitness, Pilates, boxing, MMA, Muay Thai or grappling: a tailor-made program with sets and reps.",
     my_programs: "My programs",
     delete: "Delete",
     delete_confirm: "Delete this program and its progress?",
@@ -1880,7 +1887,7 @@ export default {
     title: "Share SahaFit",
     subtitle: "Invite your friends, your students or your club. Signing up is free.",
     share_button: "Share the app",
-    share_text: "Train with me on SahaFit: boxing, MMA, grappling and fitness. Signing up is free.",
+    share_text: "Train with me on SahaFit: Pilates, boxing, MMA, grappling and fitness. Signing up is free.",
     whatsapp: "Send on WhatsApp",
     copy_link: "Copy the link",
     copied: "Link copied!",
@@ -1976,6 +1983,7 @@ export default {
   running: runningEn,
   running_history: runningHistoryEn,
   hiit: hiitEn,
+  pilates: pilatesEn,
   home: homeEn,
   fridge: fridgeEn,
   access: accessEn,
