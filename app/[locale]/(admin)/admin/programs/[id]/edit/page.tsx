@@ -16,5 +16,5 @@ export default async function ProgramEditPage({ params }: ProgramEditPageProps) 
     notFound();
   }
 
-  return <ProgramBuilder program={program} />;
+  return <ProgramBuilder canCustomize program={program} />;
 }

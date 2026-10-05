@@ -15,7 +15,7 @@ const env = vi.hoisted(() => ({
 vi.mock("@/shared/lib/prisma", () => ({ prisma }));
 vi.mock("@/env", () => ({ env }));
 
-import { isStoreWebhookAuthorized, storeApiKey, syncStoreSubscriptions } from "./store.server";
+import { fetchStoreCustomer, isStoreWebhookAuthorized, storeApiKey, syncStoreSubscriptions } from "./store.server";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -55,6 +55,14 @@ describe("store subscriptions sync (RevenueCat)", () => {
 
     vi.stubGlobal("fetch", answer({}, 500));
     await expect(syncStoreSubscriptions("user-2")).rejects.toThrow("RevenueCat answered 500");
+  });
+
+  it("reads the one-time purchases (AI credit packs) with the subscriptions", async () => {
+    const purchases = { sahafit_credits_100: [{ id: "rc1", store_transaction_id: "GPA.1", store: "play_store" }] };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ subscriber: { subscriptions: {}, non_subscriptions: purchases } }))));
+    expect(await fetchStoreCustomer("u1")).toEqual({ subscriptions: {}, nonSubscriptions: purchases });
+    vi.stubGlobal("fetch", answer({}));
+    expect(await fetchStoreCustomer("u1")).toEqual({ subscriptions: {}, nonSubscriptions: {} });
   });
 
   it("accepts the webhook only with the shared secret, with or without Bearer", () => {

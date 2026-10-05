@@ -90,11 +90,15 @@ export async function getExercises(search?: string): Promise<ExerciseWithAttribu
     throw new Error("Unauthorized");
   }
 
-  const where = search
-    ? {
-        OR: [{ name: { contains: search, mode: "insensitive" as const } }, { nameEn: { contains: search, mode: "insensitive" as const } }],
-      }
-    : {};
+  // The SahaFit library, and the exercises this coach created (theirs first)
+  const where = {
+    AND: [
+      { OR: [{ isCustom: false }, ...(session.user ? [{ ownerId: session.user.id }] : [])] },
+      search
+        ? { OR: [{ name: { contains: search, mode: "insensitive" as const } }, { nameEn: { contains: search, mode: "insensitive" as const } }] }
+        : {},
+    ],
+  };
 
   const exercises = await prisma.exercise.findMany({
     where,
@@ -106,7 +110,7 @@ export async function getExercises(search?: string): Promise<ExerciseWithAttribu
         },
       },
     },
-    orderBy: { name: "asc" },
+    orderBy: [{ isCustom: "desc" }, { name: "asc" }],
     take: 50,
   });
 

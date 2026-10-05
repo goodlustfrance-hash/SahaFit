@@ -51,6 +51,8 @@ export const getExercisesByMuscleAction = actionClient
           const exercises = await prisma.exercise.findMany({
             where: {
               AND: [
+                // Only the SahaFit library: coaches' own exercises stay in their programs
+                { isCustom: false },
                 {
                   attributes: {
                     some: {

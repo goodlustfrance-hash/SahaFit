@@ -159,6 +159,8 @@ export const billingPt = {
       "Desconto para alunos: o aluno de um treinador com o plano Pro ou Elite beneficia de 20% de desconto no Premium, aplicado no pagamento, durante toda a vigência da sua subscrição.",
     coach:
       "Planos para treinadores: cada plano fixa um número máximo de alunos (5, 30 ou ilimitado). Um aluno é contabilizado a partir do momento em que segue um dos programas do treinador ou em que lhe é enviado um convite.",
+    credits:
+      "Créditos IA: podem ser comprados pacotes de 100, 300 ou 1000 créditos com pagamento único, sem subscrição, em saha-fit.com ou na aplicação (compra integrada, nas condições da loja de aplicações). São usados depois de esgotadas as mensagens do dia e as utilizações gratuitas: 1 crédito por mensagem ao Coach IA, 5 créditos por análise de foto ou menu do Chef IA. Um crédito usado num pedido que falha é devolvido automaticamente. Os créditos não expiram, não são reembolsáveis (salvo obrigação legal) nem convertíveis em dinheiro, e são eliminados com a conta. A renúncia ao direito de livre resolução descrita acima aplica-se também à sua compra no site.",
     changes:
       "Alteração de preços: um novo preço nunca se aplica a uma subscrição em curso sem ter sido anunciado por e-mail com pelo menos 30 dias de antecedência, com a possibilidade de cancelar.",
     law: "Lei aplicável: estas condições estão sujeitas à lei francesa para os consumidores residentes em França. Em caso de litígio, pode recorrer gratuitamente a um mediador de consumo.",

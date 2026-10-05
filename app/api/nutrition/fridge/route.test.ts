@@ -32,8 +32,8 @@ vi.mock("@/features/fridge/server/fridge-ai.server", async (importOriginal) => (
 }));
 
 const PHOTO = { mediaType: "image/jpeg", data: "A".repeat(200) };
-const AFTER: FridgeAllowance = { unlimited: false, analysesLeft: 1, menusLeft: 2 };
-const REFUNDED: FridgeAllowance = { unlimited: false, analysesLeft: 2, menusLeft: 2 };
+const AFTER: FridgeAllowance = { unlimited: false, analysesLeft: 1, menusLeft: 2, credits: 0 };
+const REFUNDED: FridgeAllowance = { unlimited: false, analysesLeft: 2, menusLeft: 2, credits: 0 };
 
 const ESTIMATE: PlateEstimate = {
   name: "Poulet et riz",
@@ -64,7 +64,7 @@ const post = (body: unknown) =>
 
 beforeEach(() => {
   mocks.user = null;
-  mocks.reserve.mockReset().mockResolvedValue({ ok: true, allowance: AFTER });
+  mocks.reserve.mockReset().mockResolvedValue({ ok: true, allowance: AFTER, paidWith: "free" });
   mocks.refund.mockReset().mockResolvedValue(REFUNDED);
   mocks.analyzePlate.mockReset().mockResolvedValue(ESTIMATE);
   mocks.detectIngredients.mockReset();
@@ -107,7 +107,7 @@ describe("POST /api/nutrition/fridge, plate mode", () => {
     const response = await post({ mode: "plate", locale: "fr", images: [PHOTO] });
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({ error: "REFUSED", allowance: REFUNDED });
-    expect(mocks.refund).toHaveBeenCalledWith("user-refused", "analyses");
+    expect(mocks.refund).toHaveBeenCalledWith("user-refused", "analyses", "free");
   });
 
   it("refuses a third photo before counting anything", async () => {
@@ -121,7 +121,7 @@ describe("POST /api/nutrition/fridge, plate mode", () => {
 
   it("answers 402 without calling Claude once the free analyses are used", async () => {
     signIn("user-quota");
-    const used: FridgeAllowance = { unlimited: false, analysesLeft: 0, menusLeft: 1 };
+    const used: FridgeAllowance = { unlimited: false, analysesLeft: 0, menusLeft: 1, credits: 0 };
     mocks.reserve.mockResolvedValue({ ok: false, allowance: used });
     const response = await post({ mode: "plate", locale: "fr", images: [PHOTO] });
     expect(response.status).toBe(402);

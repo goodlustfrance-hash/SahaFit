@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import { storeSubscriptionRows } from "../model/store";
 
-import type { RevenueCatSubscription } from "../model/store";
+import type { RevenueCatPurchase, RevenueCatSubscription } from "../model/store";
 
 import { prisma } from "@/shared/lib/prisma";
 import { env } from "@/env";
@@ -26,8 +26,14 @@ export function storeApiKey(platform: "android" | "ios"): string | null {
 
 export class StoreBillingError extends Error {}
 
-/** `subscriber.subscriptions` of the member's RevenueCat customer (empty for a member who never bought in the app). */
-async function fetchStoreSubscriptions(userId: string): Promise<Record<string, RevenueCatSubscription>> {
+/** What RevenueCat knows of a member: subscriptions, and one-time purchases by product id. */
+export interface StoreCustomer {
+  subscriptions: Record<string, RevenueCatSubscription>;
+  nonSubscriptions: Record<string, RevenueCatPurchase[]>;
+}
+
+/** The member's RevenueCat customer (empty for a member who never bought in the app). */
+export async function fetchStoreCustomer(userId: string): Promise<StoreCustomer> {
   const key = env.REVENUECAT_SECRET_KEY?.trim();
   if (!key) throw new StoreBillingError("REVENUECAT_SECRET_KEY is not set");
   const response = await fetch(`${apiBase()}/v1/subscribers/${encodeURIComponent(userId)}`, {
@@ -35,16 +41,19 @@ async function fetchStoreSubscriptions(userId: string): Promise<Record<string, R
     cache: "no-store",
   });
   if (!response.ok) throw new StoreBillingError(`RevenueCat answered ${response.status}`);
-  const body = (await response.json()) as { subscriber?: { subscriptions?: Record<string, RevenueCatSubscription> } };
-  return body.subscriber?.subscriptions ?? {};
+  const body = (await response.json()) as {
+    subscriber?: { subscriptions?: Record<string, RevenueCatSubscription>; non_subscriptions?: Record<string, RevenueCatPurchase[]> };
+  };
+  return { subscriptions: body.subscriber?.subscriptions ?? {}, nonSubscriptions: body.subscriber?.non_subscriptions ?? {} };
 }
 
 /**
- * Copies the member's store subscriptions from RevenueCat. The ones RevenueCat no longer lists for them (moved to
- * another account by a restore) are removed. Returns the number of subscriptions kept.
+ * Copies the member's store subscriptions from RevenueCat (`customer` when it was just read). The ones RevenueCat no
+ * longer lists for them (moved to another account by a restore) are removed. Returns the number of subscriptions kept.
  */
-export async function syncStoreSubscriptions(userId: string): Promise<number> {
-  const rows = storeSubscriptionRows(await fetchStoreSubscriptions(userId), new Date());
+export async function syncStoreSubscriptions(userId: string, customer?: StoreCustomer): Promise<number> {
+  const { subscriptions } = customer ?? (await fetchStoreCustomer(userId));
+  const rows = storeSubscriptionRows(subscriptions, new Date());
   const kept = rows.map(({ store, productId }) => ({ store, productId }));
   await prisma.$transaction([
     ...rows.map((row) =>

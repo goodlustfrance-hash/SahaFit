@@ -10,9 +10,10 @@ import { AddSessionModal } from "./add-session-modal";
 
 interface WeekCardProps {
   week: WeekWithSessions;
+  canCustomize?: boolean;
 }
 
-export function WeekCard({ week }: WeekCardProps) {
+export function WeekCard({ week, canCustomize = false }: WeekCardProps) {
   const [isExpanded, setIsExpanded] = useState(true);
   const [isAddSessionModalOpen, setIsAddSessionModalOpen] = useState(false);
   const [isEditWeekModalOpen, setIsEditWeekModalOpen] = useState(false);
@@ -65,7 +66,7 @@ export function WeekCard({ week }: WeekCardProps) {
           ) : (
             <div className="space-y-3">
               {week.sessions.map((session) => (
-                <SessionCard key={session.id} session={session} />
+                <SessionCard canCustomize={canCustomize} key={session.id} session={session} />
               ))}
             </div>
           )}

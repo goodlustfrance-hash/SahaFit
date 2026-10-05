@@ -49,6 +49,8 @@ export const getExercisesAction = actionClient.schema(getExercisesSchema).action
         const primaryExercises = await prisma.exercise.findMany({
           where: {
             AND: [
+              // Only the SahaFit library: coaches' own exercises stay in their programs
+              { isCustom: false },
               {
                 attributes: {
                   some: {
@@ -103,6 +105,8 @@ export const getExercisesAction = actionClient.schema(getExercisesSchema).action
           const secondaryExercises = await prisma.exercise.findMany({
             where: {
               AND: [
+                // Only the SahaFit library: coaches' own exercises stay in their programs
+                { isCustom: false },
                 {
                   attributes: {
                     some: {

@@ -83,6 +83,13 @@ model User {
   storeSubscriptions  StoreSubscription[]
   nativePushTokens    NativePushToken[]
 
+  // Exercises this coach created for their programs (not in the SahaFit library)
+  coachExercises Exercise[] @relation("CoachExercises")
+
+  // AI credits bought (Coach IA messages and Chef IA analyses beyond the free or daily allowance), and their purchases
+  aiCredits         Int                @default(0)
+  aiCreditPurchases AiCreditPurchase[]
+
   @@map("user")
 }
 
@@ -173,12 +180,19 @@ model Exercise {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
+  // An exercise a coach created for their programs: out of the SahaFit library (lists, search, builder). It stays
+  // custom when the coach's account goes (ownerId emptied), so the history of their students keeps it
+  isCustom Boolean @default(false)
+  ownerId  String?
+  owner    User?   @relation("CoachExercises", fields: [ownerId], references: [id], onDelete: SetNull)
+
   // Relations
   attributes             ExerciseAttribute[]
   WorkoutSessionExercise WorkoutSessionExercise[]
   ProgramSessionExercise ProgramSessionExercise[]
   favoritesByUsers       UserFavoriteExercise[]
 
+  @@index([ownerId])
   @@map("exercises")
 }
 
@@ -691,16 +705,20 @@ model ProgramSession {
 }
 
 model ProgramSessionExercise {
-  id               String @id @default(cuid())
+  id               String  @id @default(cuid())
   sessionId        String
   exerciseId       String
   order            Int
-  instructions     String @db.Text
-  instructionsEn   String @db.Text
-  instructionsEs   String @db.Text
-  instructionsPt   String @db.Text
-  instructionsRu   String @db.Text
-  instructionsZhCn String @db.Text
+  instructions     String  @db.Text
+  instructionsEn   String  @db.Text
+  instructionsEs   String  @db.Text
+  instructionsPt   String  @db.Text
+  instructionsRu   String  @db.Text
+  instructionsZhCn String  @db.Text
+  // The program owner's own video (player address, see video-embed.ts) and photo for this exercise, shown to the
+  // members instead of the library's
+  videoUrl         String? @db.Text
+  imageUrl         String? @db.Text
 
   session       ProgramSession        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   exercise      Exercise              @relation(fields: [exerciseId], references: [id])
@@ -851,14 +869,14 @@ model RunTrackChunk {
 /// "What's in my fridge": how many of the free photo analyses and menus a member has used (each one is a paid call to
 /// Claude; a premium member or an admin is not counted), and their agreement to send their data to the AI provider.
 model FridgeUsage {
-  userId    String   @id
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  analyses  Int      @default(0)
-  menus     Int      @default(0)
+  userId    String    @id
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  analyses  Int       @default(0)
+  menus     Int       @default(0)
   /// When the member agreed that their photos, ingredients and choices go to the AI provider (Anthropic); nothing is
   /// sent before (App Store rule 5.1.2(i))
   consentAt DateTime?
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime  @updatedAt
 
   @@map("fridge_usage")
 }
@@ -1113,4 +1131,22 @@ model NativePushToken {
 
   @@index([userId])
   @@map("native_push_tokens")
+}
+
+// AI credits bought by a member: one row per purchase (Stripe checkout session, store transaction or admin gift), so a
+// purchase is credited once whatever the number of webhook deliveries
+model AiCreditPurchase {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source      String // "stripe", "play_store", "app_store" or "admin"
+  externalId  String   @unique
+  pack        String
+  credits     Int
+  amountCents Int?
+  currency    String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@map("ai_credit_purchases")
 }

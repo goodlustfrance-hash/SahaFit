@@ -24,11 +24,11 @@ async function getDashboardStats() {
     // Total workout sessions
     prisma.workoutSession.count(),
 
-    // Total exercises
-    prisma.exercise.count(),
+    // Exercises of the SahaFit library (coaches' own exercises are not counted)
+    prisma.exercise.count({ where: { isCustom: false } }),
 
     // Exercises with a video (from the YouTube review or chosen in the admin)
-    prisma.exercise.count({ where: { fullVideoUrl: { not: null }, NOT: { fullVideoUrl: "" } } }),
+    prisma.exercise.count({ where: { isCustom: false, fullVideoUrl: { not: null }, NOT: { fullVideoUrl: "" } } }),
 
     // Active subscriptions
     prisma.subscription.count({
@@ -229,7 +229,7 @@ async function AdminShortcuts() {
     prisma.user.count({ where: userFilterWhere("coaches", now) }),
     prisma.user.count({ where: userFilterWhere("premium", now) }),
     prisma.user.count({ where: userFilterWhere("banned", now) }),
-    prisma.exercise.count({ where: { fullVideoUrl: null } }),
+    prisma.exercise.count({ where: { isCustom: false, fullVideoUrl: null } }),
   ]);
   const shortcuts = [
     { href: "/admin/users", icon: Users, title: "Inscrits", text: "Rôles, accès, bannir, supprimer" },

@@ -50,6 +50,8 @@ Aucune clé ne doit être collée dans une conversation : elles vont uniquement 
 
    Un essai gratuit se crée comme « offre » avec une phase gratuite (3 jours, 1 semaine…) : l'application l'affiche
    toute seule. Les prix et essais du Play Store se règlent dans la Play Console, pas dans l'admin SahaFit.
+   Les 3 packs de crédits IA (produits intégrés consommables `sahafit_credits_100`, `_300`, `_1000`) : voir
+   [credits-ia.md](credits-ia.md).
 4. **Paramètres → Test de licence** : ajoute ton adresse Gmail pour tester les achats sans être débité.
 5. **Fiche du Store et Contenu de l'application** (confidentialité, accès pour les testeurs, classification, public
    cible, sécurité des données, service de premier plan…) : tout est détaillé dans [play-store.md](play-store.md).

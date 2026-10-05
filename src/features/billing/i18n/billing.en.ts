@@ -155,6 +155,8 @@ export const billingEn = {
       "Student discount: the student of a coach on the Pro or Elite plan gets 20% off Premium, applied at payment, for the whole life of their subscription.",
     coach:
       "Coach plans: each plan sets a maximum number of students (5, 30 or unlimited). A student counts as soon as they follow one of the coach's programs or an invitation was sent to them.",
+    credits:
+      "AI credits: packs of 100, 300 or 1,000 credits can be bought as a one-time payment, with no subscription, on saha-fit.com or in the app (in-app purchase, under the app store's terms). They are used once the daily messages and free uses are spent: 1 credit per AI Coach message, 5 credits per AI Chef photo analysis or menu. A credit taken for a request that fails is given back automatically. Credits never expire, cannot be refunded (unless the law requires it) or exchanged for money, and are deleted with the account. The waiver of the right of withdrawal described above also applies to purchases on the website.",
     changes:
       "Price changes: a new price never applies to a running subscription before being announced by e-mail at least 30 days in advance, with the option to cancel.",
     law: "Governing law: these terms are subject to French law for consumers living in France. In case of dispute, you can use a consumer mediator free of charge.",

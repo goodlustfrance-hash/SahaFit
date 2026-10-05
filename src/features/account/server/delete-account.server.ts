@@ -35,6 +35,14 @@ export async function deleteAccount(userId: string): Promise<void> {
     prisma.userProgramEnrollment.deleteMany({ where: { program: { ownerId: userId } } }),
     // Workout sessions and the legacy subscriptions block the deletion too
     prisma.workoutSession.deleteMany({ where: { userId } }),
+    // The exercises a coach created: out of their programs (only theirs can use them), then gone, except those in other
+    // members' workout history, which keep their name only (no more owner, video, photo or instructions)
+    prisma.programSessionExercise.deleteMany({ where: { exercise: { ownerId: userId } } }),
+    prisma.exercise.deleteMany({ where: { ownerId: userId, WorkoutSessionExercise: { none: {} } } }),
+    prisma.exercise.updateMany({
+      where: { ownerId: userId },
+      data: { ownerId: null, fullVideoUrl: null, fullVideoImageUrl: null, description: null, introduction: null },
+    }),
     prisma.subscription.deleteMany({ where: { userId } }),
     // Feedback would only be unlinked, keeping the message and the e-mail address; licences too (the coach plan an
     // administrator offered, billing/model/coach-grant.ts)

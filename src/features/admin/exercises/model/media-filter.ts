@@ -41,15 +41,17 @@ const WITHOUT_IMAGE: Prisma.ExerciseWhereInput = { OR: [{ fullVideoImageUrl: nul
  * as before. The media filter narrows either list.
  */
 export function adminExercisesWhere(query: string, filter: AdminMediaFilter): Prisma.ExerciseWhereInput {
+  // The SahaFit library only: a coach's own exercises are managed in their programs
   const scope: Prisma.ExerciseWhereInput = query
     ? {
+        isCustom: false,
         OR: [
           { name: { contains: query, mode: "insensitive" } },
           { nameEn: { contains: query, mode: "insensitive" } },
           { slugEn: { contains: query, mode: "insensitive" } },
         ],
       }
-    : { slugEn: { startsWith: "sf-" } };
+    : { isCustom: false, slugEn: { startsWith: "sf-" } };
   if (filter === "no-video") return { AND: [scope, WITHOUT_VIDEO] };
   if (filter === "no-image") return { AND: [scope, WITHOUT_IMAGE] };
   return scope;

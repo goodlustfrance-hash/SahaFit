@@ -4,6 +4,7 @@ import { getI18n } from "locales/server";
 import { UserRole } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
+import { getAccess } from "@/features/billing/server/access.server";
 import { ProgramBuilder } from "@/features/admin/programs/ui/program-builder";
 import { getProgramById } from "@/features/admin/programs/actions/get-programs.action";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
@@ -48,7 +49,7 @@ export default async function ProgramOwnerEditPage({ params }: ProgramOwnerEditP
     );
   }
 
-  const fullProgram = await getProgramById(program.id);
+  const [fullProgram, access] = await Promise.all([getProgramById(program.id), getAccess(user.id)]);
 
   if (!fullProgram) {
     notFound();
@@ -56,7 +57,8 @@ export default async function ProgramOwnerEditPage({ params }: ProgramOwnerEditP
 
   return (
     <main className="mx-auto w-full max-w-4xl px-3 py-6 sm:px-6">
-      <ProgramBuilder mode="owner" program={fullProgram} />
+      {/* The coach's own exercises and videos come with a coach plan */}
+      <ProgramBuilder canCustomize={user.role === UserRole.admin || access.coachPlan !== null} mode="owner" program={fullProgram} />
     </main>
   );
 }

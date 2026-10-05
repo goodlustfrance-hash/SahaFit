@@ -1,5 +1,7 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { Prisma, UserRole } from "@prisma/client";
@@ -19,6 +21,7 @@ import { prisma } from "@/shared/lib/prisma";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
 import { ACCOUNT_TYPES } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { coachGrantKey } from "@/features/billing/model/coach-grant";
+import { grantCredits } from "@/features/ai-credits/server/credits.server";
 import { deleteAccount, StripeCancellationError } from "@/features/account/server/delete-account.server";
 
 /** Every action here is for admins only; the role is read from the database by the session on each request. */
@@ -121,6 +124,16 @@ export const setCoachGrantAction = adminActionClient
     }
     refresh(target.id);
     return { plan: parsedInput.plan };
+  });
+
+/** AI credits offered by the admin (a gesture, a test account), recorded like a purchase with source "admin". */
+export const giveAiCreditsAction = adminActionClient
+  .schema(userId.extend({ credits: z.number().int().min(1).max(10000) }))
+  .action(async ({ parsedInput }) => {
+    const target = await loadTarget(parsedInput.userId);
+    await grantCredits({ userId: target.id, source: "admin", externalId: `admin:${randomUUID()}`, pack: "admin", credits: parsedInput.credits });
+    refresh(target.id);
+    return { credits: parsedInput.credits };
   });
 
 export const banUserAction = adminActionClient

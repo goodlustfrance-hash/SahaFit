@@ -29,7 +29,18 @@ export function PremiumBadge({ className }: { className?: string }) {
 }
 
 /** A locked feature: what Premium (or a coach plan) brings and the way to it. */
-export function PremiumLockCard({ feature, className, text }: { feature: PremiumFeature; className?: string; text?: string }) {
+export function PremiumLockCard({
+  feature,
+  className,
+  text,
+  secondary,
+}: {
+  feature: PremiumFeature;
+  className?: string;
+  text?: string;
+  /** Another way to go on (AI credits), under the offers button. */
+  secondary?: { href: string; label: string };
+}) {
   const t = useI18n();
   const locale = useCurrentLocale();
   return (
@@ -56,6 +67,14 @@ export function PremiumLockCard({ feature, className, text }: { feature: Premium
         <Crown aria-hidden className="h-4 w-4" />
         {feature === "coach" ? t("billing.lock.cta_coach") : t("billing.lock.cta")}
       </Link>
+      {secondary && (
+        <Link
+          className="relative mt-2 flex min-h-11 w-full items-center justify-center rounded-2xl border border-amber-400/60 px-4 text-sm font-bold text-amber-200 !no-underline transition hover:bg-amber-400/10"
+          href={secondary.href}
+        >
+          {secondary.label}
+        </Link>
+      )}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { useCurrentLocale, useI18n } from "locales/client";
 
 import { FRIDGE_DIETS, FRIDGE_GOALS, FRIDGE_LIMITS, FRIDGE_LOCALES } from "../model/fridge-schema";
 import { chefReportKey, dishesReportText, menuReportText, plateReportText } from "../model/fridge-report";
-import { canUse, FREE_FRIDGE_USES } from "../model/fridge-quota";
+import { canUse, FREE_FRIDGE_USES, FRIDGE_CREDIT_COST } from "../model/fridge-quota";
 import { preparePhoto } from "./resize-photo";
 import { FridgeProgress } from "./fridge-progress";
 import { FridgeConsentCard } from "./fridge-consent-card";
@@ -83,7 +83,8 @@ function readAllowance(value: unknown): FridgeAllowance | undefined {
   const allowance = (value as { allowance?: Partial<FridgeAllowance> } | null)?.allowance;
   if (!allowance || typeof allowance.unlimited !== "boolean") return undefined;
   if (typeof allowance.analysesLeft !== "number" || typeof allowance.menusLeft !== "number") return undefined;
-  return { unlimited: allowance.unlimited, analysesLeft: allowance.analysesLeft, menusLeft: allowance.menusLeft };
+  const credits = typeof allowance.credits === "number" ? allowance.credits : 0;
+  return { unlimited: allowance.unlimited, analysesLeft: allowance.analysesLeft, menusLeft: allowance.menusLeft, credits };
 }
 
 /** consentRequired: the member has not accepted the Chef IA card (on another device it may have been never shown). */
@@ -358,7 +359,7 @@ export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefPro
     offline: t("fridge.error.offline"),
     max_photos: t("fridge.error.max_photos"),
     max_plate_photos: t("fridge.error.max_plate_photos"),
-    quota: t("fridge.error.quota"),
+    quota: t("fridge.error.quota", { cost: FRIDGE_CREDIT_COST }),
   };
   const confidenceLabel: Record<PlateConfidence, string> = {
     low: t("fridge.plate.confidence.low"),
@@ -526,13 +527,17 @@ export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefPro
     allowance !== null && !allowance.unlimited ? (
       <p className="mt-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
         {t("fridge.quota_left", { analyses: allowance.analysesLeft, menus: allowance.menusLeft, total: FREE_FRIDGE_USES.analyses })}
+        {allowance.credits > 0 && (
+          <span className="mt-0.5 block">{t("fridge.credits_left", { credits: allowance.credits, cost: FRIDGE_CREDIT_COST })}</span>
+        )}
       </p>
     ) : null;
   const quotaCard = (
     <PremiumLockCard
       className="mt-4"
       feature="fridge"
-      text={t("fridge.quota_done_text", { total: FREE_FRIDGE_USES.analyses })}
+      secondary={{ href: `/${currentLocale}/profile#credits`, label: t("fridge.buy_credits") }}
+      text={t("fridge.quota_done_text", { total: FREE_FRIDGE_USES.analyses, cost: FRIDGE_CREDIT_COST })}
     />
   );
 

@@ -115,6 +115,9 @@ de SahaFit arrivent bien chez Gmail).
    Premium mensuel au même niveau. Un membre n'a qu'un abonnement du groupe à la fois : passer de l'un à l'autre est un
    changement de formule, comme sur Google Play.
 
+Les 3 packs de crédits IA (achats intégrés **consommables** `sahafit_credits_100`, `_300`, `_1000`) se créent dans
+**Monétisation → Achats intégrés** : voir [credits-ia.md](credits-ia.md).
+
 ### 6. RevenueCat (achats)
 
 1. [app.revenuecat.com](https://app.revenuecat.com) → projet **SahaFit** → **+ App** → **App Store** → Bundle ID

@@ -156,6 +156,8 @@ export const billingFr = {
       "Remise élève : l'élève d'un coach abonné à la formule Pro ou Elite bénéficie de 20 % de remise sur Premium, appliquée au paiement, pour toute la durée de son abonnement.",
     coach:
       "Formules coach : chaque formule fixe un nombre maximal d'élèves suivis (5, 30 ou illimité). Un élève compte dès qu'il suit un programme du coach ou qu'une invitation lui a été envoyée.",
+    credits:
+      "Crédits IA : des packs de 100, 300 ou 1 000 crédits s'achètent en paiement unique, sans abonnement, sur saha-fit.com ou dans l'application (achat intégré, aux conditions de la boutique d'applications). Ils servent une fois les messages du jour et les utilisations offertes épuisés : 1 crédit par message au Coach IA, 5 crédits par analyse photo ou menu du Chef IA. Un crédit pris pour une demande qui échoue est rendu automatiquement. Les crédits n'expirent pas, ne sont pas remboursables (sauf obligation légale) ni convertibles en argent, et disparaissent avec le compte s'il est supprimé. Le renoncement au droit de rétractation décrit plus haut s'applique aussi à leur achat sur le site.",
     changes:
       "Évolution des prix : un changement de prix ne s'applique pas aux abonnements en cours avant d'avoir été annoncé par e-mail au moins 30 jours à l'avance, avec la possibilité de résilier.",
     law: "Droit applicable : ces conditions sont soumises au droit français pour les consommateurs résidant en France. En cas de litige, tu peux recourir gratuitement à un médiateur de la consommation.",

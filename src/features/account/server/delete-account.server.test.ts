@@ -19,6 +19,8 @@ const prisma = vi.hoisted(() => {
     userSessionProgress: { deleteMany: query("UserSessionProgress", "deleteMany") },
     userProgramEnrollment: { deleteMany: query("UserProgramEnrollment", "deleteMany") },
     workoutSession: { deleteMany: query("WorkoutSession", "deleteMany") },
+    programSessionExercise: { deleteMany: query("ProgramSessionExercise", "deleteMany") },
+    exercise: { deleteMany: query("Exercise", "deleteMany"), updateMany: query("Exercise", "updateMany") },
     subscription: { deleteMany: query("Subscription", "deleteMany") },
     feedbacks: { deleteMany: query("Feedbacks", "deleteMany") },
     license: { deleteMany: query("License", "deleteMany") },
@@ -80,6 +82,19 @@ describe("deleteAccount", () => {
   it("deletes the coach plan an administrator offered with the account", async () => {
     await deleteAccount("u1");
     expect(steps()).toContainEqual({ model: "License", action: "deleteMany", args: { where: { userId: "u1" } } });
+  });
+
+  it("takes a coach's own exercises away, keeping only the name of those in other members' history", async () => {
+    await deleteAccount("u1");
+    const models = steps().map((step) => `${step.model}.${step.action}`);
+    expect(models.indexOf("ProgramSessionExercise.deleteMany")).toBeLessThan(models.indexOf("Exercise.deleteMany"));
+    expect(steps()).toContainEqual({
+      model: "Exercise",
+      action: "deleteMany",
+      args: { where: { ownerId: "u1", WorkoutSessionExercise: { none: {} } } },
+    });
+    const kept = steps().find((step) => step.model === "Exercise" && step.action === "updateMany");
+    expect(kept?.args).toMatchObject({ where: { ownerId: "u1" }, data: { ownerId: null, fullVideoUrl: null, fullVideoImageUrl: null } });
   });
 
   it("deletes nothing when Stripe cannot cancel a billed subscription", async () => {

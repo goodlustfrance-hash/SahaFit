@@ -1,27 +1,49 @@
 import Link from "next/link";
-import { ChefHat, MessageCircle } from "lucide-react";
-import { getI18n } from "locales/server";
+import { headers } from "next/headers";
+import { ChefHat, Coins, MessageCircle } from "lucide-react";
+import { getCurrentLocale, getI18n } from "locales/server";
 
+import { creditBalance } from "../server/credits.server";
+import { confirmCreditsCheckout } from "../server/credits-stripe.server";
+import { AI_CREDIT_COST } from "../model/credits";
+import { CreditsShop } from "./credits-shop";
+
+import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
 import { getFridgeAllowance } from "@/features/fridge/server/fridge-quota.server";
+import { getStripe } from "@/features/billing/server/stripe.server";
+import { storeApiKey } from "@/features/billing/server/store.server";
 import { dailyLimitOf } from "@/features/ai-coach/server/limits.server";
 import { messagesUsedToday } from "@/features/ai-coach/server/conversations.server";
 import { remainingMessages } from "@/features/ai-coach/model/quota";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 
+export interface AiUsageCardProps {
+  /** Back from a Stripe credits checkout: its session id (profile?credits=success&session_id=…). */
+  checkoutSessionId?: string | null;
+}
+
 /**
- * "Mes crédits IA" on the profile page: what is left of today's Coach IA messages and of the Chef IA analyses and menus
- * offered, read from the same counters the two tools use.
+ * "Mes crédits IA" on the profile page: the credit balance and what it pays for, what is left of today's Coach IA
+ * messages and of the Chef IA uses offered (the same counters the two tools use), and the packs to buy.
  */
-export async function AiUsageCard() {
+export async function AiUsageCard({ checkoutSessionId = null }: AiUsageCardProps) {
   const user = await serverAuth();
   if (!user) return null;
-  const [t, limit, used, fridge] = await Promise.all([
+  // Back from Stripe first, so the balance below already counts the pack
+  const checkout = checkoutSessionId ? await confirmCreditsCheckout(user.id, checkoutSessionId) : null;
+  const [t, locale, limit, used, fridge, credits, requestHeaders] = await Promise.all([
     getI18n(),
+    getCurrentLocale(),
     dailyLimitOf(user.id),
     messagesUsedToday(user.id),
     getFridgeAllowance(user.id),
+    creditBalance(user.id),
+    headers(),
   ]);
   const left = remainingMessages(limit, used);
+  const storeApp = storeAppFromUserAgent(requestHeaders.get("user-agent"));
+  // Credits only count once the free or daily allowance is used up: nothing to sell when both tools are unlimited
+  const counted = left !== null || !fridge.unlimited;
 
   const rows = [
     {
@@ -43,6 +65,19 @@ export async function AiUsageCard() {
   return (
     <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/60" id="credits">
       <h3 className="text-base font-black text-slate-900 dark:text-white">{t("ai_usage.title")}</h3>
+
+      {counted && (
+        <div className="mt-3 flex min-w-0 items-center gap-3 rounded-xl bg-gradient-to-br from-[#1c1917] to-[#3b2410] p-3 text-white rtl:bg-gradient-to-bl">
+          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-orange-500 text-amber-950">
+            <Coins aria-hidden className="h-5 w-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm text-white/75">{t("ai_credits.balance_label")}</span>
+            <span className="block text-2xl font-black leading-tight">{new Intl.NumberFormat(locale).format(credits)}</span>
+          </span>
+        </div>
+      )}
+
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {rows.map(({ icon: Icon, title, value, hint, href }) => (
           <li key={href}>
@@ -62,6 +97,19 @@ export async function AiUsageCard() {
           </li>
         ))}
       </ul>
+
+      {counted && (
+        <>
+          <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {t("ai_credits.how", { coach: AI_CREDIT_COST.coachMessage, chef: AI_CREDIT_COST.chefUse })}
+          </p>
+          <CreditsShop
+            checkout={checkout}
+            payments={getStripe() !== null}
+            store={storeApp ? { platform: storeApp, apiKey: storeApiKey(storeApp), userId: user.id } : null}
+          />
+        </>
+      )}
     </section>
   );
 }

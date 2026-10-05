@@ -98,6 +98,7 @@ export default async function AdminUserPage({ params }: AdminUserPageProps) {
           banReason: user.banReason,
           banExpires: user.banExpires?.toISOString() ?? null,
           ownedPrograms: user.counts.ownedPrograms,
+          aiCredits: user.aiCredits,
         }}
       />
     </div>

@@ -4,6 +4,7 @@ import type Stripe from "stripe";
 
 import { getStripe } from "@/features/billing/server/stripe.server";
 import { syncSubscriptionAndConfirm } from "@/features/billing/server/confirmation.server";
+import { grantStripeCreditsCheckout } from "@/features/ai-credits/server/credits-stripe.server";
 import { env } from "@/env";
 
 
@@ -21,8 +22,8 @@ const SUBSCRIPTION_EVENTS = new Set([
 /**
  * POST /api/stripe/webhook — Stripe events, signed with STRIPE_WEBHOOK_SECRET (refused otherwise). The subscription is
  * always fetched again from Stripe before it is saved (sync.server.ts). A 500 makes Stripe retry later.
- * Events to select in the Stripe dashboard: checkout.session.completed and customer.subscription.* (created, updated,
- * deleted, paused, resumed).
+ * Events to select in the Stripe dashboard: checkout.session.completed, checkout.session.async_payment_succeeded (AI
+ * credits paid later) and customer.subscription.* (created, updated, deleted, paused, resumed).
  */
 export async function POST(req: NextRequest) {
   const stripe = getStripe();
@@ -44,6 +45,10 @@ export async function POST(req: NextRequest) {
       const session = event.data.object;
       const subscription = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
       if (session.mode === "subscription" && subscription) await syncSubscriptionAndConfirm(stripe, subscription);
+      // AI credits: credited once paid (the same session is never credited twice)
+      if (session.mode === "payment") await grantStripeCreditsCheckout(session);
+    } else if (event.type === "checkout.session.async_payment_succeeded") {
+      await grantStripeCreditsCheckout(event.data.object);
     } else if (SUBSCRIPTION_EVENTS.has(event.type)) {
       await syncSubscriptionAndConfirm(stripe, (event.data.object as Stripe.Subscription).id);
     }

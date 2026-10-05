@@ -14,9 +14,9 @@ describe("fridge free allowance", () => {
   });
 
   it("counts what is left from what was used, never below zero", () => {
-    expect(allowanceFrom(null, false)).toEqual({ unlimited: false, analysesLeft: 2, menusLeft: 2 });
-    expect(allowanceFrom({ analyses: 1, menus: 0 }, false)).toEqual({ unlimited: false, analysesLeft: 1, menusLeft: 2 });
-    expect(allowanceFrom({ analyses: 2, menus: 5 }, false)).toEqual({ unlimited: false, analysesLeft: 0, menusLeft: 0 });
+    expect(allowanceFrom(null, false)).toEqual({ unlimited: false, analysesLeft: 2, menusLeft: 2, credits: 0 });
+    expect(allowanceFrom({ analyses: 1, menus: 0 }, false)).toEqual({ unlimited: false, analysesLeft: 1, menusLeft: 2, credits: 0 });
+    expect(allowanceFrom({ analyses: 2, menus: 5 }, false, 12)).toEqual({ unlimited: false, analysesLeft: 0, menusLeft: 0, credits: 12 });
   });
 
   it("stops a kind once used up, except for an admin or a premium member", () => {
@@ -24,5 +24,10 @@ describe("fridge free allowance", () => {
     expect(canUse(used, "analyses")).toBe(false);
     expect(canUse(used, "menus")).toBe(true);
     expect(canUse(allowanceFrom({ analyses: 9, menus: 9 }, true), "analyses")).toBe(true);
+  });
+
+  it("goes on with bought credits once the free uses are taken (5 credits a use)", () => {
+    expect(canUse(allowanceFrom({ analyses: 2, menus: 2 }, false, 5), "analyses")).toBe(true);
+    expect(canUse(allowanceFrom({ analyses: 2, menus: 2 }, false, 4), "menus")).toBe(false);
   });
 });

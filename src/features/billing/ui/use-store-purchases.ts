@@ -68,6 +68,13 @@ const errorCode = (error: unknown) => String((error as { code?: unknown } | null
 const CANCELLED = "1";
 const PENDING = "20";
 
+/** What a failed store purchase means for the member: they closed the sheet, the payment is pending, or an error. */
+export function purchaseFailure(error: unknown): "cancelled" | "pending" | "error" {
+  if (errorCode(error) === CANCELLED) return "cancelled";
+  if (errorCode(error) === PENDING) return "pending";
+  return "error";
+}
+
 /** The server reads the member's store subscriptions again (and so their access). */
 async function syncServer(): Promise<boolean> {
   const response = await fetch("/api/billing/store/sync", { method: "POST", credentials: "same-origin" }).catch(() => null);
@@ -121,9 +128,7 @@ export function useStorePurchases(store: StoreContext | null) {
           ...(replacing && store?.platform === "android" ? { googleProductChangeInfo: { oldProductIdentifier: replacing.split(":")[0] } } : {}),
         });
       } catch (error) {
-        if (errorCode(error) === CANCELLED) return "cancelled";
-        if (errorCode(error) === PENDING) return "pending";
-        return "error";
+        return purchaseFailure(error);
       }
       await syncServer();
       return "done";

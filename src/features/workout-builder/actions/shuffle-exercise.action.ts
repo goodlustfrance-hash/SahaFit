@@ -35,6 +35,8 @@ export const shuffleExerciseAction = actionClient.schema(shuffleExerciseSchema).
     const primaryExercises = await prisma.exercise.findMany({
       where: {
         AND: [
+          // Only the SahaFit library: coaches' own exercises stay in their programs
+          { isCustom: false },
           {
             id: {
               notIn: excludeExerciseIds,
@@ -92,6 +94,8 @@ export const shuffleExerciseAction = actionClient.schema(shuffleExerciseSchema).
       const secondaryExercises = await prisma.exercise.findMany({
         where: {
           AND: [
+            // Only the SahaFit library: coaches' own exercises stay in their programs
+            { isCustom: false },
             {
               id: {
                 notIn: [...excludeExerciseIds, ...primaryExercises.map((ex) => ex.id)],

@@ -66,6 +66,7 @@ export async function getUserForAdmin(id: string) {
       locale: true,
       banReason: true,
       updatedAt: true,
+      aiCredits: true,
       sessions: { select: { createdAt: true, updatedAt: true }, orderBy: { updatedAt: "desc" }, take: 1 },
       licenses: { where: { key: coachGrantKey(id) }, select: { key: true, features: true, validFrom: true, validUntil: true } },
       _count: {

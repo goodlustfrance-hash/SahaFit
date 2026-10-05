@@ -47,7 +47,8 @@ export async function GET(request: NextRequest) {
     const skip = (page - 1) * limit;
 
     // Build where clause for filtering
-    const whereClause: any = {};
+    // Only the SahaFit library: coaches' own exercises stay in their programs
+    const whereClause: any = { isCustom: false };
     const conditions = [];
 
     // Search by exercise name

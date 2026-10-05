@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
     const failure = error instanceof FridgeAiError ? error : new FridgeAiError("unavailable", String(error));
     console.error(`[fridge] ${parsed.data.mode} failed after ${seconds()} s: ${failure.code} ${failure.message}`);
     // The user got nothing: the use is given back
-    const allowance = await refundFridgeUse(userId, kind).catch(() => undefined);
+    const allowance = await refundFridgeUse(userId, kind, reservation.paidWith).catch(() => undefined);
     return json({ error: failure.code === "busy" ? "BUSY" : failure.code.toUpperCase(), allowance }, STATUS[failure.code]);
   }
 }

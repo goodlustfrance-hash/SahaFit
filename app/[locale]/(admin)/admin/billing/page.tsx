@@ -129,7 +129,7 @@ export default async function AdminBillingPage() {
           <CreditCard aria-hidden className="h-7 w-7 text-amber-500" />
           Paiements
         </h1>
-        <p className="text-sm text-base-content/70">Abonnements Premium et coach, encaissés par Stripe.</p>
+        <p className="text-sm text-base-content/70">Abonnements Premium et coach, et packs de crédits IA, encaissés par Stripe.</p>
       </div>
 
       <section className="rounded-3xl border border-base-300 bg-base-100 p-4 sm:p-5">
@@ -142,6 +142,11 @@ export default async function AdminBillingPage() {
           </Check>
           <Check ok={Boolean(env.STRIPE_WEBHOOK_SECRET)}>
             Webhook <code className={CODE}>{appUrl}/api/stripe/webhook</code> et son secret <code className={CODE}>STRIPE_WEBHOOK_SECRET</code>
+            <span className="block text-base-content/70">
+              Événements : <code className={CODE}>checkout.session.completed</code>,{" "}
+              <code className={CODE}>checkout.session.async_payment_succeeded</code> (crédits IA) et{" "}
+              <code className={CODE}>customer.subscription.*</code>.
+            </span>
           </Check>
           <Check ok={Boolean(catalog && catalog.prices.length > 0 && catalog.prices.every((price) => price.ok))}>
             Produits et prix Stripe créés

@@ -30,6 +30,8 @@ vi.mock("@/shared/lib/prisma", () => {
       userSessionProgress: deleteMany(),
       userProgramEnrollment: deleteMany(),
       workoutSession: deleteMany(),
+      programSessionExercise: deleteMany(),
+      exercise: { deleteMany: vi.fn(), updateMany: vi.fn() },
       subscription: deleteMany(),
       feedbacks: deleteMany(),
       license: { deleteMany: mocks.licenseDeleteMany, upsert: mocks.licenseUpsert },

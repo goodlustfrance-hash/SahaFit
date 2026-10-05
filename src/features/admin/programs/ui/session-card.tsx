@@ -10,12 +10,15 @@ import { EditSessionModal } from "./edit-session-modal";
 import { AddExerciseModal } from "./add-exercise-modal";
 
 import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
+import { ProgramExerciseMediaButton } from "@/features/coach-exercises/ui/program-exercise-media-button";
+
 
 interface SessionCardProps {
   session: SessionWithExercises;
+  canCustomize?: boolean;
 }
 
-export function SessionCard({ session }: SessionCardProps) {
+export function SessionCard({ session, canCustomize = false }: SessionCardProps) {
   const t = useI18n();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAddExerciseModalOpen, setIsAddExerciseModalOpen] = useState(false);
@@ -102,9 +105,18 @@ export function SessionCard({ session }: SessionCardProps) {
                       </p>
                     </div>
                   </div>
-                  <button className="btn btn-sm btn-ghost" onClick={() => setSelectedExercise(exercise)} title="Éditer les séries">
-                    <Settings className="h-4 w-4" />
-                  </button>
+                  <div className="flex flex-none items-center gap-1">
+                    {canCustomize && (
+                      <ProgramExerciseMediaButton
+                        imageUrl={exercise.imageUrl}
+                        programSessionExerciseId={exercise.id}
+                        videoUrl={exercise.videoUrl}
+                      />
+                    )}
+                    <button className="btn btn-sm btn-ghost" onClick={() => setSelectedExercise(exercise)} title="Éditer les séries">
+                      <Settings className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -113,6 +125,7 @@ export function SessionCard({ session }: SessionCardProps) {
       )}
 
       <AddExerciseModal
+        canCustomize={canCustomize}
         nextOrder={session.exercises.length}
         onOpenChange={setIsAddExerciseModalOpen}
         open={isAddExerciseModalOpen}

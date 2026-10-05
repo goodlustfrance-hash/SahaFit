@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { LoaderCircle, LogIn, RotateCcw } from "lucide-react";
+import { Coins, LoaderCircle, LogIn, RotateCcw } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { AI_MESSAGE_MAX_LENGTH } from "../model/protocol";
@@ -247,6 +247,22 @@ export function AiCoachChat() {
               {t("ai_coach.sign_in")}
             </Link>
           )}
+          {failure.code === "quota" && (
+            <Link className={cn(secondaryButton, "min-h-10 flex-none")} href={`/${locale}/profile#credits`}>
+              <Coins aria-hidden className="h-4 w-4" />
+              {t("ai_coach.add_credits")}
+            </Link>
+          )}
+        </div>
+      )}
+
+      {quotaReached && failure?.code !== "quota" && (
+        <div className="mb-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100">
+          <p className="min-w-0 flex-1 basis-48 break-words font-medium leading-snug">{errorText("quota")}</p>
+          <Link className={cn(secondaryButton, "min-h-10 flex-none")} href={`/${locale}/profile#credits`}>
+            <Coins aria-hidden className="h-4 w-4" />
+            {t("ai_coach.add_credits")}
+          </Link>
         </div>
       )}
 

@@ -12,11 +12,14 @@ import { ExerciseWithAttributes } from "../types/program.types";
 import { addExerciseToSession, getExercises } from "../actions/add-exercise.action";
 
 import { CreateSuggestedSetData, SUGGESTED_SET_TEMPLATES } from "@/features/programs/lib/suggested-sets-helpers";
+import { CoachExerciseBadge, CoachExerciseLock } from "@/features/coach-exercises/ui/coach-exercise-lock";
+import { CoachExerciseForm } from "@/features/coach-exercises/ui/coach-exercise-form";
 
 const exerciseSchema = z.object({
   exerciseId: z.string().min(1, "Sélectionne un exercice"),
   instructions: z.string().min(1, "Les instructions sont requises"),
-  instructionsEn: z.string().min(1, "Les instructions en anglais sont requises"),
+  // Optional: the French instructions are used when it is left empty (coaches write in their own language)
+  instructionsEn: z.string(),
   suggestedSets: z.array(
     z.object({
       setIndex: z.number(),
@@ -35,9 +38,11 @@ interface AddExerciseModalProps {
   onOpenChange: (open: boolean) => void;
   sessionId: string;
   nextOrder: number;
+  /** "Créer mon exercice" (coach plan or administrator); a lock with the coach plans otherwise. */
+  canCustomize?: boolean;
 }
 
-export function AddExerciseModal({ open, onOpenChange, sessionId, nextOrder }: AddExerciseModalProps) {
+export function AddExerciseModal({ open, onOpenChange, sessionId, nextOrder, canCustomize = false }: AddExerciseModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [exercises, setExercises] = useState<ExerciseWithAttributes[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -135,7 +140,7 @@ export function AddExerciseModal({ open, onOpenChange, sessionId, nextOrder }: A
         exerciseId: data.exerciseId,
         order: nextOrder,
         instructions: data.instructions,
-        instructionsEn: data.instructionsEn,
+        instructionsEn: data.instructionsEn.trim() || data.instructions,
         suggestedSets: data.suggestedSets,
       });
 
@@ -180,6 +185,7 @@ export function AddExerciseModal({ open, onOpenChange, sessionId, nextOrder }: A
                   <div className="card-body">
                     <h2 className="card-title">Sélectionner un exercice</h2>
                     <div className="space-y-4 h-full">
+                      {canCustomize ? <CoachExerciseForm onCreated={selectExercise} /> : <CoachExerciseLock />}
                       <div className="relative">
                         <Search className="absolute left-3 top-3 h-4 w-4 text-base-content/60" />
                         <input
@@ -199,7 +205,7 @@ export function AddExerciseModal({ open, onOpenChange, sessionId, nextOrder }: A
                           >
                             <div>
                               <h4 className="font-medium">{exercise.name}</h4>
-                              <p className="text-sm text-base-content/60">{exercise.nameEn}</p>
+                              <p className="text-sm text-base-content/60">{exercise.isCustom ? <CoachExerciseBadge /> : exercise.nameEn}</p>
                             </div>
                             <button className="btn btn-sm btn-primary">Sélectionner</button>
                           </div>
@@ -248,7 +254,7 @@ export function AddExerciseModal({ open, onOpenChange, sessionId, nextOrder }: A
                         </div>
                         <div className="form-control">
                           <label className="label" htmlFor="instructionsEn">
-                            <span className="label-text">Instructions (EN)</span>
+                            <span className="label-text">Instructions (EN, facultatif)</span>
                           </label>
                           <textarea
                             className="textarea textarea-bordered"

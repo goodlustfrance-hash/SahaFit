@@ -145,8 +145,9 @@ export async function getSessionBySlug(
             descriptionPt: ex.exercise.descriptionEn || "",
             descriptionRu: ex.exercise.descriptionEn || "",
             descriptionZhCn: ex.exercise.descriptionEn || "",
-            fullVideoUrl: ex.exercise.fullVideoUrl,
-            fullVideoImageUrl: ex.exercise.fullVideoImageUrl,
+            // The program owner's own video and photo for this exercise come first
+            fullVideoUrl: ex.videoUrl ?? ex.exercise.fullVideoUrl,
+            fullVideoImageUrl: ex.imageUrl ?? ex.exercise.fullVideoImageUrl,
             introduction: null,
             introductionEn: null,
             slug: null,

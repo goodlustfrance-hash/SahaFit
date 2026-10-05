@@ -2,6 +2,8 @@ import { z } from "zod";
 import { after, NextResponse } from "next/server";
 import { locales } from "locales/types";
 
+import { creditBalance, refundCredits, spendCredits } from "@/features/ai-credits/server/credits.server";
+import { AI_CREDIT_COST, messagesAvailable } from "@/features/ai-credits/model/credits";
 import { loadMemberSnapshot } from "@/features/ai-coach/server/member-context.server";
 import { coachBurstLimiter, dailyLimitOf } from "@/features/ai-coach/server/limits.server";
 import {
@@ -65,7 +67,12 @@ export async function POST(request: Request) {
 
   const limit = await dailyLimitOf(user.id);
   const reservation = await reserveMessage(user.id, limit);
-  if (!reservation.ok) return fail("quota");
+  // Today's messages used up: a bought credit pays for this one, when the member has some
+  const paidWithCredit = !reservation.ok && (await spendCredits(user.id, AI_CREDIT_COST.coachMessage));
+  if (!reservation.ok && !paidWithCredit) return fail("quota");
+  // What the member got nothing for is given back where it came from
+  const giveBack = () => (paidWithCredit ? refundCredits(user.id, AI_CREDIT_COST.coachMessage) : refundMessage(user.id));
+  const credits = await creditBalance(user.id);
 
   const conversationId = await resolveConversation(user.id, parsed.data.conversationId, message);
   const question = await saveUserMessage(conversationId, message);
@@ -92,7 +99,7 @@ export async function POST(request: Request) {
         }
       };
 
-      emit({ type: "start", conversationId, remaining: remainingMessages(limit, reservation.used) });
+      emit({ type: "start", conversationId, remaining: messagesAvailable(remainingMessages(limit, reservation.used), credits) });
       try {
         const result = await runCoachTurn({ userId: user.id, locale, member, history, signal: abort.signal, emit });
         if (result.text.trim() || result.modules.length) {
@@ -105,7 +112,7 @@ export async function POST(request: Request) {
           answered = true;
           emit({ type: "done", messageId: saved.id });
         } else {
-          await refundMessage(user.id);
+          await giveBack();
           await discardUnansweredMessage(question.id, conversationId);
           emit({ type: "error", code: "unavailable" });
         }
@@ -113,7 +120,7 @@ export async function POST(request: Request) {
       } catch (error) {
         const code = error instanceof CoachAiError ? error.code : "unavailable";
         console.error(`[ai-coach] answer failed (${code})`, error instanceof Error ? error.message : error);
-        await refundMessage(user.id).catch(() => undefined);
+        await giveBack().catch(() => undefined);
         await discardUnansweredMessage(question.id, conversationId).catch(() => undefined);
         emit({ type: "error", code });
       } finally {

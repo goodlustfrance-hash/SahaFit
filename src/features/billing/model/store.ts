@@ -39,6 +39,16 @@ export interface RevenueCatSubscription {
   refunded_at?: string | null;
 }
 
+/** One purchase of a consumable (AI credits) in `subscriber.non_subscriptions` of RevenueCat's REST API (v1). */
+export interface RevenueCatPurchase {
+  /** RevenueCat's id of the transaction */
+  id?: string | null;
+  store_transaction_id?: string | null;
+  store?: string | null;
+  purchase_date?: string | null;
+  is_sandbox?: boolean | null;
+}
+
 export interface StoreSubscriptionRow {
   store: Store;
   productId: string;
@@ -57,7 +67,7 @@ const date = (value: string | null | undefined): Date | null => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
-const isStore = (value: string | null | undefined): value is Store => (STORES as readonly string[]).includes(value ?? "");
+export const isStore = (value: string | null | undefined): value is Store => (STORES as readonly string[]).includes(value ?? "");
 
 /** The member's store subscriptions of SahaFit plans, as rows. Other products and stores are left out. */
 export function storeSubscriptionRows(subscriptions: Record<string, RevenueCatSubscription>, now: Date): StoreSubscriptionRow[] {

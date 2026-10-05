@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, Crown, MailCheck, ShieldCheck, Trash2, UserCog, Users } from "lucide-react";
+import { Ban, Coins, Crown, MailCheck, ShieldCheck, Trash2, UserCog, Users } from "lucide-react";
 
 import {
   BAN_DURATION_LABELS,
@@ -17,6 +17,7 @@ import {
 import {
   banUserAction,
   deleteUserAction,
+  giveAiCreditsAction,
   setAccountTypeAction,
   setCoachGrantAction,
   setPremiumAccessAction,
@@ -43,6 +44,8 @@ export interface ManagedUser {
   banReason: string | null;
   banExpires: string | null;
   ownedPrograms: number;
+  /** AI credit balance (Coach IA and Chef IA beyond the free allowance) */
+  aiCredits: number;
 }
 
 interface UserManagePanelProps {
@@ -106,7 +109,12 @@ function Segmented<T extends string>({
   );
 }
 
-/** The admin's controls on one account: role, account type, premium access, coach plan, e-mail, ban and deletion. */
+const CREDIT_GIFTS = [20, 100, 300] as const;
+
+/**
+ * The admin's controls on one account: role, account type, premium access, coach plan, AI credits, e-mail, ban and
+ * deletion.
+ */
 export function UserManagePanel({ user, lockedReason }: UserManagePanelProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -300,6 +308,31 @@ export function UserManagePanel({ user, lockedReason }: UserManagePanelProps) {
             Retirer la formule Coach
           </button>
         )}
+      </Section>
+
+      <Section icon={Coins} title="Crédits IA">
+        <p className="font-semibold">
+          Solde : {user.aiCredits} crédit{user.aiCredits > 1 ? "s" : ""}
+        </p>
+        <p className="mt-1 text-xs text-base-content/60">
+          Utilisés après les messages du jour et les utilisations offertes : 1 crédit par message au Coach IA, 5 par analyse ou
+          menu du Chef IA. Les crédits offerts s&apos;ajoutent au solde et n&apos;expirent pas.
+        </p>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {CREDIT_GIFTS.map((credits) => (
+            <button
+              className="btn btn-outline min-h-11"
+              disabled={busy}
+              key={credits}
+              onClick={() =>
+                run(`credits-${credits}`, `${credits} crédits offerts.`, () => giveAiCreditsAction({ userId: user.id, credits }))
+              }
+              type="button"
+            >
+              {running === `credits-${credits}` ? <span className="loading loading-spinner loading-sm" /> : `+${credits}`}
+            </button>
+          ))}
+        </div>
       </Section>
 
       {!user.emailVerified && (

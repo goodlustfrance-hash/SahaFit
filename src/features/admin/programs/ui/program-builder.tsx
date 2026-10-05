@@ -17,9 +17,11 @@ import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation
 interface ProgramBuilderProps {
   program: ProgramWithFullDetails;
   mode?: "admin" | "owner";
+  /** The owner may create exercises and set their own videos (coach plan) or is an administrator. */
+  canCustomize?: boolean;
 }
 
-export function ProgramBuilder({ program, mode = "admin" }: ProgramBuilderProps) {
+export function ProgramBuilder({ program, mode = "admin", canCustomize = false }: ProgramBuilderProps) {
   const t = useI18n();
   const isOwnerMode = mode === "owner";
   const [isAddWeekModalOpen, setIsAddWeekModalOpen] = useState(false);
@@ -185,7 +187,7 @@ export function ProgramBuilder({ program, mode = "admin" }: ProgramBuilderProps)
                 </div>
               </div>
             ) : (
-              program.weeks.map((week) => <WeekCard key={week.id} week={week} />)
+              program.weeks.map((week) => <WeekCard canCustomize={canCustomize} key={week.id} week={week} />)
             )}
           </div>
         </div>

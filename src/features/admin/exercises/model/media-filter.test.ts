@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { adminExercisesHref, adminExercisesSummary, adminExercisesWhere, normalizeQuery, parseMediaFilter } from "./media-filter";
 
+// The SahaFit library only: coaches' own exercises are left out
 const TEXT_SEARCH = {
+  isCustom: false,
   OR: [
     { name: { contains: "jab", mode: "insensitive" } },
     { nameEn: { contains: "jab", mode: "insensitive" } },
     { slugEn: { contains: "jab", mode: "insensitive" } },
   ],
 };
-const SAHAFIT = { slugEn: { startsWith: "sf-" } };
+const SAHAFIT = { isCustom: false, slugEn: { startsWith: "sf-" } };
 
 describe("search params", () => {
   it("reads the filter, anything unknown meaning all", () => {
