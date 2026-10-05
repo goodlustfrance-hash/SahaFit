@@ -3,6 +3,7 @@ import { ProfilePageClient } from "./profile-page-client";
 import { CoachToolsCard } from "@/features/coach/ui/coach-tools-card";
 import { BlockedCoachesCard } from "@/features/coach/ui/blocked-coaches-card";
 import { SubscriptionCard } from "@/features/billing/ui/subscription-card";
+import { AiUsageCard } from "@/features/ai-credits/ui/ai-usage-card";
 import { DeleteAccountCard } from "@/features/account/ui/delete-account-card";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 
@@ -14,6 +15,7 @@ export default async function ProfilePage() {
   const user = await serverAuth();
   return (
     <ProfilePageClient
+      aiUsage={<AiUsageCard />}
       blockedCoaches={<BlockedCoachesCard />}
       coachTools={<CoachToolsCard />}
       deleteAccount={<DeleteAccountCard />}

@@ -34,8 +34,8 @@ export async function CoachToolsCard() {
   ]);
 
   return (
-    <section className="mt-4 space-y-4">
-      <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t("coach_tools.title")}</h3>
+    <section className="mt-8 scroll-mt-24 space-y-4" id="espace-coach">
+      <h2 className="text-xl font-black text-slate-900 dark:text-white">{t("coach_tools.title")}</h2>
 
       {/* What the AI coach picked up in the students' messages (pain, injuries, motivation, feedback): with a coach plan,
           like the logo and sending programs (the lock card below says so) */}

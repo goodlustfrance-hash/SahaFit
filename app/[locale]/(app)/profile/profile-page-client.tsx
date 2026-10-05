@@ -20,13 +20,16 @@ interface ProfilePageClientProps {
   blockedCoaches: ReactNode;
   /** Server-rendered "Mon abonnement" card. */
   subscription: ReactNode;
+  /** Server-rendered "Mes crédits IA" card (Coach IA and Chef IA allowances). */
+  aiUsage: ReactNode;
   /** Server-rendered account deletion (with what happens to the subscription). */
   deleteAccount: ReactNode;
   /** The member signed in when the server rendered the page, null for a visitor. */
   serverUser: { name: string } | null;
 }
 
-export function ProfilePageClient({ coachTools, blockedCoaches, subscription, deleteAccount, serverUser }: ProfilePageClientProps) {
+export function ProfilePageClient(props: ProfilePageClientProps) {
+  const { coachTools, blockedCoaches, subscription, aiUsage, deleteAccount, serverUser } = props;
   const router = useRouter();
   const t = useI18n();
   const { data: sessions = [] } = useWorkoutSessions();
@@ -34,6 +37,15 @@ export function ProfilePageClient({ coachTools, blockedCoaches, subscription, de
   const { data: clientSession, isPending } = useSession();
   const signedIn = isPending ? serverUser !== null : Boolean(clientSession);
   const name = clientSession?.user?.name ?? serverUser?.name;
+  const isCoach = (clientSession?.user as { accountType?: string } | undefined)?.accountType === "coach";
+  // Shortcuts to the parts of the page, so a long profile still reads as a few clear blocks
+  const sections = [
+    { id: "compte", label: t("profile.section_account") },
+    { id: "profil-sportif", label: t("profile.section_sport") },
+    ...(isCoach ? [{ id: "espace-coach", label: t("coach_tools.title") }] : []),
+    { id: "activite", label: t("profile.section_activity") },
+  ];
+  const sectionTitle = "text-xl font-black text-slate-900 dark:text-white";
 
   const values: Record<string, number> = {};
   sessions.forEach((session) => {
@@ -50,28 +62,57 @@ export function ProfilePageClient({ coachTools, blockedCoaches, subscription, de
     <div className="px-2 sm:px-6">
       {!signedIn && <LocalAlert className="my-4" />}
       {signedIn && (
-        <div className="mt-4">
-          <div>
-            <h2 className="text-2xl font-bold">Hello, {name} 👋</h2>
-          </div>
-          <FitnessProfileCard />
-          {subscription}
+        <>
+          <header className="mt-4">
+            <h1 className="text-2xl font-black text-slate-900 dark:text-white">{t("profile.hello", { name: name ?? "" })} 👋</h1>
+            <nav aria-label={t("profile.sections_label")} className="mt-3 flex flex-wrap gap-2">
+              {sections.map((section) => (
+                <a
+                  className="rounded-full border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 !no-underline hover:border-amber-400 hover:text-amber-700 dark:border-slate-600 dark:text-slate-200 dark:hover:text-amber-300"
+                  href={`#${section.id}`}
+                  key={section.id}
+                >
+                  {section.label}
+                </a>
+              ))}
+            </nav>
+          </header>
+
+          {/* 1. The account: plan, AI allowances, blocked coaches */}
+          <section className="mt-6 scroll-mt-24" id="compte">
+            <h2 className={sectionTitle}>{t("profile.section_account")}</h2>
+            {subscription}
+            {aiUsage}
+            {blockedCoaches}
+          </section>
+
+          {/* 2. What personalises the programs */}
+          <section className="mt-8 scroll-mt-24" id="profil-sportif">
+            <h2 className={sectionTitle}>{t("profile.section_sport")}</h2>
+            <FitnessProfileCard />
+          </section>
+
+          {/* 3. Coaches only (its own section, "espace-coach"): the card renders nothing for a member */}
           {coachTools}
-          {blockedCoaches}
-        </div>
+        </>
       )}
 
-      <div className="mt-4">
-        <WorkoutSessionHeatmap until={until} values={values} />
-      </div>
-      <ProfileRunsSection />
-      <WorkoutSessionList />
-      <div className="mt-8 flex justify-center">
-        <Button onClick={() => router.push(paths.workout)} size="large">
-          {t("profile.new_workout")}
-        </Button>
-      </div>
-      {signedIn && deleteAccount}
+      {/* 4. Training history: days trained, runs, sessions */}
+      <section className="mt-8 scroll-mt-24" id="activite">
+        <h2 className={sectionTitle}>{t("profile.section_activity")}</h2>
+        <div className="mt-4">
+          <WorkoutSessionHeatmap until={until} values={values} />
+        </div>
+        <ProfileRunsSection />
+        <WorkoutSessionList />
+        <div className="mt-8 flex justify-center">
+          <Button onClick={() => router.push(paths.workout)} size="large">
+            {t("profile.new_workout")}
+          </Button>
+        </div>
+      </section>
+
+      {signedIn && <div className="mt-10">{deleteAccount}</div>}
     </div>
   );
 }
