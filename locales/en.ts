@@ -1707,6 +1707,7 @@ export default {
     store_secure: "One-time payment through {store}, no subscription.",
     store_unavailable: "Buying credits is not available in the app yet. Please try again later.",
     error: "The payment could not go through. Please try again in a moment.",
+    error_detail: "Details: {detail}",
     success: "Thank you! Your credits have been added.",
     pending: "Payment received: your credits will arrive in a few moments. Reload the page if needed.",
     store_pending: "Your payment is waiting for {store} to approve it. Your credits will arrive as soon as it is accepted.",

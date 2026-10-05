@@ -77,3 +77,20 @@ describe("purchasesFor", () => {
     expect(calls.find((call) => call.method === "logIn")?.options).toEqual({ appUserID: "member-1" });
   });
 });
+
+describe("purchaseErrorDetail", () => {
+  it("shows RevenueCat's readable code, its number and the store's reason", async () => {
+    const { purchaseErrorDetail } = await import("./use-store-purchases");
+    const rejected = {
+      code: "11",
+      message: "There was a credentials issue.",
+      data: { readableErrorCode: "INVALID_CREDENTIALS_ERROR", underlyingErrorMessage: "Invalid Play Store credentials." },
+    };
+    expect(purchaseErrorDetail(rejected)).toBe("INVALID_CREDENTIALS_ERROR · #11 · Invalid Play Store credentials.");
+    expect(purchaseErrorDetail({ code: "5", message: "The product is not available for purchase." })).toBe(
+      "#5 · The product is not available for purchase.",
+    );
+    expect(purchaseErrorDetail(new Error("productCategory is missing"))).toBe("productCategory is missing");
+    expect(purchaseErrorDetail(null)).toBe("UNKNOWN");
+  });
+});

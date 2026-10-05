@@ -37,6 +37,8 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
   const [confirming, setConfirming] = useState<AiCreditPackId | null>(null);
   const [busy, setBusy] = useState<AiCreditPackId | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** The store's reason for a failed purchase, under the message */
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const money = useMemo(() => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }), [locale]);
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
@@ -72,6 +74,7 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
   const buyInStore = async (pack: AiCreditPackId) => {
     setBusy(pack);
     setError(null);
+    setErrorDetail(null);
     setNotice(null);
     const outcome = await storeCredits.buy(pack);
     setBusy(null);
@@ -79,7 +82,10 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
       setNotice(outcome.credits === null ? t("ai_credits.pending") : t("ai_credits.success"));
       router.refresh();
     } else if (outcome.status === "pending") setNotice(t("ai_credits.store_pending", { store: storeLabel }));
-    else if (outcome.status === "error") setError(t("ai_credits.error"));
+    else if (outcome.status === "error") {
+      setError(t("ai_credits.error"));
+      setErrorDetail(outcome.detail);
+    }
   };
 
   const available = inStore ? storeCredits.status === "ready" : payments;
@@ -157,6 +163,7 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
       {error && (
         <p className="mt-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200" role="alert">
           {error}
+          {errorDetail && <span className="mt-1 block break-words font-mono text-xs opacity-80">{t("ai_credits.error_detail", { detail: errorDetail })}</span>}
         </p>
       )}
 

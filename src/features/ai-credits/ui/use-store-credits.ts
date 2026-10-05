@@ -8,14 +8,18 @@ import type { PRODUCT_CATEGORY, PurchasesStoreProduct } from "@revenuecat/purcha
 import type { StoreContext } from "@/features/billing/ui/use-store-purchases";
 import type { AiCreditPackId } from "../model/credits";
 
-import { purchaseFailure, purchasesFor } from "@/features/billing/ui/use-store-purchases";
+import { purchaseErrorDetail, purchaseFailure, purchasesFor } from "@/features/billing/ui/use-store-purchases";
 
 /**
  * AI credit packs in the store app: consumable products of Google Play and the App Store, read and bought through
  * RevenueCat's plugin. After a purchase the server reads it back from RevenueCat and credits the member once.
  */
 
-export type StoreCreditsOutcome = { status: "done"; credits: number | null } | { status: "cancelled" | "pending" | "error" };
+export type StoreCreditsOutcome =
+  | { status: "done"; credits: number | null }
+  | { status: "cancelled" | "pending" }
+  /** detail: RevenueCat's code and the store's reason, shown so the cause can be found */
+  | { status: "error"; detail: string };
 
 interface State {
   status: "loading" | "ready" | "unavailable";
@@ -62,12 +66,13 @@ export function useStoreCredits(store: StoreContext | null) {
   const buy = useCallback(
     async (pack: AiCreditPackId): Promise<StoreCreditsOutcome> => {
       const product = state.products[pack];
-      if (!apiKey || !userId || !product) return { status: "error" };
+      if (!apiKey || !userId || !product) return { status: "error", detail: product ? "NOT_SIGNED_IN" : "PRODUCT_NOT_LOADED" };
       try {
         const { Purchases } = await purchasesFor(apiKey, userId);
         await Purchases.purchaseStoreProduct({ product });
       } catch (error) {
-        return { status: purchaseFailure(error) };
+        const failure = purchaseFailure(error);
+        return failure === "error" ? { status: "error", detail: purchaseErrorDetail(error) } : { status: failure };
       }
       return { status: "done", credits: await syncServer() };
     },

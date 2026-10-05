@@ -68,6 +68,21 @@ const errorCode = (error: unknown) => String((error as { code?: unknown } | null
 const CANCELLED = "1";
 const PENDING = "20";
 
+/**
+ * What RevenueCat said about a failed purchase, short enough for the screen: its readable code, its number and the
+ * store's own reason ("INVALID_CREDENTIALS_ERROR · #11 · …"). The plugin rejects with { code, message, data }.
+ */
+export function purchaseErrorDetail(error: unknown): string {
+  type Rejection = { code?: unknown; message?: unknown; data?: { readableErrorCode?: unknown; underlyingErrorMessage?: unknown } };
+  const failure = (error ?? {}) as Rejection;
+  const text = (value: unknown) => (typeof value === "string" || typeof value === "number" ? String(value).trim() : "");
+  const readable = text(failure.data?.readableErrorCode);
+  const code = text(failure.code);
+  const reason = text(failure.data?.underlyingErrorMessage) || text(failure.message);
+  const detail = [readable, code && `#${code}`, reason].filter(Boolean).join(" · ");
+  return (detail || "UNKNOWN").slice(0, 200);
+}
+
 /** What a failed store purchase means for the member: they closed the sheet, the payment is pending, or an error. */
 export function purchaseFailure(error: unknown): "cancelled" | "pending" | "error" {
   if (errorCode(error) === CANCELLED) return "cancelled";

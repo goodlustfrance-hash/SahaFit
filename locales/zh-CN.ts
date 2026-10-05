@@ -1625,6 +1625,7 @@ export default {
     store_secure: "通过 {store} 一次性付款，无需订阅。",
     store_unavailable: "应用内暂时还不能购买额度，请稍后再试。",
     error: "付款未能完成，请稍后再试。",
+    error_detail: "详情：{detail}",
     success: "谢谢！额度已到账。",
     pending: "已收到付款：额度将在片刻后到账。如有需要请刷新页面。",
     store_pending: "你的付款正在等待 {store} 确认，确认后额度会立即到账。",

@@ -1685,6 +1685,7 @@ export default {
     store_secure: "Pagamento único pela {store}, sem subscrição.",
     store_unavailable: "A compra de créditos ainda não está disponível na aplicação. Tente novamente mais tarde.",
     error: "Não foi possível concluir o pagamento. Tente novamente daqui a pouco.",
+    error_detail: "Detalhe: {detail}",
     success: "Obrigado! Os seus créditos foram adicionados.",
     pending: "Pagamento recebido: os seus créditos chegam dentro de instantes. Recarregue a página se for preciso.",
     store_pending: "O seu pagamento aguarda a validação da {store}. Os créditos chegam assim que for aceite.",
