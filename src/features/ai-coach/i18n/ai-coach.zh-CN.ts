@@ -4,7 +4,7 @@ export const aiCoachZhCn = {
   meta_description: "和 SahaFit 的 AI 教练聊一聊：训练、恢复、饮食和动力，根据你的资料和运动记录量身定制。",
   title: "AI 教练",
   tagline: "你的 SahaFit 教练，日夜在线",
-  "remaining#zero": "今天没有剩余消息了",
+  "remaining#zero": "没有剩余消息了",
   "remaining#other": "还剩 {count} 条消息",
   new_conversation: "新对话",
   more_options: "更多选项",
@@ -52,7 +52,7 @@ export const aiCoachZhCn = {
   composer: {
     label: "你给教练的消息",
     placeholder: "向你的教练提问…",
-    placeholder_quota: "明天再来，或购买额度继续",
+    placeholder_quota: "购买额度，或等到下月 1 日",
     placeholder_quota_free: "购买额度即可继续",
     send: "发送",
     stop: "停止回答",
@@ -62,8 +62,8 @@ export const aiCoachZhCn = {
   errors: {
     unauthorized: "你的登录已过期。请重新登录后继续聊天。",
     consent_required: "请先同意 AI 教练的使用说明，再开始聊天。",
-    quota: "你今天的 {limit} 条消息已用完。明天再来，或购买 AI 额度立即继续！",
-    quota_generic: "你今天的消息已用完。明天再来，或购买 AI 额度立即继续！",
+    quota: "你本月的 {limit} 条消息已用完。下月 1 日恢复，现在购买 AI 额度即可继续！",
+    quota_generic: "你本月的消息已用完。下月 1 日恢复，现在购买 AI 额度即可继续！",
     quota_free: "你已用完 {limit} 条赠送消息。购买 AI 额度或升级到 Premium 即可继续！",
     too_many: "慢一点！请等一分钟再发下一条消息。",
     too_long: "你的消息太长了（最多 {max} 个字符）。可以缩短一些吗？",

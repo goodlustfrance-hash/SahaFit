@@ -10,11 +10,12 @@ import { CreditsShop } from "./credits-shop";
 
 import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
 import { getFridgeAllowance } from "@/features/fridge/server/fridge-quota.server";
+import { PREMIUM_FRIDGE_MONTHLY_USES } from "@/features/fridge/model/fridge-quota";
 import { getStripe } from "@/features/billing/server/stripe.server";
 import { storeApiKey } from "@/features/billing/server/store.server";
 import { messageAllowanceOf } from "@/features/ai-coach/server/limits.server";
 import { messagesUsed } from "@/features/ai-coach/server/conversations.server";
-import { AI_PREMIUM_DAILY_MESSAGES, remainingMessages } from "@/features/ai-coach/model/quota";
+import { AI_PREMIUM_MONTHLY_MESSAGES, remainingMessages } from "@/features/ai-coach/model/quota";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 
 export interface AiUsageCardProps {
@@ -24,8 +25,8 @@ export interface AiUsageCardProps {
 
 /**
  * "Mes crédits IA" on the profile page: the credit balance and what it pays for, what is left of the Coach IA messages
- * (offered once with a free account, each day with Premium) and of the Chef IA uses offered (the same counters the two
- * tools use), and the packs to buy.
+ * and of the Chef IA uses (offered once with a free account, each month with Premium: the same counters the two tools
+ * use), and the packs to buy.
  */
 export async function AiUsageCard({ checkoutSessionId = null }: AiUsageCardProps) {
   const user = await serverAuth();
@@ -45,7 +46,7 @@ export async function AiUsageCard({ checkoutSessionId = null }: AiUsageCardProps
   const left = remainingMessages(limit, used);
   const offered = allowance.period === "once";
   const storeApp = storeAppFromUserAgent(requestHeaders.get("user-agent"));
-  // Credits only count once the free or daily allowance is used up: nothing to sell when both tools are unlimited
+  // Credits only count once the offered or monthly allowance is used up: nothing to sell when nothing is counted (admin)
   const counted = left !== null || !fridge.unlimited;
 
   const rows = [
@@ -58,14 +59,18 @@ export async function AiUsageCard({ checkoutSessionId = null }: AiUsageCardProps
           : offered
             ? t("ai_usage.coach_left_free", { left, limit: limit ?? 0 })
             : t("ai_usage.coach_left", { left, limit: limit ?? 0 }),
-      hint: left === null ? null : offered ? t("ai_usage.coach_hint_free", { premium: AI_PREMIUM_DAILY_MESSAGES }) : t("ai_usage.coach_hint"),
+      hint: left === null ? null : offered ? t("ai_usage.coach_hint_free", { premium: AI_PREMIUM_MONTHLY_MESSAGES }) : t("ai_usage.coach_hint"),
       href: "/ai-coach",
     },
     {
       icon: ChefHat,
       title: t("ai_usage.chef_title"),
-      value: fridge.unlimited ? t("ai_usage.unlimited") : t("ai_usage.chef_left", { analyses: fridge.analysesLeft, menus: fridge.menusLeft }),
-      hint: fridge.unlimited ? null : t("ai_usage.chef_hint"),
+      value: fridge.unlimited
+        ? t("ai_usage.unlimited")
+        : fridge.monthly
+          ? t("ai_usage.chef_left_month", { left: fridge.monthly.left, limit: fridge.monthly.limit })
+          : t("ai_usage.chef_left", { analyses: fridge.analysesLeft, menus: fridge.menusLeft }),
+      hint: fridge.unlimited ? null : fridge.monthly ? t("ai_usage.chef_hint_month") : t("ai_usage.chef_hint", { premium: PREMIUM_FRIDGE_MONTHLY_USES }),
       href: "/tools/chef-ia",
     },
   ];

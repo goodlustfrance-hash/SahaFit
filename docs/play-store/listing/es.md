@@ -47,7 +47,7 @@ Con un plan Coach, envía tus programas a tus clientes con tu logo. Aceptan tu i
 
 GRATIS O PREMIUM
 Empieza gratis: sesión a medida con seguimiento de series, temporizadores HIIT y Tabata, calculadoras, programas y sesiones en vídeo de nivel principiante, Chef IA y Coach IA con un límite de uso.
-Premium lo desbloquea todo: todos los programas y sesiones en vídeo, la carrera con GPS, los asaltos de combate en todos los niveles, Chef IA sin límite, la medición del pulso y más mensajes al Coach IA. Suscripción mensual o anual a través de Google Play, cancelable en cualquier momento desde Google Play.
+Premium lo desbloquea todo: todos los programas y sesiones en vídeo, la carrera con GPS, los asaltos de combate en todos los niveles, Chef IA (30 análisis o menús al mes), la medición del pulso y 100 mensajes al mes al Coach IA. Suscripción mensual o anual a través de Google Play, cancelable en cualquier momento desde Google Play.
 
 TUS DATOS
 Sin publicidad. Tu altura, tu peso, tu sexo y tu año de nacimiento solo se guardan con tu consentimiento, y puedes eliminar tu cuenta desde tu perfil.

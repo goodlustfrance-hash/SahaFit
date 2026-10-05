@@ -7,7 +7,7 @@ import { useCurrentLocale, useI18n } from "locales/client";
 
 import { FRIDGE_DIETS, FRIDGE_GOALS, FRIDGE_LIMITS, FRIDGE_LOCALES } from "../model/fridge-schema";
 import { chefReportKey, dishesReportText, menuReportText, plateReportText } from "../model/fridge-report";
-import { canUse, FREE_FRIDGE_USES, FRIDGE_CREDIT_COST } from "../model/fridge-quota";
+import { canUse, FREE_FRIDGE_USES, FRIDGE_CREDIT_COST, PREMIUM_FRIDGE_MONTHLY_USES } from "../model/fridge-quota";
 import { preparePhoto } from "./resize-photo";
 import { FridgeProgress } from "./fridge-progress";
 import { FridgeConsentCard } from "./fridge-consent-card";
@@ -84,7 +84,9 @@ function readAllowance(value: unknown): FridgeAllowance | undefined {
   if (!allowance || typeof allowance.unlimited !== "boolean") return undefined;
   if (typeof allowance.analysesLeft !== "number" || typeof allowance.menusLeft !== "number") return undefined;
   const credits = typeof allowance.credits === "number" ? allowance.credits : 0;
-  return { unlimited: allowance.unlimited, analysesLeft: allowance.analysesLeft, menusLeft: allowance.menusLeft, credits };
+  const month = allowance.monthly;
+  const monthly = month && typeof month.left === "number" && typeof month.limit === "number" ? { left: month.left, limit: month.limit } : null;
+  return { unlimited: allowance.unlimited, analysesLeft: allowance.analysesLeft, menusLeft: allowance.menusLeft, credits, monthly };
 }
 
 /** consentRequired: the member has not accepted the Chef IA card (on another device it may have been never shown). */
@@ -359,7 +361,9 @@ export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefPro
     offline: t("fridge.error.offline"),
     max_photos: t("fridge.error.max_photos"),
     max_plate_photos: t("fridge.error.max_plate_photos"),
-    quota: t("fridge.error.quota", { cost: FRIDGE_CREDIT_COST }),
+    quota: allowance?.monthly
+      ? t("fridge.quota_month_done_text", { limit: allowance.monthly.limit, cost: FRIDGE_CREDIT_COST })
+      : t("fridge.error.quota", { cost: FRIDGE_CREDIT_COST, premium: PREMIUM_FRIDGE_MONTHLY_USES }),
   };
   const confidenceLabel: Record<PlateConfidence, string> = {
     low: t("fridge.plate.confidence.low"),
@@ -520,24 +524,40 @@ export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefPro
     </div>
   ) : null;
 
-  // A member's free allowance (nothing is shown to an admin or a premium member)
+  // What is left: the uses offered with the account, or Premium's of the month (nothing is shown to an admin)
   const canAnalyze = allowance === null || canUse(allowance, "analyses");
   const canCook = allowance === null || canUse(allowance, "menus");
   const quotaLine =
     allowance !== null && !allowance.unlimited ? (
       <p className="mt-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
-        {t("fridge.quota_left", { analyses: allowance.analysesLeft, menus: allowance.menusLeft, total: FREE_FRIDGE_USES.analyses })}
+        {allowance.monthly
+          ? t("fridge.quota_month", { left: allowance.monthly.left, limit: allowance.monthly.limit })
+          : t("fridge.quota_left", { analyses: allowance.analysesLeft, menus: allowance.menusLeft, total: FREE_FRIDGE_USES.analyses })}
         {allowance.credits > 0 && (
           <span className="mt-0.5 block">{t("fridge.credits_left", { credits: allowance.credits, cost: FRIDGE_CREDIT_COST })}</span>
         )}
       </p>
     ) : null;
-  const quotaCard = (
+  // A Premium member who used the month's uses goes on with credits (the offers would sell them what they have)
+  const quotaCard = allowance?.monthly ? (
+    <div className="mt-4 rounded-3xl border border-amber-400/40 bg-amber-50 p-5 text-amber-950 dark:bg-amber-500/10 dark:text-amber-100" role="status">
+      <p className="text-base font-black">{t("fridge.quota_month_done_title")}</p>
+      <p className="mt-1 text-sm leading-relaxed">
+        {t("fridge.quota_month_done_text", { limit: allowance.monthly.limit, cost: FRIDGE_CREDIT_COST })}
+      </p>
+      <Link
+        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 text-sm font-black text-amber-950 !no-underline shadow-md rtl:bg-gradient-to-l"
+        href={`/${currentLocale}/profile#credits`}
+      >
+        {t("fridge.buy_credits")}
+      </Link>
+    </div>
+  ) : (
     <PremiumLockCard
       className="mt-4"
       feature="fridge"
       secondary={{ href: `/${currentLocale}/profile#credits`, label: t("fridge.buy_credits") }}
-      text={t("fridge.quota_done_text", { total: FREE_FRIDGE_USES.analyses, cost: FRIDGE_CREDIT_COST })}
+      text={t("fridge.quota_done_text", { total: FREE_FRIDGE_USES.analyses, cost: FRIDGE_CREDIT_COST, premium: PREMIUM_FRIDGE_MONTHLY_USES })}
     />
   );
 

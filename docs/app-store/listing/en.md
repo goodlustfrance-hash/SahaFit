@@ -55,7 +55,7 @@ With a Coach plan, send your programs to your clients with your logo. They accep
 
 FREE OR PREMIUM
 Start for free: custom workout with set tracking, HIIT and Tabata timers, calculators, beginner-level programs and video workouts, AI Chef and AI Coach within a usage limit.
-Premium unlocks everything: all programs and video workouts, GPS running, combat rounds at every level, unlimited AI Chef, pulse measurement and more messages to the AI Coach. Monthly or yearly subscription charged to your Apple Account, renewed automatically and cancellable at any time in your Apple Account settings.
+Premium unlocks everything: all programs and video workouts, GPS running, combat rounds at every level, the AI Chef (30 analyses or menus a month), pulse measurement and 100 AI Coach messages a month. Monthly or yearly subscription charged to your Apple Account, renewed automatically and cancellable at any time in your Apple Account settings.
 
 YOUR DATA
 No ads. Your height, weight, sex and year of birth are only saved with your consent, and you can delete your account from your profile.

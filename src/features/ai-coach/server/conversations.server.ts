@@ -9,6 +9,7 @@ import type { AiChatMessage } from "../model/protocol";
 
 
 import { prisma } from "@/shared/lib/prisma";
+import { usageMonth } from "@/features/ai-credits/model/ai-plan";
 
 /** Messages of the conversation sent back to the model with each new message (older ones live in the memory summary) */
 const HISTORY_MESSAGES = 16;
@@ -36,29 +37,30 @@ export async function messagesUsedToday(userId: string, now = new Date()): Promi
   return row?.messages ?? 0;
 }
 
-/** Messages of the days before today: they do not change any more (a message is only given back on its own day). */
-async function messagesBeforeToday(userId: string, now: Date): Promise<number> {
-  const { _sum } = await prisma.aiUsageDay.aggregate({ where: { userId, day: { lt: usageDay(now) } }, _sum: { messages: true } });
+/**
+ * Messages of the days before today counted in the allowance (since the 1st of the month, or ever for messages offered
+ * once): they do not change any more, a message is only given back on its own day.
+ */
+async function messagesBeforeToday(userId: string, allowance: MessageAllowance, now: Date): Promise<number> {
+  const day = allowance.period === "month" ? { gte: usageMonth(now), lt: usageDay(now) } : { lt: usageDay(now) };
+  const { _sum } = await prisma.aiUsageDay.aggregate({ where: { userId, day }, _sum: { messages: true } });
   return _sum.messages ?? 0;
 }
 
-/** Messages counted against the allowance: today's for a daily one, every message so far for messages offered once. */
+/** Messages counted against the allowance: those of the month, or every message so far for messages offered once. */
 export async function messagesUsed(userId: string, allowance: MessageAllowance, now = new Date()): Promise<number> {
-  const [before, today] = await Promise.all([
-    allowance.period === "once" ? messagesBeforeToday(userId, now) : Promise.resolve(0),
-    messagesUsedToday(userId, now),
-  ]);
+  const [before, today] = await Promise.all([messagesBeforeToday(userId, allowance, now), messagesUsedToday(userId, now)]);
   return before + today;
 }
 
 /**
  * Takes one message of the allowance before calling Claude: one conditional UPDATE of today's row, so two messages
- * sent at the same time cannot both take the last one. For messages offered once, today's row may only reach what the
- * days before left (they no longer change). `limit` null = not counted against a limit (still recorded).
+ * sent at the same time cannot both take the last one. Today's row may only reach what the days before (of the month,
+ * or ever) left: they no longer change. `limit` null = not counted against a limit (still recorded).
  */
 export async function reserveMessage(userId: string, allowance: MessageAllowance, now = new Date()): Promise<{ ok: boolean; used: number }> {
   const day = usageDay(now);
-  const before = allowance.period === "once" && allowance.limit !== null ? await messagesBeforeToday(userId, now) : 0;
+  const before = allowance.limit !== null ? await messagesBeforeToday(userId, allowance, now) : 0;
   const cap = allowance.limit === null ? null : allowance.limit - before;
   await prisma.aiUsageDay.upsert({ where: { userId_day: { userId, day } }, create: { userId, day }, update: {} });
   const { count } =

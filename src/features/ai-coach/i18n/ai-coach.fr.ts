@@ -8,7 +8,7 @@ export const aiCoachFr = {
     "Discute avec le coach IA de SahaFit : entraînement, récupération, repas et motivation, adaptés à ton profil et à ton activité.",
   title: "Coach IA",
   tagline: "Ton coach SahaFit, jour et nuit",
-  "remaining#zero": "Plus de message aujourd'hui",
+  "remaining#zero": "Plus de message disponible",
   "remaining#one": "{count} message restant",
   "remaining#other": "{count} messages restants",
   new_conversation: "Nouvelle conversation",
@@ -59,7 +59,7 @@ export const aiCoachFr = {
   composer: {
     label: "Ton message au coach",
     placeholder: "Pose ta question au coach…",
-    placeholder_quota: "À demain, ou ajoute des crédits pour continuer",
+    placeholder_quota: "Ajoute des crédits ou attends le 1er du mois",
     placeholder_quota_free: "Ajoute des crédits pour continuer",
     send: "Envoyer",
     stop: "Arrêter la réponse",
@@ -69,8 +69,8 @@ export const aiCoachFr = {
   errors: {
     unauthorized: "Ta session a expiré. Reconnecte-toi pour continuer la discussion.",
     consent_required: "Accepte d'abord le fonctionnement du coach IA pour discuter.",
-    quota: "Tu as utilisé tes {limit} messages du jour. Reviens demain, ou ajoute des crédits IA pour continuer maintenant !",
-    quota_generic: "Tu as utilisé tous tes messages du jour. Reviens demain, ou ajoute des crédits IA pour continuer maintenant !",
+    quota: "Tu as utilisé tes {limit} messages du mois. Ils reviennent le 1er du mois : ajoute des crédits IA pour continuer maintenant !",
+    quota_generic: "Tu as utilisé tous tes messages du mois. Ils reviennent le 1er du mois : ajoute des crédits IA pour continuer maintenant !",
     quota_free: "Tu as utilisé tes {limit} messages offerts. Ajoute des crédits IA ou passe à Premium pour continuer !",
     too_many: "Doucement ! Attends une minute avant ton prochain message.",
     too_long: "Ton message est trop long ({max} caractères max). Tu peux le raccourcir ?",

@@ -41,7 +41,7 @@ export function useAiCoachChat() {
   const [messages, setMessages] = useState<ChatEntry[]>([]);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [dailyLimit, setDailyLimit] = useState<number | null>(null);
-  const [allowancePeriod, setAllowancePeriod] = useState<"once" | "day">("day");
+  const [allowancePeriod, setAllowancePeriod] = useState<"once" | "month">("month");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<ChatFailure | null>(null);
   const [consentPending, setConsentPending] = useState(false);
@@ -65,7 +65,7 @@ export function useAiCoachChat() {
       setMessages(toEntries(Array.isArray(state.messages) ? state.messages : []));
       setRemaining(state.remaining ?? null);
       setDailyLimit(state.dailyLimit ?? null);
-      setAllowancePeriod(state.allowancePeriod === "once" ? "once" : "day");
+      setAllowancePeriod(state.allowancePeriod === "once" ? "once" : "month");
       setFailure(null);
       setPhase(!state.configured ? "not_configured" : state.consented ? "ready" : "consent");
     } catch {

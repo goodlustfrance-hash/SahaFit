@@ -37,23 +37,31 @@ describe("Coach IA allowance in the database", () => {
     expect(reservation).toEqual({ ok: false, used: 20 });
   });
 
-  it("each day (Premium): only today's row counts", async () => {
-    const reservation = await reserveMessage("u1", { limit: 60, period: "day" }, now);
-    expect(prisma.aiUsageDay.aggregate).not.toHaveBeenCalled();
+  it("each month (Premium): the days of the month before today, then today's row", async () => {
+    const reservation = await reserveMessage("u1", { limit: 100, period: "month" }, now);
+    expect(prisma.aiUsageDay.aggregate).toHaveBeenCalledWith({
+      where: { userId: "u1", day: { gte: new Date("2026-10-01T00:00:00Z"), lt: today } },
+      _sum: { messages: true },
+    });
     expect(prisma.aiUsageDay.updateMany).toHaveBeenCalledWith({
-      where: { userId: "u1", day: today, messages: { lt: 60 } },
+      where: { userId: "u1", day: today, messages: { lt: 85 } },
       data: { messages: { increment: 1 } },
     });
-    expect(reservation.used).toBe(3);
+    expect(reservation.used).toBe(18);
   });
 
   it("not counted (admin): always taken", async () => {
-    await reserveMessage("u1", { limit: null, period: "day" }, now);
+    await reserveMessage("u1", { limit: null, period: "month" }, now);
     expect(prisma.aiUsageDay.updateMany).toHaveBeenCalledWith({ where: { userId: "u1", day: today }, data: { messages: { increment: 1 } } });
   });
 
-  it("reads what was used: every message for an offered allowance, today's for a daily one", async () => {
+  it("reads what was used: every message for an offered allowance, the month's for Premium", async () => {
     expect(await messagesUsed("u1", { limit: 20, period: "once" }, now)).toBe(18);
-    expect(await messagesUsed("u1", { limit: 60, period: "day" }, now)).toBe(3);
+    expect(prisma.aiUsageDay.aggregate).toHaveBeenLastCalledWith({ where: { userId: "u1", day: { lt: today } }, _sum: { messages: true } });
+    expect(await messagesUsed("u1", { limit: 100, period: "month" }, now)).toBe(18);
+    expect(prisma.aiUsageDay.aggregate).toHaveBeenLastCalledWith({
+      where: { userId: "u1", day: { gte: new Date("2026-10-01T00:00:00Z"), lt: today } },
+      _sum: { messages: true },
+    });
   });
 });

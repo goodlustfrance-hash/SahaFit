@@ -47,7 +47,7 @@ Avec une formule Coach, envoie tes programmes à tes clients avec ton logo. Ils 
 
 GRATUIT OU PREMIUM
 Commence gratuitement : séance sur mesure avec suivi des séries, minuteurs HIIT et Tabata, calculateurs, programmes et séances vidéo de niveau débutant, Chef IA et Coach IA dans une limite d'utilisation.
-Premium débloque tout : tous les programmes et séances vidéo, la course GPS, les rounds de combat à tous les niveaux, Chef IA sans limite, la mesure du pouls et plus de messages au Coach IA. Abonnement mensuel ou annuel via Google Play, résiliable à tout moment depuis Google Play.
+Premium débloque tout : tous les programmes et séances vidéo, la course GPS, les rounds de combat à tous les niveaux, Chef IA (30 analyses ou menus par mois), la mesure du pouls et 100 messages par mois au Coach IA. Abonnement mensuel ou annuel via Google Play, résiliable à tout moment depuis Google Play.
 
 TES DONNÉES
 Aucune publicité. Ta taille, ton poids, ton sexe et ton année de naissance ne sont enregistrés qu'avec ton accord, et tu peux supprimer ton compte depuis ton profil.

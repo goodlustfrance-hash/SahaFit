@@ -1042,6 +1042,8 @@ model AiUsageDay {
   messages     Int      @default(0)
   inputTokens  Int      @default(0)
   outputTokens Int      @default(0)
+  /// Chef IA uses (photo analyses and menus) counted against the Premium allowance of the month
+  chefUses     Int      @default(0)
 
   @@id([userId, day])
   @@map("ai_usage_days")

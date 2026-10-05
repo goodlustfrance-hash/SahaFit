@@ -32,8 +32,8 @@ vi.mock("@/features/fridge/server/fridge-ai.server", async (importOriginal) => (
 }));
 
 const PHOTO = { mediaType: "image/jpeg", data: "A".repeat(200) };
-const AFTER: FridgeAllowance = { unlimited: false, analysesLeft: 1, menusLeft: 2, credits: 0 };
-const REFUNDED: FridgeAllowance = { unlimited: false, analysesLeft: 2, menusLeft: 2, credits: 0 };
+const AFTER: FridgeAllowance = { unlimited: false, analysesLeft: 1, menusLeft: 2, credits: 0, monthly: null };
+const REFUNDED: FridgeAllowance = { unlimited: false, analysesLeft: 2, menusLeft: 2, credits: 0, monthly: null };
 
 const ESTIMATE: PlateEstimate = {
   name: "Poulet et riz",
@@ -121,7 +121,7 @@ describe("POST /api/nutrition/fridge, plate mode", () => {
 
   it("answers 402 without calling Claude once the free analyses are used", async () => {
     signIn("user-quota");
-    const used: FridgeAllowance = { unlimited: false, analysesLeft: 0, menusLeft: 1, credits: 0 };
+    const used: FridgeAllowance = { unlimited: false, analysesLeft: 0, menusLeft: 1, credits: 0, monthly: null };
     mocks.reserve.mockResolvedValue({ ok: false, allowance: used });
     const response = await post({ mode: "plate", locale: "fr", images: [PHOTO] });
     expect(response.status).toBe(402);

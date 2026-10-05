@@ -55,7 +55,7 @@ Com um plano Coach, envie os seus programas aos seus clientes com o seu logótip
 
 GRATUITO OU PREMIUM
 Comece gratuitamente: treino à medida com registo das séries, temporizadores HIIT e Tabata, calculadoras, programas e treinos em vídeo de nível principiante, Chef IA e Coach IA dentro de um limite de utilização.
-O Premium desbloqueia tudo: todos os programas e treinos em vídeo, a corrida com GPS, os rounds de combate em todos os níveis, Chef IA sem limites, a medição do pulso e mais mensagens para o Coach IA. Subscrição mensal ou anual cobrada na sua conta Apple, renovada automaticamente e cancelável a qualquer momento nas definições da sua conta Apple.
+O Premium desbloqueia tudo: todos os programas e treinos em vídeo, a corrida com GPS, os rounds de combate em todos os níveis, Chef IA (30 análises ou menus por mês), a medição do pulso e 100 mensagens por mês para o Coach IA. Subscrição mensal ou anual cobrada na sua conta Apple, renovada automaticamente e cancelável a qualquer momento nas definições da sua conta Apple.
 
 OS SEUS DADOS
 Sem publicidade. A sua altura, o seu peso, o seu sexo e o seu ano de nascimento só são guardados com o seu consentimento, e pode eliminar a sua conta a partir do seu perfil.

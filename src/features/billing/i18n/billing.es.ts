@@ -19,7 +19,7 @@ export const billingEs = {
   popular: "El más elegido",
   plans: {
     free: { name: "Gratis", tagline: "Para descubrir SahaFit" },
-    premium: { name: "Premium", tagline: "Todo SahaFit, sin límites" },
+    premium: { name: "Premium", tagline: "Todo SahaFit desbloqueado" },
     coach_starter: { name: "Coach Starter", tagline: "Para lanzar tu actividad", students: "Hasta 5 alumnos" },
     coach_pro: { name: "Coach Pro", tagline: "Para entrenadores de gimnasio", students: "Hasta 30 alumnos" },
     coach_elite: { name: "Coach Elite", tagline: "Clubes, gimnasios e influencers", students: "Alumnos ilimitados" },
@@ -35,9 +35,9 @@ export const billingEs = {
     premium_levels: "Todos los programas y vídeos, todos los niveles: fitness, boxeo, MMA, muay thai, grappling",
     premium_gps: "Carrera con GPS: recorrido, ritmo, pasos y calorías",
     premium_rounds: "Asaltos guiados en el saco y de sombra, todos los niveles",
-    premium_fridge: "Chef IA ilimitado: recetas y macros a partir de una foto",
+    premium_fridge: "Chef IA: 30 análisis de fotos o menús al mes (recetas y macros)",
     premium_heart: "Pulso medido con la cámara del móvil",
-    premium_ai: "Coach IA: 60 mensajes al día",
+    premium_ai: "Coach IA: 100 mensajes al mes",
     coach_premium: "Premium incluido para ti",
     coach_logo: "Tu logo en tus programas y tus correos",
     coach_programs: "Programas personalizados enviados a tus alumnos",
@@ -121,7 +121,7 @@ export const billingEs = {
     },
     fridge: {
       title: "Ya has usado tus análisis gratuitos",
-      text: "Con Premium, el Chef IA es ilimitado: fotos, recetas, menús y macros.",
+      text: "Con Premium: 30 análisis de fotos o menús al mes, con recetas y macros. Después, tus créditos IA toman el relevo.",
     },
     coach: {
       title: "Elige tu plan de entrenador",
@@ -157,7 +157,7 @@ export const billingEs = {
     coach:
       "Planes para entrenadores: cada plan fija un número máximo de alumnos (5, 30 o ilimitados). Un alumno cuenta en cuanto sigue uno de los programas del entrenador o se le ha enviado una invitación.",
     credits:
-      "Créditos IA: se pueden comprar paquetes de 100, 300 o 1000 créditos con un pago único, sin suscripción, en saha-fit.com o en la aplicación (compra integrada, según las condiciones de la tienda de aplicaciones). Se usan una vez agotados los mensajes y usos gratuitos de la cuenta (o los mensajes del día con Premium): 1 crédito por mensaje al Coach IA, 5 créditos por análisis de foto o menú del Chef IA. Un crédito usado en una solicitud que falla se devuelve automáticamente. Los créditos no caducan, no son reembolsables (salvo obligación legal) ni canjeables por dinero, y se eliminan con la cuenta. La renuncia al derecho de desistimiento descrita más arriba se aplica también a su compra en el sitio web.",
+      "Créditos IA: se pueden comprar paquetes de 100, 300 o 1000 créditos con un pago único, sin suscripción, en saha-fit.com o en la aplicación (compra integrada, según las condiciones de la tienda de aplicaciones). Se usan una vez agotados los mensajes y usos gratuitos de la cuenta (o las cuotas mensuales con Premium): 1 crédito por mensaje al Coach IA, 5 créditos por análisis de foto o menú del Chef IA. Un crédito usado en una solicitud que falla se devuelve automáticamente. Los créditos no caducan, no son reembolsables (salvo obligación legal) ni canjeables por dinero, y se eliminan con la cuenta. La renuncia al derecho de desistimiento descrita más arriba se aplica también a su compra en el sitio web.",
     changes:
       "Cambios de precio: un nuevo precio nunca se aplica a una suscripción en curso sin haberse anunciado antes por correo electrónico con al menos 30 días de antelación, con la posibilidad de cancelar.",
     law: "Legislación aplicable: estas condiciones se rigen por el derecho francés para los consumidores que residen en Francia. En caso de litigio, puedes recurrir gratuitamente a un mediador de consumo.",

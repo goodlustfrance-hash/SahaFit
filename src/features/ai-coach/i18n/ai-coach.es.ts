@@ -5,7 +5,7 @@ export const aiCoachEs = {
     "Habla con el coach IA de SahaFit: entrenamiento, recuperación, comidas y motivación, adaptados a tu perfil y a tu actividad.",
   title: "Coach IA",
   tagline: "Tu coach de SahaFit, de día y de noche",
-  "remaining#zero": "No te quedan mensajes hoy",
+  "remaining#zero": "No te quedan mensajes",
   "remaining#one": "Te queda {count} mensaje",
   "remaining#other": "Te quedan {count} mensajes",
   new_conversation: "Nueva conversación",
@@ -56,7 +56,7 @@ export const aiCoachEs = {
   composer: {
     label: "Tu mensaje al coach",
     placeholder: "Pregúntale a tu coach…",
-    placeholder_quota: "Hasta mañana, o añade créditos para seguir",
+    placeholder_quota: "Añade créditos o espera al día 1 del mes",
     placeholder_quota_free: "Añade créditos para seguir",
     send: "Enviar",
     stop: "Detener la respuesta",
@@ -66,8 +66,8 @@ export const aiCoachEs = {
   errors: {
     unauthorized: "Tu sesión ha caducado. Vuelve a iniciar sesión para seguir hablando.",
     consent_required: "Acepta primero cómo funciona el coach IA para poder hablar con él.",
-    quota: "Has usado tus {limit} mensajes de hoy. Vuelve mañana, ¡o añade créditos IA para seguir ahora!",
-    quota_generic: "Has usado todos tus mensajes de hoy. Vuelve mañana, ¡o añade créditos IA para seguir ahora!",
+    quota: "Has usado tus {limit} mensajes de este mes. Vuelven el día 1: ¡añade créditos IA para seguir ahora!",
+    quota_generic: "Has usado todos tus mensajes de este mes. Vuelven el día 1: ¡añade créditos IA para seguir ahora!",
     quota_free: "Has usado tus {limit} mensajes gratuitos. ¡Añade créditos IA o pásate a Premium para seguir!",
     too_many: "¡Con calma! Espera un minuto antes de tu próximo mensaje.",
     too_long: "Tu mensaje es demasiado largo ({max} caracteres como máximo). ¿Puedes acortarlo?",

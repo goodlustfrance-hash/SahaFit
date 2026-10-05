@@ -8,7 +8,7 @@ export const aiCoachEn = {
     "Chat with the SahaFit AI coach: training, recovery, meals and motivation, tailored to your profile and your activity.",
   title: "AI Coach",
   tagline: "Your SahaFit coach, day and night",
-  "remaining#zero": "No messages left today",
+  "remaining#zero": "No messages left",
   "remaining#one": "{count} message left",
   "remaining#other": "{count} messages left",
   new_conversation: "New conversation",
@@ -59,7 +59,7 @@ export const aiCoachEn = {
   composer: {
     label: "Your message to the coach",
     placeholder: "Ask your coach…",
-    placeholder_quota: "See you tomorrow, or add credits to keep going",
+    placeholder_quota: "Add credits or wait for the 1st of the month",
     placeholder_quota_free: "Add credits to keep going",
     send: "Send",
     stop: "Stop the answer",
@@ -69,8 +69,8 @@ export const aiCoachEn = {
   errors: {
     unauthorized: "Your session has expired. Sign in again to keep chatting.",
     consent_required: "Please accept how the AI coach works before chatting.",
-    quota: "You've used your {limit} messages for today. Come back tomorrow, or add AI credits to keep going now!",
-    quota_generic: "You've used all your messages for today. Come back tomorrow, or add AI credits to keep going now!",
+    quota: "You've used your {limit} messages this month. They come back on the 1st: add AI credits to keep going now!",
+    quota_generic: "You've used all your messages this month. They come back on the 1st: add AI credits to keep going now!",
     quota_free: "You've used your {limit} free messages. Add AI credits or go Premium to keep going!",
     too_many: "Easy there! Wait a minute before your next message.",
     too_long: "Your message is too long ({max} characters max). Can you shorten it?",

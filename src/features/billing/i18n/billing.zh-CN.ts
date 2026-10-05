@@ -19,7 +19,7 @@ export const billingZhCN = {
   popular: "最受欢迎",
   plans: {
     free: { name: "免费版", tagline: "先来认识 SahaFit" },
-    premium: { name: "Premium", tagline: "畅享 SahaFit 全部功能，不受限制" },
+    premium: { name: "Premium", tagline: "畅享 SahaFit 全部功能" },
     coach_starter: { name: "Coach Starter", tagline: "开启你的教练事业", students: "最多 5 名学员" },
     coach_pro: { name: "Coach Pro", tagline: "适合健身房教练", students: "最多 30 名学员" },
     coach_elite: { name: "Coach Elite", tagline: "俱乐部、健身房和网红达人", students: "学员人数不限" },
@@ -35,9 +35,9 @@ export const billingZhCN = {
     premium_levels: "所有级别的全部训练计划和视频：健身、拳击、MMA、泰拳、缠斗",
     premium_gps: "GPS 跑步：路线、配速、步数和热量",
     premium_rounds: "引导式沙袋和空击回合，所有级别",
-    premium_fridge: "“AI 大厨”无限使用：拍张照就能得到菜谱和三大营养素",
+    premium_fridge: "“AI 大厨”：每月 30 次照片识别或菜单（菜谱和三大营养素）",
     premium_heart: "用手机摄像头测量脉搏",
-    premium_ai: "AI 教练：每天 60 条消息",
+    premium_ai: "AI 教练：每月 100 条消息",
     coach_premium: "你本人即享 Premium",
     coach_logo: "你的 Logo 显示在你的训练计划和邮件中",
     coach_programs: "向你的学员发送个性化训练计划",
@@ -121,7 +121,7 @@ export const billingZhCN = {
     },
     fridge: {
       title: "免费识别次数已用完",
-      text: "Premium 让“AI 大厨”无限使用：照片、菜谱、菜单和三大营养素。",
+      text: "开通 Premium：每月 30 次照片识别或菜单，含菜谱和三大营养素。用完后由 AI 额度接替。",
     },
     coach: {
       title: "选择你的教练方案",
@@ -154,7 +154,7 @@ export const billingZhCN = {
     coach:
       "教练方案：每个方案都设有学员人数上限（5 名、30 名或不限人数）。学员一旦开始跟练该教练的任一训练计划，或已收到其发送的邀请，即计入人数。",
     credits:
-      "AI 额度：可在 saha-fit.com 或应用内（应用内购买，适用应用商店的条款）以一次性付款购买 100、300 或 1000 个额度的套餐，无需订阅。额度在账户赠送的消息和次数（Premium 为当天的消息）用完后才会使用：向 AI 教练发送一条消息消耗 1 个额度，AI 大厨的一次照片分析或一份菜单消耗 5 个额度。请求失败时扣除的额度会自动退回。额度永不过期，除法律另有规定外不可退款，也不可兑换现金，删除账户时一并删除。上文所述放弃撤回权的规定同样适用于在网站上购买额度。",
+      "AI 额度：可在 saha-fit.com 或应用内（应用内购买，适用应用商店的条款）以一次性付款购买 100、300 或 1000 个额度的套餐，无需订阅。额度在账户赠送的消息和次数（Premium 为当月额度）用完后才会使用：向 AI 教练发送一条消息消耗 1 个额度，AI 大厨的一次照片分析或一份菜单消耗 5 个额度。请求失败时扣除的额度会自动退回。额度永不过期，除法律另有规定外不可退款，也不可兑换现金，删除账户时一并删除。上文所述放弃撤回权的规定同样适用于在网站上购买额度。",
     changes: "价格调整：新价格在通过邮件至少提前 30 天通知之前，绝不会适用于正在生效的订阅，且你可以选择取消订阅。",
     law: "适用法律：对于居住在法国的消费者，本条款受法国法律管辖。如发生争议，你可以免费寻求消费者调解员的帮助。",
   },
