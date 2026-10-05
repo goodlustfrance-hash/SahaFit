@@ -75,7 +75,7 @@ export const discoverZhCn = {
   faq_eyebrow: "常见问题",
   faq_title: "你可能想知道……",
   faq_q1: "有可以下载的应用吗？",
-  faq_a1: "Android 用户可以在 Google Play 下载 SahaFit。也可以用手机或电脑的浏览器直接打开 saha-fit.com。",
+  faq_a1: "有：在手机的应用商店中搜索“SahaFit”即可下载。也可以用手机或电脑的浏览器直接打开 saha-fit.com。",
   faq_q2: "我是新手，适合我吗？",
   faq_a2: "适合。设置你的水平和目标后，训练会随之调整，还有快走、无跳跃有氧等温和的训练。",
   faq_q3: "注册前可以先试试吗？",

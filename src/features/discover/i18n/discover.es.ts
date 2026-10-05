@@ -74,7 +74,8 @@ export const discoverEs = {
   faq_eyebrow: "Preguntas",
   faq_title: "Quizá te preguntes…",
   faq_q1: "¿Hay una app para descargar?",
-  faq_a1: "En Android, sí: SahaFit está en Google Play. Si no, abre saha-fit.com en tu navegador, desde tu móvil o tu ordenador.",
+  faq_a1:
+    "Sí: busca «SahaFit» en la tienda de aplicaciones de tu móvil. También puedes abrir saha-fit.com en tu navegador, desde tu móvil o tu ordenador.",
   faq_q2: "Soy principiante, ¿es para mí?",
   faq_a2:
     "Sí. Indicas tu nivel y tus objetivos, las sesiones se adaptan, y encontrarás sesiones suaves como la caminata activa o el cardio sin saltos.",

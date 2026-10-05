@@ -135,14 +135,14 @@ export const billingEn = {
   },
   terms: {
     title: "Terms of sale",
-    updated: "Last updated: 2 October 2026",
+    updated: "Last updated: 5 October 2026",
     seller: "SahaFit subscriptions are sold by Software4u LLC, publisher of SahaFit (saha-fit.com). Contact: through the contact form of the app.",
     offers:
       "Offers: SahaFit Premium (monthly or yearly) and the Coach Starter, Pro and Elite plans (monthly). What each offer includes is described on the subscriptions page. Prices include taxes.",
     payment:
       "Payment on saha-fit.com: by card, Apple Pay or Google Pay, through Stripe. SahaFit never sees nor keeps your card details. The subscription is paid in advance for each period.",
     store:
-      "Subscriptions taken in the Android app: they are paid through Google Play, with the payment method of your Google account, at the price shown in the app (taxes included). They are renewed and cancelled from Google Play (Payments & subscriptions → Subscriptions) or with “Manage in Google Play”; access stays open until the end of the period paid. Refunds and the right of withdrawal for these purchases follow Google Play's terms.",
+      "Subscriptions taken in the mobile app: they are paid as in-app purchases, through your phone's app store and the payment method of your account on that store, at the price shown in the app (taxes included). They are renewed and cancelled in that store's subscription settings or from “My subscription” in the app; access stays open until the end of the period paid. Refunds and the right of withdrawal for these purchases follow the app store's terms.",
     renewal:
       "Term and renewal: the subscription renews automatically at the end of each period (month or year) until it is cancelled. A reminder is sent before a yearly renewal.",
     trial:
