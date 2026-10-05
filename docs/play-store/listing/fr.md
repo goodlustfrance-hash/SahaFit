@@ -24,6 +24,9 @@ Minuteur Tabata 20/10 ou HIIT sur mesure, avec bips, annonces à la voix et dém
 SPORTS DE COMBAT
 Boxe anglaise, boxe thaï, MMA et grappling : techniques expliquées pas à pas, rounds guidés au sac ou en shadow avec les enchaînements annoncés à la voix, et programmes par discipline.
 
+PILATES
+36 mouvements de Pilates au tapis expliqués en images, les mouvements clés en vidéo et des programmes du débutant à l'avancé pour renforcer ton centre, ta posture et ta souplesse.
+
 COURSE À PIED
 Distance, allure, tracé GPS, pas et calories, même écran verrouillé. Tes courses sont enregistrées dans ton historique, et tu choisis ce que tu partages.
 

@@ -85,6 +85,7 @@ export default {
     "your_coach#other": "Your cool coaches",
     community: "Active community",
     community_count: "athletes have joined",
+    community_first: "Be one of the first to join",
     week_short: "Week",
     week: "Week",
     exercises: "exercises",

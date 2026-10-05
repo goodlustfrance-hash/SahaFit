@@ -32,7 +32,7 @@ export const billingZhCN = {
     free_calculators: "计算器：BMI、热量、1RM、心率区间",
     free_beginner: "新手级训练计划和视频",
     free_ai: "赠送 2 次 AI 照片分析和 20 条 AI 教练消息",
-    premium_levels: "所有级别的全部训练计划和视频：健身、拳击、MMA、泰拳、缠斗",
+    premium_levels: "所有级别的全部训练计划和视频：健身、普拉提、拳击、MMA、泰拳、缠斗",
     premium_gps: "GPS 跑步：路线、配速、步数和热量",
     premium_rounds: "引导式沙袋和空击回合，所有级别",
     premium_fridge: "“AI 大厨”：每月 30 次照片识别或菜单（菜谱和三大营养素）",
@@ -117,7 +117,7 @@ export const billingZhCN = {
     },
     programs: {
       title: "此训练计划为 Premium 专享",
-      text: "新手级训练计划免费。Premium 解锁全部健身和格斗训练计划。",
+      text: "新手级训练计划免费。Premium 解锁全部健身、普拉提和格斗训练计划。",
     },
     fridge: {
       title: "免费识别次数已用完",

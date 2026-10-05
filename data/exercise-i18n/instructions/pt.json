@@ -565,6 +565,12 @@
 "Para começar, sente-se na bicicleta e ajuste o selim à sua altura.",
 "Selecione a opção pretendida no menu. Pode ter de começar a pedalar para a ligar. Pode usar o modo manual ou selecionar um programa. Normalmente, pode introduzir a sua idade e peso para estimar as calorias queimadas durante o exercício. O nível de resistência pode ser alterado ao longo do treino. As pegas podem ser usadas para monitorizar a frequência cardíaca e ajudá-lo a manter-se na intensidade adequada."
 ],
+"Bird dog (quadruped opposite arm and leg)": [
+"Coloque-se em quatro apoios, com as mãos por baixo dos ombros, os joelhos por baixo das ancas, as costas planas e o pescoço alinhado.",
+"Ao expirar, estenda um braço para a frente e a perna oposta para trás, à altura das costas.",
+"A pélvis fica perfeitamente nivelada, como se tivesse um copo de água pousado na zona lombar.",
+"Volte ao inspirar e alterne os lados."
+],
 "Board Press": [
 "Comece deitado no banco, colocando a cabeça além da barra, se possível. Podem ser aparafusadas juntas uma a cinco pranchas, feitas de tábuas de 2x6 polegadas, e mantidas no lugar por um parceiro de treino, elásticos, ou simplesmente enfiadas por baixo da camisola.",
 "Encolha os pés por baixo de si e arqueie as costas. Usando a barra para ajudar a suster o peso, levante os ombros do banco e retraia-os, apertando as omoplatas uma contra a outra. Use os pés para empurrar o trapézio contra o banco. Mantenha esta posição corporal firme durante todo o movimento.",
@@ -1046,6 +1052,12 @@
 "Coloque os cotovelos em cima da bola, mantendo o braço afastado para o lado. Esta é a posição inicial.",
 "Baixe o tronco em direção ao chão, mantendo o cotovelo em cima da bola. Mantenha o alongamento durante 20 a 30 segundos e repita com o outro braço."
 ],
+"Chest lift": [
+"Deite-se de costas, com os joelhos dobrados, os pés assentes no chão, as mãos entrelaçadas atrás da cabeça e os cotovelos abertos.",
+"Ao expirar, enrole a cabeça, o pescoço e a parte superior das costas até à ponta das omoplatas, com o olhar nos joelhos.",
+"Mantenha a pélvis imóvel e a zona lombar no chão: são os abdominais que levantam, não os braços.",
+"Inspire em cima e depois desça lentamente enquanto expira."
+],
 "Child's Pose": [
 "Coloque-se de gatas e avance com as mãos para a frente.",
 "Baixe os glúteos para se sentar sobre os calcanhares. Deixe os braços deslizarem pelo chão enquanto recua, para alongar toda a coluna.",
@@ -1067,6 +1079,12 @@
 "Levante o haltere com um movimento de clean, estendendo as ancas e os joelhos, para o colocar no ombro pretendido, largando-o com a mão livre.",
 "Certifique-se de que uma das extremidades do haltere fica atrás do ombro, para não perder o equilíbrio. Para o elevar acima da cabeça, dobre ligeiramente os joelhos e depois impulsione para cima, estendendo o haltere por cima da cabeça, inclinando-se ligeiramente para o lado oposto enquanto o faz.",
 "Guie cuidadosamente o haltere de volta ao chão, mantendo o máximo controlo possível. É preferível realizar esta prova sobre um tapete de borracha espesso, para evitar danificar o chão."
+],
+"Clam": [
+"Deite-se de lado, com a cabeça apoiada no braço, os joelhos dobrados, os calcanhares alinhados com os glúteos e as ancas alinhadas uma sobre a outra.",
+"Mantenha os pés juntos e, ao expirar, abra o joelho de cima como uma concha, sem deixar a anca rodar para trás.",
+"Feche lentamente ao inspirar.",
+"Faça todas as repetições e depois troque de lado. Mais difícil: uma banda elástica à volta das coxas."
 ],
 "Clean": [
 "Com uma barra no chão, perto das canelas, agarre-a com uma pega pronada (ou em gancho) mesmo fora das pernas. Baixe as ancas com o peso centrado nos calcanhares, as costas direitas, a cabeça virada para a frente, o peito erguido e os ombros ligeiramente à frente da barra. Esta é a posição inicial.",
@@ -1206,6 +1224,18 @@
 "Mantendo o braço imóvel, faça a rosca para a frente enquanto contrai os bíceps e expira. Apenas os antebraços se devem mover. Continue o movimento até os bíceps estarem totalmente contraídos e o haltere ao nível dos ombros. Dica: no topo do movimento, certifique-se de que o dedo mindinho fica mais alto do que o polegar. Isto garante uma boa contração. Mantenha a posição contraída durante um segundo enquanto contrai os bíceps.",
 "Comece a trazer o haltere devagar de volta à posição inicial enquanto inspira. Cuidado: evite balançar o corpo em qualquer momento.",
 "Repita pelo número de repetições recomendado. Depois repita o movimento com o braço esquerdo."
+],
+"Corkscrew": [
+"Deite-se de costas, com os braços ao longo do corpo e as pernas esticadas e juntas em direção ao teto.",
+"Ao inspirar, leve as duas pernas juntas para um lado e depois para baixo, deixando a pélvis rodar ligeiramente.",
+"Ao expirar, termine o círculo do outro lado e volte a subir usando os abdominais.",
+"Alterne o sentido. Mantenha os círculos pequenos até conseguir controlar bem a zona lombar."
+],
+"Criss cross": [
+"Deite-se de costas, com as mãos atrás da cabeça, a cabeça e os ombros enrolados e as pernas em posição de mesa.",
+"Ao expirar, estique uma perna e rode o tronco para levar o cotovelo oposto em direção ao joelho dobrado.",
+"É a caixa torácica que roda: o cotovelo de trás mantém-se aberto e a pélvis fica imóvel.",
+"Troque de lado ao inspirar, lentamente, sem puxar o pescoço."
 ],
 "Cross (rear straight)": [
 "A partir da sua guarda, rode sobre a ponta do pé de trás como se estivesse a apagar um cigarro: a anca de trás roda para a frente.",
@@ -1470,6 +1500,18 @@
 "Dois jabs rápidos, avançando meio passo de cada vez, depois um direto com rotação da anca.",
 "O primeiro jab mede a distância, o segundo esconde o direto. Os dois jabs disparam sem a mão regressar totalmente.",
 "Termine com um passo lateral para sair da linha."
+],
+"Double leg kick": [
+"Deite-se de barriga para baixo, com a cabeça virada para um lado e apoiada no tapete, as mãos entrelaçadas atrás das costas e os cotovelos no chão.",
+"Leve os dois calcanhares em direção aos glúteos três vezes, com as pernas juntas.",
+"Ao inspirar, estique as pernas ao longo do chão, estenda os braços em direção aos pés e levante o peito, aproximando as omoplatas.",
+"Desça rodando a cabeça para o outro lado e repita."
+],
+"Double leg stretch": [
+"Deite-se de costas, com a cabeça e os ombros enrolados, os joelhos junto ao peito e as mãos nos tornozelos.",
+"Ao inspirar, estenda ao mesmo tempo os braços por cima da cabeça e as pernas na diagonal, sem mexer a parte superior do corpo.",
+"Ao expirar, faça um grande círculo com os braços e volte a puxar os joelhos para o peito.",
+"Mantenha a zona lombar no chão: aponte as pernas mais para cima se ela se descolar."
 ],
 "Double leg takedown": [
 "Mude de nível e depois avance o pé da frente para entre os pés do adversário imaginário, joelho a tocar no chão.",
@@ -2053,6 +2095,12 @@
 "Comece a baixar lentamente o peso, dobrando os joelhos, mantendo uma postura direita e a cabeça erguida (com as costas sempre encostadas à almofada). Continue a descer até o ângulo entre a coxa e a perna ficar ligeiramente abaixo dos 90 graus (o ponto em que as coxas ficam abaixo da paralela ao chão). Inspire enquanto executa esta parte do movimento. Dica: se executar o exercício corretamente, a parte da frente dos joelhos deve formar uma linha imaginária reta com os dedos dos pés, perpendicular à frente. Se os joelhos ultrapassarem essa linha imaginária (se ficarem à frente dos dedos dos pés), está a colocar uma tensão excessiva sobre o joelho e o exercício foi executado incorretamente.",
 "Comece a levantar o peso enquanto expira, empurrando o chão principalmente com o calcanhar, à medida que estende novamente as pernas e volta à posição inicial.",
 "Repita durante o número de repetições recomendado."
+],
+"Half roll back": [
+"Sente-se com os joelhos dobrados, os pés assentes no chão e os braços esticados à sua frente, à altura dos ombros.",
+"Ao expirar, incline a pélvis e enrole a zona lombar para trás até meio do percurso, com a coluna em forma de C.",
+"Inspire mantendo a posição, com os abdominais ativados.",
+"Ao expirar, volte à posição sentada enrolando a coluna e depois alongue-a bem para cima."
 ],
 "Hammer Curls": [
 "Fique de pé com o tronco direito e um haltere em cada mão, segurando-os com os braços estendidos. Os cotovelos devem estar próximos do tronco.",
@@ -2797,6 +2845,18 @@
 "O peso mantém-se na perna de trás, as mãos ficam altas.",
 "Pouse o pé e contra-ataque: check e depois direto, ou check e depois pontapé baixo."
 ],
+"Leg pull back": [
+"Sente-se com as pernas esticadas, as mãos no chão atrás das ancas e os dedos virados para os pés. Levante a pélvis para uma prancha invertida.",
+"O corpo forma uma linha reta dos ombros aos calcanhares, com o peito aberto.",
+"Ao inspirar, levante uma perna esticada em direção ao teto e depois desça-a ao expirar, sem deixar a pélvis descer.",
+"Alterne as pernas. Ombros afastados das orelhas: pare se sentir dores nos pulsos ou nos ombros."
+],
+"Leg pull front": [
+"Coloque-se em prancha sobre as mãos, com os pulsos por baixo dos ombros e o corpo alinhado dos calcanhares à cabeça.",
+"Ao expirar, levante uma perna esticada alguns centímetros, sem que a pélvis se mexa.",
+"Pouse-a ao inspirar e alterne as pernas.",
+"Mais fácil: joelhos no chão. As costas não devem afundar nem subir em V invertido."
+],
 "Leg-Over Floor Press": [
 "Deite-se no chão com um kettlebell colocado sobre o peito, segurando-o pela pega. Estenda a perna do lado de trabalho sobre a perna do lado que não trabalha. O braço livre pode ficar estendido para o lado, para apoio.",
 "Empurre o kettlebell até uma posição totalmente estendida.",
@@ -3135,6 +3195,12 @@
 "Comece por impulsionar as ancas para a frente enquanto estende as pernas, saltando para cima.",
 "Ao fazê-lo, balance os braços para cima e por cima da cabeça, mantendo-os estendidos, largando a bola no pico do movimento. O objetivo é lançar a bola o mais longe possível, atrás de si."
 ],
+"Mermaid stretch": [
+"Sente-se com as duas pernas dobradas para o mesmo lado e uma mão pousada no chão, junto à anca.",
+"Ao inspirar, levante o outro braço por cima da cabeça, alongando bem a coluna.",
+"Ao expirar, incline-se para o lado por cima da mão pousada no chão, abrindo toda a lateral do corpo, com os dois glúteos no chão.",
+"Volte ao inspirar, faça algumas repetições e depois troque de lado."
+],
 "Middle Back Shrug": [
 "Deite-se de bruços num banco inclinado enquanto segura um haltere em cada mão. Os braços devem estar totalmente estendidos, pendurados e a apontar para o chão. As palmas das mãos devem estar viradas uma para a outra. Esta será a sua posição inicial.",
 "Enquanto expira, aperte as omoplatas uma contra a outra e mantenha a contração durante um segundo completo. Dica: Este movimento é como o inverso de um abraço, ou como tentar fazer elevações posteriores (rear laterals) como se não tivesse braços.",
@@ -3213,6 +3279,12 @@
 "Depois de uma pausa de um segundo, volte a levar a barra à posição inicial enquanto expira e empurra a barra usando os músculos peitorais. Bloqueie os braços e contraia o peito na posição contraída, mantenha um segundo e depois comece a descer lentamente outra vez. Dica: deve demorar pelo menos o dobro do tempo a descer do que a subir.",
 "Repita o movimento pelo número de repetições prescrito.",
 "Quando terminar, volte a colocar a barra no suporte."
+],
+"Neck pull": [
+"Deite-se de costas, com as pernas esticadas à largura das ancas, os pés fletidos, as mãos atrás da cabeça e os cotovelos abertos.",
+"Ao expirar, enrole-se até à posição sentada e depois para a frente, sem puxar o pescoço com as mãos.",
+"Ao inspirar, endireite a coluna até à vertical, bem alongada.",
+"Ao expirar, incline-se ligeiramente para trás com as costas direitas e depois desenrole lentamente até ao tapete."
 ],
 "Neck-SMR": [
 "Usando um rolo de massagem ou um rolo da massa, coloque o rolo atrás da cabeça e contra o pescoço. Certifique-se de que não coloca o rolo diretamente sobre a coluna, mas ligeiramente rodado, de modo a que fique pressionado contra os músculos de cada lado da coluna. Esta será a sua posição inicial.",
@@ -3494,6 +3566,12 @@
 "Solte a kettlebell à medida que sobe, e deixe-a virar de modo a que a bola da kettlebell pouse nas palmas das mãos.",
 "Solte a kettlebell à sua frente e agarre a pega com as duas mãos. Baixe a kettlebell até à posição inicial e repita."
 ],
+"Open leg rocker": [
+"Equilibre-se logo atrás dos ísquios, com as pernas esticadas em V à largura dos ombros e as mãos nos tornozelos (ou na parte de trás das pernas).",
+"Ao inspirar, role para trás até às omoplatas mantendo a forma de V, nunca sobre o pescoço.",
+"Ao expirar, role de volta até à posição de equilíbrio, controlando o movimento com os abdominais.",
+"Prepare-se primeiro mantendo o equilíbrio com as pernas esticadas, sem rolar."
+],
 "Otis-Up": [
 "Prenda os pés e deite-se de costas no chão. Os joelhos devem estar dobrados. Segure um peso com as duas mãos junto ao peito. Esta será a sua posição inicial.",
 "Inicie o movimento flexionando a anca e a coluna para levantar o tronco do chão.",
@@ -3608,6 +3686,12 @@
 "Levante apenas o cóccix em direção ao teto para alongar a zona lombar. (Ainda não levante toda a coluna.) Contraia o abdómen.",
 "Para entrar na ponte, levante toda a coluna, exceto o pescoço."
 ],
+"Pelvic curl": [
+"Deite-se de costas, com os joelhos dobrados, os pés assentes no chão à largura das ancas e os braços ao longo do corpo.",
+"Ao expirar, incline a pélvis para encostar a zona lombar ao chão e depois descole a coluna do tapete, vértebra a vértebra, até às omoplatas.",
+"Inspire em cima, com os joelhos, as ancas e os ombros alinhados, sem arquear as costas.",
+"Ao expirar, desça desenrolando a coluna, da parte superior das costas até à pélvis."
+],
 "Penetration step (takedown entry)": [
 "Coloque-se numa guarda de wrestling, costas direitas, cabeça erguida.",
 "Mude de nível dobrando as pernas, sem inclinar o peito para a frente.",
@@ -3626,6 +3710,18 @@
 "Deite-se numa bola de modo a que a parte superior das costas fique apoiada na bola e a anca fique sem apoio. Os dois pés devem estar bem assentes no chão, à largura da anca ou mais afastados. Esta será a sua posição inicial.",
 "Comece por estender a anca usando os glúteos e os isquiotibiais, elevando a anca para cima à medida que faz a ponte.",
 "Faça uma pausa no topo do movimento e volte à posição inicial."
+],
+"Pilates breathing (lateral breathing)": [
+"Deite-se de costas, com os joelhos dobrados, os pés assentes no chão à largura das ancas e as mãos pousadas sobre as costelas.",
+"Inspire pelo nariz, abrindo as costelas para os lados e para as costas, sem projetar a barriga nem levantar os ombros.",
+"Expire lentamente pela boca, levando o umbigo em direção à coluna: é assim que ativa o seu centro.",
+"Mantenha esta ligeira ativação enquanto respira normalmente: ela acompanha todos os movimentos de Pilates."
+],
+"Pilates push-up": [
+"Fique de pé com os pés juntos. Ao expirar, enrole a coluna para a frente até as mãos chegarem ao chão (dobre os joelhos se for preciso).",
+"Avance com as mãos até à posição de prancha.",
+"Faça 3 flexões com os cotovelos junto ao corpo (com os joelhos no chão, para começar).",
+"Recue com as mãos até aos pés e depois desenrole a coluna até ficar de pé."
 ],
 "Pin Presses": [
 "Os presses nos pinos eliminam a fase excêntrica do supino, desenvolvendo a força inicial. Também permitem treinar uma amplitude de movimento específica.",
@@ -4089,11 +4185,29 @@
 "Agora repita os mesmos movimentos descritos acima, mas desta vez o tronco vai manter-se direito enquanto sobe e a barra vai tocar na parte de trás do pescoço em vez de na parte superior do peito. Dica: incline ligeiramente a cabeça para a frente, pois isso vai ajudá-lo a executar corretamente esta parte do exercício.",
 "Depois de voltar a baixar-se até à posição inicial, repita o exercício pelo número de repetições prescrito no seu programa."
 ],
+"Roll over": [
+"Deite-se de costas, com os braços ao longo do corpo e as palmas das mãos para baixo, e as pernas esticadas e juntas em direção ao teto.",
+"Ao expirar, levante a pélvis e leve as pernas por cima da cabeça, paralelas ao chão, com o peso nas omoplatas e nunca no pescoço.",
+"Abra as pernas à largura dos ombros e desenrole lentamente a coluna até ao tapete.",
+"Junte as pernas em cima e repita. Evite este movimento se tiver dores no pescoço ou nas costas."
+],
 "Roll under the hook": [
 "A partir da sua guarda, imagine um gancho a vir em direção à sua têmpora.",
 "Dobre as pernas e desenhe um U com a cabeça: desça de um lado, passe por baixo do soco, suba do outro lado.",
 "As costas mantêm-se direitas, as mãos ficam coladas ao rosto, os pés não se mexem.",
 "Suba já a socar: role sob o gancho da frente e depois gancho da frente ou direto."
+],
+"Roll up": [
+"Deite-se de costas, com as pernas esticadas e juntas, os pés fletidos e os braços esticados por cima da cabeça.",
+"Ao inspirar, leve os braços em direção ao teto. Ao expirar, enrole a cabeça e depois a coluna, descolando-a do tapete vértebra a vértebra até à posição sentada, e depois estenda-se em direção aos pés.",
+"Ao inspirar, coloque a pélvis na vertical e depois expire enquanto desenrola lentamente a coluna até ao tapete.",
+"Sem impulso: se os pés se levantarem, dobre os joelhos ou volte ao meio enrolamento para trás (half roll back)."
+],
+"Rolling like a ball": [
+"Sente-se com os joelhos junto ao peito, as mãos nas canelas e os pés levantados: equilibre-se logo atrás dos ísquios, com as costas arredondadas.",
+"Ao inspirar, role para trás até às omoplatas, nunca sobre o pescoço, mantendo a bola bem fechada.",
+"Ao expirar, role de volta até à posição de equilíbrio sem pousar os pés, usando os abdominais e não o impulso.",
+"Faça-o num tapete grosso e evite-o se tiver dores nas costas ou no pescoço."
 ],
 "Romanian Deadlift": [
 "Coloque uma barra à sua frente, no chão, e agarre-a com uma pega pronada (palmas viradas para baixo) ligeiramente mais afastada do que a largura dos ombros. Dica: dependendo do peso usado, pode precisar de ligaduras de pulso para realizar o exercício, e também de uma plataforma elevada para permitir uma melhor amplitude de movimento.",
@@ -4181,11 +4295,23 @@
 "Troque os movimentos, levantando a perna direita e baixando a perna esquerda. Lembre-se de respirar enquanto realiza este exercício.",
 "Repita pelo número de repetições recomendado."
 ],
+"Scissors (single straight leg stretch)": [
+"Deite-se de costas, com a cabeça e os ombros enrolados, uma perna esticada em direção ao teto e a outra esticada acima do chão.",
+"Segure a perna levantada (pelo tornozelo ou pela parte de trás da perna) e puxe-a para si duas vezes enquanto expira.",
+"Troque de perna em tesoura, com as duas pernas bem esticadas e a parte superior do corpo imóvel.",
+"Mantenha a zona lombar no chão e solte a perna se o pescoço se cansar."
+],
 "Scissors Jump": [
 "Assuma uma posição de afundo, com um pé à frente e o joelho dobrado, e o joelho de trás quase a tocar no chão.",
 "Certifique-se de que o joelho da frente fica sobre a linha média do pé. Estendendo as duas pernas, salte o mais alto possível, balançando os braços para ganhar impulso.",
 "Enquanto salta o mais alto que conseguir, troque a posição das pernas, levando a perna da frente para trás e a perna de trás para a frente.",
 "Ao aterrar, absorva o impacto através das pernas, adotando a posição de afundo, e repita."
+],
+"Seal": [
+"Equilibre-se com os joelhos abertos e as plantas dos pés juntas, passando as mãos por entre as pernas para segurar os tornozelos por fora.",
+"Bata os pés um no outro três vezes, mantendo o equilíbrio.",
+"Ao inspirar, role para trás até às omoplatas e bata os pés três vezes.",
+"Ao expirar, role de volta até à posição de equilíbrio sem pousar os pés. Nunca ponha peso sobre o pescoço."
 ],
 "Seated Band Hamstring Curl": [
 "Prenda uma banda elástica perto do chão e coloque um banco a cerca de 2 pés de distância.",
@@ -4476,6 +4602,12 @@
 "Shoulder Stretch": [
 "Cruze o braço esquerdo à frente do corpo e mantenha-o esticado."
 ],
+"Shoulder bridge": [
+"Suba para uma ponte como no enrolamento pélvico (pelvic curl): ombros, ancas e joelhos alinhados, mãos no chão.",
+"Estenda uma perna em direção ao teto sem deixar a pélvis descer nem rodar.",
+"Ao expirar, desça a perna esticada até à altura do joelho e, ao inspirar, volte a subi-la.",
+"Faça as repetições, pouse o pé e depois troque de perna."
+],
 "Shoulder roll": [
 "Guarda ligeiramente de lado, mão de trás alta junto à face, mão da frente baixa à frente da anca.",
 "Imagine um direto a chegar: rode o ombro da frente para dentro para desviar o soco com o ombro.",
@@ -4532,10 +4664,22 @@
 "Este alongamento funciona melhor de pé. Cruze o braço esquerdo pela linha média do corpo e segure o pulso esquerdo com a mão direita, à altura das ancas. Comece o alongamento com o braço esquerdo dobrado.",
 "Estique lentamente, puxe e levante-o até à altura dos ombros, como ilustrado. Sinta este alongamento a começar nas costas, não nos ombros, e não puxe com demasiada força na articulação do ombro. Mude de lado."
 ],
+"Side bend": [
+"Sente-se sobre uma anca, com as pernas esticadas e sobrepostas (ou os joelhos dobrados) e a mão de apoio por baixo do ombro.",
+"Ao expirar, pressione a mão contra o chão para levantar as ancas numa prancha lateral, enquanto o outro braço descreve um arco por cima da cabeça.",
+"Inspire em cima, com o corpo alongado e o ombro de apoio afastado da orelha.",
+"Desça com controlo. Faça as repetições e depois troque de lado."
+],
 "Side control escape (solo)": [
 "Deite-se de costas, imagine um adversário deitado sobre o seu peito.",
 "Faça um frame com um antebraço no pescoço dele e o outro na anca dele, faça uma ponte para criar espaço.",
 "Faça uma fuga de anca para fora e traga o joelho entre si e ele para recuperar a guarda."
+],
+"Side kick": [
+"Deite-se de lado, com a cabeça apoiada no braço, as pernas esticadas e ligeiramente à frente, e as ancas alinhadas uma sobre a outra.",
+"Levante a perna de cima até à altura da anca e ative a cintura para que o tronco fique imóvel.",
+"Balance-a para a frente em dois pequenos impulsos e depois estenda-a bem para trás, sem arquear as costas.",
+"Faça todas as repetições e depois troque de lado."
 ],
 "Side to Side Box Shuffle": [
 "Fique de pé ao lado da caixa, com o pé esquerdo apoiado no meio dela.",
@@ -4568,11 +4712,35 @@
 "Empurre com o pé que está em cima da caixa, tentando ganhar o máximo de altura possível, estendendo a anca e o joelho.",
 "Aterre com o mesmo pé em cima da caixa, trazendo o outro pé de volta à posição inicial."
 ],
+"Single leg circles": [
+"Deite-se de costas, com uma perna esticada em direção ao teto, a outra esticada no chão (ou com o joelho dobrado) e os braços ao longo do corpo.",
+"Desenhe um círculo com a perna levantada: cruze-a por cima do corpo, desça, abra para fora e volte a subir.",
+"A pélvis fica imóvel: faça círculos menores se ela balançar de um lado para o outro.",
+"5 círculos num sentido, 5 no outro e depois troque de perna."
+],
+"Single leg kick": [
+"Deite-se de barriga para baixo, apoiando-se nos antebraços, com os cotovelos por baixo dos ombros, o peito aberto e as pernas esticadas.",
+"Ative a barriga para apoiar a zona lombar e pressione o púbis contra o tapete.",
+"Dobre uma perna e leve o calcanhar em direção ao glúteo duas vezes, com pequenos impulsos; depois estique-a e troque de perna.",
+"Mantenha os ombros baixos e as coxas no tapete durante todo o movimento."
+],
+"Single leg stretch": [
+"Deite-se de costas, com a cabeça e os ombros enrolados, um joelho puxado para o peito e a outra perna esticada na diagonal.",
+"Coloque a mão de fora no tornozelo da perna dobrada e a mão de dentro no joelho dessa perna.",
+"Troque de perna ao expirar, alongando bem a perna esticada e mantendo a parte superior do corpo imóvel.",
+"Mantenha a zona lombar no chão durante todo o movimento: suba mais a perna esticada se ela se descolar."
+],
 "Single leg takedown": [
 "Mude de nível e avance o pé da frente para fora do pé da frente do adversário imaginário.",
 "Agarre a perna da frente dele com as duas mãos, por trás do joelho, cabeça encostada ao lado de dentro da anca, costas direitas.",
 "Levante-se apertando a perna contra o peito, depois rode-a para fora ou avance a correr.",
 "Pouse, volte à guarda e troque de lado a cada série."
+],
+"Single leg teaser": [
+"Deite-se de costas, com os joelhos dobrados e juntos, uma perna esticada no prolongamento da outra coxa e os braços por cima da cabeça.",
+"Ao expirar, enrole a coluna até ficar em equilíbrio em V, com os braços estendidos em direção ao pé levantado.",
+"Inspire em cima, com o peito aberto, sem deixar cair a perna esticada.",
+"Ao expirar, desenrole a coluna até ao tapete. Faça as repetições e depois troque de perna."
 ],
 "Single-Arm Cable Crossover": [
 "Comece por colocar as polias na posição alta, selecione a resistência a usar e pegue numa pega em cada mão.",
@@ -4917,6 +5085,18 @@
 "Entrelace os dedos atrás da cabeça, com os cotovelos para fora e o queixo para baixo.",
 "Torça a parte superior do corpo para um dos lados, o mais longe que conseguir, cerca de 3 vezes. Depois incline-se para a frente e torça o tronco para levar o cotovelo até ao chão, do lado de dentro do joelho.",
 "Volte à posição vertical e repita para o outro lado."
+],
+"Spine stretch forward": [
+"Sente-se com a coluna bem direita, as pernas esticadas um pouco mais afastadas do que as ancas, os pés fletidos e os braços esticados à sua frente.",
+"Ao expirar, enrole a cabeça e depois a coluna para a frente, vértebra a vértebra, como se passasse por cima de uma bola.",
+"A pélvis mantém-se na vertical: são as costas que se arredondam, as ancas não basculam para a frente.",
+"Ao inspirar, desenrole a coluna até voltar à posição sentada, bem direita. Dobre os joelhos se sentir puxar na parte de trás das coxas."
+],
+"Spine twist": [
+"Sente-se com a coluna muito direita, as pernas esticadas e juntas, os pés fletidos e os braços abertos para os lados.",
+"Ao expirar, rode o tronco para um lado em dois pequenos impulsos, com a pélvis sempre virada para a frente.",
+"Ao inspirar, volte ao centro, alongando a coluna ainda mais para cima.",
+"Alterne os lados. Sente-se numa almofada se as costas se arredondarem."
 ],
 "Split Clean": [
 "Com a barra no chão, perto das canelas, segure com uma pega pronada mesmo fora das pernas. Baixe as ancas com o peso concentrado nos calcanhares, costas direitas, cabeça voltada para a frente, peito para cima, com os ombros ligeiramente à frente da barra. Esta será a sua posição inicial.",
@@ -5500,6 +5680,18 @@
 "Aperte os discos entre as palmas e estenda os braços diretamente à sua frente, num movimento controlado.",
 "Faça uma pausa no topo do movimento e depois volte lentamente à posição inicial."
 ],
+"Swan": [
+"Deite-se de barriga para baixo, com as mãos assentes no chão por baixo dos ombros, os cotovelos junto ao corpo e as pernas juntas e alongadas.",
+"Ao inspirar, alongue o pescoço e levante a cabeça e depois o peito, empurrando suavemente com as mãos.",
+"Mantenha o púbis no chão e a barriga ativada: distribua a extensão por todas as costas, sem comprimir a zona lombar.",
+"Ao expirar, desça lentamente. Para começar, suba apenas até à altura dos antebraços."
+],
+"Swimming": [
+"Deite-se de barriga para baixo, com os braços esticados à sua frente, as pernas esticadas e a testa logo acima do tapete.",
+"Ative o seu centro e levante ligeiramente os braços, as pernas e o peito do chão, alongando todo o corpo.",
+"Bata alternadamente o braço e a perna opostos com movimentos pequenos e rápidos, inspirando durante 5 tempos e expirando durante 5.",
+"Mantenha o pescoço alongado e não arqueie as costas: levante menos se a zona lombar se queixar."
+],
 "Switch kick": [
 "A partir da sua guarda, troque rapidamente os pés com um pequeno salto: a perna da frente passa a ser a perna de trás.",
 "Sem pausa, lance o pontapé circular com essa perna, pivotando sobre o pé de apoio.",
@@ -5579,6 +5771,12 @@
 "Ao expirar, mova os halteres para cima usando os tríceps e o mesmo movimento semicircular, mas ao contrário. Tente manter os halteres juntos enquanto sobem. Bloqueie os braços na posição contraída, mantenha durante um segundo e depois comece a descer lentamente outra vez. Dica: deve demorar pelo menos o dobro do tempo a descer do que a subir.",
 "Repita o movimento pelo número de repetições prescrito no seu programa de treino."
 ],
+"Teaser": [
+"Deite-se de costas, com as pernas esticadas e juntas na diagonal e os braços esticados por cima da cabeça.",
+"Ao expirar, enrole a coluna até ficar em equilíbrio em V, com os braços paralelos às pernas.",
+"Inspire em cima, com o peito aberto e o pescoço alongado.",
+"Ao expirar, desenrole a coluna até ao tapete mantendo as pernas no ar. Sem impulso: volte ao teaser com uma perna (single leg teaser) se for preciso."
+],
 "Technical stand-up": [
 "Sente-se com um joelho dobrado e o pé no chão, a mão oposta apoiada atrás de si.",
 "Mantenha a outra mão à frente do rosto para proteção.",
@@ -5597,9 +5795,21 @@
 "Os braços contrabalançam: a mão do mesmo lado desce ligeiramente, a outra mantém-se alta.",
 "Recolha o joelho antes de pousar o pé. Alterne teeps com a perna da frente e com a perna de trás."
 ],
+"The Hundred": [
+"Deite-se de costas, com as pernas em posição de mesa (ou os pés no chão, para começar) e os braços esticados ao longo do corpo.",
+"Enrole a cabeça e os ombros até à ponta das omoplatas, com o olhar no umbigo.",
+"Bata os braços para cima e para baixo com movimentos pequenos e enérgicos, inspirando durante 5 batidas e expirando durante 5.",
+"Faça 10 ciclos (100 batidas). Mais difícil: estique as pernas na diagonal, sem arquear as costas."
+],
 "The Straddle": [
 "Comece sentado, numa posição direita. Comece por estender as pernas à sua frente, em V.",
 "Com as mãos no chão, incline-se para a frente o máximo possível. Mantenha durante 10 a 20 segundos."
+],
+"The saw": [
+"Sente-se com as pernas esticadas e bem afastadas, os pés fletidos e os braços abertos para os lados, à altura dos ombros.",
+"Ao inspirar, alongue a coluna para cima e rode o tronco em direção a uma das pernas.",
+"Ao expirar, incline-se para a frente e leve o dedo mindinho para além do lado de fora do pé oposto, como se o serrasse, enquanto o outro braço se estende para trás.",
+"Volte ao centro ao inspirar e alterne os lados."
 ],
 "Thigh Abductor": [
 "Para começar, sente-se na máquina de abdutores e selecione um peso confortável. Quando as pernas estiverem bem posicionadas, segure as pegas de cada lado. Toda a parte superior do corpo (da cintura para cima) deve permanecer imóvel. Esta é a posição inicial.",
@@ -5625,6 +5835,12 @@
 "Mantendo a zona lombar pressionada contra o chão, eleve lentamente o tronco e use as mãos para tentar tocar nos pés. Lembre-se de expirar enquanto executa esta parte do exercício.",
 "Baixe lentamente o tronco e os braços de volta à posição inicial enquanto inspira. Lembre-se de manter os braços esticados, apontando para os pés.",
 "Repita pelo número recomendado de repetições."
+],
+"Toe taps": [
+"Deite-se de costas com as pernas em posição de mesa: joelhos por cima das ancas, canelas paralelas ao chão.",
+"Ative o seu centro para que a zona lombar fique imóvel no tapete.",
+"Ao expirar, desça um pé até tocar no chão sem alterar o ângulo do joelho e, ao inspirar, volte a subi-lo.",
+"Alterne as pernas. Mais difícil: desça os dois pés ao mesmo tempo."
 ],
 "Toreando pass (solo)": [
 "De pé, à frente de uma guarda aberta imaginária, agarre as duas canelas, braços esticados, costas direitas.",

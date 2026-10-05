@@ -565,6 +565,12 @@
 "Para empezar, siéntate en la bicicleta y ajusta el sillín a tu altura.",
 "Selecciona la opción deseada en el menú. Puede que tengas que empezar a pedalear para encenderla. Puedes usar el modo manual o elegir un programa. Normalmente puedes introducir tu edad y tu peso para estimar las calorías quemadas durante el ejercicio. El nivel de resistencia se puede cambiar durante todo el entrenamiento. Los sensores de las empuñaduras pueden usarse para controlar tu frecuencia cardíaca y ayudarte a mantener una intensidad adecuada."
 ],
+"Bird dog (quadruped opposite arm and leg)": [
+"Colócate a cuatro patas, con las manos bajo los hombros, las rodillas bajo las caderas, la espalda plana y el cuello alineado.",
+"Al exhalar, estira un brazo hacia delante y la pierna contraria hacia atrás, a la altura de la espalda.",
+"La pelvis se mantiene perfectamente horizontal, como si tuvieras un vaso de agua sobre la zona lumbar.",
+"Vuelve al inhalar y alterna los lados."
+],
 "Board Press": [
 "Comienza tumbándote en el banco, llevando la cabeza más allá de la barra si es posible. Se pueden atornillar de una a cinco tablas, hechas de tablones de 2x6 pulgadas, y sujetarlas con la ayuda de un compañero, con bandas, o simplemente metiéndolas bajo tu camiseta.",
 "Mete los pies debajo de ti y arquea la espalda. Usando la barra como apoyo, levanta los hombros del banco y retráelos, juntando los omóplatos. Usa los pies para empujar los trapecios contra el banco. Mantén esta posición corporal firme durante todo el movimiento.",
@@ -1046,6 +1052,12 @@
 "Coloca los codos encima del fitball, manteniendo el brazo hacia el lado. Esta será tu posición inicial.",
 "Baja el torso hacia el suelo, manteniendo el codo encima del fitball. Mantén el estiramiento de 20 a 30 segundos y repite con el otro brazo."
 ],
+"Chest lift": [
+"Túmbate boca arriba, con las rodillas flexionadas, los pies apoyados, las manos entrelazadas detrás de la cabeza y los codos abiertos.",
+"Al exhalar, enrolla la cabeza, el cuello y la parte alta de la espalda hasta la punta de los omóplatos, con la mirada hacia las rodillas.",
+"Mantén la pelvis quieta y la zona lumbar apoyada: son los abdominales los que te elevan, no los brazos.",
+"Inhala arriba y luego baja despacio mientras exhalas."
+],
 "Child's Pose": [
 "Colócate a cuatro patas y avanza con las manos hacia delante.",
 "Baja los glúteos hasta sentarte sobre los talones. Deja que los brazos se deslicen por el suelo mientras te sientas hacia atrás para estirar toda la columna.",
@@ -1067,6 +1079,12 @@
 "Realiza una cargada de la mancuerna extendiendo las caderas y las rodillas para llevar el implemento hasta el hombro elegido, soltando la otra mano.",
 "Asegúrate de que uno de los extremos de la mancuerna quede por detrás del hombro para no perder el equilibrio. Para subirla por encima de la cabeza, flexiona ligeramente las rodillas y después impúlsate hacia arriba mientras extiendes la mancuerna por encima de la cabeza, inclinándote ligeramente en dirección contraria a ella.",
 "Guía con cuidado la mancuerna de vuelta al suelo, manteniendo el control en todo momento. Lo mejor es realizar esta prueba sobre una esterilla de goma gruesa para evitar dañar el suelo."
+],
+"Clam": [
+"Túmbate de lado, con la cabeza sobre el brazo, las rodillas flexionadas, los talones alineados con los glúteos y las caderas una encima de la otra.",
+"Mantén los pies juntos y, al exhalar, abre la rodilla de arriba como una concha, sin dejar que la cadera ruede hacia atrás.",
+"Cierra despacio al inhalar.",
+"Haz todas las repeticiones y luego cambia de lado. Más difícil: con una banda elástica alrededor de los muslos."
 ],
 "Clean": [
 "Con la barra en el suelo cerca de las espinillas, agarra con un agarre prono (o de gancho) justo por fuera de las piernas. Baja las caderas con el peso centrado en los talones, la espalda recta, la cabeza mirando al frente, el pecho erguido y los hombros justo por delante de la barra. Esta será tu posición inicial.",
@@ -1206,6 +1224,18 @@
 "Manteniendo el brazo inmóvil, realiza el curl hacia delante contrayendo el bíceps mientras exhalas. Solo deben moverse los antebrazos. Continúa el movimiento hasta que el bíceps quede completamente contraído y la mancuerna esté a la altura del hombro. Consejo: arriba, asegúrate de que el dedo meñique quede más alto que el pulgar. Esto garantiza una buena contracción. Mantén la posición contraída durante un segundo mientras aprietas el bíceps.",
 "Empieza a bajar lentamente la mancuerna hacia la posición inicial mientras inhalas. Precaución: evita en todo momento los movimientos de impulso.",
 "Repite durante el número de repeticiones recomendado. Después repite el movimiento con el brazo izquierdo."
+],
+"Corkscrew": [
+"Túmbate boca arriba, con los brazos a lo largo del cuerpo y las piernas estiradas y juntas hacia el techo.",
+"Al inhalar, lleva las dos piernas juntas hacia un lado y luego hacia abajo, dejando que la pelvis ruede ligeramente.",
+"Al exhalar, termina el círculo por el otro lado y vuelve arriba usando los abdominales.",
+"Alterna el sentido. Haz círculos pequeños hasta que controles bien la zona lumbar."
+],
+"Criss cross": [
+"Túmbate boca arriba, con las manos detrás de la cabeza, la cabeza y los hombros enrollados y las piernas en mesa.",
+"Al exhalar, estira una pierna y gira el tronco para llevar el codo contrario hacia la rodilla flexionada.",
+"La caja torácica gira, el codo de atrás se mantiene abierto y la pelvis se queda quieta.",
+"Cambia de lado al inhalar, despacio, sin tirar del cuello."
 ],
 "Cross (rear straight)": [
 "Desde tu guardia, pivota sobre la punta del pie trasero como si apagaras un cigarrillo: la cadera trasera gira hacia delante.",
@@ -1470,6 +1500,18 @@
 "Dos jabs rápidos, avanzando medio paso cada vez, y luego un directo con rotación de cadera.",
 "El primer jab mide la distancia, el segundo esconde el directo. Ambos jabs salen sin que la mano vuelva del todo.",
 "Termina con un paso lateral para salir de la línea."
+],
+"Double leg kick": [
+"Túmbate boca abajo, con una mejilla sobre la esterilla, las manos entrelazadas sobre la espalda y los codos en el suelo.",
+"Lleva los dos talones hacia los glúteos tres veces, con las piernas juntas.",
+"Al inhalar, estira las piernas a lo largo del suelo, lleva los brazos hacia los pies y eleva el pecho, juntando los omóplatos.",
+"Baja girando la cabeza hacia el otro lado y repite."
+],
+"Double leg stretch": [
+"Túmbate boca arriba, con la cabeza y los hombros enrollados, las rodillas hacia el pecho y las manos en los tobillos.",
+"Al inhalar, estira a la vez los brazos por encima de la cabeza y las piernas en diagonal, sin mover el tronco.",
+"Al exhalar, dibuja un círculo con los brazos y vuelve a llevar las rodillas al pecho.",
+"Mantén la zona lumbar apoyada: apunta las piernas más arriba si se despega."
 ],
 "Double leg takedown": [
 "Cambia de nivel, luego da un paso con el pie delantero entre los pies del oponente imaginario, rodilla tocando el suelo.",
@@ -2053,6 +2095,12 @@
 "Empieza a bajar el carro lentamente flexionando las rodillas mientras mantienes una postura recta con la cabeza levantada (con la espalda pegada al respaldo en todo momento). Sigue bajando hasta que el ángulo entre el muslo y la pantorrilla sea ligeramente menor de 90 grados (el punto en el que los muslos quedan por debajo de la horizontal). Inhala mientras realizas esta parte del movimiento. Consejo: si haces el ejercicio correctamente, la parte delantera de las rodillas debe formar una línea recta imaginaria con las puntas de los pies, perpendicular al frente. Si tus rodillas sobrepasan esa línea imaginaria (si van más allá de las puntas de los pies), estás sometiendo la rodilla a una tensión excesiva y el ejercicio se está realizando de forma incorrecta.",
 "Empieza a subir el carro mientras exhalas, empujando el suelo principalmente con el talón a la vez que estiras las piernas de nuevo y vuelves a la posición inicial.",
 "Repite el número de repeticiones recomendado."
+],
+"Half roll back": [
+"Siéntate con las rodillas flexionadas, los pies apoyados y los brazos estirados delante de ti a la altura de los hombros.",
+"Al exhalar, bascula la pelvis y enrolla la zona lumbar hacia atrás hasta la mitad del recorrido, con la espalda en forma de C.",
+"Inhala manteniendo la posición, con los abdominales activos.",
+"Al exhalar, vuelve a sentarte enrollando la columna y después alárgala hacia arriba."
 ],
 "Hammer Curls": [
 "Ponte de pie con el torso erguido y una mancuerna en cada mano, sujetadas con los brazos extendidos. Los codos deben permanecer cerca del torso.",
@@ -2797,6 +2845,18 @@
 "El peso permanece en la pierna trasera, las manos permanecen altas.",
 "Apoya el pie y contraataca: check y directo, o check y patada baja."
 ],
+"Leg pull back": [
+"Siéntate con las piernas estiradas y las manos en el suelo detrás de las caderas, con los dedos hacia los pies. Eleva la pelvis hasta una plancha invertida.",
+"El cuerpo forma una línea recta de los hombros a los talones, con el pecho abierto.",
+"Al inhalar, lanza una pierna estirada hacia el techo y bájala al exhalar sin que caiga la pelvis.",
+"Alterna las piernas. Hombros lejos de las orejas: para si te duelen las muñecas o los hombros."
+],
+"Leg pull front": [
+"Colócate en plancha sobre las manos, con las muñecas bajo los hombros y el cuerpo alineado de los talones a la cabeza.",
+"Al exhalar, eleva una pierna estirada unos centímetros sin que se mueva la pelvis.",
+"Bájala al inhalar y alterna las piernas.",
+"Más fácil: con las rodillas apoyadas. La espalda no debe hundirse ni elevarse en pico."
+],
 "Leg-Over Floor Press": [
 "Túmbate en el suelo con una kettlebell colocada sobre el pecho, sujetándola por el asa. Extiende la pierna del lado que trabaja por encima de la pierna del lado que no trabaja. El brazo libre puede extenderse hacia el lado para dar apoyo.",
 "Presiona la kettlebell hasta bloquearla.",
@@ -3135,6 +3195,12 @@
 "Empieza empujando las caderas hacia delante mientras extiendes las piernas, saltando hacia arriba.",
 "Mientras lo haces, lleva los brazos hacia arriba y por encima de la cabeza, manteniéndolos extendidos, y suelta el balón en el punto más alto del movimiento. El objetivo es lanzar el balón lo más lejos posible por detrás de ti."
 ],
+"Mermaid stretch": [
+"Siéntate con las dos piernas flexionadas hacia el mismo lado y una mano en el suelo junto a la cadera.",
+"Al inhalar, eleva el otro brazo por encima de la cabeza, alargando la columna.",
+"Al exhalar, inclínate hacia el lado de la mano apoyada en el suelo, abriendo todo el costado, con los dos glúteos apoyados.",
+"Vuelve al inhalar, haz algunas repeticiones y luego cambia de lado."
+],
 "Middle Back Shrug": [
 "Túmbate boca abajo en un banco inclinado sujetando una mancuerna en cada mano. Los brazos deben estar completamente extendidos, colgando hacia el suelo. Las palmas de las manos deben estar enfrentadas. Esta será tu posición inicial.",
 "Mientras exhalas, junta las escápulas y mantén la contracción durante un segundo completo. Consejo: este movimiento es como la acción inversa de un abrazo, o como intentar hacer elevaciones posteriores como si no tuvieras brazos.",
@@ -3213,6 +3279,12 @@
 "Tras una pausa de un segundo, vuelve a la posición inicial mientras espiras y empujas la barra usando los músculos del pecho. Bloquea los brazos y contrae el pecho en la posición contraída, aguanta un segundo y comienza a bajar lentamente de nuevo. Consejo: debería tardarse al menos el doble de tiempo en bajar que en subir.",
 "Repite el movimiento durante el número de repeticiones indicado.",
 "Cuando termines, vuelve a colocar la barra en el soporte."
+],
+"Neck pull": [
+"Túmbate boca arriba, con las piernas estiradas a la anchura de las caderas, los pies en flexión, las manos detrás de la cabeza y los codos abiertos.",
+"Al exhalar, enróllate hasta sentarte y luego sigue hacia delante, sin tirar del cuello con las manos.",
+"Al inhalar, apila la columna hasta la vertical, alargándote al máximo.",
+"Al exhalar, inclínate ligeramente hacia atrás con la espalda recta y luego desenróllate despacio hasta la esterilla."
 ],
 "Neck-SMR": [
 "Con un rodillo muscular o un rodillo de amasar, coloca el rodillo detrás de la cabeza y contra el cuello. Asegúrate de no colocarlo directamente sobre la columna, sino ligeramente girado para que presione los músculos a ambos lados de la columna. Esta será tu posición inicial.",
@@ -3494,6 +3566,12 @@
 "Suelta la kettlebell mientras sube y deja que gire, de modo que la bola de la kettlebell caiga en las palmas de las manos.",
 "Suelta la kettlebell hacia delante y atrapa el asa con ambas manos. Baja la kettlebell hasta la posición inicial y repite."
 ],
+"Open leg rocker": [
+"Equilíbrate justo detrás de los isquiones, con las piernas estiradas en V a la anchura de los hombros y las manos en los tobillos (o en las pantorrillas).",
+"Al inhalar, rueda hacia atrás hasta los omóplatos manteniendo la V, nunca sobre el cuello.",
+"Al exhalar, vuelve rodando al equilibrio, controlándolo con los abdominales.",
+"Prepáralo primero manteniendo el equilibrio con las piernas estiradas, sin rodar."
+],
 "Otis-Up": [
 "Fija los pies y túmbate boca arriba en el suelo. Las rodillas deben estar flexionadas. Sujeta un peso con ambas manos contra el pecho. Esta será tu posición inicial.",
 "Inicia el movimiento flexionando las caderas y la columna para elevar el torso del suelo.",
@@ -3608,6 +3686,12 @@
 "Eleva solo el coxis hacia el techo para estirar la zona lumbar (todavía no levantes toda la columna). Mete el abdomen hacia dentro.",
 "Para pasar al puente, eleva toda la columna excepto el cuello."
 ],
+"Pelvic curl": [
+"Túmbate boca arriba, con las rodillas flexionadas, los pies apoyados a la anchura de las caderas y los brazos a lo largo del cuerpo.",
+"Al exhalar, bascula la pelvis para pegar la zona lumbar a la esterilla y luego despega la columna vértebra a vértebra hasta los omóplatos.",
+"Inhala arriba, con rodillas, caderas y hombros alineados, sin arquear la espalda.",
+"Al exhalar, baja desenrollando la columna desde la parte alta de la espalda hasta la pelvis."
+],
 "Penetration step (takedown entry)": [
 "Ponte en guardia de lucha, espalda recta, cabeza arriba.",
 "Cambia de nivel flexionando las piernas, sin inclinar el pecho hacia delante.",
@@ -3626,6 +3710,18 @@
 "Túmbate sobre un fitball de modo que la parte alta de la espalda quede apoyada en el balón y las caderas queden sin apoyo. Ambos pies deben estar planos en el suelo, separados a la anchura de las caderas o más. Esta será tu posición inicial.",
 "Empieza extendiendo las caderas con los glúteos y los isquiotibiales, elevándolas hacia arriba mientras haces el puente.",
 "Haz una pausa en la parte alta del movimiento y vuelve a la posición inicial."
+],
+"Pilates breathing (lateral breathing)": [
+"Túmbate boca arriba, con las rodillas flexionadas, los pies apoyados a la anchura de las caderas y las manos sobre las costillas.",
+"Inhala por la nariz abriendo las costillas hacia los lados y hacia la espalda, sin hinchar el abdomen ni subir los hombros.",
+"Exhala despacio por la boca llevando el ombligo hacia la columna: así activas el core.",
+"Mantén esta ligera activación mientras respiras con normalidad: acompaña todos los ejercicios de Pilates."
+],
+"Pilates push-up": [
+"Ponte de pie con los pies juntos. Al exhalar, enrolla la columna hacia delante hasta que las manos lleguen al suelo (flexiona las rodillas si lo necesitas).",
+"Avanza con las manos hasta quedar en plancha.",
+"Haz 3 flexiones con los codos pegados al cuerpo (con las rodillas apoyadas para empezar).",
+"Vuelve con las manos hacia los pies y luego desenrolla la columna hasta ponerte de pie."
 ],
 "Pin Presses": [
 "El press desde pines elimina la fase excéntrica del press de banca, desarrollando la fuerza inicial. También permite entrenar un rango de movimiento concreto.",
@@ -4089,11 +4185,29 @@
 "Ahora repite el mismo movimiento descrito arriba, salvo que esta vez el torso permanecerá recto al subir y la barra tocará la nuca en lugar de la parte alta del pecho. Consejo: inclina ligeramente la cabeza hacia delante, ya que te ayudará a ejecutar correctamente esta parte del ejercicio.",
 "Una vez que hayas vuelto a bajar a la posición inicial, repite el ejercicio el número de repeticiones indicado en tu programa."
 ],
+"Roll over": [
+"Túmbate boca arriba, con los brazos a lo largo del cuerpo y las palmas hacia abajo, y las piernas estiradas y juntas hacia el techo.",
+"Al exhalar, eleva la pelvis y lleva las piernas por encima de la cabeza, paralelas al suelo, con el peso sobre los omóplatos y nunca sobre el cuello.",
+"Abre las piernas a la anchura de los hombros y desenrolla despacio la columna hasta la esterilla.",
+"Junta las piernas arriba y repite. Evítalo si te duele el cuello o la espalda."
+],
 "Roll under the hook": [
 "Desde tu guardia, imagina un gancho llegando a tu sien.",
 "Flexiona las piernas y dibuja una U con la cabeza: baja por un lado, pasa por debajo del golpe, sube por el otro lado.",
 "La espalda permanece recta, las manos permanecen pegadas a la cara, los pies no se mueven.",
 "Sal golpeando: esquiva en U bajo el gancho delantero, luego gancho delantero o directo."
+],
+"Roll up": [
+"Túmbate boca arriba, con las piernas estiradas y juntas, los pies en flexión y los brazos estirados por encima de la cabeza.",
+"Al inhalar, lleva los brazos hacia el techo. Al exhalar, despega de la esterilla la cabeza y después la columna, vértebra a vértebra, hasta sentarte, y estírate hacia los pies.",
+"Al inhalar, coloca la pelvis vertical y después exhala mientras desenrollas despacio la columna hasta la esterilla.",
+"Sin impulso: si se levantan los pies, flexiona las rodillas o vuelve al medio enrollamiento hacia atrás (half roll back)."
+],
+"Rolling like a ball": [
+"Siéntate con las rodillas hacia el pecho, las manos en las espinillas y los pies despegados del suelo: equilíbrate justo detrás de los isquiones, con la espalda redondeada.",
+"Al inhalar, rueda hacia atrás hasta los omóplatos, nunca sobre el cuello, manteniendo la bola bien cerrada.",
+"Al exhalar, vuelve rodando al equilibrio sin apoyar los pies, usando los abdominales y no el impulso.",
+"Hazlo sobre una esterilla gruesa y evítalo si te duele la espalda o el cuello."
 ],
 "Romanian Deadlift": [
 "Coloca una barra delante de ti en el suelo y agárrala con un agarre prono (palmas hacia abajo) un poco más ancho que los hombros. Consejo: según el peso utilizado, puede que necesites muñequeras para realizar el ejercicio, así como una plataforma elevada para permitir un mejor rango de movimiento.",
@@ -4181,11 +4295,23 @@
 "Alterna el movimiento subiendo la pierna derecha y bajando la izquierda. Recuerda respirar mientras realizas el ejercicio.",
 "Repite el número de repeticiones recomendado."
 ],
+"Scissors (single straight leg stretch)": [
+"Túmbate boca arriba, con la cabeza y los hombros enrollados, una pierna estirada hacia el techo y la otra estirada por encima del suelo.",
+"Sujeta la pierna elevada (por el tobillo o la pantorrilla) y tira de ella hacia ti dos veces al exhalar.",
+"Cambia de pierna en tijera, con las dos piernas estiradas y el tronco quieto.",
+"Mantén la zona lumbar apoyada y suelta la pierna si se te cansa el cuello."
+],
 "Scissors Jump": [
 "Colócate en posición de zancada con un pie adelantado y la rodilla flexionada, y la rodilla trasera casi tocando el suelo.",
 "Asegúrate de que la rodilla delantera queda alineada con el centro del pie. Extendiendo ambas piernas, salta lo más alto posible, impulsando los brazos para ganar altura.",
 "Mientras saltas lo más alto que puedas, cambia la posición de las piernas, llevando la delantera hacia atrás y la trasera hacia delante.",
 "Al aterrizar, absorbe el impacto con las piernas adoptando la posición de zancada, y repite."
+],
+"Seal": [
+"Equilíbrate con las rodillas abiertas y las plantas de los pies juntas, pasando las manos entre las piernas para sujetar los tobillos por fuera.",
+"Da tres palmadas con los pies mientras mantienes el equilibrio.",
+"Al inhalar, rueda hacia atrás hasta los omóplatos y da tres palmadas con los pies.",
+"Al exhalar, vuelve rodando al equilibrio sin apoyar los pies. No cargues nunca el peso sobre el cuello."
 ],
 "Seated Band Hamstring Curl": [
 "Fija una banda cerca del suelo y coloca un banco a unos 60 centímetros de distancia.",
@@ -4476,6 +4602,12 @@
 "Shoulder Stretch": [
 "Lleva el brazo izquierdo cruzando el cuerpo y mantenlo estirado."
 ],
+"Shoulder bridge": [
+"Sube a un puente como en el puente articulado (pelvic curl): hombros, caderas y rodillas alineados, y las manos en el suelo.",
+"Estira una pierna hacia el techo sin dejar que la pelvis caiga ni gire.",
+"Al exhalar, baja la pierna estirada hasta la altura de la rodilla y vuelve a subirla al inhalar.",
+"Haz las repeticiones, apoya el pie y luego cambia de pierna."
+],
 "Shoulder roll": [
 "Guardia ligeramente ladeada, mano trasera alta contra la mejilla, mano delantera baja delante de la cadera.",
 "Imagina un directo entrante: gira el hombro delantero hacia dentro para desviar el golpe con el hombro.",
@@ -4532,10 +4664,22 @@
 "Este estiramiento funciona mejor de pie. Cruza el brazo izquierdo por delante de la línea media del cuerpo y sujeta la muñeca izquierda con la mano derecha a la altura de las caderas. Empieza el estiramiento con el brazo izquierdo flexionado.",
 "Estira lentamente, tira y sube la muñeca hasta la altura del hombro, como se muestra en la imagen. Siente que este estiramiento nace en la espalda, no en los hombros, y no tires demasiado fuerte de la articulación del hombro. Cambia de lado."
 ],
+"Side bend": [
+"Siéntate sobre una cadera, con las piernas estiradas una encima de la otra (o las rodillas flexionadas) y la mano de apoyo bajo el hombro.",
+"Al exhalar, empuja con la mano para elevar las caderas hasta una plancha lateral, mientras el otro brazo dibuja un arco por encima de la cabeza.",
+"Inhala arriba, con el cuerpo alargado y el hombro de apoyo lejos de la oreja.",
+"Baja con control. Haz las repeticiones y luego cambia de lado."
+],
 "Side control escape (solo)": [
 "Túmbate boca arriba, imagina a un oponente tumbado sobre tu pecho.",
 "Haz marco con un antebrazo en su cuello y el otro en su cadera, haz un puente para crear espacio.",
 "Haz un escape de cadera hacia fuera y lleva la rodilla entre tú y él para recuperar la guardia."
+],
+"Side kick": [
+"Túmbate de lado, con la cabeza sobre el brazo, las piernas estiradas y ligeramente adelantadas y las caderas una encima de la otra.",
+"Eleva la pierna de arriba a la altura de la cadera y activa la cintura para que el tronco no se mueva.",
+"Llévala hacia delante con dos pequeños pulsos y después alárgala hacia atrás sin arquear la espalda.",
+"Haz todas las repeticiones y luego cambia de lado."
 ],
 "Side to Side Box Shuffle": [
 "Colócate a un lado del cajón con el pie izquierdo apoyado en el centro de este.",
@@ -4568,11 +4712,35 @@
 "Empuja con el pie que está sobre el cajón, intentando ganar la mayor altura posible extendiendo la cadera y la rodilla.",
 "Aterriza con el mismo pie sobre el cajón, devolviendo el otro pie a la posición inicial."
 ],
+"Single leg circles": [
+"Túmbate boca arriba, con una pierna estirada hacia el techo, la otra estirada en el suelo (o con la rodilla flexionada) y los brazos a lo largo del cuerpo.",
+"Dibuja un círculo con la pierna elevada: crúzala por delante del cuerpo, bájala, ábrela y vuelve arriba.",
+"La pelvis se queda quieta: haz círculos más pequeños si se balancea de un lado a otro.",
+"Haz 5 círculos en un sentido y 5 en el otro, y luego cambia de pierna."
+],
+"Single leg kick": [
+"Túmbate boca abajo sobre los antebrazos, con los codos bajo los hombros, el pecho abierto y las piernas estiradas.",
+"Activa el abdomen para sostener la zona lumbar y presiona el pubis contra la esterilla.",
+"Flexiona una pierna y lleva el talón hacia el glúteo dos veces; luego estírala y cambia de pierna.",
+"Mantén los hombros bajos y los muslos apoyados en la esterilla todo el tiempo."
+],
+"Single leg stretch": [
+"Túmbate boca arriba, con la cabeza y los hombros enrollados, una rodilla llevada al pecho y la otra pierna estirada en diagonal.",
+"Coloca la mano exterior en el tobillo de la pierna flexionada y la mano interior en su rodilla.",
+"Cambia de pierna al exhalar, alargando bien la pierna estirada y manteniendo quieto el tronco.",
+"Mantén la zona lumbar apoyada todo el tiempo: sube más la pierna estirada si se despega."
+],
 "Single leg takedown": [
 "Cambia de nivel y da un paso con el pie delantero hacia el exterior del pie delantero del oponente imaginario.",
 "Agarra su pierna delantera con ambas manos por detrás de la rodilla, cabeza pegada al interior de su cadera, espalda recta.",
 "Ponte de pie apretando la pierna contra el pecho, luego gírala hacia fuera o avanza corriendo.",
 "Suelta, vuelve a tu guardia y cambia de lado en cada serie."
+],
+"Single leg teaser": [
+"Túmbate boca arriba, con las rodillas flexionadas y juntas, una pierna estirada en la prolongación del otro muslo y los brazos por encima de la cabeza.",
+"Al exhalar, enrolla la columna hasta quedar en equilibrio en V, con los brazos estirados hacia el pie elevado.",
+"Inhala arriba, con el pecho abierto, sin dejar caer la pierna estirada.",
+"Al exhalar, desenrolla la columna hasta la esterilla. Haz las repeticiones y luego cambia de pierna."
 ],
 "Single-Arm Cable Crossover": [
 "Comienza colocando las poleas en la posición alta, selecciona la resistencia que vas a usar y coge una empuñadura con cada mano.",
@@ -4917,6 +5085,18 @@
 "Entrelaza los dedos detrás de la cabeza, con los codos hacia fuera y la barbilla hacia abajo.",
 "Gira la parte superior del cuerpo hacia un lado todo lo que puedas, unas 3 veces. Luego inclínate hacia delante y gira el torso para llevar el codo hasta el suelo, por el interior de la rodilla.",
 "Vuelve a la posición erguida y repite hacia el otro lado."
+],
+"Spine stretch forward": [
+"Siéntate con la espalda bien recta y las piernas estiradas, algo más separadas que las caderas, los pies en flexión y los brazos estirados delante de ti.",
+"Al exhalar, enrolla la cabeza y luego la columna hacia delante, vértebra a vértebra, como si te enrollaras sobre una pelota.",
+"La pelvis se mantiene vertical: la espalda se redondea, pero las caderas no se inclinan hacia delante.",
+"Al inhalar, vuelve a apilar la columna hasta quedar en vertical, con la espalda recta. Flexiona las rodillas si notas tirantez en la parte posterior de los muslos."
+],
+"Spine twist": [
+"Siéntate con la espalda muy recta, las piernas estiradas y juntas, los pies en flexión y los brazos abiertos hacia los lados.",
+"Al exhalar, gira el tronco hacia un lado en dos pequeños pulsos, con la pelvis siempre mirando al frente.",
+"Al inhalar, vuelve al centro alargando todavía más la columna.",
+"Alterna los lados. Siéntate sobre un cojín si se te redondea la espalda."
 ],
 "Split Clean": [
 "Con la barra en el suelo cerca de las espinillas, toma un agarre prono justo por fuera de las piernas. Baja las caderas con el peso centrado en los talones, la espalda recta, la cabeza mirando hacia delante, el pecho arriba y los hombros justo por delante de la barra. Esta será tu posición inicial.",
@@ -5500,6 +5680,18 @@
 "Aprieta los discos entre las palmas y extiende los brazos directamente hacia delante con un movimiento controlado.",
 "Haz una pausa en la parte alta del movimiento y vuelve lentamente a la posición inicial."
 ],
+"Swan": [
+"Túmbate boca abajo, con las manos apoyadas bajo los hombros, los codos pegados al cuerpo y las piernas juntas y estiradas.",
+"Al inhalar, alarga el cuello y eleva la cabeza y después el pecho, apoyándote suavemente en las manos.",
+"Mantén el pubis apoyado y el abdomen activo: reparte la extensión por toda la espalda sin comprimir la zona lumbar.",
+"Al exhalar, baja despacio. Para empezar, sube solo hasta la altura de los antebrazos."
+],
+"Swimming": [
+"Túmbate boca abajo, con los brazos estirados delante de ti, las piernas estiradas y la frente justo por encima de la esterilla.",
+"Activa el core y despega ligeramente del suelo los brazos, las piernas y el pecho, alargando todo el cuerpo.",
+"Alterna brazo y pierna contrarios con movimientos cortos y rápidos, inhalando durante 5 tiempos y exhalando durante 5.",
+"Mantén el cuello largo y no arquees la espalda: sube menos si te molesta la zona lumbar."
+],
 "Switch kick": [
 "Desde tu guardia, intercambia rápidamente los pies con un pequeño salto: la pierna delantera pasa a ser la trasera.",
 "Sin pausa, lanza la patada circular con esa pierna, pivotando sobre el pie de apoyo.",
@@ -5579,6 +5771,12 @@
 "Mientras espiras, sube las mancuernas usando el tríceps y el mismo movimiento semicircular pero a la inversa. Intenta mantener las mancuernas juntas mientras suben. Bloquea los brazos en la posición contraída, mantén un segundo y luego empieza a bajar lentamente de nuevo. Consejo: deberías tardar al menos el doble de tiempo en bajar que en subir.",
 "Repite el movimiento el número de repeticiones prescrito en tu programa de entrenamiento."
 ],
+"Teaser": [
+"Túmbate boca arriba, con las piernas estiradas y juntas en diagonal y los brazos estirados por encima de la cabeza.",
+"Al exhalar, enrolla la columna hasta quedar en equilibrio en V, con los brazos paralelos a las piernas.",
+"Inhala arriba, con el pecho abierto y el cuello largo.",
+"Al exhalar, desenrolla la columna hasta la esterilla manteniendo las piernas elevadas. Sin impulso: vuelve al teaser con una pierna si lo necesitas."
+],
 "Technical stand-up": [
 "Siéntate con una rodilla flexionada y el pie en el suelo, la mano contraria apoyada detrás de ti.",
 "Mantén la otra mano delante de la cara para protegerte.",
@@ -5597,9 +5795,21 @@
 "Los brazos contrapesan: la mano del mismo lado baja un poco, la otra permanece alta.",
 "Recoge la rodilla antes de apoyar el pie. Alterna teep con la pierna delantera y con la trasera."
 ],
+"The Hundred": [
+"Túmbate boca arriba, con las piernas en mesa (o los pies en el suelo para empezar) y los brazos estirados a lo largo del cuerpo.",
+"Enrolla la cabeza y los hombros hasta la punta de los omóplatos, con la mirada hacia el ombligo.",
+"Bombea los brazos arriba y abajo con movimientos cortos y enérgicos, inhalando durante 5 bombeos y exhalando durante 5.",
+"Haz 10 ciclos (100 bombeos). Más difícil: estira las piernas en diagonal, sin arquear la espalda."
+],
 "The Straddle": [
 "Empieza sentado, con el tronco erguido. Comienza extendiendo las piernas delante de ti en forma de V.",
 "Con las manos en el suelo, inclínate hacia delante lo máximo posible. Mantén la posición de 10 a 20 segundos."
+],
+"The saw": [
+"Siéntate con las piernas estiradas y bien separadas, los pies en flexión y los brazos abiertos hacia los lados a la altura de los hombros.",
+"Al inhalar, alarga la columna hacia arriba y gira el tronco hacia una pierna.",
+"Al exhalar, inclínate hacia delante y lleva el meñique más allá del borde exterior del pie contrario, como si lo serraras, con el otro brazo estirado hacia atrás.",
+"Vuelve al centro al inhalar y alterna los lados."
 ],
 "Thigh Abductor": [
 "Para empezar, siéntate en la máquina de abductores y selecciona un peso con el que te sientas cómodo. Cuando las piernas estén bien colocadas, agarra las asas de cada lado. Todo el torso (de la cintura para arriba) debe permanecer inmóvil. Esta es la posición inicial.",
@@ -5625,6 +5835,12 @@
 "Manteniendo la zona lumbar pegada al suelo, eleva lentamente el torso y usa las manos para intentar tocarte los pies. Recuerda espirar mientras realizas esta parte del ejercicio.",
 "Empieza a bajar lentamente el torso y los brazos de vuelta a la posición inicial mientras inspiras. Recuerda mantener los brazos extendidos apuntando hacia los pies.",
 "Repite el número de repeticiones recomendado."
+],
+"Toe taps": [
+"Túmbate boca arriba con las piernas en mesa: rodillas encima de las caderas y espinillas paralelas al suelo.",
+"Activa el core para que la zona lumbar se quede quieta sobre la esterilla.",
+"Al exhalar, baja un pie hasta rozar el suelo sin cambiar el ángulo de la rodilla y vuelve a subirlo al inhalar.",
+"Alterna las piernas. Más difícil: baja los dos pies a la vez."
 ],
 "Toreando pass (solo)": [
 "De pie frente a una guardia abierta imaginaria, agarra ambas espinillas, brazos rectos, espalda recta.",

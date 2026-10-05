@@ -24,6 +24,9 @@ GUIDED HIIT AND TABATA
 COMBAT SPORTS
 Boxing, Muay Thai, MMA and grappling: techniques explained step by step, guided rounds on the bag or shadowboxing with combinations called out loud, and programs for each discipline.
 
+PILATES
+36 mat Pilates moves explained with pictures, the key moves on video, and programs from beginner to advanced to strengthen your core, posture and flexibility.
+
 RUNNING
 Distance, pace, GPS route, steps and calories, even with the screen locked. Your runs are saved in your history, and you choose what you share.
 

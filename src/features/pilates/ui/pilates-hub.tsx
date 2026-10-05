@@ -39,7 +39,16 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
   const [rows, programs, premium, names] = await Promise.all([
     prisma.exercise.findMany({
       where: { slugEn: { in: slugs } },
-      select: { id: true, name: true, nameEn: true, slugEn: true, description: true, descriptionEn: true, fullVideoUrl: true, fullVideoImageUrl: true },
+      select: {
+        id: true,
+        name: true,
+        nameEn: true,
+        slugEn: true,
+        description: true,
+        descriptionEn: true,
+        fullVideoUrl: true,
+        fullVideoImageUrl: true,
+      },
     }),
     getPublicPrograms(),
     hasPremium(user?.id),

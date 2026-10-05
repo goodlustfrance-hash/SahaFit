@@ -5,20 +5,7 @@ import { useQueryState, parseAsString, parseAsInteger } from "nuqs";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  BarChart3,
-  Target,
-  Clock,
-  Calendar,
-  Timer,
-  Dumbbell,
-  Trophy,
-  Users,
-  Zap,
-  CheckCircle2,
-  ArrowRight,
-  Pencil,
-} from "lucide-react";
+import { BarChart3, Target, Clock, Calendar, Timer, Dumbbell, Trophy, Users, Zap, CheckCircle2, ArrowRight, Pencil } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { disciplineLabel } from "../lib/discipline-label";
@@ -45,7 +32,6 @@ import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { useSession } from "@/features/auth/lib/auth-client";
 import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
-
 
 interface ProgramDetailPageProps {
   program: ProgramDetail;
@@ -226,10 +212,12 @@ export function ProgramDetailPage({
                   <Zap size={12} />
                   {t(`levels.${program.level}` as keyof typeof t)}
                 </span>
-                <span className="bg-[#f59e0b] text-white px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
-                  <Users size={12} />
-                  {program.participantCount}+
-                </span>
+                {program.participantCount > 0 && (
+                  <span className="bg-[#f59e0b] text-white px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1">
+                    <Users size={12} />
+                    {program.participantCount}+
+                  </span>
+                )}
                 {disciplineLabel(program.category, t) && (
                   <span className="bg-white/20 text-white px-3 py-1 rounded-full text-xs font-medium backdrop-blur">
                     {disciplineLabel(program.category, t)}
@@ -281,7 +269,6 @@ export function ProgramDetailPage({
                 {/* User Progress - Only show if authenticated */}
                 {isAuthenticated && <ProgramProgress programId={program.id} />}
 
-
                 {/* Gamified Community Stats */}
                 <div className="bg-gradient-to-r from-[#f59e0b]/10 to-[#fbbf24]/10 border-2 border-[#f59e0b]/20 rounded-xl p-4">
                   <div className="flex items-center justify-between">
@@ -300,7 +287,10 @@ export function ProgramDetailPage({
                           <span className="text-sm font-bold text-[#f59e0b]">{t("programs.community")}</span>
                         </div>
                         <span className="text-sm text-gray-600 dark:text-gray-400">
-                          +{program.participantCount} {t("programs.community_count")}
+                          {/* "+0 athletes have joined" read oddly on a new program */}
+                          {program.participantCount > 0
+                            ? `+${program.participantCount} ${t("programs.community_count")}`
+                            : t("programs.community_first")}
                         </span>
                       </div>
                     </div>
@@ -396,7 +386,11 @@ export function ProgramDetailPage({
                 {/* Owner tools: a coach sends the program to a client (never an individual, who follows programs) */}
                 {isOwner &&
                   canSendProgram &&
-                  (coachPlanActive ? <SendProgramForm programId={program.id} programSlug={program.slug} /> : <PremiumLockCard feature="coach" />)}
+                  (coachPlanActive ? (
+                    <SendProgramForm programId={program.id} programSlug={program.slug} />
+                  ) : (
+                    <PremiumLockCard feature="coach" />
+                  ))}
 
                 {/* Gamified Coaches Section */}
                 {program.coaches.length > 0 && (
@@ -508,16 +502,10 @@ export function ProgramDetailPage({
                           <div className="relative">
                             <div
                               className={`w-8 sm:w-12 h-8 sm:h-12 rounded-xl flex items-center justify-center flex-shrink-0 font-bold text-white ${
-                                isCompleted
-                                  ? "bg-[#f59e0b]"
-                                  : "bg-[#f59e0b]"
+                                isCompleted ? "bg-[#f59e0b]" : "bg-[#f59e0b]"
                               }`}
                             >
-                              {isCompleted ? (
-                                <CheckCircle2 size={18} />
-                              ) : (
-                                <span className="text-lg">{session.sessionNumber}</span>
-                              )}
+                              {isCompleted ? <CheckCircle2 size={18} /> : <span className="text-lg">{session.sessionNumber}</span>}
                             </div>
                           </div>
 
@@ -539,7 +527,9 @@ export function ProgramDetailPage({
                             {session.highlights.length > 0 && (
                               <p className="text-sm font-semibold leading-snug text-amber-700 dark:text-amber-300">
                                 {session.highlights.map((exercise) => nameOf(exercise)).join(" · ")}
-                                {session.moreExercises > 0 && <span className="font-medium text-gray-500 dark:text-gray-400"> +{session.moreExercises}</span>}
+                                {session.moreExercises > 0 && (
+                                  <span className="font-medium text-gray-500 dark:text-gray-400"> +{session.moreExercises}</span>
+                                )}
                               </p>
                             )}
                             {sessionDescription && (

@@ -1,5 +1,6 @@
 import { runningRu } from "@/features/running/i18n/running.ru";
 import { runningHistoryRu } from "@/features/running/i18n/running-history.ru";
+import { pilatesRu } from "@/features/pilates/i18n/pilates.ru";
 import { oneRepMaxRu } from "@/features/one-rep-max/i18n/one-rep-max.ru";
 import { homeRu } from "@/features/home/i18n/home.ru";
 import { hiitRu } from "@/features/hiit/i18n/hiit.ru";
@@ -92,6 +93,7 @@ export default {
     "your_coach#other": "Ваши крутые тренеры",
     community: "Активная сообщество",
     community_count: "спортсменов уже присоединились",
+    community_first: "Стань одним из первых участников",
     week_short: "Нед.",
     week: "Неделя",
     exercises: "упражнений",
@@ -1098,6 +1100,7 @@ export default {
     discipline_mma: "ММА",
     discipline_muay_thai: "Тайский бокс",
     discipline_grappling: "Грэпплинг",
+    discipline_pilates: "Пилатес",
     rhythm: "Ваш ритм",
     weekly_frequency: "Тренировок в неделю",
     sessions_per_week: "в неделю",
@@ -1125,6 +1128,10 @@ export default {
     title: "Что нового",
     release_notes: "Заметки о выпуске",
     notes: {
+      note_2026_10_05: {
+        title: "🧘 Новинка: пилатес",
+        content: "<strong>Пилатес теперь в SahaFit.</strong> 36 упражнений с иллюстрациями и объяснениями, ключевые упражнения на видео и три программы от начального до продвинутого уровня, чтобы укрепить мышцы кора, улучшить осанку и гибкость. Вы также можете создать собственную программу пилатеса.",
+      },
       note_2026_09_21: {
         title: "✨ Добро пожаловать в SahaFit!",
         content: "<strong>Ваше тело. Ваш ритм. Ваши победы.</strong> Персональные тренировки, HIIT, бег, единоборства и питание: SahaFit рядом на каждой тренировке и шаг за шагом приближает вас к лучшей версии себя.",
@@ -1731,6 +1738,7 @@ export default {
     equipment: "Доступное оборудование",
     equipment_bodyweight: "Без оборудования",
     equipment_bodyweight_hint: "Только вес тела",
+    equipment_pilates_hint: "Пилатесом занимаются на коврике, без оборудования: для программы нужен только толстый коврик.",
     goals_title: "Ваши цели",
     goals_hint: "Выберите до 3 целей: тренировки их сочетают.",
     equipment_home: "Дома",
@@ -1750,7 +1758,7 @@ export default {
     error: "Не удалось создать программу. Попробуйте ещё раз чуть позже.",
     limit: "У вас уже 20 программ. Удалите одну, чтобы создать новую.",
     cta_title: "Создать мою программу",
-    cta_description: "Бокс, ММА, тайский бокс, грэпплинг или фитнес: индивидуальная программа с подходами и повторениями.",
+    cta_description: "Фитнес, пилатес, бокс, ММА, тайский бокс или грэпплинг: индивидуальная программа с подходами и повторениями.",
     my_programs: "Мои программы",
     delete: "Удалить",
     delete_confirm: "Удалить эту программу и прогресс по ней?",
@@ -1848,7 +1856,7 @@ export default {
     title: "Поделиться SahaFit",
     subtitle: "Пригласи друзей, учеников или свой клуб. Регистрация бесплатная.",
     share_button: "Поделиться приложением",
-    share_text: "Тренируйся со мной в SahaFit: бокс, ММА, грэпплинг и фитнес. Регистрация бесплатная.",
+    share_text: "Тренируйся со мной в SahaFit: пилатес, бокс, ММА, грэпплинг и фитнес. Регистрация бесплатная.",
     whatsapp: "Отправить в WhatsApp",
     copy_link: "Скопировать ссылку",
     copied: "Ссылка скопирована!",
@@ -1944,6 +1952,7 @@ export default {
   running: runningRu,
   running_history: runningHistoryRu,
   hiit: hiitRu,
+  pilates: pilatesRu,
   home: homeRu,
   fridge: fridgeRu,
   access: accessRu,

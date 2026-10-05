@@ -1,5 +1,6 @@
 import { runningZhCn } from "@/features/running/i18n/running.zh-CN";
 import { runningHistoryZhCn } from "@/features/running/i18n/running-history.zh-CN";
+import { pilatesZhCn } from "@/features/pilates/i18n/pilates.zh-CN";
 import { oneRepMaxZhCn } from "@/features/one-rep-max/i18n/one-rep-max.zh-CN";
 import { homeZhCn } from "@/features/home/i18n/home.zh-CN";
 import { hiitZhCn } from "@/features/hiit/i18n/hiit.zh-CN";
@@ -92,6 +93,7 @@ export default {
     "your_coach#other": "您的教练",
     community: "活跃社区",
     community_count: "位运动者已加入",
+    community_first: "成为首批加入的人",
     week_short: "周",
     week: "周",
     exercises: "练习",
@@ -241,6 +243,7 @@ export default {
     discipline_mma: "综合格斗",
     discipline_muay_thai: "泰拳",
     discipline_grappling: "缠斗",
+    discipline_pilates: "普拉提",
     rhythm: "你的节奏",
     weekly_frequency: "每周训练次数",
     sessions_per_week: "次/周",
@@ -268,6 +271,10 @@ export default {
     title: "新功能",
     release_notes: "更新日志",
     notes: {
+      note_2026_10_05: {
+        title: "🧘 新功能：普拉提",
+        content: "<strong>普拉提登陆 SahaFit。</strong>36 个动作图文详解，关键动作配有视频，另有从新手到进阶的三个训练计划，帮你强化核心、改善体态、提升柔韧性。你也可以创建自己的普拉提计划。",
+      },
       note_2026_09_21: {
         title: "✨ 欢迎使用 SahaFit！",
         content: "<strong>你的身体，你的节奏，你的胜利。</strong>定制训练、HIIT、跑步、格斗运动与营养：SahaFit 陪伴你的每一次训练，一步步助你成为更好的自己。",
@@ -1681,6 +1688,7 @@ export default {
     equipment: "可用器材",
     equipment_bodyweight: "无器材",
     equipment_bodyweight_hint: "仅自重",
+    equipment_pilates_hint: "普拉提在垫子上练习，无需器材：这个计划只需要一张厚垫子。",
     goals_title: "你的目标",
     goals_hint: "最多选择 3 个目标：训练会将它们结合起来。",
     equipment_home: "在家",
@@ -1700,7 +1708,7 @@ export default {
     error: "计划创建失败，请稍后重试。",
     limit: "您已有 20 个计划。请先删除一个再创建。",
     cta_title: "生成我的计划",
-    cta_description: "拳击、综合格斗、泰拳、缠斗或健身：包含组数和次数的定制计划。",
+    cta_description: "健身、普拉提、拳击、综合格斗、泰拳或缠斗：包含组数和次数的定制计划。",
     my_programs: "我的计划",
     delete: "删除",
     delete_confirm: "删除此计划及其进度？",
@@ -1798,7 +1806,7 @@ export default {
     title: "分享 SahaFit",
     subtitle: "邀请朋友、学员或您的俱乐部。注册免费。",
     share_button: "分享应用",
-    share_text: "和我一起在 SahaFit 训练：拳击、综合格斗、缠斗和健身。注册免费。",
+    share_text: "和我一起在 SahaFit 训练：普拉提、拳击、综合格斗、缠斗和健身。注册免费。",
     whatsapp: "通过 WhatsApp 发送",
     copy_link: "复制链接",
     copied: "链接已复制！",
@@ -1894,6 +1902,7 @@ export default {
   running: runningZhCn,
   running_history: runningHistoryZhCn,
   hiit: hiitZhCn,
+  pilates: pilatesZhCn,
   home: homeZhCn,
   fridge: fridgeZhCn,
   access: accessZhCn,

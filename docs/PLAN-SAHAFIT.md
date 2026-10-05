@@ -72,6 +72,7 @@ Livré :
 - Moteur de génération : séances types par discipline, séries, répétitions ou rounds, progression sur un cycle de 4 semaines.
 - 16 exercices de combat ajoutés à la bibliothèque (shadow boxing, sac de frappe, sprawl, crevette, relevé technique…), sans photo pour l'instant.
 - Catalogue de 11 programmes publics, recréé par `pnpm run seed:programs`.
+- Pilates (ajouté le 5 octobre 2026) : discipline du générateur, page `/pilates`, 36 mouvements au tapis (`scripts/pilates-drills.ts`) et 3 programmes du débutant à l'avancé, créés par `pnpm run seed:pilates`.
 - « Mes programmes » : programmes personnels, accessibles par lien, supprimables. Un programme créé par un coach affiche son nom.
 - Tableau de bord des statistiques : séances, temps, volume, régularité, exercices les plus travaillés.
 

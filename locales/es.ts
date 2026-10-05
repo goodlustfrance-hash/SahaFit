@@ -1,5 +1,6 @@
 import { runningEs } from "@/features/running/i18n/running.es";
 import { runningHistoryEs } from "@/features/running/i18n/running-history.es";
+import { pilatesEs } from "@/features/pilates/i18n/pilates.es";
 import { oneRepMaxEs } from "@/features/one-rep-max/i18n/one-rep-max.es";
 import { homeEs } from "@/features/home/i18n/home.es";
 import { hiitEs } from "@/features/hiit/i18n/hiit.es";
@@ -91,6 +92,7 @@ export default {
     "your_coach#other": "Tus coaches",
     community: "Comunidad activa",
     community_count: "deportistas se han unido",
+    community_first: "Sé de los primeros en unirte",
     week_short: "Sem.",
     week: "Semana",
     exercises: "ejercicios",
@@ -241,6 +243,7 @@ export default {
     discipline_mma: "MMA",
     discipline_muay_thai: "Muay thai",
     discipline_grappling: "Grappling",
+    discipline_pilates: "Pilates",
     rhythm: "Tu ritmo",
     weekly_frequency: "Sesiones por semana",
     sessions_per_week: "por semana",
@@ -268,6 +271,10 @@ export default {
     title: "Novedades",
     release_notes: "Notas",
     notes: {
+      note_2026_10_05: {
+        title: "🧘 Novedad: Pilates",
+        content: "<strong>El Pilates llega a SahaFit.</strong> 36 ejercicios explicados con imágenes, los ejercicios clave en vídeo y tres programas de principiante a avanzado para fortalecer tu core, tu postura y tu flexibilidad. También puedes crear tu propio programa de Pilates.",
+      },
       note_2026_09_21: {
         title: "✨ ¡Bienvenido a SahaFit!",
         content: "<strong>Tu cuerpo. Tu ritmo. Tus victorias.</strong> Entrenamientos a medida, HIIT, running, deportes de combate y nutrición: SahaFit te acompaña en cada entrenamiento para acercarte, sesión tras sesión, a tu mejor versión.",
@@ -1741,6 +1748,7 @@ export default {
     equipment: "Material disponible",
     equipment_bodyweight: "Sin material",
     equipment_bodyweight_hint: "Solo peso corporal",
+    equipment_pilates_hint: "El Pilates se practica en esterilla, sin material: el programa solo necesita una esterilla gruesa.",
     goals_title: "Tus objetivos",
     goals_hint: "Elige hasta 3 objetivos: las sesiones los combinan.",
     equipment_home: "En casa",
@@ -1760,7 +1768,7 @@ export default {
     error: "No se pudo crear el programa. Inténtalo de nuevo en un momento.",
     limit: "Has llegado a 20 programas. Elimina uno para crear otro.",
     cta_title: "Generar mi programa",
-    cta_description: "Boxeo, MMA, Muay Thai, grappling o fitness: un programa a medida con series y repeticiones.",
+    cta_description: "Fitness, Pilates, boxeo, MMA, Muay Thai o grappling: un programa a medida con series y repeticiones.",
     my_programs: "Mis programas",
     delete: "Eliminar",
     delete_confirm: "¿Eliminar este programa y su progreso?",
@@ -1858,7 +1866,7 @@ export default {
     title: "Compartir SahaFit",
     subtitle: "Invita a tus amigos, tus alumnos o tu club. Registrarse es gratis.",
     share_button: "Compartir la aplicación",
-    share_text: "Entrena conmigo en SahaFit: boxeo, MMA, grappling y fitness. Registrarse es gratis.",
+    share_text: "Entrena conmigo en SahaFit: Pilates, boxeo, MMA, grappling y fitness. Registrarse es gratis.",
     whatsapp: "Enviar por WhatsApp",
     copy_link: "Copiar el enlace",
     copied: "¡Enlace copiado!",
@@ -1954,6 +1962,7 @@ export default {
   running: runningEs,
   running_history: runningHistoryEs,
   hiit: hiitEs,
+  pilates: pilatesEs,
   home: homeEs,
   fridge: fridgeEs,
   access: accessEs,

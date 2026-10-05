@@ -1,6 +1,7 @@
 // Arabic (Modern Standard Arabic), machine-assisted translation of fr.ts: to be reviewed by a native speaker.
 import { runningAr } from "@/features/running/i18n/running.ar";
 import { runningHistoryAr } from "@/features/running/i18n/running-history.ar";
+import { pilatesAr } from "@/features/pilates/i18n/pilates.ar";
 import { oneRepMaxAr } from "@/features/one-rep-max/i18n/one-rep-max.ar";
 import { homeAr } from "@/features/home/i18n/home.ar";
 import { hiitAr } from "@/features/hiit/i18n/hiit.ar";
@@ -85,6 +86,7 @@ export default {
     "your_coach#other": "مدربوكم الرائعون",
     community: "مجتمع نشط",
     community_count: "رياضيون انضموا",
+    community_first: "كن من أوائل المنضمين",
     week_short: "أسب.",
     week: "أسبوع",
     exercises: "تمارين",
@@ -1106,6 +1108,7 @@ export default {
     discipline_mma: "MMA",
     discipline_muay_thai: "الملاكمة التايلاندية",
     discipline_grappling: "الجرابلينغ",
+    discipline_pilates: "البيلاتس",
     rhythm: "وتيرتكم",
     weekly_frequency: "عدد الجلسات في الأسبوع",
     sessions_per_week: "في الأسبوع",
@@ -1133,6 +1136,10 @@ export default {
     title: "الجديد",
     release_notes: "الملاحظات",
     notes: {
+      note_2026_10_05: {
+        title: "🧘 جديد: البيلاتس",
+        content: "<strong>البيلاتس يصل إلى SahaFit.</strong> 36 حركة مشروحة بالصور، والحركات الأساسية بالفيديو، وثلاثة برامج من المستوى المبتدئ إلى المتقدّم لتقوية مركز جسمك وتحسين قوامك ومرونتك. يمكنك أيضًا إنشاء برنامج البيلاتس الخاص بك.",
+      },
       note_2026_09_21: {
         title: "✨ مرحبًا بكم في SahaFit!",
         content: "<strong>جسدك. إيقاعك. انتصاراتك.</strong> حصص مخصّصة، HIIT، جري، رياضات قتالية وتغذية: يرافقك SahaFit في كل تمرين ليقرّبك، حصةً بعد حصة، من أفضل نسخة من نفسك.",
@@ -1710,6 +1717,7 @@ export default {
     equipment: "المعدات المتوفرة",
     equipment_bodyweight: "بدون معدات",
     equipment_bodyweight_hint: "وزن الجسم فقط",
+    equipment_pilates_hint: "يُمارَس البيلاتس على البساط دون معدات: لا يحتاج البرنامج إلا إلى بساط سميك.",
     goals_title: "أهدافك",
     goals_hint: "اختر حتى 3 أهداف: تجمع الحصص بينها.",
     equipment_home: "في المنزل",
@@ -1729,7 +1737,7 @@ export default {
     error: "تعذّر إنشاء البرنامج. أعد المحاولة بعد قليل.",
     limit: "لقد بلغت 20 برنامجًا. احذف أحدها لإنشاء برنامج جديد.",
     cta_title: "إنشاء برنامجي",
-    cta_description: "ملاكمة، MMA، ملاكمة تايلاندية، جرابلنغ أو لياقة بدنية: برنامج مخصص بمجموعات وتكرارات.",
+    cta_description: "لياقة بدنية، بيلاتس، ملاكمة، MMA، ملاكمة تايلاندية أو جرابلنغ: برنامج مخصص بمجموعات وتكرارات.",
     my_programs: "برامجي",
     delete: "حذف",
     delete_confirm: "هل تريد حذف هذا البرنامج وتقدمه؟",
@@ -1827,7 +1835,7 @@ export default {
     title: "مشاركة SahaFit",
     subtitle: "ادعُ أصدقاءك أو طلابك أو ناديك. التسجيل مجاني.",
     share_button: "مشاركة التطبيق",
-    share_text: "تدرّب معي على SahaFit: ملاكمة، MMA، جرابلنغ ولياقة بدنية. التسجيل مجاني.",
+    share_text: "تدرّب معي على SahaFit: بيلاتس، ملاكمة، MMA، جرابلنغ ولياقة بدنية. التسجيل مجاني.",
     whatsapp: "إرسال عبر WhatsApp",
     copy_link: "نسخ الرابط",
     copied: "تم نسخ الرابط!",
@@ -1925,6 +1933,7 @@ export default {
   running: runningAr,
   running_history: runningHistoryAr,
   hiit: hiitAr,
+  pilates: pilatesAr,
   home: homeAr,
   fridge: fridgeAr,
   access: accessAr,

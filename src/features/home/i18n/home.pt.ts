@@ -6,7 +6,7 @@
 export const homePt = {
   meta_title: "SahaFit: o seu treinador de fitness, comece grátis",
   meta_description:
-    "Treinos à medida, HIIT e Tabata guiados, corrida, desportos de combate, programas e treinos em vídeo: comece gratuitamente e vá mais longe com o Premium.",
+    "Treinos à medida, HIIT e Tabata guiados, Pilates, corrida, desportos de combate, programas e treinos em vídeo: comece gratuitamente e vá mais longe com o Premium.",
   greeting_morning: "Bom dia",
   greeting_afternoon: "Boa tarde",
   greeting_evening: "Boa noite",
@@ -15,7 +15,7 @@ export const homePt = {
   welcome: "Damos-lhe as boas-vindas ao SahaFit!",
   hero_title: "Vamos mexer-nos?",
   hero_subtitle:
-    "Com o {brand}, cada pessoa encontra o seu lugar. {members}, criem o vosso perfil e aproveitem sessões à medida: HIIT, corrida, desportos de combate e vídeos guiados. {coaches}, criem o vosso perfil profissional e concebam programas personalizados para os vossos alunos. Uma experiência desportiva pensada para cada ambição, sempre ao alcance da mão.",
+    "Com o {brand}, cada pessoa encontra o seu lugar. {members}, criem o vosso perfil e aproveitem sessões à medida: HIIT, Pilates, corrida, desportos de combate e vídeos guiados. {coaches}, criem o vosso perfil profissional e concebam programas personalizados para os vossos alunos. Uma experiência desportiva pensada para cada ambição, sempre ao alcance da mão.",
   hero_members: "Desportistas",
   hero_coaches: "Treinadores",
   hero_cta: "Criar o meu treino",
@@ -47,6 +47,7 @@ export const homePt = {
     walk: { title: "Caminhada ativa em casa", text: "20 minutos sem saltos, ideal para retomar com calma." },
     builder: { title: "O seu treino à medida", text: "Escolha o equipamento e os músculos, o SahaFit prepara os exercícios." },
     no_jump: { title: "Cardio sem saltos", text: "15 minutos para suar sem incomodar os vizinhos." },
+    pilates: { title: "Pilates no tapete", text: "15 minutos para o seu centro e a sua postura: o Hundred, o Roll up e o Cisne." },
   },
   services_title: "Todo o SahaFit",
   services_subtitle: "Escolha o seu terreno de jogo.",
@@ -56,6 +57,7 @@ export const homePt = {
     hiit: { title: "HIIT & Tabata", text: "Intervalos guiados por voz, com a demonstração de cada movimento." },
     videos: { title: "Treinos em vídeo", text: "Para perder peso: acompanhe um treinador em vídeo." },
     running: { title: "Corrida", text: "GPS, ritmo, objetivos e histórico." },
+    pilates: { title: "Pilates", text: "Centro, postura e flexibilidade, num tapete." },
     combat: { title: "Combate", text: "Boxe, Muay Thai, MMA e grappling." },
     programs: { title: "Programas", text: "Semanas guiadas, sessão após sessão." },
     tools: { title: "Ferramentas", text: "Calorias, IMC, zonas de frequência cardíaca e mais." },

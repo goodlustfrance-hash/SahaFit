@@ -14,7 +14,7 @@ Tu sesión a medida en 3 pasos, HIIT guiado, boxeo, carreras con GPS con la pant
 
 ## Palabras clave (100 caracteres máx., separadas por comas, sin espacios)
 
-gimnasio,fitness,entrenamiento,hiit,tabata,mma,muay thai,running,gps,rutina,programa,calorías
+gimnasio,fitness,entrenamiento,hiit,tabata,mma,muay thai,running,gps,pilates,programa,calorías
 
 ## Descripción (4000 caracteres máx.)
 
@@ -31,6 +31,9 @@ Temporizador Tabata 20/10 o HIIT a medida, con pitidos, indicaciones por voz y l
 
 DEPORTES DE COMBATE
 Boxeo, muay thai, MMA y grappling: técnicas explicadas paso a paso, asaltos guiados en el saco o de sombra con las combinaciones anunciadas en voz alta, y programas por disciplina.
+
+PILATES
+36 ejercicios de Pilates en esterilla explicados con imágenes, los ejercicios clave en vídeo y programas de principiante a avanzado para fortalecer tu core, tu postura y tu flexibilidad.
 
 CARRERA
 Distancia, ritmo, recorrido GPS, pasos y calorías, incluso con la pantalla bloqueada. Tus carreras se guardan en tu historial, y tú eliges lo que compartes.

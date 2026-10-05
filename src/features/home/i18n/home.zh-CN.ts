@@ -6,7 +6,7 @@
  */
 export const homeZhCn = {
   meta_title: "SahaFit：你的健身教练，免费开始",
-  meta_description: "定制训练、引导式 HIIT 与 Tabata、跑步、格斗运动、训练计划和视频跟练：免费开始，升级 Premium 解锁更多。",
+  meta_description: "定制训练、引导式 HIIT 与 Tabata、普拉提、跑步、格斗运动、训练计划和视频跟练：免费开始，升级 Premium 解锁更多。",
   greeting_morning: "早上好",
   greeting_afternoon: "下午好",
   greeting_evening: "晚上好",
@@ -15,7 +15,7 @@ export const homeZhCn = {
   welcome: "欢迎来到 SahaFit！",
   hero_title: "准备好动起来了吗？",
   hero_subtitle:
-    "在 {brand}，每个人都能找到自己的位置。{members}：创建你的档案，享受量身定制的训练：HIIT、跑步、格斗运动和视频跟练。{coaches}：创建你的专业档案，为学员设计个性化训练计划。为每一种目标打造的运动体验，随时触手可及。",
+    "在 {brand}，每个人都能找到自己的位置。{members}：创建你的档案，享受量身定制的训练：HIIT、普拉提、跑步、格斗运动和视频跟练。{coaches}：创建你的专业档案，为学员设计个性化训练计划。为每一种目标打造的运动体验，随时触手可及。",
   hero_members: "运动爱好者",
   hero_coaches: "教练",
   hero_cta: "创建我的训练",
@@ -46,6 +46,7 @@ export const homeZhCn = {
     walk: { title: "室内快走", text: "20 分钟无跳跃，非常适合轻松恢复运动。" },
     builder: { title: "你的定制训练", text: "选择器械和肌群，SahaFit 为你安排动作。" },
     no_jump: { title: "无跳跃有氧", text: "15 分钟练到出汗，又不会吵到邻居。" },
+    pilates: { title: "垫上普拉提", text: "15 分钟练核心和体态：百次拍击、卷起和天鹅式。" },
   },
   services_title: "SahaFit 全部功能",
   services_subtitle: "选择你的训练场。",
@@ -55,6 +56,7 @@ export const homeZhCn = {
     hiit: { title: "HIIT 与 Tabata", text: "语音引导的间歇训练，每个动作都有示范。" },
     videos: { title: "视频跟练", text: "减脂：跟着视频里的教练一起练。" },
     running: { title: "跑步", text: "GPS、配速、目标和历史记录。" },
+    pilates: { title: "普拉提", text: "在垫子上练核心、体态和柔韧性。" },
     combat: { title: "格斗", text: "拳击、泰拳、综合格斗和缠斗。" },
     programs: { title: "训练计划", text: "按周引导，一次接一次地练。" },
     tools: { title: "工具", text: "卡路里、BMI、心率区间等。" },
