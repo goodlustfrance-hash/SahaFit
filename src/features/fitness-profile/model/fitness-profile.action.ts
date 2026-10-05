@@ -23,6 +23,8 @@ export const saveFitnessProfileAction = authenticatedActionClient.schema(fitness
     muscles: [],
     ...existing,
     ...parsedInput,
+    // Coach comes with a coach plan (billing sync) or from an administrator, never from this form
+    accountType: parseFitnessProfile(existing).accountType,
     goals: parsedInput.goal ? [parsedInput.goal] : [],
   });
   return parseFitnessProfile(next);

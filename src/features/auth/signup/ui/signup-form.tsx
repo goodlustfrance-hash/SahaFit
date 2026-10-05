@@ -83,6 +83,9 @@ export const SignUpForm = () => {
                   </button>
                 ))}
               </div>
+              {field.value === "coach" && (
+                <p className="text-sm text-muted-foreground">{t("account_type.coach_signup_note")}</p>
+              )}
               <FormMessage />
             </FormItem>
           )}

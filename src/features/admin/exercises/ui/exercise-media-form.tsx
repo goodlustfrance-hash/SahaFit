@@ -8,7 +8,9 @@ import Link from "next/link";
 import { updateExerciseMediaAction } from "../actions/exercise-media.action";
 
 import { youtubeThumbnailUrl } from "@/shared/lib/youtube";
+import { VIDEO_PROVIDER_NAMES, videoAddressOf, videoEmbedOf } from "@/shared/lib/video-embed";
 import { MediaUploadButton } from "@/features/admin/media/ui/media-upload-button";
+import { VideoLinkHelp } from "@/entities/exercise/ui/video-link-help";
 
 interface ExerciseMediaFormProps {
   exercise: {
@@ -24,7 +26,8 @@ interface ExerciseMediaFormProps {
 }
 
 const ERRORS: Record<string, string> = {
-  INVALID_VIDEO_URL: "Lien vidéo non reconnu : colle un lien YouTube, ou un lien direct vers un fichier .mp4 ou .webm.",
+  INVALID_VIDEO_URL:
+    "Vidéo non reconnue : colle un lien ou un code iframe de YouTube, Adilo, Vimeo, Bunny Stream, Wistia, Loom, Dailymotion, Google Drive ou Streamable, ou un lien vers un fichier .mp4.",
   INVALID_IMAGE_URL: "Lien image non reconnu : le lien doit se terminer par .gif, .png, .jpg ou .webp.",
   FORBIDDEN: "Réservé à l'administrateur.",
 };
@@ -81,6 +84,8 @@ export function ExerciseMediaForm({ exercise, storageConfigured }: ExerciseMedia
   const isDirectVideo = DIRECT_VIDEO.test(videoUrl);
   // A YouTube video is a visual too: its preview image is what the members see when the exercise has no photo
   const youtubePreview = isDirectVideo ? null : youtubeThumbnailUrl(videoUrl);
+  // Adilo, Vimeo… have no preview image here: the box names the host (the video plays in the exercise sheet)
+  const frame = youtubePreview || isDirectVideo ? null : videoEmbedOf(videoAddressOf(videoUrl));
 
   return (
     <form className="card min-w-0 border border-base-300 bg-base-100 p-3 sm:p-4" onSubmit={handleSubmit}>
@@ -97,6 +102,11 @@ export function ExerciseMediaForm({ exercise, storageConfigured }: ExerciseMedia
               <img alt="" className="h-full w-full object-cover" src={youtubePreview} />
               <span className="absolute inset-x-0 bottom-0 bg-black/70 py-0.5 text-center text-[10px] font-semibold text-white">Aperçu YouTube</span>
             </div>
+          ) : frame?.kind === "frame" ? (
+            <div className="flex h-28 w-28 flex-col items-center justify-center gap-1 rounded-lg bg-black px-2 text-center text-xs font-semibold text-white">
+              <span aria-hidden className="text-2xl">▶</span>
+              Vidéo {VIDEO_PROVIDER_NAMES[frame.provider]}
+            </div>
           ) : (
             <div className="flex h-28 w-28 items-center justify-center rounded-lg bg-base-200 text-xs text-base-content/50">Aucun visuel</div>
           )}
@@ -112,16 +122,18 @@ export function ExerciseMediaForm({ exercise, storageConfigured }: ExerciseMedia
           </div>
           <div className="space-y-1.5 text-sm">
             <label className="block font-medium" htmlFor={`${fieldId}-video`}>
-              Vidéo (lien YouTube ou fichier .mp4)
+              Vidéo (lien ou code iframe : YouTube, Adilo, Vimeo… ou fichier .mp4)
             </label>
-            <input
-              className="input input-bordered input-sm w-full min-w-0 placeholder:italic placeholder:text-base-content/35"
+            {/* A textarea: an iframe code is long; only its address is kept when saving */}
+            <textarea
+              className="textarea textarea-bordered textarea-sm w-full min-w-0 font-mono text-xs placeholder:font-sans placeholder:italic placeholder:text-base-content/35"
               id={`${fieldId}-video`}
               onChange={(e) => setVideoUrl(e.target.value)}
-              placeholder="Exemple : https://www.youtube.com/watch?v=…"
-              type="url"
+              placeholder="Exemple : https://adilo.bigcommand.com/watch/… ou <iframe src=…></iframe>"
+              rows={2}
               value={videoUrl}
             />
+            <VideoLinkHelp />
             <MediaUploadButton
               disabled={!storageConfigured}
               folder="exercises"

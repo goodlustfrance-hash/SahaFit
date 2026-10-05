@@ -26,10 +26,11 @@ export const signUpAction = actionClient.schema(signUpSchema).action(async ({ pa
       },
     });
 
-    // The account type (individual or coach) lives with the training profile
+    // Every account starts as a member: "Coach" is what a coach plan gives (billing sync) or an administrator. Choosing
+    // "Coach" here only leads to the coach offers after the e-mail check (useSignUp)
     await prisma.user.update({
       where: { id: user.user.id },
-      data: { onboardingPreferences: { accountType: parsedInput.accountType } },
+      data: { onboardingPreferences: { accountType: "individual" } },
     });
 
     if (env.NEXT_PUBLIC_OPENPANEL_CLIENT_ID) {

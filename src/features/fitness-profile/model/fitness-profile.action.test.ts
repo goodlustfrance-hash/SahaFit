@@ -46,4 +46,16 @@ describe("saveFitnessProfileAction", () => {
     expect(mocks.prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(mocks.prisma.$executeRaw.mock.calls.map(([query]) => (query as { values: unknown[] }).values)).toEqual([["user-a"]]);
   });
+
+  it("never makes the account a coach one: a coach plan or an administrator does", async () => {
+    const profile = await save({ accountType: "coach" });
+    expect(profile.accountType).toBe("individual");
+    expect(stored().accountType).toBe("individual");
+  });
+
+  it("keeps a coach account a coach one", async () => {
+    mocks.prisma.user.findUnique.mockResolvedValue({ onboardingPreferences: { accountType: "coach" } });
+    const profile = await save({ accountType: "individual" });
+    expect(profile.accountType).toBe("coach");
+  });
 });

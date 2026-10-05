@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "locales/client";
 
-import { ACCOUNT_TYPES, DISCIPLINES, FITNESS_LEVELS, GOALS, SEXES, emptyFitnessProfile, type FitnessProfile } from "../model/fitness-profile.schema";
+import { DISCIPLINES, FITNESS_LEVELS, GOALS, SEXES, emptyFitnessProfile, type FitnessProfile } from "../model/fitness-profile.schema";
 import { getFitnessProfileAction, saveFitnessProfileAction } from "../model/fitness-profile.action";
 
 import { cn } from "@/shared/lib/utils";
@@ -53,10 +53,6 @@ export function FitnessProfileForm() {
     }
   };
 
-  const accountTypeLabels = {
-    individual: { label: t("account_type.individual"), hint: t("account_type.individual_hint") },
-    coach: { label: t("account_type.coach"), hint: t("account_type.coach_hint") },
-  };
   const sexLabels = { male: t("fitness_profile.sex_male"), female: t("fitness_profile.sex_female"), other: t("fitness_profile.sex_other") };
   const levelLabels = {
     beginner: t("fitness_profile.level_beginner"),
@@ -98,28 +94,32 @@ export function FitnessProfileForm() {
 
   return (
     <form className="space-y-5" onSubmit={handleSubmit}>
-      <fieldset className={sectionClass}>
-        <legend className={legendClass}>{t("account_type.question")}</legend>
-        <div className="grid grid-cols-2 gap-3">
-          {ACCOUNT_TYPES.map((type) => (
-            <button
-              aria-pressed={profile.accountType === type}
-              className={cn(
-                "flex flex-col gap-1 rounded-xl border-2 p-3 text-center transition-colors",
-                profile.accountType === type
-                  ? "border-amber-500 bg-amber-500/10"
-                  : "border-slate-300 hover:border-amber-400 dark:border-slate-600",
-              )}
-              key={type}
-              onClick={() => update("accountType", type)}
-              type="button"
-            >
-              <span className="font-semibold text-slate-900 dark:text-white">{accountTypeLabels[type].label}</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">{accountTypeLabels[type].hint}</span>
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      {/* The account type is shown, not chosen: a coach plan (or an administrator) makes the account a coach one */}
+      <section className={sectionClass}>
+        <h2 className={legendClass}>{t("account_type.question")}</h2>
+        {profile.accountType === "coach" ? (
+          <div className="rounded-xl border-2 border-amber-500 bg-amber-500/10 p-3">
+            <p className="font-semibold text-slate-900 dark:text-white">{t("account_type.coach")}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">{t("account_type.coach_active_hint")}</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="rounded-xl border-2 border-amber-500 bg-amber-500/10 p-3">
+              <p className="font-semibold text-slate-900 dark:text-white">{t("account_type.individual")}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-300">{t("account_type.individual_hint")}</p>
+            </div>
+            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700">
+              <p className="text-sm text-slate-600 dark:text-slate-300">{t("account_type.become_coach")}</p>
+              <Link
+                className="inline-flex min-h-10 flex-none items-center justify-center rounded-full bg-amber-500 px-4 text-sm font-bold text-amber-950 !no-underline hover:bg-amber-400"
+                href="/abonnement?tab=coach"
+              >
+                {t("account_type.become_coach_cta")}
+              </Link>
+            </div>
+          </div>
+        )}
+      </section>
 
       <fieldset className={sectionClass}>
         <legend className={legendClass}>{t("fitness_profile.level")}</legend>

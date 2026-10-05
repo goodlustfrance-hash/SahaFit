@@ -9,6 +9,7 @@ import type { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.
 
 
 import { getYouTubeEmbedUrl } from "@/shared/lib/youtube";
+import { videoEmbedOf } from "@/shared/lib/video-embed";
 import { cn } from "@/shared/lib/utils";
 import { useYouTubeCaptions } from "@/shared/lib/use-youtube-captions";
 import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
@@ -81,6 +82,8 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
   const videoUrl = exercise.fullVideoUrl;
   // The player starts muted: subtitles in the user's language carry the coach's explanations
   const youTubeEmbedUrl = getYouTubeEmbedUrl(videoUrl ?? "", { captionLocale: locale });
+  // Not YouTube: a video file, or the player of a known video host (Adilo, Vimeo…) in a frame
+  const embed = youTubeEmbedUrl ? null : videoEmbedOf(videoUrl);
   // Larger captions, even more so on the full screen, in the member's language (translated by YouTube if needed)
   useYouTubeCaptions(frameRef, { src: open ? youTubeEmbedUrl : null, locale, size: fullscreen ? 2 : 1 });
   // Without a video, fall back to the animated demonstration photos (start and end positions)
@@ -160,6 +163,16 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
                       ref={frameRef}
                       referrerPolicy="strict-origin-when-cross-origin"
                       src={youTubeEmbedUrl}
+                      title={title ?? ""}
+                    />
+                  ) : embed?.kind === "frame" ? (
+                    <iframe
+                      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full border-0"
+                      key={embed.src}
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      src={embed.src}
                       title={title ?? ""}
                     />
                   ) : (

@@ -27,9 +27,10 @@ export const useSignUp = () => {
       return result;
     },
 
-    onSuccess: async () => {
-      // The account exists but cannot be used until the e-mail address is confirmed
-      const redirectUrl = searchParams.get("redirect");
+    onSuccess: async (_result, values) => {
+      // The account exists but cannot be used until the e-mail address is confirmed. A coach then lands on the coach
+      // offers: the coach tools come with a coach plan
+      const redirectUrl = searchParams.get("redirect") ?? (values.accountType === "coach" ? "/abonnement?tab=coach" : null);
       window.location.href = `/auth/verify-request${redirectUrl ? `?redirect=${encodeURIComponent(redirectUrl)}` : ""}`;
     },
 

@@ -4,24 +4,21 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { UserRole } from "@prisma/client";
 
+import { normalizeVideoInput } from "@/shared/lib/video-embed";
 import { prisma } from "@/shared/lib/prisma";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
 
-const YOUTUBE_ID = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
-
-/** Accepts a YouTube link in any form, or a direct .mp4/.webm link, and returns what the player expects */
+/** A YouTube link, a video file, or a link or iframe code of a known video host (Adilo, Vimeo…): what the player expects */
 function normalizeVideoUrl(raw: string): string | null {
-  const value = raw.trim();
-  if (!value) return null;
-  const youtube = value.match(YOUTUBE_ID);
-  if (youtube) return `https://www.youtube.com/embed/${youtube[1]}`;
-  if (/^https?:\/\/.+\.(mp4|webm|mov)(\?.*)?$/i.test(value)) return value;
-  throw new ActionError("INVALID_VIDEO_URL");
+  const result = normalizeVideoInput(raw);
+  if (!result.ok) throw new ActionError("INVALID_VIDEO_URL");
+  return result.url;
 }
 
 const mediaSchema = z.object({
   exerciseId: z.string(),
-  videoUrl: z.string().max(500),
+  // An iframe code is longer than a link: only its address is kept
+  videoUrl: z.string().max(4000),
   imageUrl: z.string().max(500),
 });
 
