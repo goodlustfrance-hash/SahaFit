@@ -31,6 +31,22 @@ interface State {
 /** The store answers in a second or two: past this, the packs are said to be unavailable instead of loading forever. */
 const PRODUCTS_TIMEOUT_MS = 20_000;
 
+type PurchasesPlugin = Awaited<ReturnType<typeof purchasesFor>>["Purchases"];
+
+/**
+ * What the store says of this phone, for a pack it did not return: the country of the store account ("MA", "FR"; a
+ * product is sold only where it is available) and whether the phone can pay in the store at all.
+ */
+async function storeAccountDetail(Purchases: PurchasesPlugin): Promise<string> {
+  const settle = <T>(promise: Promise<T>) =>
+    Promise.race([promise, new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000))]).catch(() => null);
+  const [storefront, payments] = await Promise.all([settle(Purchases.getStorefront()), settle(Purchases.canMakePayments())]);
+  // Codes, not sentences: the line is read by whoever sets the store up, in any language
+  const country = `store ${storefront?.countryCode || "?"}`;
+  const billing = `billing ${payments === null ? "?" : payments.canMakePayments ? "OK" : "NO"}`;
+  return `${country} · ${billing}`;
+}
+
 /** The server reads the member's store purchases again; the new balance, null when it could not. */
 async function syncServer(): Promise<number | null> {
   const response = await fetch("/api/billing/store/sync", { method: "POST", credentials: "same-origin" }).catch(() => null);
@@ -59,11 +75,13 @@ export function useStoreCredits(store: StoreContext | null) {
         // Consumables (ignored on iOS, which tells them apart itself)
         type: "NON_SUBSCRIPTION" as PRODUCT_CATEGORY,
       });
-      return products;
+      // Some packs missing: the store account's country and payment ability say why
+      const account = products.length < wanted.length ? await storeAccountDetail(Purchases) : null;
+      return { products, account };
     })();
     const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("TIMEOUT")), PRODUCTS_TIMEOUT_MS));
     Promise.race([load, timeout])
-      .then((products) => {
+      .then(({ products, account }) => {
         const byPack: State["products"] = {};
         for (const product of products) {
           const pack = packOfStoreProduct(product.identifier);
@@ -71,7 +89,8 @@ export function useStoreCredits(store: StoreContext | null) {
         }
         // "1/3 · sahafit_credits_300, sahafit_credits_1000": the products the store did not return
         const missing = AI_CREDIT_PACK_IDS.filter((id) => !byPack[id]).map((id) => AI_CREDIT_PACKS[id].storeProductId);
-        const detail = missing.length > 0 ? `${wanted.length - missing.length}/${wanted.length} · ${missing.join(", ")}` : null;
+        const detail =
+          missing.length > 0 ? [`${wanted.length - missing.length}/${wanted.length}`, missing.join(", "), account].filter(Boolean).join(" · ") : null;
         if (!cancelled) setState({ status: Object.keys(byPack).length > 0 ? "ready" : "unavailable", products: byPack, detail });
       })
       .catch((error: unknown) => {
