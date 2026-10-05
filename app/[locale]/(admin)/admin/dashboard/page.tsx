@@ -8,50 +8,62 @@ import { userFilterWhere } from "@/features/admin/users/model/user-admin";
 import { Skeleton } from "@/components/ui/skeleton";
 
 async function getDashboardStats() {
-  const [totalUsers, totalWorkoutSessions, totalExercises, activeSubscriptions, recentUsers, recentWorkouts, totalPrograms] =
-    await Promise.all([
-      // Total users
-      prisma.user.count(),
+  const [
+    totalUsers,
+    totalWorkoutSessions,
+    totalExercises,
+    exercisesWithVideo,
+    activeSubscriptions,
+    recentUsers,
+    recentWorkouts,
+    totalPrograms,
+  ] = await Promise.all([
+    // Total users
+    prisma.user.count(),
 
-      // Total workout sessions
-      prisma.workoutSession.count(),
+    // Total workout sessions
+    prisma.workoutSession.count(),
 
-      // Total exercises
-      prisma.exercise.count(),
+    // Total exercises
+    prisma.exercise.count(),
 
-      // Active subscriptions
-      prisma.subscription.count({
-        where: {
-          status: "ACTIVE",
+    // Exercises with a video (from the YouTube review or chosen in the admin)
+    prisma.exercise.count({ where: { fullVideoUrl: { not: null }, NOT: { fullVideoUrl: "" } } }),
+
+    // Active subscriptions
+    prisma.subscription.count({
+      where: {
+        status: "ACTIVE",
+      },
+    }),
+
+    // Users created in last 7 days
+    prisma.user.count({
+      where: {
+        createdAt: {
+          gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
         },
-      }),
+      },
+    }),
 
-      // Users created in last 7 days
-      prisma.user.count({
-        where: {
-          createdAt: {
-            gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-          },
+    // Workout sessions in last 7 days
+    prisma.workoutSession.count({
+      where: {
+        startedAt: {
+          gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
         },
-      }),
+      },
+    }),
 
-      // Workout sessions in last 7 days
-      prisma.workoutSession.count({
-        where: {
-          startedAt: {
-            gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-          },
-        },
-      }),
-
-      // Total programs
-      prisma.program.count(),
-    ]);
+    // Total programs
+    prisma.program.count(),
+  ]);
 
   return {
     totalUsers,
     totalWorkoutSessions,
     totalExercises,
+    exercisesWithVideo,
     activeSubscriptions,
     recentUsers,
     recentWorkouts,
@@ -145,6 +157,9 @@ async function DashboardStats() {
             </div>
             <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalExercises.toLocaleString()}</h3>
             <p className="text-xs text-gray-600 dark:text-gray-300">Exercices</p>
+            <p className="text-xs text-purple-600 dark:text-purple-400">
+              dont {stats.exercisesWithVideo.toLocaleString()} avec vidéo
+            </p>
           </div>
         </div>
 
