@@ -11,6 +11,7 @@ import {
   isBanActive,
   PREMIUM_GRANT_LABELS,
   PREMIUM_GRANTS,
+  premiumGrantOf,
   premiumStatus,
   type BanDuration,
 } from "../model/user-admin";
@@ -127,6 +128,8 @@ export function UserManagePanel({ user, lockedReason }: UserManagePanelProps) {
 
   const now = new Date();
   const premium = premiumStatus({ isPremium: user.isPremium, premiumUntil: user.premiumUntil ? new Date(user.premiumUntil) : null }, now);
+  // The button of the access in force is the highlighted one (it was "À vie" whatever the access)
+  const currentGrant = premiumGrantOf(premium, now);
   const banActive = isBanActive({ banned: user.banned, banExpires: user.banExpires ? new Date(user.banExpires) : null }, now);
   const busy = pending || running !== null;
 
@@ -215,7 +218,8 @@ export function UserManagePanel({ user, lockedReason }: UserManagePanelProps) {
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {PREMIUM_GRANTS.map((grant) => (
             <button
-              className={cn("btn min-h-11", grant === "lifetime" ? "btn-warning" : "btn-outline")}
+              aria-pressed={grant === currentGrant}
+              className={cn("btn min-h-11", grant === currentGrant ? "btn-warning" : "btn-outline")}
               disabled={busy}
               key={grant}
               onClick={() =>

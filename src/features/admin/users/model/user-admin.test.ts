@@ -6,6 +6,7 @@ import {
   hasPremiumAccess,
   isBanActive,
   parseUserFilter,
+  premiumGrantOf,
   premiumStatus,
   premiumUntilFor,
   protectionFor,
@@ -117,5 +118,23 @@ describe("display helpers", () => {
     expect(displayName({ name: "x", firstName: "Jean", lastName: "Dupont", email: "j@d.fr" })).toBe("Jean Dupont");
     expect(displayName({ name: "Jeannot", firstName: "", lastName: "", email: "j@d.fr" })).toBe("Jeannot");
     expect(displayName({ name: " ", firstName: "", lastName: "", email: "j@d.fr" })).toBe("j@d.fr");
+  });
+});
+
+describe("premiumGrantOf", () => {
+  it("selects the button of the access in force", () => {
+    expect(premiumGrantOf({ kind: "lifetime" }, now)).toBe("lifetime");
+    // Given today for a month: "1 mois", not "À vie"
+    const month = premiumUntilFor("1m", now) as Date;
+    expect(premiumGrantOf({ kind: "until", until: month }, now)).toBe("1m");
+    expect(premiumGrantOf({ kind: "until", until: premiumUntilFor("1y", now) as Date }, now)).toBe("1y");
+  });
+
+  it("selects none for a precise date, an access given another day, an ended one or none", () => {
+    expect(premiumGrantOf({ kind: "until", until: new Date("2026-11-15T12:00:00Z") }, now)).toBeNull();
+    const later = new Date("2026-10-10T10:00:00Z");
+    expect(premiumGrantOf({ kind: "until", until: premiumUntilFor("1m", now) as Date }, later)).toBeNull();
+    expect(premiumGrantOf({ kind: "expired", until: new Date("2026-09-01T00:00:00Z") }, now)).toBeNull();
+    expect(premiumGrantOf({ kind: "none" }, now)).toBeNull();
   });
 });

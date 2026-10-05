@@ -53,6 +53,24 @@ export function premiumStatus({ isPremium, premiumUntil }: PremiumFields, now: D
   return premiumUntil.getTime() > now.getTime() ? { kind: "until", until: premiumUntil } : { kind: "expired", until: premiumUntil };
 }
 
+const parisDay = (date: Date) => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(date);
+
+/**
+ * The duration button that matches the access in force, to show it selected: "lifetime" for life, a duration whose end
+ * falls on the same day as the access's (it was given today), else null (the end date says the rest).
+ */
+export function premiumGrantOf(status: PremiumStatus, now: Date): PremiumGrant | null {
+  if (status.kind === "lifetime") return "lifetime";
+  if (status.kind !== "until") return null;
+  const day = parisDay(status.until);
+  return (
+    PREMIUM_GRANTS.find((grant) => {
+      const end = premiumUntilFor(grant, now);
+      return end !== null && parisDay(end) === day;
+    }) ?? null
+  );
+}
+
 export function hasPremiumAccess(user: PremiumFields, now: Date): boolean {
   const { kind } = premiumStatus(user, now);
   return kind === "lifetime" || kind === "until";
