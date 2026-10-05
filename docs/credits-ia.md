@@ -40,6 +40,8 @@ Une seule chose à vérifier : dans Stripe → **Développeurs → Webhooks** �
    | `sahafit_credits_300` | 300 crédits IA | 300 messages au Coach IA ou 60 analyses du Chef IA | 6,99 € |
    | `sahafit_credits_1000` | 1 000 crédits IA | 1 000 messages au Coach IA ou 200 analyses du Chef IA | 19,99 € |
 
+   **Icône** (facultative, sans texte ni logo comme Google le demande) : `docs/play-store/credits/credits-100.png`,
+   `credits-300.png` et `credits-1000.png` (PNG 32 bits, 1024 × 1024).
 2. Pour chacun : ajoute une **option d'achat** « Acheter », avec le prix, disponible dans tous les pays, puis
    **Activer** l'option d'achat **et** le produit (les deux doivent être « Actif »). Ce sont des produits
    **consommables** : on peut en acheter plusieurs fois (l'application les consomme, RevenueCat s'en charge).
