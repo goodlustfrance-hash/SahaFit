@@ -113,7 +113,7 @@ function LiveBar({ run, onHiitPage }: { run: HiitRun; onHiitPage: boolean }) {
   );
 
   return (
-    <div className={cn("z-30 px-2 pt-2 sm:px-4", !runBar && "sticky top-[env(safe-area-inset-top)]")}>
+    <div className={cn("z-30 px-2 pt-2 sm:px-4", !runBar && "sticky top-[env(safe-area-inset-top)] lg:top-16")}>
       <div
         className={cn(
           "flex items-stretch overflow-hidden rounded-2xl shadow-lg",

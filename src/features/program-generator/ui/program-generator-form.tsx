@@ -274,7 +274,7 @@ export function ProgramGeneratorForm({ initial, isCoach, premium }: ProgramGener
         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t("program_generator.title_hint")}</p>
       </fieldset>
 
-      <div className="sticky bottom-20 z-10 flex flex-col items-center gap-2 rounded-2xl border border-amber-500/40 bg-white/95 p-4 shadow-lg backdrop-blur sm:bottom-4 dark:bg-slate-900/95">
+      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-center gap-2 rounded-2xl border border-amber-500/40 bg-white/95 p-4 shadow-lg backdrop-blur lg:bottom-4 dark:bg-slate-900/95">
         <p className="text-center text-sm text-slate-600 dark:text-slate-300">
           {t("program_generator.summary", { sessions: totalSessions, exercises: exerciseCountFor(input.sessionMinutes) })}
         </p>

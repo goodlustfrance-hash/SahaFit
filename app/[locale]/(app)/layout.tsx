@@ -33,13 +33,15 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         <Suspense fallback={null}>
           <HiitMiniBar />
         </Suspense>
-        {/* Clears the docked BottomNavigation (below lg), including its home indicator inset on iPhone. On a computer the
-            pages get a wide, centred column. */}
-        <div className="flex-1 flex flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
+        {/* On a computer the pages get a wide, centred column */}
+        <div className="flex-1 flex flex-col">
           <div className="flex w-full flex-1 flex-col lg:mx-auto lg:max-w-[1400px] lg:px-4 xl:px-8">{children}</div>
         </div>
         <BottomNavigation />
         <Footer />
+        {/* Clears the docked BottomNavigation (below lg), including its home indicator inset on iPhone: after the footer,
+            so that its links stay above the bar */}
+        <div aria-hidden className="h-[calc(4.5rem+env(safe-area-inset-bottom))] flex-none lg:hidden" />
       </div>
     </div>
   );

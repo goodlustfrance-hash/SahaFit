@@ -78,7 +78,7 @@ export default async function CalorieCalculatorComparisonPage({ params }: { para
             className="inline-flex items-center gap-2 text-sm text-base-content/60 hover:text-primary transition-colors mb-6"
             href="/tools/calorie-calculator"
           >
-            <ChevronLeftIcon className="w-4 h-4" />
+            <ChevronLeftIcon aria-hidden className="w-4 h-4 rtl:rotate-180" />
             {t("tools.back_to_calculators")}
           </Link>
 

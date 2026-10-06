@@ -65,7 +65,7 @@ export async function CombatHub({ locale }: { locale: Locale }) {
               <span className="block font-bold text-slate-900 dark:text-white">{t("combat.guided_rounds")}</span>
               <span className="block text-sm text-slate-600 dark:text-slate-300">{t("combat.guided_rounds_hint")}</span>
             </span>
-            <ChevronRight className="h-5 w-5 flex-none text-amber-600 dark:text-amber-400" />
+            <ChevronRight aria-hidden className="h-5 w-5 flex-none text-amber-600 rtl:rotate-180 dark:text-amber-400" />
           </Link>
           {/* Conditioning: Tabata and intervals, the cardio side of combat training */}
           <Link
@@ -89,7 +89,7 @@ export async function CombatHub({ locale }: { locale: Locale }) {
               <Sparkles className="h-6 w-6" />
             </span>
             <span className="flex-1 font-bold text-slate-900 dark:text-white">{t("combat.generate")}</span>
-            <ChevronRight className="h-5 w-5 flex-none text-amber-600 dark:text-amber-400" />
+            <ChevronRight aria-hidden className="h-5 w-5 flex-none text-amber-600 rtl:rotate-180 dark:text-amber-400" />
           </Link>
         </div>
 

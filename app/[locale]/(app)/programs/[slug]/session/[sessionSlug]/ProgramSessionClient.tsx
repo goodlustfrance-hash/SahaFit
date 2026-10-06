@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronDown, ChevronRight, Flame, Play, Wind } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
@@ -11,6 +11,8 @@ import { getI18nField } from "@/shared/lib/i18n-mapper";
 import { canStartSession } from "@/shared/lib/access-control";
 import { WorkoutSessionSets } from "@/features/workout-session/ui/workout-session-sets";
 import { WorkoutSessionHeader } from "@/features/workout-session/ui/workout-session-header";
+import { useWorkoutSessionStore } from "@/features/workout-session/model/workout-session.store";
+import { clearWorkoutOrigin, getWorkoutOrigin, setWorkoutOrigin } from "@/features/workout-session/model/workout-origin";
 import { useWorkoutSession } from "@/features/workout-session/model/use-workout-session";
 import { syncWorkoutSessionAction } from "@/features/workout-session/actions/sync-workout-sessions.action";
 import { ExerciseVideoModal } from "@/features/workout-builder/ui/exercise-video-modal";
@@ -181,6 +183,16 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
         brandedToast({ title: t("workout_builder.session.storage_full"), variant: "error" });
         return;
       }
+      // The "Resume" bar comes back here, and this page picks the workout up again after a visit elsewhere
+      const workout = useWorkoutSessionStore.getState().session;
+      if (workout) {
+        setWorkoutOrigin({
+          workoutId: workout.id,
+          href: window.location.pathname,
+          programSessionId: session.id,
+          sessionProgressId: sessionProgress.id,
+        });
+      }
       setHasStartedWorkout(true);
     } catch (error) {
       console.error("Failed to start session:", error);
@@ -196,6 +208,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
     try {
       // Complete the workout
       completeWorkout();
+      clearWorkoutOrigin();
 
       // Upload this workout first, so that the session can point to it: server actions run one at a time, and the
       // background upload would otherwise send older waiting workouts before it. A failed upload is retried later by the
@@ -228,9 +241,19 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
   };
 
   const handleQuitWorkout = () => {
+    clearWorkoutOrigin();
     quitWorkout();
     setHasStartedWorkout(false);
   };
+
+  // Back on this page with this session's workout still running (the "Resume" bar, a reload): it goes on, and its end
+  // completes the program session
+  useEffect(() => {
+    const origin = isWorkoutActive ? getWorkoutOrigin(workoutSession?.id) : null;
+    if (origin?.programSessionId !== session.id) return;
+    setSessionProgressId(origin.sessionProgressId);
+    setHasStartedWorkout(true);
+  }, [isWorkoutActive, workoutSession?.id, session.id]);
 
   // Show workout interface if user has started the workout
   if (hasStartedWorkout && isWorkoutActive && workoutSession) {
@@ -286,7 +309,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
               : t("program_generator.sets_reps")}
           </span>
         </div>
-        <ChevronRight className="h-5 w-5 flex-none text-gray-400" />
+        <ChevronRight className="h-5 w-5 flex-none text-gray-400 rtl:rotate-180" />
       </button>
     );
   };
@@ -302,15 +325,17 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
     >
       <div className="flex min-h-[70vh] flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] text-white p-4">
+        {/* Dark text on the gold: white on it does not reach a readable contrast */}
+        <div className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] text-amber-950 p-4 rtl:bg-gradient-to-l">
           <div className="flex items-center gap-4 mb-2">
             <Button
-              className="text-white hover:bg-white/20"
+              aria-label={t("commons.go_back")}
+              className="text-amber-950 hover:bg-black/10"
               onClick={() => router.push(`/programs/${programSlug}`)}
               size="icon"
               variant="ghost"
             >
-              <ArrowLeft size={20} />
+              <ArrowLeft className="rtl:rotate-180" size={20} />
             </Button>
             <div className="flex-1">
               <p className="text-sm opacity-90">
@@ -387,7 +412,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
               {/* Start workout button */}
               <footer className="flex justify-center">
                 <Button
-                  className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] hover:from-[#f59e0b]/80 hover:to-[#fbbf24]/80 text-white px-8 py-4 text-lg font-bold rounded-xl flex items-center gap-3"
+                  className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] hover:from-[#f59e0b]/80 hover:to-[#fbbf24]/80 text-amber-950 px-8 py-4 text-lg font-bold rounded-xl flex items-center gap-3"
                   disabled={isLoading}
                   onClick={() => handleStartWorkout()}
                 >

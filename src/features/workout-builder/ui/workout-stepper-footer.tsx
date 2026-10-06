@@ -28,7 +28,7 @@ export function WorkoutBuilderFooter({
   const isFinalStep = currentStep === totalSteps;
 
   return (
-    <div className="w-full sticky bottom-0 max-sm:bottom-14 z-30">
+    <div className="w-full sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 lg:bottom-0">
       {/* Mobile layout - vertical stack */}
       <div className="flex flex-col gap-4 px-2 sm:px-6 pb-2">
         {/* Navigation buttons */}

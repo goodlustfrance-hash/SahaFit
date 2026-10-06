@@ -34,7 +34,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
         <ol className="flex items-center space-x-1 sm:space-x-2 text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap min-w-max">
           {items.map((item, index) => (
             <li className="flex items-center" key={index}>
-              {index > 0 && <ChevronRight aria-hidden="true" className="h-4 w-4 text-gray-400" />}
+              {index > 0 && <ChevronRight aria-hidden="true" className="h-4 w-4 text-gray-400 rtl:rotate-180" />}
               {item.current ? (
                 <span aria-current="page" className="font-medium text-gray-900 dark:text-white">
                   {item.label}

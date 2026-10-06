@@ -148,6 +148,7 @@ export default {
     leaderboard: "Classificação",
     leaderboard_tooltip: "Ver ranking de treinos",
     tools: "Ferramentas",
+    tools_short: "Ferram.",
     tools_tooltip: "Explorar ferramentas",
     profile: "Perfil",
     profile_tooltip: "Ver o seu perfil",
@@ -1317,6 +1318,11 @@ export default {
       add_column: "Adicionar coluna",
       add_row: "Adicionar linha",
       remove_column: "Remover coluna",
+      remove_set: "Remover a série",
+      minutes: "Minutos",
+      seconds: "Segundos",
+      exercise_done: "Exercício concluído",
+      exercise_current: "Exercício em curso",
       set_number: "Série {number}",
       set_number_plural: "Séries {number}",
       set_number_singular: "Série {number}",
@@ -1407,6 +1413,8 @@ export default {
   },
 
   commons: {
+    dark_mode: "Modo escuro",
+    light_mode: "Modo claro",
     upgrade_to_premium: "Torne-se Premium",
     last_activity: "Última atividade",
     registered_on: "Inscrito em",

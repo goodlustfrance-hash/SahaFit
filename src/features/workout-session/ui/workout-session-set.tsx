@@ -81,6 +81,7 @@ export function WorkoutSessionSet({ set, setIndex, onChange, onFinish, onRemove 
         return (
           <div className="flex gap-1 w-full">
             <input
+              aria-label={`${typeLabels.TIME} – ${t("workout_builder.session.minutes")}`}
               className="border border-black rounded px-1 py-2 w-1/2 text-base text-center font-bold dark:bg-slate-800 dark:placeholder:text-slate-500"
               disabled={set.completed}
               min={0}
@@ -91,6 +92,7 @@ export function WorkoutSessionSet({ set, setIndex, onChange, onFinish, onRemove 
               value={valuesInt[columnIndex] ?? ""}
             />
             <input
+              aria-label={`${typeLabels.TIME} – ${t("workout_builder.session.seconds")}`}
               className="border border-black rounded px-1 py-2 w-1/2 text-base text-center font-bold dark:bg-slate-800 dark:placeholder:text-slate-500"
               disabled={set.completed}
               max={59}
@@ -107,6 +109,7 @@ export function WorkoutSessionSet({ set, setIndex, onChange, onFinish, onRemove 
         return (
           <div className="flex gap-1 w-full items-center">
             <input
+              aria-label={typeLabels.WEIGHT}
               className="border border-black rounded px-1 py-2 w-1/2 text-base text-center font-bold dark:bg-slate-800"
               disabled={set.completed}
               min={0}
@@ -130,6 +133,7 @@ export function WorkoutSessionSet({ set, setIndex, onChange, onFinish, onRemove 
       case "REPS":
         return (
           <input
+            aria-label={typeLabels.REPS}
             className="border border-black rounded px-1 py-2 w-full text-base text-center font-bold dark:bg-slate-800"
             disabled={set.completed}
             min={0}
@@ -171,10 +175,11 @@ export function WorkoutSessionSet({ set, setIndex, onChange, onFinish, onRemove 
               : "bg-amber-500 dark:bg-amber-900 dark:text-amber-300"
           }`}
         >
-          {set.completed ? "✓" : ""} SET {setIndex + 1}
+          {set.completed ? "✓ " : ""}
+          {t("workout_builder.session.set_number", { number: setIndex + 1 })}
         </div>
         <Button
-          aria-label="Supprimer la série"
+          aria-label={t("workout_builder.session.remove_set")}
           className="bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/60 text-red-600 dark:text-red-300 rounded-full p-1 h-8 w-8 flex items-center justify-center shadow transition"
           disabled={set.completed}
           onClick={onRemove}
@@ -207,6 +212,7 @@ export function WorkoutSessionSet({ set, setIndex, onChange, onFinish, onRemove 
                 </select>
                 {types.length > 1 && (
                   <Button
+                    aria-label={t("workout_builder.session.remove_column")}
                     className="p-1 h-auto bg-red-500 hover:bg-red-600 dark:bg-red-900 dark:hover:bg-red-800 flex-shrink-0"
                     onClick={() => removeColumn(columnIndex)}
                     size="small"

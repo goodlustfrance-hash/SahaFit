@@ -42,7 +42,7 @@ export const Header = () => {
 
   return (
     <>
-      <div className="navbar bg-base-100 dark:bg-black dark:text-gray-200 px-2 sm:px-4 rounded-tl-lg rounded-tr-lg lg:sticky lg:top-0 lg:z-30 lg:rounded-none lg:border-b lg:border-slate-200 lg:px-6 lg:dark:border-slate-800">
+      <div className="navbar bg-base-100 dark:bg-black dark:text-gray-200 px-2 sm:px-4 rounded-tl-lg rounded-tr-lg lg:sticky lg:top-0 lg:z-40 lg:rounded-none lg:border-b lg:border-slate-200 lg:px-6 lg:dark:border-slate-800">
         {/* Logo and Title */}
         <div className="navbar-start w-auto flex-1 min-w-0">
           {/* Home. On a phone only the logo and the name: the icons on the right need the room (nothing may overlap) */}

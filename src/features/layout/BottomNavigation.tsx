@@ -83,7 +83,7 @@ export function BottomNavigation() {
                         : "text-gray-600 dark:text-gray-400 group-hover:text-gray-800 dark:group-hover:text-gray-200",
                   )}
                 >
-                  {tab.label}
+                  {tab.shortLabel ?? tab.label}
                 </span>
 
                 {/* Hover tooltip - only on non-touch devices and larger screens */}

@@ -96,7 +96,8 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
       {/* Hero: SahaFit's Pilates picture, dark from the start side so the white text keeps its contrast */}
       <header className="relative isolate overflow-hidden">
         <Image alt="" className="-z-10 object-cover object-center" fill priority sizes="(min-width: 1024px) 1100px, 100vw" src="/images/pilates/cover.webp" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0c0a09]/90 via-[#1c1917]/70 to-transparent rtl:bg-gradient-to-l" />
+        {/* A plain dark veil on phones (the text spans the whole picture there), the gradient from the start side above */}
+        <div className="absolute inset-0 -z-10 bg-[#0c0a09]/75 sm:bg-transparent sm:bg-gradient-to-r sm:from-[#0c0a09]/90 sm:via-[#1c1917]/70 sm:to-transparent sm:rtl:bg-gradient-to-l" />
         <div className="max-w-2xl p-6 text-white sm:p-10">
           <span className="inline-block rounded-full bg-amber-400 px-3 py-1 text-xs font-black uppercase tracking-wide text-amber-950">{t("pilates.badge")}</span>
           <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">{t("pilates.title")}</h1>

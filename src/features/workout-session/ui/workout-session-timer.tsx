@@ -7,6 +7,7 @@ import { useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
+import { getWorkoutOrigin } from "@/features/workout-session/model/workout-origin";
 import { useWorkoutSession } from "@/features/workout-builder";
 import { Timer } from "@/components/ui/timer";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,7 @@ export function WorkoutSessionTimer() {
   const t = useI18n();
   const pathname = usePathname();
   const router = useRouter();
-  const { isWorkoutActive, isTimerRunning, toggleTimer, resetTimer, quitWorkout } = useWorkoutSession();
+  const { isWorkoutActive, isTimerRunning, toggleTimer, resetTimer, quitWorkout, session } = useWorkoutSession();
 
   const [resetCount, setResetCount] = useState(0);
 
@@ -50,7 +51,7 @@ export function WorkoutSessionTimer() {
             <Timer initialSeconds={0} isRunning={isTimerRunning} key={resetCount} />
           </span>
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t("workout_timer.in_progress")}</span>
-          <button className="rounded-full bg-amber-950 px-3 py-1 text-xs font-bold text-amber-300" onClick={() => router.push(paths.workout)} type="button">
+          <button className="rounded-full bg-amber-950 px-3 py-1 text-xs font-bold text-amber-300" onClick={() => router.push(getWorkoutOrigin(session?.id)?.href ?? paths.workout)} type="button">
             {t("workout_timer.resume")}
           </button>
           <button aria-label={t("workout_timer.quit")} className="rounded-full p-1 hover:bg-amber-600" onClick={handleQuit} type="button">

@@ -58,7 +58,7 @@ export function RunningMiniBar() {
           : t("running.live.recording");
     const shown = snapshot.summary ? shownRunDistance(snapshot.summary, snapshot.config?.mode) : null;
     return (
-      <div className="sticky top-[env(safe-area-inset-top)] z-30 px-2 pt-2 sm:px-4">
+      <div className="sticky top-[env(safe-area-inset-top)] z-30 px-2 pt-2 sm:px-4 lg:top-16">
         <Link
           className={cn(
             "flex min-h-12 items-center gap-3 rounded-2xl px-4 py-2 shadow-lg !no-underline transition active:scale-[0.99]",
@@ -122,7 +122,7 @@ function PreparationBar({ snapshot }: { snapshot: RunTrackerSnapshot }) {
   const minutesLeft = useAcquisitionMinutesLeft(gps ? snapshot.acquisition.endsAt : null);
   const stopLabel = gps ? t("running.mini_bar.stop_gps") : t("running.acquisition.cancel");
   return (
-    <div className="sticky top-[env(safe-area-inset-top)] z-30 px-2 pt-2 sm:px-4">
+    <div className="sticky top-[env(safe-area-inset-top)] z-30 px-2 pt-2 sm:px-4 lg:top-16">
       <div className="flex items-stretch overflow-hidden rounded-2xl bg-slate-900 text-amber-300 shadow-lg dark:bg-black">
         <Link className="flex min-h-12 min-w-0 flex-1 items-center gap-3 py-2 pe-2 ps-4 !no-underline transition active:bg-white/5" href={runningHref(locale)}>
           <span className="relative flex h-8 w-8 flex-none items-center justify-center rounded-full bg-white/10">

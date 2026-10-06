@@ -94,17 +94,17 @@ export function WorkoutSessionSets({
 
   const renderStepIcon = (idx: number, allSetsCompleted: boolean) => {
     if (allSetsCompleted) {
-      return <Check aria-label="Exercice terminé" className="w-4 h-4 text-white" />;
+      return <Check aria-label={t("workout_builder.session.exercise_done")} className="w-4 h-4 text-white" />;
     }
     if (idx === currentExerciseIndex) {
       return (
-        <svg aria-label="Exercice en cours" className="w-8 h-8 animate-ping text-emerald-500" fill="currentColor" viewBox="0 0 24 24">
+        <svg aria-label={t("workout_builder.session.exercise_current")} className="w-8 h-8 animate-ping text-emerald-500" fill="currentColor" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="12" />
         </svg>
       );
     }
 
-    return <Hourglass aria-label="Exercice en cours" className="w-4 h-4 text-gray-600 dark:text-slate-900" />;
+    return <Hourglass aria-label={t("workout_builder.session.exercise_current")} className="w-4 h-4 text-gray-600 dark:text-slate-900" />;
   };
 
   const renderStepBackground = (idx: number, allSetsCompleted: boolean) => {
@@ -245,7 +245,7 @@ export function WorkoutSessionSets({
                   {/* Actions bas de page */}
                   <div className="flex flex-col md:flex-row gap-3 w-full mt-2 px-2">
                     <Button
-                      aria-label="Ajouter une série"
+                      aria-label={t("workout_builder.session.add_set")}
                       className="flex-1 flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl border border-green-600 transition-all duration-200 active:scale-95 focus:ring-2 focus:ring-green-400"
                       onClick={handleAddSet}
                     >
@@ -253,11 +253,11 @@ export function WorkoutSessionSets({
                       {t("workout_builder.session.add_set")}
                     </Button>
                     <Button
-                      aria-label="Exercice suivant"
+                      aria-label={t("workout_builder.session.next_exercise")}
                       className="flex-1 flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl border border-amber-600 transition-all duration-200 active:scale-95 focus:ring-2 focus:ring-amber-400"
                       onClick={handleNextExercise}
                     >
-                      <ArrowRight className="h-5 w-5" />
+                      <ArrowRight className="h-5 w-5 rtl:rotate-180" />
                       {t("workout_builder.session.next_exercise")}
                     </Button>
                   </div>

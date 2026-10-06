@@ -551,7 +551,7 @@ export function ProgramDetailPage({
                             {isCompleted ? (
                               <CheckCircle2 className="text-[#f59e0b]" size={24} />
                             ) : (
-                              <ArrowRight className="text-gray-600 dark:text-gray-400" size={24} />
+                              <ArrowRight className="text-gray-600 rtl:rotate-180 dark:text-gray-400" size={24} />
                             )}
                           </div>
                         </div>

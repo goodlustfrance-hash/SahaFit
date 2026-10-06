@@ -14,6 +14,8 @@ import { useIsAdmin } from "@/features/auth/lib/auth-client";
 export interface MainTab {
   id: "home" | "programs" | "running" | "combat" | "pilates" | "tools" | "admin";
   label: string;
+  /** Shorter label for the phone's bottom bar, when the full one does not fit its slot */
+  shortLabel?: string;
   href: string;
   icon: LucideIcon;
   description: string;
@@ -82,6 +84,7 @@ export function useMainTabs(): MainTab[] {
     {
       id: "tools",
       label: t("bottom_navigation.tools"),
+      shortLabel: t("bottom_navigation.tools_short"),
       href: `/${locale}/tools`,
       icon: Hammer,
       description: t("bottom_navigation.tools_tooltip"),

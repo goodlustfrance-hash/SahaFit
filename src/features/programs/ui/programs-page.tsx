@@ -58,8 +58,9 @@ export async function ProgramsPage({ locale }: ProgramsPageProps) {
         <div className="absolute inset-0 bg-gradient-to-br from-[#f59e0b] via-[#f59e0b] to-[#fbbf24]" />
         <div className="relative flex items-start justify-between p-6 sm:p-8">
           <div className="flex-1">
-            <h1 className="mb-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">{t("programs.workout_programs")}</h1>
-            <p className="max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">{t("programs.workout_programs_description")}</p>
+            {/* Dark text on the gold: white on it does not reach a readable contrast */}
+            <h1 className="mb-3 text-2xl font-bold tracking-tight text-amber-950 sm:text-3xl">{t("programs.workout_programs")}</h1>
+            <p className="max-w-lg text-base leading-relaxed text-amber-950/80 sm:text-lg">{t("programs.workout_programs_description")}</p>
           </div>
           <Image
             alt="Mascotte SahaFit"
