@@ -25,11 +25,18 @@ async function planOf(userId: string): Promise<AiPlan> {
 const monthlyLimitOf = (plan: AiPlan): number | null =>
   plan === "premium" ? PREMIUM_FRIDGE_MONTHLY_USES : plan === "trial" ? TRIAL_FRIDGE_USES : null;
 
+/** The first day counted: the 1st, or during the trial its window, never before the trial (allowanceStart). */
+async function countedSince(userId: string, plan: AiPlan, now: Date): Promise<Date> {
+  if (plan !== "trial") return allowanceStart(plan, now);
+  return allowanceStart(plan, now, (await getAccess(userId)).subscription?.trialEnd ?? null);
+}
+
 /** Premium uses of the month (of the trial's window during the trial): before today (they no longer change) and today. */
 async function monthlyUses(userId: string, plan: AiPlan, now: Date): Promise<{ before: number; today: number }> {
+  const since = await countedSince(userId, plan, now);
   const [before, today] = await Promise.all([
     prisma.aiUsageDay.aggregate({
-      where: { userId, day: { gte: allowanceStart(plan, now), lt: usageDay(now) } },
+      where: { userId, day: { gte: since, lt: usageDay(now) } },
       _sum: { chefUses: true },
     }),
     prisma.aiUsageDay.findUnique({ where: { userId_day: { userId, day: usageDay(now) } }, select: { chefUses: true } }),

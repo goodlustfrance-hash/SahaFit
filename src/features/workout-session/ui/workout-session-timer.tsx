@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Play, Pause, RotateCcw, X } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
+import { useWorkoutSessionStore } from "@/features/workout-session/model/workout-session.store";
 import { getWorkoutOrigin } from "@/features/workout-session/model/workout-origin";
 import { useWorkoutSession } from "@/features/workout-builder";
 import { Timer } from "@/components/ui/timer";
@@ -26,6 +27,13 @@ export function WorkoutSessionTimer() {
   const { isWorkoutActive, isTimerRunning, toggleTimer, resetTimer, quitWorkout, session } = useWorkoutSession();
 
   const [resetCount, setResetCount] = useState(0);
+
+  // After a reload or a relaunch of the app, the workout in progress (kept on the device) comes back: this bar, and
+  // the program session page that started it
+  useEffect(() => {
+    const store = useWorkoutSessionStore.getState();
+    if (!store.isWorkoutActive) store.loadSessionFromLocal();
+  }, []);
 
   const handleReset = () => {
     resetTimer();

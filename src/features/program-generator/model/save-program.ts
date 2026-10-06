@@ -23,6 +23,8 @@ import { allExerciseRefs, type EquipmentTier } from "./generator-templates";
 import { DISCIPLINE_WEEK_TIPS } from "./discipline-week-tips";
 import { buildProgramPlan, equipmentFor, goalsOf, type GeneratorInput } from "./build-program-plan";
 
+import { isPremiumProgram } from "@/features/billing/model/program-premium";
+
 const slug = (text: string) => slugify(text, { lower: true, strict: true, locale: "fr" });
 
 /** Same key as scripts/import-free-exercise-db.ts; SahaFit drills already carry their slug */
@@ -225,7 +227,8 @@ ${tip[lang]}`
           sessionsPerWeek: input.sessionsPerWeek,
           sessionDurationMin: input.sessionMinutes,
           equipment: EQUIPMENT[equipmentFor(input)],
-          isPremium: false,
+          // The catalogue's rule (beginner free, the other levels Premium): what the gates apply
+          isPremium: isPremiumProgram({ ownerId: options.ownerId, level: LEVELS[input.level] }),
           isActive: true,
           visibility: ProgramVisibility.PUBLISHED,
           ownerId: options.ownerId,

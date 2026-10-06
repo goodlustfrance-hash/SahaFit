@@ -21,6 +21,7 @@ describe("e-mail of a reported coach program", () => {
     expect(text).toContain("Lien : https://saha-fit.com/fr/programs/force-4");
     expect(text).toContain("Coach : Karim B (karim@example.com)");
     expect(text).toContain("https://saha-fit.com/fr/admin/users/c1");
+    expect(text).toMatch(/Gérer le programme \(le passer en brouillon\) : https:\/\/saha-fit\.com\/fr\/admin\/programs\/[^/]+\/edit/);
     expect(text).toContain("Membre : u1 (amina@example.com)");
     expect(text).toContain("Raison : Propos insultants");
   });

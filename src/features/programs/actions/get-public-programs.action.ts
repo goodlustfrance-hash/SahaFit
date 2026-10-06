@@ -3,6 +3,7 @@
 import { ProgramVisibility } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
+import { isPremiumProgram } from "@/features/billing/model/program-premium";
 
 export interface PublicProgram {
   id: string;
@@ -105,7 +106,8 @@ export async function getPublicPrograms(ownerId: string | null = null): Promise<
       sessionsPerWeek: program.sessionsPerWeek,
       sessionDurationMin: program.sessionDurationMin,
       equipment: program.equipment,
-      isPremium: program.isPremium,
+      // The rule the gates apply, not the stored flag
+      isPremium: isPremiumProgram(program),
       participantCount: program.participantCount,
       totalWeeks: program.weeks.length,
       totalSessions: program.weeks.reduce((acc, week) => acc + week.sessions.length, 0),

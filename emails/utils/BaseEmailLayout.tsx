@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Body, Container, Head, Html, Img, Link, Preview, Section, Tailwind, Text } from "@react-email/components";
 
-import { authEmailTexts } from "./auth-email-texts";
+import { AUTH_EMAIL_TEXTS, authEmailTexts } from "./auth-email-texts";
 
 import { SiteConfig } from "@/shared/config/site-config";
 
@@ -26,7 +26,7 @@ const fontFamily = 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif';
 
 export const BaseEmailLayout = ({ previewText, children, locale }: BaseEmailLayoutProps) => {
   const texts = authEmailTexts(locale).layout;
-  const lang = locale && locale in { fr: 1, en: 1, es: 1, pt: 1, ru: 1, "zh-CN": 1, ar: 1 } ? locale : "fr";
+  const lang = locale && Object.hasOwn(AUTH_EMAIL_TEXTS, locale) ? locale : "fr";
   return (
     <Html dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
       <Head />

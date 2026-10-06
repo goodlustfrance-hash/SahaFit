@@ -11,5 +11,7 @@ export const coachBurstLimiter = new SlidingWindowLimiter(AI_MESSAGES_PER_MINUTE
 
 /** The allowance of a member, from their access in the database (Premium given or paid; never the session's). */
 export async function messageAllowanceOf(userId: string): Promise<MessageAllowance> {
-  return messageAllowanceFor(aiPlanOf(await getAccess(userId)));
+  const access = await getAccess(userId);
+  const allowance = messageAllowanceFor(aiPlanOf(access));
+  return allowance.trial ? { ...allowance, trialEnd: access.subscription?.trialEnd ?? null } : allowance;
 }

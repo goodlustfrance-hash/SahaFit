@@ -15,7 +15,7 @@ export const sitePagesFr = {
   },
   about: {
     title: "À propos de SahaFit",
-    description: "SahaFit, l'application de fitness, de sports de combat et de Pilates : séances, programmes, coach IA et outils.",
+    description: "SahaFit, l'application de fitness, de sports de combat et de Pilates : séances, programmes, coach IA et outils.",
   },
   signin: {
     title: "Connexion",

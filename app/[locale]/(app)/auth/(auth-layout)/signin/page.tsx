@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getI18n();
   // A form, not content: kept out of search results (robots.txt lets engines read this)
   return {
-    ...pageMetadata({ locale, path: "/auth/signin", title: `${t("site_pages.signin.title")} | SahaFit`, description: t("site_pages.signin.description") }),
+    ...pageMetadata({ locale, path: "/auth/signin", title: t("site_pages.signin.title"), description: t("site_pages.signin.description") }),
     robots: { index: false, follow: true },
   };
 }

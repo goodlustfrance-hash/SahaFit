@@ -23,12 +23,21 @@ async function uploadable(file: File): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
+  const context = canvas.getContext("2d");
+  context?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   const encode = (type: string) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.9));
-  // Safari cannot write WebP (it gives a PNG back): JPEG then
+  // Safari cannot write WebP (it gives a PNG back): the PNG when it is small enough, which keeps a transparent logo
+  // transparent; else JPEG, on white (JPEG has no transparency: it would turn black)
   let blob = await encode("image/webp");
-  if (blob?.type !== "image/webp") blob = await encode("image/jpeg");
+  if (blob?.type !== "image/webp" && (!blob || blob.size > MAX_UPLOAD_BYTES)) {
+    if (context) {
+      context.globalCompositeOperation = "destination-over";
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    blob = await encode("image/jpeg");
+  }
+  bitmap.close();
   if (!blob || blob.size > MAX_UPLOAD_BYTES) throw new Error("TOO_LARGE");
   return blob;
 }

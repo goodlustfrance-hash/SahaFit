@@ -38,7 +38,7 @@ export async function programSessionGate(userId: string | null | undefined, prog
 export async function programEnrollGate(
   userId: string,
   program: GatedProgram,
-  { coachConsent = false }: { coachConsent?: boolean } = {},
+  { coachConsent = false, email = null }: { coachConsent?: boolean; email?: string | null } = {},
 ): Promise<ProgramGate> {
   if (program.ownerId === null) return programSessionGate(userId, program);
   if (program.ownerId === userId) return "ok";
@@ -48,6 +48,8 @@ export async function programEnrollGate(
   // Already this coach's student (enrolled in another of their programs): the yes was given then
   if (await isStudentOf(program.ownerId, { userId })) return "ok";
   if (!coachConsent) return "needs_consent";
+  // Their own invitation (not answered yet) already holds a seat of this coach: the yes is given, no new seat needed
+  if (email && (await isStudentOf(program.ownerId, { email }))) return "ok";
   const access = await getAccess(program.ownerId);
   return canAddStudent(access, await countStudents(program.ownerId)) ? "ok" : "coach_full";
 }

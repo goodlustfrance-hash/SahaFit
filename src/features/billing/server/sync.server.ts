@@ -88,7 +88,12 @@ export async function saveSubscription(subscription: Stripe.Subscription): Promi
     created = false;
     // Out of "incomplete" (a paid plan waiting for its card payment): only one of the callers makes that switch
     becameLive = live && (await prisma.stripeSubscription.updateMany({ where: { id: subscription.id, status: "incomplete" }, data })).count === 1;
-    await prisma.stripeSubscription.update({ where: { id: subscription.id }, data });
+    // Stripe never puts a subscription back to "incomplete": a snapshot read before the payment must not undo the switch
+    // (a later sync would then see it leave "incomplete" again and send a second e-mail)
+    await prisma.stripeSubscription.updateMany({
+      where: { id: subscription.id, ...(subscription.status === "incomplete" ? { status: "incomplete" } : {}) },
+      data,
+    });
   }
   // The customer of a member who paid before SahaFit stored it (created by the checkout itself)
   await prisma.user.updateMany({ where: { id: userId, stripeCustomerId: null }, data: { stripeCustomerId: customerId } });

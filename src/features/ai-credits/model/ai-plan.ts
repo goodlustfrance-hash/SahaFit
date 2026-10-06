@@ -25,9 +25,18 @@ export function usageMonth(now: Date): Date {
  */
 export const TRIAL_USAGE_WINDOW_DAYS = 45;
 
-/** The first day (UTC) counted in an allowance of the month: the 1st, or for the trial the start of its window. */
-export function allowanceStart(plan: AiPlan, now: Date): Date {
+/** The longest free trial the admin can set: what came before a trial's end minus this was not the trial. */
+const LONGEST_TRIAL_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The first day (UTC) counted in an allowance of the month: the 1st, or for the trial the start of its window, never
+ * before the trial itself could have started (`trialEnd` known: a Premium used before the trial does not count).
+ */
+export function allowanceStart(plan: AiPlan, now: Date, trialEnd?: Date | null): Date {
   if (plan !== "trial") return usageMonth(now);
-  const start = new Date(now.getTime() - TRIAL_USAGE_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const windowStart = now.getTime() - TRIAL_USAGE_WINDOW_DAYS * DAY_MS;
+  const trialStart = trialEnd ? trialEnd.getTime() - LONGEST_TRIAL_DAYS * DAY_MS : -Infinity;
+  const start = new Date(Math.max(windowStart, trialStart));
   return new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()));
 }

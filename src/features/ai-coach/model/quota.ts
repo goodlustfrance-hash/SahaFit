@@ -17,6 +17,8 @@ export interface MessageAllowance {
   limit: number | null;
   period: "once" | "month";
   trial?: boolean;
+  /** The end of the trial, when known: its count never starts before the trial (allowanceStart) */
+  trialEnd?: Date | null;
 }
 
 /** Short burst limit per member, kept in memory: stops a runaway loop or a script between two database checks */

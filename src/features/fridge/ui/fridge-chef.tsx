@@ -502,6 +502,8 @@ export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefPro
   const calorieOutOfRange = calories !== "" && calorieTarget === null;
 
   const cook = async () => {
+    // Whatever the button: an out-of-range target is never replaced by the goal's
+    if (calorieOutOfRange || ingredients.length === 0) return;
     setBusy("cook");
     setError(null);
     const result = await callApi<MealPlan>({ mode: "cook", locale, ingredients, goal, diet, servings, calorieTarget });
@@ -946,7 +948,7 @@ export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefPro
 
           <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("fridge.estimate_note")}</p>
           <div className="grid grid-cols-2 gap-3">
-            <button className={secondaryButton} disabled={busy !== null || !canCook} onClick={cook} type="button">
+            <button className={secondaryButton} disabled={busy !== null || !canCook || calorieOutOfRange || ingredients.length === 0} onClick={cook} type="button">
               {busy === "cook" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <RotateCcw aria-hidden className="h-5 w-5" />}
               {t("fridge.more_ideas")}
             </button>

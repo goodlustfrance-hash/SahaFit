@@ -61,6 +61,7 @@ export function coachReportEmail(report: CoachReport, serverUrl = getServerUrl()
       "",
       `Programme : ${program.title}`,
       `Lien : ${serverUrl}/fr/programs/${program.slug}`,
+      `Gérer le programme (le passer en brouillon) : ${serverUrl}/fr/admin/programs/${program.id}/edit`,
       `Coach : ${program.coach.name} (${program.coach.email})`,
       `Fiche admin du coach (pour le bannir) : ${serverUrl}/fr/admin/users/${program.coach.id}`,
       `Membre : ${member.id} (${member.email})`,

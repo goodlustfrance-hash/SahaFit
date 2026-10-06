@@ -4,6 +4,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
 import { LOCALE_CHOICE_COOKIE, preferredLocale } from "@/shared/constants/locale-preference";
+
+/** The language of the last address that had one, for a visitor who picked none in the selector. */
+const URL_LOCALE_COOKIE = "sahafit-url-locale";
 import { isLinkPreviewOfProgram, isMembersOnlyPath, membersSignUpHref, splitLocalePath } from "@/shared/constants/access";
 
 const I18nMiddleware = createI18nMiddleware({
@@ -19,8 +22,17 @@ export async function proxy(request: NextRequest) {
   // The language the visitor picked in the selector; without a choice, the one of the address (a shared /en/... link,
   // search engines indexing every language), else French. next-international decides from its own cookie, which older
   // visits may have filled with the browser's language: it is overridden here so that guess no longer counts.
+  // An address without a language keeps the one of the last address that had one (a link to /auth/signup from an
+  // English page stays in English), in a cookie of its own: older visits filled Next-Locale with the browser's guess.
   const choice = request.cookies.get(LOCALE_CHOICE_COOKIE)?.value;
-  const locale = choice ? preferredLocale(choice) : preferredLocale(splitLocalePath(pathname).locale);
+  const pathLocale = splitLocalePath(pathname).locale;
+  const locale = preferredLocale(choice || pathLocale || request.cookies.get(URL_LOCALE_COOKIE)?.value);
+  const rememberUrlLocale = (response: NextResponse) => {
+    if (!choice && pathLocale && request.cookies.get(URL_LOCALE_COOKIE)?.value !== pathLocale) {
+      response.cookies.set(URL_LOCALE_COOKIE, pathLocale, { path: "/", sameSite: "lax" });
+    }
+    return response;
+  };
   const staleLocaleCookie = request.cookies.get("Next-Locale")?.value !== locale;
   request.cookies.set("Next-Locale", locale);
 
@@ -32,12 +44,12 @@ export async function proxy(request: NextRequest) {
 
   // Sections reserved to members: a visitor without a session goes to sign-up, and comes back here afterwards
   if (isMembersOnlyPath(pathname) && !getSessionCookie(request) && !isLinkPreviewOfProgram(pathname, request.headers.get("user-agent"))) {
-    const signUp = membersSignUpHref(splitLocalePath(pathname).locale ?? locale, pathname + request.nextUrl.search);
-    return NextResponse.redirect(new URL(signUp, request.url));
+    const signUp = membersSignUpHref(pathLocale ?? locale, pathname + request.nextUrl.search);
+    return rememberUrlLocale(NextResponse.redirect(new URL(signUp, request.url)));
   }
 
   // Normal i18n middleware processing
-  const response = I18nMiddleware(request);
+  const response = rememberUrlLocale(I18nMiddleware(request));
 
   // The middleware only writes its cookie when it differs from the request's, which was overridden above
   if (staleLocaleCookie) response.cookies.set("Next-Locale", locale, { sameSite: "strict" });

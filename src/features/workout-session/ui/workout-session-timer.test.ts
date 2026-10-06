@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/workout-builder", () => ({ useWorkoutSession: () => ({}) }));
+vi.mock("@/features/workout-session/model/workout-session.store", () => ({ useWorkoutSessionStore: { getState: () => ({}) } }));
 vi.mock("locales/client", () => ({ useI18n: () => (key: string) => key }));
 
 const { isWorkoutPage } = await import("./workout-session-timer");

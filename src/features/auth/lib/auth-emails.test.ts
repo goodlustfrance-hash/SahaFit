@@ -25,5 +25,8 @@ describe("account e-mails", () => {
     expect(arabic).toContain(AUTH_EMAIL_TEXTS.ar.reset.button);
     expect(authEmailTexts("de")).toBe(AUTH_EMAIL_TEXTS.fr);
     expect(authEmailTexts(null)).toBe(AUTH_EMAIL_TEXTS.fr);
+    // Names every object has are not languages
+    expect(authEmailTexts("constructor")).toBe(AUTH_EMAIL_TEXTS.fr);
+    expect(authEmailTexts("toString")).toBe(AUTH_EMAIL_TEXTS.fr);
   }, 20_000);
 });

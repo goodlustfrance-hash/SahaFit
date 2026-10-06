@@ -24,6 +24,14 @@ describe("the language of a page", () => {
     expect((await visit("/tools")).headers.get("Content-Language")).toBe("fr");
   });
 
+  it("stays the one of the last address with a language, on an address without one", async () => {
+    const english = await visit("/en/tools/bmi-calculator");
+    expect(english.headers.get("set-cookie")).toContain("sahafit-url-locale=en");
+    expect((await visit("/auth/signup", "sahafit-url-locale=en")).headers.get("Content-Language")).toBe("en");
+    // A language picked in the selector still wins
+    expect((await visit("/auth/signup", "sahafit-url-locale=en; sahafit-locale=es")).headers.get("Content-Language")).toBe("es");
+  });
+
   it("stays the one the visitor picked in the selector", async () => {
     const response = await visit("/en/tools/bmi-calculator", "sahafit-locale=es");
     expect(response.headers.get("location")).toMatch(/\/tools\/bmi-calculator$/);

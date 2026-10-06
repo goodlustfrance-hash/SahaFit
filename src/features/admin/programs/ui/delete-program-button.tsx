@@ -47,7 +47,7 @@ export function DeleteProgramButton({ programId, programTitle, enrollments = 0 }
             </p>
             {enrollments > 0 && (
               <p className="alert alert-error mb-3 text-sm font-semibold">
-                {enrollments === 1 ? "1 membre suit" : `${enrollments} membres suivent`} ce programme : sa progression sera effacée.
+                {enrollments === 1 ? "1 membre suit" : `${enrollments} membres suivent`} ce programme&nbsp;: sa progression sera effacée.
                 Pour le retirer sans rien effacer, passe-le plutôt en brouillon.
               </p>
             )}

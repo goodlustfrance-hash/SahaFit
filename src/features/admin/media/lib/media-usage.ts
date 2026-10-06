@@ -17,7 +17,6 @@ export async function exercisesUsingMedia(urls: string[]): Promise<Record<string
     prisma.programSessionExercise.findMany({
       where: { OR: [{ videoUrl: { in: urls } }, { imageUrl: { in: urls } }] },
       select: { videoUrl: true, imageUrl: true, exercise: { select: { name: true } }, session: { select: { week: { select: { program: { select: { title: true } } } } } } },
-      take: 200,
     }),
   ]);
   const wanted = new Set(urls);

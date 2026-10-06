@@ -1,5 +1,7 @@
+import { locales } from "locales/types";
 import { admin, customSession } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { betterAuth } from "better-auth";
 import { UserRole } from "@prisma/client";
@@ -16,6 +18,7 @@ import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-pr
 import { resolveAccess } from "@/features/billing/model/access";
 import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
 import { createPasswordHasher, upgradeLegacyPasswordOnSignIn } from "@/features/auth/lib/password-hash";
+import { CLOSED_AUTH_PATHS, LIVE_SESSION_PATHS } from "@/features/auth/lib/auth-paths";
 import { keptOnboardingCallback } from "@/features/auth/lib/app-google-handoff";
 import { isBanActive } from "@/features/admin/users/model/user-admin";
 import { env } from "@/env";
@@ -40,38 +43,48 @@ function originOf(address: string | undefined): string | null {
  * and whose pages may call it with the session cookie. Never a wildcard: "*" accepts any site, which would hand a
  * password-reset token to it. The store apps load saha-fit.com itself; Vercel previews are their own deployment address.
  */
-const TRUSTED_ORIGINS = [
+export const TRUSTED_ORIGINS = [
   SiteConfig.prodUrl,
   "https://www.saha-fit.com",
   originOf(env.NEXT_PUBLIC_APP_URL),
+  originOf(env.BETTER_AUTH_URL),
   ...[process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].map((host) => originOf(host ? `https://${host}` : undefined)),
   "sahafit://",
 ].filter((origin, index, list): origin is string => Boolean(origin) && list.indexOf(origin) === index);
 
+
+/** The language of the site, from what was given (a page's language, Google's "en-GB"...); French otherwise. */
+function siteLocale(value: unknown): string {
+  if (typeof value !== "string") return "fr";
+  const exact = locales.find((code) => code.toLowerCase() === value.toLowerCase());
+  return exact ?? locales.find((code) => code.split("-")[0] === value.split(/[-_]/)[0].toLowerCase()) ?? "fr";
+}
+
 /**
- * The admin plugin's own HTTP endpoints. The app manages accounts through its Server Actions (features/admin/users),
- * which protect the owner account and cancel the Stripe subscription of a deleted account: these would skip both.
- * The plugin stays for the ban fields, the refusal of banned accounts at sign-in and the role a sign-up cannot set.
+ * better-auth's account endpoints (auth-paths.ts) check the session through the cookie cache, which still carries a
+ * session a password change or reset deleted: for these the session must still be in the database.
  */
-const ADMIN_PLUGIN_PATHS = [
-  "/admin/set-role",
-  "/admin/create-user",
-  "/admin/list-users",
-  "/admin/list-user-sessions",
-  "/admin/ban-user",
-  "/admin/unban-user",
-  "/admin/impersonate-user",
-  "/admin/stop-impersonating",
-  "/admin/revoke-user-session",
-  "/admin/revoke-user-sessions",
-  "/admin/remove-user",
-  "/admin/set-user-password",
-  "/admin/has-permission",
-];
+const requireLiveSession = createAuthMiddleware(async (ctx) => {
+  if (!LIVE_SESSION_PATHS.has(ctx.path)) return;
+  const token = await ctx.getSignedCookie(ctx.context.authCookies.sessionToken.name, ctx.context.secret);
+  // No valid cookie: better-auth refuses the request itself
+  if (!token) return;
+  const live = await ctx.context.internalAdapter.findSession(token);
+  if (!live || new Date(live.session.expiresAt).getTime() < Date.now()) throw new APIError("UNAUTHORIZED");
+});
 
 export const auth = betterAuth({
   trustedOrigins: TRUSTED_ORIGINS,
-  disabledPaths: ADMIN_PLUGIN_PATHS,
+  // Closed endpoints (auth-paths.ts); app/api/auth/[...all]/route.ts also closes them under any spelling
+  disabledPaths: CLOSED_AUTH_PATHS,
+  // E-mails sent to the address given: a few an hour (on top of the route's own limit)
+  rateLimit: {
+    customRules: {
+      "/send-verification-email": { window: 3600, max: 5 },
+      "/forget-password": { window: 3600, max: 5 },
+      "/request-password-reset": { window: 3600, max: 5 },
+    },
+  },
   plugins: [
     admin(),
     customSession(async ({ user, session }) => {
@@ -164,6 +177,8 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
+        // Only one of the site's languages is stored (a sign-up form, Google's profile claim "en-GB"...)
+        before: async (user) => ({ data: { ...user, locale: siteLocale((user as { locale?: unknown }).locale) } }),
         after: async (user, context) => {
           // Programs a coach sent to this address wait as invitations the member answers in their programs
           // (program-invitations.ts): nothing is enrolled here.
@@ -171,6 +186,8 @@ export const auth = betterAuth({
           await notifyNewSignup(user as Parameters<typeof notifyNewSignup>[0], context?.path);
         },
       },
+      update: {
+        before: async (user) => ("locale" in user ? { data: { ...user, locale: siteLocale(user.locale) } } : { data: user }),      },
     },
   },
   session: {
@@ -231,6 +248,7 @@ export const auth = betterAuth({
     enabled: true,
   },
   hooks: {
+    before: requireLiveSession,
     after: upgradeLegacyPasswordOnSignIn,
   },
   socialProviders: {

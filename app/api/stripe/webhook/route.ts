@@ -4,7 +4,7 @@ import type Stripe from "stripe";
 
 import { getStripe } from "@/features/billing/server/stripe.server";
 import { syncSubscriptionAndConfirm } from "@/features/billing/server/confirmation.server";
-import { grantStripeCreditsCheckout, revokeStripeCredits } from "@/features/ai-credits/server/credits-stripe.server";
+import { grantStripeCreditsCheckout, restoreStripeCredits, revokeStripeCredits } from "@/features/ai-credits/server/credits-stripe.server";
 import { env } from "@/env";
 
 
@@ -24,7 +24,8 @@ const SUBSCRIPTION_EVENTS = new Set([
  * always fetched again from Stripe before it is saved (sync.server.ts). A 500 makes Stripe retry later.
  * Events to select in the Stripe dashboard: checkout.session.completed, checkout.session.async_payment_succeeded (AI
  * credits paid later), customer.subscription.* (created, updated, deleted, paused, resumed), and charge.refunded and
- * charge.dispute.created (the credits of a refunded or disputed pack are taken back).
+ * charge.dispute.created (the credits of a refunded or disputed pack are taken back), charge.dispute.closed (given back
+ * when the dispute is won).
  */
 export async function POST(req: NextRequest) {
   const stripe = getStripe();
@@ -51,11 +52,18 @@ export async function POST(req: NextRequest) {
     } else if (event.type === "checkout.session.async_payment_succeeded") {
       await grantStripeCreditsCheckout(event.data.object);
     } else if (event.type === "charge.refunded" || event.type === "charge.dispute.created") {
-      // A refund in full, or a chargeback: an AI credits pack loses its credits (a subscription's are handled by Stripe)
+      // A refund in full, or a chargeback: an AI credits pack loses its credits (a subscription's are handled by Stripe).
+      // A bank's mere inquiry ("warning_" disputes) withdraws nothing: the credits stay.
       const object = event.data.object;
-      const fullRefund = event.type === "charge.dispute.created" || (object as Stripe.Charge).refunded;
+      const takesMoney =
+        event.type === "charge.refunded" ? (object as Stripe.Charge).refunded : !(object as Stripe.Dispute).status.startsWith("warning_");
       const paymentIntent = typeof object.payment_intent === "string" ? object.payment_intent : object.payment_intent?.id;
-      if (fullRefund && paymentIntent) await revokeStripeCredits(stripe, paymentIntent);
+      if (takesMoney && paymentIntent) await revokeStripeCredits(stripe, paymentIntent);
+    } else if (event.type === "charge.dispute.closed") {
+      // A chargeback SahaFit won: the pack's credits come back
+      const dispute = event.data.object;
+      const paymentIntent = typeof dispute.payment_intent === "string" ? dispute.payment_intent : dispute.payment_intent?.id;
+      if (dispute.status === "won" && paymentIntent) await restoreStripeCredits(stripe, paymentIntent);
     } else if (SUBSCRIPTION_EVENTS.has(event.type)) {
       await syncSubscriptionAndConfirm(stripe, (event.data.object as Stripe.Subscription).id);
     }

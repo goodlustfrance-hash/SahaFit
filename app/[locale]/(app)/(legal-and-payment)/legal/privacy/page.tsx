@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return pageMetadata({
     locale,
     path: "/legal/privacy",
-    title: `${t("site_pages.privacy.title")} | SahaFit`,
+    title: t("site_pages.privacy.title"),
     description: t("site_pages.privacy.meta_description"),
   });
 }

@@ -65,6 +65,9 @@ export function requestedNextPath(params: { get(name: string): string | null }):
 /** better-auth takes a relative address in this form only (its origin check): anything else goes with the site's origin. */
 const RELATIVE_CALLBACK = /^\/(?!\/|\\|%2f|%5c)[\w\-.+/@]*(?:\?[\w\-.+/=&%@]*)?$/i;
 
+/** A relative address better-auth accepts as a callback. */
+export const isRelativeAuthCallback = (callbackURL: string) => RELATIVE_CALLBACK.test(callbackURL);
+
 /** A path of the site as better-auth's callbackURL (in the browser). */
 export function authCallbackURL(path: string): string {
   return RELATIVE_CALLBACK.test(path) ? path : `${window.location.origin}${path}`;

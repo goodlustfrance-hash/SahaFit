@@ -98,15 +98,32 @@ export async function revokeStripeCredits(stripe: Stripe, paymentIntentId: strin
       await tx.aiCreditPurchase.create({
         data: { userId: purchase.userId, source: "stripe", externalId, pack: purchase.pack, credits: -purchase.credits },
       });
-      const member = await tx.user.findUnique({ where: { id: purchase.userId }, select: { aiCredits: true } });
-      const taken = Math.min(member?.aiCredits ?? 0, purchase.credits);
-      if (taken > 0) await tx.user.update({ where: { id: purchase.userId }, data: { aiCredits: { decrement: taken } } });
+      // One statement, never below 0: a credit spent at the same moment cannot make the balance negative
+      await tx.$executeRaw`UPDATE "user" SET "aiCredits" = GREATEST("aiCredits" - ${purchase.credits}, 0) WHERE id = ${purchase.userId}`;
     });
     return "revoked";
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return "duplicate";
     throw error;
   }
+}
+
+/** A chargeback SahaFit won: the credits taken back for it are given back, once. */
+export async function restoreStripeCredits(stripe: Stripe, paymentIntentId: string): Promise<"restored" | "ignored"> {
+  const session = (await stripe.checkout.sessions.list({ payment_intent: paymentIntentId, limit: 1 })).data[0];
+  if (!session) return "ignored";
+  // The take-back row holds minus the pack's credits
+  const takeBack = await prisma.aiCreditPurchase.findUnique({
+    where: { externalId: `refund:${session.id}` },
+    select: { id: true, userId: true, credits: true },
+  });
+  if (!takeBack) return "ignored";
+  const restored = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.aiCreditPurchase.deleteMany({ where: { id: takeBack.id } });
+    if (count === 1) await tx.user.update({ where: { id: takeBack.userId }, data: { aiCredits: { increment: -takeBack.credits } } });
+    return count === 1;
+  });
+  return restored ? "restored" : "ignored";
 }
 
 /**

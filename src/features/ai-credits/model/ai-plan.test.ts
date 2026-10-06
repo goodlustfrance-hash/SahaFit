@@ -53,6 +53,8 @@ describe("aiPlanOf (through resolveAccess, as the server reads it)", () => {
     // A trial from 28 October to 4 November: its October use still counts on 3 November
     expect(allowanceStart("trial", new Date("2026-11-03T08:00:00Z")).getTime()).toBeLessThanOrEqual(Date.parse("2026-10-28T00:00:00Z"));
     expect(allowanceStart("trial", new Date("2026-11-03T08:00:00Z")).toISOString()).toBe("2026-09-19T00:00:00.000Z");
+    // A trial ending on 9 November started on the 2nd at the earliest: Premium used before it (an ended grant) is not counted
+    expect(allowanceStart("trial", new Date("2026-11-03T08:00:00Z"), new Date("2026-11-09T12:00:00Z")).toISOString()).toBe("2026-11-02T00:00:00.000Z");
   });
 
   it("starts the month on the 1st, UTC", () => {

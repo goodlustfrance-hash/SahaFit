@@ -1917,9 +1917,9 @@ export default {
     pending_title: "Invitations en attente",
     pending_hint: "Chaque invitation sans réponse garde une place de ton offre. Retire celles envoyées par erreur.",
     pending_cancel: "Retirer",
-    pending_cancel_label: "Retirer l'invitation de {email} au programme « {title} »",
+    pending_cancel_label: "Retirer l'invitation de {email} au programme « {title} »",
     pending_error: "L'invitation n'a pas pu être retirée. Réessaie.",
-    blocked_join: "Tu as bloqué ce coach : débloque-le depuis ton profil pour suivre son programme.",
+    blocked_join: "Tu as bloqué ce coach : débloque-le depuis ton profil pour suivre son programme.",
   },
   splash: {
     tagline: "Ton profil. Tes objectifs. Ta progression. Un espace pour chaque sportif et chaque coach.",

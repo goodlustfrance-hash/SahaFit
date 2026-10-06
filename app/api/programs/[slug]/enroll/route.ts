@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/shared/lib/prisma";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { normalizeEmail } from "@/features/coach/model/program-invitations";
 import { programEnrollGate } from "@/features/billing/server/program-access.server";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
 
     // A coach's program: the member's yes to that coach, after reading the consent text ({ acceptCoach: true })
     const body = (await req.json().catch(() => null)) as { acceptCoach?: unknown } | null;
-    const gate = await programEnrollGate(userId, program, { coachConsent: body?.acceptCoach === true });
+    const gate = await programEnrollGate(userId, program, { coachConsent: body?.acceptCoach === true, email: session.user.email });
     if (gate === "needs_consent") {
       return NextResponse.json({ error: "The member must accept the coach first", code: "COACH_CONSENT_REQUIRED" }, { status: 409 });
     }
@@ -57,6 +58,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     const enrollment = await prisma.userProgramEnrollment.create({
       data: { userId, programId: program.id },
     });
+    // An invitation to this program is answered by joining it: it no longer waits in the coach's list
+    if (program.ownerId && session.user.email) {
+      await prisma.programInvitation.deleteMany({ where: { programId: program.id, email: normalizeEmail(session.user.email) } });
+    }
 
     const updatedProgram = await prisma.program.update({
       where: { id: program.id },

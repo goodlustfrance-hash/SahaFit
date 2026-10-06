@@ -23,10 +23,16 @@ export const useSignUp = () => {
         throw new Error("PASSWORD_MISMATCH");
       }
 
-      const result = await signUpAction({ ...values, next: nextFor(values) ?? undefined });
+      // A page address too long to keep is dropped: the sign-up itself must not fail for it
+      const next = nextFor(values);
+      const result = await signUpAction({ ...values, next: next && next.length <= 500 ? next : undefined });
 
       if (result?.serverError) {
         throw new Error(result.serverError);
+      }
+      // Refused input: never shown as "check your inbox" when no account was made
+      if (result?.validationErrors) {
+        throw new Error("error.generic_error");
       }
 
       return result;

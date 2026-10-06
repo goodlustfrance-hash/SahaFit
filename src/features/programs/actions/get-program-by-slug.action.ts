@@ -4,6 +4,7 @@ import { ExerciseAttributeValueEnum, ProgramLevel, ProgramVisibility } from "@pr
 
 import { prisma } from "@/shared/lib/prisma";
 import { exerciseBlockOf } from "@/features/program-generator/model/exercise-blocks";
+import { isPremiumProgram } from "@/features/billing/model/program-premium";
 
 export interface ProgramDetail {
   id: string;
@@ -165,7 +166,8 @@ export async function getProgramBySlug(slug: string): Promise<ProgramDetail | nu
       sessionsPerWeek: program.sessionsPerWeek,
       sessionDurationMin: program.sessionDurationMin,
       equipment: program.equipment,
-      isPremium: program.isPremium,
+      // The rule the gates apply, not the stored flag
+      isPremium: isPremiumProgram(program),
       participantCount: program.participantCount,
       totalEnrollments: program.enrollments.length,
       coaches: program.coaches.map((coach) => ({

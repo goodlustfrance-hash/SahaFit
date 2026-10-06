@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getI18n();
   // A form, not content: kept out of search results (robots.txt lets engines read this)
   return {
-    ...pageMetadata({ locale, path: "/auth/signup", title: `${t("register_title")} | SahaFit`, description: t("register_description") }),
+    ...pageMetadata({ locale, path: "/auth/signup", title: t("register_title"), description: t("register_description") }),
     robots: { index: false, follow: true },
   };
 }

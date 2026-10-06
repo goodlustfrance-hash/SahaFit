@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/shared/lib/prisma";
 import { setupAnalytics } from "@/shared/lib/analytics/server";
 import { LogEvents } from "@/shared/lib/analytics/events";
+import { normalizeEmail } from "@/features/coach/model/program-invitations";
 import { programEnrollGate } from "@/features/billing/server/program-access.server";
 import { auth } from "@/features/auth/lib/better-auth";
 import { env } from "@/env";
@@ -49,7 +50,7 @@ export async function enrollInProgram(programId: string, { acceptCoach = false }
     select: { ownerId: true, level: true, owner: { select: { firstName: true, lastName: true, name: true } } },
   });
   if (!program) throw new Error("Program not found");
-  const gate = await programEnrollGate(userId, program, { coachConsent: acceptCoach });
+  const gate = await programEnrollGate(userId, program, { coachConsent: acceptCoach, email: session.user?.email });
   if (gate !== "ok") {
     const coachName = [program.owner?.firstName, program.owner?.lastName].filter(Boolean).join(" ").trim() || program.owner?.name || null;
     return { enrollment: null, isNew: false, locked: gate, coachName };
@@ -65,6 +66,11 @@ export async function enrollInProgram(programId: string, { acceptCoach = false }
       program: true,
     },
   });
+
+  // An invitation to this program is answered by joining it: it no longer waits in the coach's list
+  if (program.ownerId && session.user?.email) {
+    await prisma.programInvitation.deleteMany({ where: { programId, email: normalizeEmail(session.user.email) } });
+  }
 
   // Update participant count
   await prisma.program.update({

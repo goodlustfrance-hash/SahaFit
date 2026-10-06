@@ -127,6 +127,10 @@ export async function CoachPanel({ userId }: { userId: string }) {
                   {program.durationWeeks} sem. · {program.sessionsPerWeek} séances/sem. · créé le {dateFormat.format(program.createdAt)}
                   {!online && " · hors ligne"}
                 </span>
+                {/* The admin editor of this program: put it back to draft (out of sight) or change it, e.g. after a report */}
+                <Link className="text-xs font-semibold text-amber-600 hover:underline dark:text-amber-400" href={`/admin/programs/${program.id}/edit`}>
+                  Gérer (brouillon, contenu)
+                </Link>
               </span>
               <span className="text-xs font-semibold text-base-content/70">
                 {program._count.enrollments} inscrit{program._count.enrollments > 1 ? "s" : ""}

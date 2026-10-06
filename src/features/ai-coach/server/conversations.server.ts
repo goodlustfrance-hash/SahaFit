@@ -40,7 +40,7 @@ const counterOf = (allowance: MessageAllowance) => (allowance.period === "month"
  * ever for messages offered once): they do not change any more, a message is only given back on its own day.
  */
 async function usedBeforeToday(userId: string, allowance: MessageAllowance, now: Date): Promise<number> {
-  const since = allowanceStart(allowance.trial ? "trial" : "premium", now);
+  const since = allowanceStart(allowance.trial ? "trial" : "premium", now, allowance.trialEnd);
   const day = allowance.period === "month" ? { gte: since, lt: usageDay(now) } : { lt: usageDay(now) };
   const { _sum } = await prisma.aiUsageDay.aggregate({ where: { userId, day }, _sum: { messages: true, monthMessages: true } });
   return _sum[counterOf(allowance)] ?? 0;
