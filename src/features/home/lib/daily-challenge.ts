@@ -10,7 +10,8 @@ export const DAILY_CHALLENGES = [
   { key: "walk", minutes: 20, href: "/hiit/videos#walking" },
   { key: "builder", minutes: 30, href: "/seance" },
   { key: "no_jump", minutes: 15, href: "/hiit/videos#low_impact" },
-  { key: "pilates", minutes: 15, href: "/pilates#moves" },
+  // A Pilates workout of the member's level, built in the custom workout builder
+  { key: "pilates", minutes: 15, href: "/seance?discipline=pilates" },
 ] as const;
 
 export type DailyChallenge = (typeof DAILY_CHALLENGES)[number];

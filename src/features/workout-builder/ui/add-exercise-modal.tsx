@@ -45,17 +45,18 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
   const [expandedMuscle, setExpandedMuscle] = useState<string | null>(null);
   const { value: isFavoritesExpanded, setTrue: openFavorites, setFalse: closeFavorites } = useBoolean(false);
 
-  const { exercisesByMuscle, setExercisesByMuscle, setExercisesOrder, exercisesOrder } = useWorkoutBuilderStore();
+  const { exercisesByMuscle, setExercisesByMuscle, setExercisesOrder, exercisesOrder, discipline, pilatesLevel } = useWorkoutBuilderStore();
   const { data: muscleGroups, isLoading } = useQuery({
-    queryKey: ["exercises-by-muscle", selectedEquipment],
+    // In Pilates mode, the Pilates moves of the member's level, zone by zone
+    queryKey: ["exercises-by-muscle", selectedEquipment, discipline, pilatesLevel],
     queryFn: async () => {
-      const result = await getExercisesByMuscleAction({ equipment: selectedEquipment });
+      const result = await getExercisesByMuscleAction({ equipment: selectedEquipment, discipline, pilatesLevel });
       if (result?.serverError) {
         throw new Error(result.serverError);
       }
       return result?.data as MuscleGroup[];
     },
-    enabled: isOpen && selectedEquipment.length > 0,
+    enabled: isOpen && (discipline === "pilates" || selectedEquipment.length > 0),
   });
 
   // Use the favorites hook

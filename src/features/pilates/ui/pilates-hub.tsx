@@ -1,5 +1,24 @@
 import Image from "next/image";
-import { Brain, ChevronRight, Crosshair, Gauge, HeartPulse, Sparkles, Waves, Wind } from "lucide-react";
+import {
+  Brain,
+  CalendarDays,
+  ChevronRight,
+  Crosshair,
+  Gauge,
+  HeartPulse,
+  Leaf,
+  ListChecks,
+  Move,
+  PersonStanding,
+  Quote,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  Trophy,
+  Users,
+  Waves,
+  Wind,
+} from "lucide-react";
 import { getI18n } from "locales/server";
 
 import { PILATES_LEVELS, PILATES_MOVES } from "../model/pilates-moves";
@@ -10,6 +29,7 @@ import type { Locale } from "locales/types";
 import type { PilatesMoveItem } from "./pilates-moves";
 
 import { prisma } from "@/shared/lib/prisma";
+import { PILATES_WORKOUT_HREF } from "@/features/workout-builder/model/pilates-builder";
 import { ProgramCard } from "@/features/programs/ui/program-card";
 import { getPublicPrograms } from "@/features/programs/actions/get-public-programs.action";
 import { hasPremium } from "@/features/billing/server/access.server";
@@ -27,9 +47,19 @@ const PRINCIPLES: Array<{ key: "breathing" | "centering" | "control" | "precisio
   { key: "flow", icon: Waves },
 ];
 
+const BENEFITS: Array<{ key: "posture" | "core" | "back" | "mobility" | "calm" | "sport"; icon: LucideIcon }> = [
+  { key: "posture", icon: PersonStanding },
+  { key: "core", icon: Target },
+  { key: "back", icon: ShieldCheck },
+  { key: "mobility", icon: Move },
+  { key: "calm", icon: Leaf },
+  { key: "sport", icon: Trophy },
+];
+
 /**
- * The Pilates page (/pilates): every mat move with SahaFit's picture, its instructions and, when one was reviewed, its
- * video; the Pilates programs of the catalogue; the principles of the method. Moves and programs come from the database
+ * The Pilates page (/pilates): what the method is and what it brings; every mat move with SahaFit's picture, its
+ * instructions and, when one was reviewed, its video; the Pilates programs of the catalogue and the custom Pilates workout
+ * of the builder; the principles of the method. Moves and programs come from the database
  * (scripts/seed-pilates.ts): a section without content is left out.
  */
 export async function PilatesHub({ locale }: { locale: Locale }) {
@@ -82,6 +112,7 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
   const generateHref = "/programs/generate?discipline=pilates";
 
   const nav = [
+    { href: "#about", label: t("pilates.nav.about") },
     withVideo.length > 0 && { href: "#videos", label: t("pilates.nav.videos") },
     moves.length > 0 && { href: "#moves", label: t("pilates.nav.moves") },
     { href: "#programs", label: t("pilates.nav.programs") },
@@ -90,6 +121,7 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
 
   const sectionTitle = "text-xl font-black text-slate-900 dark:text-white sm:text-2xl";
   const sectionHint = "mt-1 text-sm text-slate-600 dark:text-slate-300";
+  const aboutText = "text-[15px] leading-relaxed text-slate-700 dark:text-slate-200";
 
   return (
     <main className="flex flex-col bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
@@ -112,19 +144,19 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
             <li className="rounded-full bg-white/15 px-3 py-1 ring-1 ring-white/25 backdrop-blur">{t("pilates.stats.levels")}</li>
           </ul>
           <div className="mt-5 flex flex-wrap gap-2">
-            <a
+            <Link
               className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] px-5 text-base font-black text-amber-950 !no-underline shadow-lg shadow-amber-500/30 transition active:scale-[0.98] rtl:bg-gradient-to-l"
+              href={PILATES_WORKOUT_HREF}
+            >
+              <ListChecks aria-hidden className="h-5 w-5" />
+              {t("pilates.builder_cta_title")}
+            </Link>
+            <a
+              className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-white/30 bg-white/10 px-4 text-sm font-bold text-white !no-underline backdrop-blur transition hover:bg-white/20"
               href="#programs"
             >
               {t("pilates.cta_programs")}
             </a>
-            <Link
-              className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-white/30 bg-white/10 px-4 text-sm font-bold text-white !no-underline backdrop-blur transition hover:bg-white/20"
-              href={generateHref}
-            >
-              <Sparkles aria-hidden className="h-4 w-4 text-amber-300" />
-              {t("pilates.cta_generate")}
-            </Link>
           </div>
         </div>
       </header>
@@ -144,6 +176,71 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
             ))}
           </ul>
         </nav>
+
+        <section aria-labelledby="pilates-about-title" className="scroll-mt-24 space-y-4" id="about">
+          <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+            <div className="space-y-3">
+              <h2 className={sectionTitle} id="pilates-about-title">
+                {t("pilates.about_title")}
+              </h2>
+              <p className={aboutText}>{t("pilates.about_origin")}</p>
+              <p className={aboutText}>{t("pilates.about_method")}</p>
+              <p className={aboutText}>{t("pilates.about_sport")}</p>
+              <figure className="relative mt-2 overflow-hidden rounded-2xl border border-amber-300/70 bg-gradient-to-br from-amber-50 to-white p-4 ps-12 dark:border-amber-400/30 dark:from-amber-400/10 dark:to-slate-800/60">
+                <Quote aria-hidden className="absolute start-4 top-4 h-5 w-5 text-amber-500 rtl:-scale-x-100" />
+                <blockquote className="text-base font-semibold leading-relaxed text-slate-900 dark:text-white">{t("pilates.about_quote")}</blockquote>
+                <figcaption className="mt-2 text-sm font-bold text-amber-700 dark:text-amber-300">— {t("pilates.about_quote_author")}</figcaption>
+              </figure>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-black text-slate-900 dark:text-white">{t("pilates.benefits_title")}</h3>
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                {BENEFITS.map(({ key, icon: Icon }) => (
+                  <li className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/60" key={key}>
+                    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
+                      <Icon aria-hidden className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-bold text-slate-900 dark:text-white">{t(`pilates.benefits.${key}.title`)}</span>
+                      <span className="mt-0.5 block text-sm leading-relaxed text-slate-600 dark:text-slate-300">{t(`pilates.benefits.${key}.text`)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-2">
+            {[
+              { icon: Users, title: t("pilates.for_whom_title"), text: t("pilates.for_whom_text") },
+              { icon: CalendarDays, title: t("pilates.how_often_title"), text: t("pilates.how_often_text") },
+            ].map(({ icon: Icon, title, text }) => (
+              <div className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/60" key={title}>
+                <Icon aria-hidden className="mt-0.5 h-5 w-5 flex-none text-amber-600 dark:text-amber-400" />
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-900 dark:text-white">{title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* The custom Pilates workout of the builder: level, zones, moves in the order of a class */}
+          <Link
+            className="group relative isolate flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-[#1c1917] to-[#3b2a12] p-5 text-white !no-underline shadow-lg transition hover:shadow-xl rtl:bg-gradient-to-l"
+            href={PILATES_WORKOUT_HREF}
+          >
+            <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 text-amber-950 shadow-lg shadow-amber-500/30">
+              <ListChecks aria-hidden className="h-6 w-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-black">{t("pilates.builder_cta_title")}</span>
+              <span className="mt-0.5 block text-sm leading-snug text-white/80">{t("pilates.builder_cta_text")}</span>
+            </span>
+            <ChevronRight aria-hidden className="h-6 w-6 flex-none text-amber-300 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+          </Link>
+        </section>
 
         {withVideo.length > 0 && (
           <section aria-labelledby="pilates-videos-title" className="scroll-mt-24 space-y-4" id="videos">

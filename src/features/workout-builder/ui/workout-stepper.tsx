@@ -12,6 +12,7 @@ import { StepperStepProps } from "../types";
 import { useWorkoutStepper } from "../hooks/use-workout-stepper";
 import { useWorkoutSession } from "../../workout-session/model/use-workout-session";
 import { StepperHeader } from "./stepper-header";
+import { PilatesZoneSelection } from "./pilates-zone-selection";
 import { MuscleSelection } from "./muscle-selection";
 import { ExercisesSelection } from "./exercises-selection";
 import { EquipmentSelection } from "./equipment-selection";
@@ -34,10 +35,16 @@ export function WorkoutStepper() {
   const t = useI18n();
   const router = useRouter();
   const [fromSession, setFromSession] = useQueryState("fromSession");
+  // "?discipline=pilates" (Pilates page, home challenge, AI coach): the builder opens on Pilates
+  const [disciplineParam, setDisciplineParam] = useQueryState("discipline");
   const {
     currentStep,
     selectedEquipment,
     selectedMuscles,
+    discipline,
+    pilatesLevel,
+    setPilates,
+    setPilatesLevel,
     exercisesByMuscle,
     isLoadingExercises,
     exercisesError,
@@ -59,6 +66,14 @@ export function WorkoutStepper() {
   useEffect(() => {
     loadSessionFromLocal();
   }, []);
+
+  useEffect(() => {
+    if (disciplineParam !== "pilates") return;
+    setPilates(true);
+    goToStep(1);
+    // Read once: the member can then leave Pilates for equipment without the address bringing it back
+    setDisciplineParam(null);
+  }, [disciplineParam]);
 
   // Without an account, the workout keeps its first exercises only (the others are shown as locked)
   const { data: authSession, isPending: isAuthPending } = useSession();
@@ -83,7 +98,7 @@ export function WorkoutStepper() {
     if (currentStep === 3 && !fromSession) {
       fetchExercises();
     }
-  }, [currentStep, selectedEquipment, selectedMuscles, fromSession]);
+  }, [currentStep, selectedEquipment, selectedMuscles, discipline, pilatesLevel, fromSession]);
 
   const { isWorkoutActive, session, startWorkout, quitWorkout } = useWorkoutSession();
 
@@ -172,6 +187,16 @@ export function WorkoutStepper() {
     if (fromSession) setFromSession(null);
   };
 
+  const handleTogglePilates = () => {
+    setPilates(discipline !== "pilates");
+    if (fromSession) setFromSession(null);
+  };
+
+  const handlePilatesLevel = (level: typeof pilatesLevel) => {
+    setPilatesLevel(level);
+    if (fromSession) setFromSession(null);
+  };
+
   const handleToggleMuscle = (muscle: ExerciseAttributeValueEnum) => {
     toggleMuscle(muscle);
     if (fromSession) setFromSession(null);
@@ -241,11 +266,18 @@ export function WorkoutStepper() {
         return (
           <EquipmentSelection
             onClearEquipment={handleClearEquipment}
+            onPilatesLevel={handlePilatesLevel}
             onToggleEquipment={handleToggleEquipment}
+            onTogglePilates={handleTogglePilates}
+            pilates={discipline === "pilates"}
+            pilatesLevel={pilatesLevel}
             selectedEquipment={selectedEquipment}
           />
         );
       case 2:
+        if (discipline === "pilates") {
+          return <PilatesZoneSelection onToggleMuscle={handleToggleMuscle} selectedMuscles={selectedMuscles} />;
+        }
         return (
           <MuscleSelection onToggleMuscle={handleToggleMuscle} selectedEquipment={selectedEquipment} selectedMuscles={selectedMuscles} />
         );

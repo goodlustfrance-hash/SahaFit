@@ -3,6 +3,9 @@
 import { z } from "zod";
 import { ExerciseAttributeNameEnum, ExerciseAttributeValueEnum } from "@prisma/client";
 
+import { builderDisciplineFields } from "../schema/get-exercises.schema";
+import { builderScope } from "../model/builder-scope";
+
 import { prisma } from "@/shared/lib/prisma";
 import { actionClient } from "@/shared/api/safe-actions";
 
@@ -10,10 +13,11 @@ const shuffleExerciseSchema = z.object({
   muscle: z.nativeEnum(ExerciseAttributeValueEnum),
   equipment: z.array(z.nativeEnum(ExerciseAttributeValueEnum)),
   excludeExerciseIds: z.array(z.string()),
+  ...builderDisciplineFields,
 });
 
 export const shuffleExerciseAction = actionClient.schema(shuffleExerciseSchema).action(async ({ parsedInput }) => {
-  const { muscle, equipment, excludeExerciseIds } = parsedInput;
+  const { muscle, excludeExerciseIds } = parsedInput;
 
   try {
     const [primaryMuscleAttributeName, secondaryMuscleAttributeName, equipmentAttributeName] = await Promise.all([
@@ -31,12 +35,13 @@ export const shuffleExerciseAction = actionClient.schema(shuffleExerciseSchema).
     if (!primaryMuscleAttributeName || !secondaryMuscleAttributeName || !equipmentAttributeName) {
       throw new Error("Missing attributes in database");
     }
+    // Same exercises as the workout was built from: the chosen equipment, or the Pilates moves of the member's level
+    const scope = builderScope(parsedInput, equipmentAttributeName.id);
 
     const primaryExercises = await prisma.exercise.findMany({
       where: {
         AND: [
-          // Only the SahaFit library: coaches' own exercises stay in their programs
-          { isCustom: false },
+          ...scope,
           {
             id: {
               notIn: excludeExerciseIds,
@@ -48,29 +53,6 @@ export const shuffleExerciseAction = actionClient.schema(shuffleExerciseSchema).
                 attributeNameId: primaryMuscleAttributeName.id,
                 attributeValue: {
                   value: muscle,
-                },
-              },
-            },
-          },
-          {
-            attributes: {
-              some: {
-                attributeNameId: equipmentAttributeName.id,
-                attributeValue: {
-                  value: {
-                    in: equipment,
-                  },
-                },
-              },
-            },
-          },
-          {
-            NOT: {
-              attributes: {
-                some: {
-                  attributeValue: {
-                    value: ExerciseAttributeValueEnum.STRETCHING,
-                  },
                 },
               },
             },
@@ -94,8 +76,7 @@ export const shuffleExerciseAction = actionClient.schema(shuffleExerciseSchema).
       const secondaryExercises = await prisma.exercise.findMany({
         where: {
           AND: [
-            // Only the SahaFit library: coaches' own exercises stay in their programs
-            { isCustom: false },
+            ...scope,
             {
               id: {
                 notIn: [...excludeExerciseIds, ...primaryExercises.map((ex) => ex.id)],
@@ -107,29 +88,6 @@ export const shuffleExerciseAction = actionClient.schema(shuffleExerciseSchema).
                   attributeNameId: secondaryMuscleAttributeName.id,
                   attributeValue: {
                     value: muscle,
-                  },
-                },
-              },
-            },
-            {
-              attributes: {
-                some: {
-                  attributeNameId: equipmentAttributeName.id,
-                  attributeValue: {
-                    value: {
-                      in: equipment,
-                    },
-                  },
-                },
-              },
-            },
-            {
-              NOT: {
-                attributes: {
-                  some: {
-                    attributeValue: {
-                      value: ExerciseAttributeValueEnum.STRETCHING,
-                    },
                   },
                 },
               },

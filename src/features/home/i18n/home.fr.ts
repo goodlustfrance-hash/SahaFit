@@ -51,7 +51,7 @@ export const homeFr = {
   services_title: "Tout SahaFit",
   services_subtitle: "Choisis ton terrain de jeu.",
   services: {
-    builder: { title: "Séance sur mesure", text: "Matériel, muscles, exercices : prête en 3 étapes." },
+    builder: { title: "Séance sur mesure", text: "Musculation ou Pilates au tapis : ta séance prête en 3 étapes." },
     ai_coach: { title: "Coach IA", text: "Pose ta question, reçois une réponse sur mesure." },
     hiit: { title: "HIIT & Tabata", text: "Intervalles guidés par la voix, avec la démo de chaque mouvement." },
     videos: { title: "Séances vidéo", text: "Perte de poids : suis un coach en vidéo." },

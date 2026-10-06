@@ -3,18 +3,23 @@
 import { z } from "zod";
 import { ExerciseAttributeNameEnum, ExerciseAttributeValueEnum } from "@prisma/client";
 
+import { builderDisciplineFields } from "../schema/get-exercises.schema";
+import { PILATES_ZONES, inTeachingOrder } from "../model/pilates-builder";
+import { builderScope } from "../model/builder-scope";
+
 import { prisma } from "@/shared/lib/prisma";
 import { actionClient } from "@/shared/api/safe-actions";
 
 
 const getExercisesByMuscleSchema = z.object({
   equipment: z.array(z.nativeEnum(ExerciseAttributeValueEnum)),
+  ...builderDisciplineFields,
 });
 
 export const getExercisesByMuscleAction = actionClient
   .schema(getExercisesByMuscleSchema)
   .action(async ({ parsedInput }) => {
-    const { equipment } = parsedInput;
+    const { discipline } = parsedInput;
 
     try {
       const [primaryMuscleAttributeName, equipmentAttributeName] = await Promise.all([
@@ -29,8 +34,10 @@ export const getExercisesByMuscleAction = actionClient
       if (!primaryMuscleAttributeName || !equipmentAttributeName) {
         throw new Error("Missing attributes in database");
       }
+      // The chosen equipment, or the Pilates moves of the member's level
+      const scope = builderScope(parsedInput, equipmentAttributeName.id);
 
-      const muscleGroups = [
+      const muscleGroups: ExerciseAttributeValueEnum[] = discipline === "pilates" ? [...PILATES_ZONES] : [
         ExerciseAttributeValueEnum.CHEST,
         ExerciseAttributeValueEnum.BACK,
         ExerciseAttributeValueEnum.SHOULDERS,
@@ -51,38 +58,13 @@ export const getExercisesByMuscleAction = actionClient
           const exercises = await prisma.exercise.findMany({
             where: {
               AND: [
-                // Only the SahaFit library: coaches' own exercises stay in their programs
-                { isCustom: false },
+                ...scope,
                 {
                   attributes: {
                     some: {
                       attributeNameId: primaryMuscleAttributeName.id,
                       attributeValue: {
                         value: muscle,
-                      },
-                    },
-                  },
-                },
-                {
-                  attributes: {
-                    some: {
-                      attributeNameId: equipmentAttributeName.id,
-                      attributeValue: {
-                        value: {
-                          in: equipment,
-                        },
-                      },
-                    },
-                  },
-                },
-                // Exclude stretching exercises
-                {
-                  NOT: {
-                    attributes: {
-                      some: {
-                        attributeValue: {
-                          value: "STRETCHING",
-                        },
                       },
                     },
                   },
@@ -104,7 +86,8 @@ export const getExercisesByMuscleAction = actionClient
 
           return {
             muscle,
-            exercises,
+            // A Pilates zone lists its moves in the order they are taught, from the basics
+            exercises: discipline === "pilates" ? inTeachingOrder(exercises) : exercises,
           };
         })
       );

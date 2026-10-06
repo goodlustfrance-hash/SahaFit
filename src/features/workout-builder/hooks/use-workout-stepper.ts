@@ -7,6 +7,8 @@ export function useWorkoutStepper() {
     currentStep,
     selectedEquipment,
     selectedMuscles,
+    discipline,
+    pilatesLevel,
     exercisesByMuscle,
     isLoadingExercises,
     exercisesError,
@@ -17,6 +19,8 @@ export function useWorkoutStepper() {
     prevStep,
     toggleEquipment,
     clearEquipment,
+    setPilates,
+    setPilatesLevel,
     toggleMuscle,
     clearMuscles,
     fetchExercises,
@@ -27,7 +31,8 @@ export function useWorkoutStepper() {
     loadFromSession,
   } = useWorkoutBuilderStore();
 
-  const canProceedToStep2 = selectedEquipment.length > 0;
+  // Pilates needs no equipment, only a mat
+  const canProceedToStep2 = discipline === "pilates" || selectedEquipment.length > 0;
   const canProceedToStep3 = selectedMuscles.length > 0;
 
   return {
@@ -35,6 +40,12 @@ export function useWorkoutStepper() {
     currentStep,
     selectedEquipment,
     selectedMuscles,
+
+    // Pilates mode
+    discipline,
+    pilatesLevel,
+    setPilates,
+    setPilatesLevel,
 
     // exercises
     exercisesByMuscle,

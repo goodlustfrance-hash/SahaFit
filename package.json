@@ -19,6 +19,7 @@
     "videos:check": "tsx scripts/check-exercise-videos.ts",
     "seed:programs": "tsx scripts/seed-sahafit-programs.ts",
     "seed:pilates": "tsx scripts/seed-pilates.ts",
+    "pilates:photo": "node scripts/pilates-photo.mjs",
     "db:seed": "pnpm run import:exercises-full ./data/sample-exercises.csv",
     "db:seed-workout-advanced": "tsx scripts/seed-workout-data-advanced.ts",
     "lint:fix": "next lint --fix",

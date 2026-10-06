@@ -13,6 +13,7 @@ export const pilatesEn = {
   cta_generate: "Create my Pilates program",
   nav_label: "On this page",
   nav: {
+    about: "About Pilates",
     videos: "Videos",
     moves: "Moves",
     programs: "Programs",
@@ -60,6 +61,55 @@ export const pilatesEn = {
   equipment_text: "A thick mat is enough. Optional: a cushion under your head, a small ball and a resistance band.",
   safety:
     "Pilates suits every age and every level. With back or neck pain, during pregnancy or rehabilitation, ask a health professional first and choose the easiest version of each move.",
+  about_title: "What is Pilates?",
+  about_origin:
+    "Developed by Joseph Pilates in the early 20th century and taught in New York from the 1920s, Pilates is what its creator called “Contrology”: a way of training that strengthens the body from the inside, starting with the deep muscles of the belly, back and pelvis, the ones that hold your posture all day long.",
+  about_method:
+    "Every move is done slowly, in rhythm with the breath, with few repetitions but great precision. No impact, no heavy load: the work goes deep and stays gentle on the joints.",
+  about_sport:
+    "It is the ideal partner of strength training, running and combat sports: more core strength, mobility and balance, to keep progressing and lower the risk of injury.",
+  about_quote:
+    "“In 10 sessions you will feel the difference, in 20 you will see the difference, and in 30 you will have a whole new body.”",
+  about_quote_author: "Joseph Pilates",
+  benefits_title: "What Pilates gives you",
+  benefits: {
+    posture: { title: "Better posture", text: "Your back lengthens and your shoulders relax: you stand taller every day." },
+    core: {
+      title: "A strong centre",
+      text: "The deep abdominals and the pelvic floor get stronger: core strength you use in every movement.",
+    },
+    back: { title: "A happier back", text: "The muscles that support your spine get stronger: a real ally when your back feels tight." },
+    mobility: { title: "Flexibility and mobility", text: "Your hips, spine and shoulders gain range of motion, without forcing." },
+    calm: { title: "A calmer mind", text: "Guided breathing and focus bring your stress down." },
+    sport: { title: "Balance and coordination", text: "Better control of your body, and more efficiency in your other sports." },
+  },
+  for_whom_title: "Who is it for?",
+  for_whom_text:
+    "Everyone, at any age: to start gently, to come back after a break or to complement another sport. Every move has an easy version.",
+  how_often_title: "How often?",
+  how_often_text:
+    "2 to 3 sessions of 20 to 45 minutes a week are enough. Regularity matters more than length: the first effects on posture are often felt within a few weeks.",
+  builder_cta_title: "Your custom Pilates workout",
+  builder_cta_text: "Pick your level and the areas to work: your workout is ready in 3 steps, in the order of a real class.",
+  builder: {
+    card_badge: "New",
+    card_title: "Mat Pilates",
+    card_text: "No equipment: guided moves for your core, your back and your posture.",
+    or_equipment: "or with equipment",
+    level_label: "Your Pilates level",
+    "level_moves#one": "{count} move at your level",
+    "level_moves#other": "{count} moves at your level",
+    zones_hint: "Pick the areas to work: SahaFit picks moves of your level and puts them in the order of a class.",
+    whole_body: "Whole body",
+    zones: {
+      abdominals: { title: "Core and abs", text: "The Hundred, Roll up, Single leg stretch" },
+      obliques: { title: "Waist and obliques", text: "Rotations: the Saw, Criss cross" },
+      back: { title: "Back and posture", text: "Swan, Swimming: a strong, long back" },
+      glutes: { title: "Glutes", text: "Shoulder bridge, Clam, Side kick" },
+      hamstrings: { title: "Back of the thighs", text: "Spine stretch forward, Single leg kick" },
+      hip_flexor: { title: "Hips", text: "Single leg circles, Scissors" },
+    },
+  },
   programs_card_title: "Pilates: moves, videos and programs",
   programs_card_hint: "The Hundred, the Roll up, the Teaser… explained with pictures and videos.",
 } as const;

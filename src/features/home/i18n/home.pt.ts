@@ -52,7 +52,7 @@ export const homePt = {
   services_title: "Todo o SahaFit",
   services_subtitle: "Escolha o seu terreno de jogo.",
   services: {
-    builder: { title: "Treino à medida", text: "Equipamento, músculos, exercícios: pronto em 3 passos." },
+    builder: { title: "Treino à medida", text: "Força ou Pilates no tapete: o seu treino pronto em 3 passos." },
     ai_coach: { title: "Coach IA", text: "Faça a sua pergunta e receba uma resposta à sua medida." },
     hiit: { title: "HIIT & Tabata", text: "Intervalos guiados por voz, com a demonstração de cada movimento." },
     videos: { title: "Treinos em vídeo", text: "Para perder peso: acompanhe um treinador em vídeo." },

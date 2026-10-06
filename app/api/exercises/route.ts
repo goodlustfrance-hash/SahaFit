@@ -11,6 +11,9 @@ export async function GET(req: NextRequest) {
       equipment: searchParams.get("equipment")?.split(",").filter(Boolean) || [],
       muscles: searchParams.get("muscles")?.split(",").filter(Boolean) || [],
       limit: searchParams.get("limit") ? parseInt(searchParams.get("limit")!) : 3,
+      // Pilates mode: ?discipline=pilates&pilatesLevel=beginner|intermediate|advanced, no equipment needed
+      discipline: searchParams.get("discipline") || undefined,
+      pilatesLevel: searchParams.get("pilatesLevel") || undefined,
     };
 
     const parsed = getExercisesSchema.safeParse(params);

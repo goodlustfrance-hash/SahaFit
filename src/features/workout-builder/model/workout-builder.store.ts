@@ -5,11 +5,18 @@ import { WorkoutBuilderStep } from "../types";
 import { shuffleExerciseAction } from "../actions/shuffle-exercise.action";
 import { pickExerciseAction } from "../actions/pick-exercise.action";
 import { getExercisesAction } from "../actions/get-exercises.action";
+import { DEFAULT_PILATES_LEVEL, musclesKeptFor } from "./pilates-builder";
+
+import type { PilatesLevel } from "@/features/pilates/model/pilates-moves";
+import type { BuilderDiscipline } from "./pilates-builder";
 
 interface WorkoutBuilderState {
   currentStep: WorkoutBuilderStep;
   selectedEquipment: ExerciseAttributeValueEnum[];
   selectedMuscles: ExerciseAttributeValueEnum[];
+  /** "pilates": mat moves only, by zone and level, instead of equipment and the body map */
+  discipline: BuilderDiscipline;
+  pilatesLevel: PilatesLevel;
 
   exercisesByMuscle: any[]; //TODO: type this
   isLoadingExercises: boolean;
@@ -23,6 +30,8 @@ interface WorkoutBuilderState {
   prevStep: () => void;
   toggleEquipment: (equipment: ExerciseAttributeValueEnum) => void;
   clearEquipment: () => void;
+  setPilates: (on: boolean) => void;
+  setPilatesLevel: (level: PilatesLevel) => void;
   toggleMuscle: (muscle: ExerciseAttributeValueEnum) => void;
   clearMuscles: () => void;
   fetchExercises: () => Promise<void>;
@@ -39,6 +48,8 @@ interface WorkoutBuilderState {
       exercises: WorkoutSessionExercise[];
     }[];
     exercisesOrder: string[];
+    discipline?: BuilderDiscipline;
+    pilatesLevel?: PilatesLevel;
   }) => void;
 }
 
@@ -46,6 +57,8 @@ export const useWorkoutBuilderStore = create<WorkoutBuilderState>((set, get) => 
   currentStep: 1 as WorkoutBuilderStep,
   selectedEquipment: [],
   selectedMuscles: [],
+  discipline: null,
+  pilatesLevel: DEFAULT_PILATES_LEVEL,
   exercisesByMuscle: [],
   isLoadingExercises: false,
   exercisesError: null,
@@ -56,13 +69,23 @@ export const useWorkoutBuilderStore = create<WorkoutBuilderState>((set, get) => 
   nextStep: () => set((state) => ({ currentStep: Math.min(state.currentStep + 1, 3) as WorkoutBuilderStep })),
   prevStep: () => set((state) => ({ currentStep: Math.max(state.currentStep - 1, 1) as WorkoutBuilderStep })),
 
+  // Choosing equipment leaves the Pilates mode (a Pilates workout is done on a mat, without equipment)
   toggleEquipment: (equipment) =>
     set((state) => ({
       selectedEquipment: state.selectedEquipment.includes(equipment)
         ? state.selectedEquipment.filter((e) => e !== equipment)
         : [...state.selectedEquipment, equipment],
+      ...(state.discipline === "pilates" && { discipline: null, selectedMuscles: musclesKeptFor(null, state.selectedMuscles) }),
     })),
   clearEquipment: () => set({ selectedEquipment: [] }),
+
+  setPilates: (on) =>
+    set((state) => {
+      const discipline: BuilderDiscipline = on ? "pilates" : null;
+      if (state.discipline === discipline) return {};
+      return { discipline, selectedEquipment: [], selectedMuscles: musclesKeptFor(discipline, state.selectedMuscles) };
+    }),
+  setPilatesLevel: (level) => set({ pilatesLevel: level }),
 
   toggleMuscle: (muscle) =>
     set((state) => ({
@@ -75,11 +98,13 @@ export const useWorkoutBuilderStore = create<WorkoutBuilderState>((set, get) => 
   fetchExercises: async () => {
     set({ isLoadingExercises: true, exercisesError: null });
     try {
-      const { selectedEquipment, selectedMuscles } = get();
+      const { selectedEquipment, selectedMuscles, discipline, pilatesLevel } = get();
       const result = await getExercisesAction({
         equipment: selectedEquipment,
         muscles: selectedMuscles,
         limit: 3,
+        discipline,
+        pilatesLevel,
       });
       if (result?.serverError) {
         throw new Error(result.serverError);
@@ -113,7 +138,7 @@ export const useWorkoutBuilderStore = create<WorkoutBuilderState>((set, get) => 
   shuffleExercise: async (exerciseId, muscle) => {
     set({ shufflingExerciseId: exerciseId });
     try {
-      const { selectedEquipment, exercisesByMuscle } = get();
+      const { selectedEquipment, exercisesByMuscle, discipline, pilatesLevel } = get();
 
       const allExerciseIds = exercisesByMuscle.flatMap((group) => group.exercises.map((ex: any) => ex.id));
 
@@ -121,6 +146,8 @@ export const useWorkoutBuilderStore = create<WorkoutBuilderState>((set, get) => 
         muscle: muscle,
         equipment: selectedEquipment,
         excludeExerciseIds: allExerciseIds,
+        discipline,
+        pilatesLevel,
       });
 
       if (result?.serverError) {
@@ -173,15 +200,18 @@ export const useWorkoutBuilderStore = create<WorkoutBuilderState>((set, get) => 
     }
   },
 
-  loadFromSession: ({ equipment, muscles, exercisesByMuscle, exercisesOrder }) => {
-    set({
-      selectedEquipment: equipment,
+  loadFromSession: ({ equipment, muscles, exercisesByMuscle, exercisesOrder, discipline = null, pilatesLevel }) => {
+    set((state) => ({
+      // A repeated Pilates workout stays in the Pilates mode: a shuffle or an added exercise is a Pilates move again
+      discipline,
+      pilatesLevel: pilatesLevel ?? state.pilatesLevel,
+      selectedEquipment: discipline === "pilates" ? [] : equipment,
       selectedMuscles: muscles,
       exercisesByMuscle,
       exercisesOrder,
       currentStep: 3,
       isLoadingExercises: false,
       exercisesError: null,
-    });
+    }));
   },
 }));

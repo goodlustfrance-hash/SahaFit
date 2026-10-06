@@ -9,6 +9,7 @@ import { paths } from "@/shared/constants/paths";
 import { useWorkoutSessionStore } from "@/features/workout-session/model/workout-session.store";
 import { useWorkoutSessions } from "@/features/workout-session/model/use-workout-sessions";
 import { useWorkoutBuilderStore } from "@/features/workout-builder/model/workout-builder.store";
+import { isPilatesWorkout, pilatesLevelOf } from "@/features/workout-builder/model/pilates-builder";
 import { formatDuration, NO_VALUE } from "@/features/running/model/format";
 import { getHiitController } from "@/features/hiit/service/hiit-controller";
 import { hiitRepeatHref } from "@/features/hiit/hiit-paths";
@@ -118,12 +119,17 @@ export function WorkoutSessionList() {
 
     const exercisesOrder = sessionToCopy.exercises.map((ex) => ex.id);
 
+    // A Pilates workout comes back in the Pilates mode, at the level of its hardest move
+    const slugs = sessionToCopy.exercises.map((ex) => (ex as { slugEn?: string | null }).slugEn);
+    const pilates = isPilatesWorkout(slugs.map((slugEn) => ({ slugEn })));
+
     // 5. inject in the builder and go step 3
     loadFromSession({
       equipment: allEquipment,
       muscles: [...groups.keys()],
       exercisesByMuscle,
       exercisesOrder,
+      ...(pilates && { discipline: "pilates" as const, pilatesLevel: pilatesLevelOf(slugs) }),
     });
     router.push(`${paths.workout}?fromSession=1`);
   };

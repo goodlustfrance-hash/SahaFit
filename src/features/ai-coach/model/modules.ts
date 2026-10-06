@@ -10,6 +10,10 @@ export const AI_MODULES = {
   programs: { path: "/programs", description: "Programmes: guided weeks of fitness, combat and Pilates, session after session" },
   program_generator: { path: "/programs/generate", description: "Create a personalised program" },
   workout_builder: { path: "/seance", description: "Séance sur mesure: workout generated in 3 steps (equipment, muscles, exercises)" },
+  pilates_workout: {
+    path: "/seance?discipline=pilates",
+    description: "Séance Pilates sur mesure: a mat Pilates workout to do now, built in 3 steps (level, zones to work, moves)",
+  },
   hiit: { path: "/hiit", description: "HIIT & Tabata: voice-guided intervals with a demo of each move" },
   videos: { path: "/hiit/videos", description: "Séances vidéo: follow-along weight-loss and coach videos" },
   running: { path: "/running", description: "Course: GPS running with pace, goals and history" },

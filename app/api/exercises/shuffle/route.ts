@@ -2,12 +2,15 @@ import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 import { ExerciseAttributeValueEnum } from "@prisma/client";
 
+import { builderDisciplineFields } from "@/features/workout-builder/schema/get-exercises.schema";
 import { shuffleExerciseAction } from "@/features/workout-builder/actions/shuffle-exercise.action";
 
 const shuffleExerciseSchema = z.object({
   muscle: z.nativeEnum(ExerciseAttributeValueEnum),
   equipment: z.array(z.nativeEnum(ExerciseAttributeValueEnum)),
   excludeExerciseIds: z.array(z.string()),
+  // Pilates mode: { "discipline": "pilates", "pilatesLevel": "beginner" | "intermediate" | "advanced" }, equipment []
+  ...builderDisciplineFields,
 });
 
 export async function POST(req: NextRequest) {

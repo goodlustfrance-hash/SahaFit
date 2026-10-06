@@ -56,7 +56,7 @@ export const homeAr = {
   services_title: "كل ما في SahaFit",
   services_subtitle: "اختر ملعبك.",
   services: {
-    builder: { title: "حصة مخصّصة", text: "المعدات والعضلات والتمارين: جاهزة في 3 خطوات." },
+    builder: { title: "حصة مخصّصة", text: "قوة أو بيلاتس على البساط: حصتك جاهزة في 3 خطوات." },
     ai_coach: { title: "المدرّب الذكي", text: "اطرح سؤالك واحصل على إجابة مصمّمة لك." },
     hiit: { title: "HIIT وTabata", text: "فترات بتوجيه صوتي، مع عرض توضيحي لكل تمرين." },
     videos: { title: "حصص الفيديو", text: "لفقدان الوزن: تمرّن مع مدرّب بالفيديو." },

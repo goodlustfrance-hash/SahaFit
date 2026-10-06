@@ -51,7 +51,7 @@ export const homeEs = {
   services_title: "Todo SahaFit",
   services_subtitle: "Elige tu terreno de juego.",
   services: {
-    builder: { title: "Sesión a medida", text: "Material, músculos, ejercicios: lista en 3 pasos." },
+    builder: { title: "Sesión a medida", text: "Fuerza o Pilates en esterilla: tu sesión lista en 3 pasos." },
     ai_coach: { title: "Coach IA", text: "Haz tu pregunta y recibe una respuesta a tu medida." },
     hiit: { title: "HIIT & Tabata", text: "Intervalos guiados por voz, con la demostración de cada ejercicio." },
     videos: { title: "Sesiones en vídeo", text: "Para perder peso: sigue a un entrenador en vídeo." },

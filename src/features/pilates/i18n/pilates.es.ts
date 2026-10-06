@@ -13,6 +13,7 @@ export const pilatesEs = {
   cta_generate: "Crear mi programa de Pilates",
   nav_label: "En esta página",
   nav: {
+    about: "El Pilates",
     videos: "Vídeos",
     moves: "Ejercicios",
     programs: "Programas",
@@ -63,6 +64,57 @@ export const pilatesEs = {
   equipment_text: "Basta con una esterilla gruesa. Opcional: un cojín bajo la cabeza, una pelota pequeña y una banda elástica.",
   safety:
     "El Pilates es apto para todas las edades y todos los niveles. Si tienes dolor de espalda o de cuello, estás embarazada o en rehabilitación, consulta antes a un profesional sanitario y elige la versión más sencilla de cada ejercicio.",
+  about_title: "¿Qué es el Pilates?",
+  about_origin:
+    "Creado por Joseph Pilates a principios del siglo XX y enseñado en Nueva York desde los años veinte, el Pilates es lo que su creador llamaba «Contrología»: un trabajo que fortalece el cuerpo desde dentro, empezando por los músculos profundos del abdomen, la espalda y la pelvis, los que sostienen tu postura todo el día.",
+  about_method:
+    "Cada movimiento se hace despacio, al ritmo de la respiración, con pocas repeticiones pero mucha precisión. Sin impacto ni cargas pesadas: un trabajo profundo y suave para las articulaciones.",
+  about_sport:
+    "Es el complemento ideal de la musculación, la carrera y los deportes de combate: más core, movilidad y equilibrio para seguir progresando y reducir el riesgo de lesión.",
+  about_quote: "«En 10 sesiones sentirás la diferencia, en 20 la verás y en 30 tendrás un cuerpo nuevo»",
+  about_quote_author: "Joseph Pilates",
+  benefits_title: "Lo que te aporta el Pilates",
+  benefits: {
+    posture: { title: "Mejor postura", text: "La espalda se alarga y los hombros se relajan: tu postura mejora en el día a día." },
+    core: {
+      title: "Un centro fuerte",
+      text: "Los abdominales profundos y el suelo pélvico se fortalecen: un core que te sirve en cada gesto.",
+    },
+    back: {
+      title: "Una espalda más cómoda",
+      text: "Los músculos que sostienen la columna se fortalecen: un gran aliado cuando la espalda se carga.",
+    },
+    mobility: { title: "Flexibilidad y movilidad", text: "Las caderas, la columna y los hombros ganan amplitud, sin forzar." },
+    calm: { title: "Una mente más tranquila", text: "La respiración guiada y la concentración bajan el estrés." },
+    sport: { title: "Equilibrio y coordinación", text: "Un cuerpo mejor controlado y más eficaz en tus otros deportes." },
+  },
+  for_whom_title: "¿Para quién?",
+  for_whom_text:
+    "Para todo el mundo y a cualquier edad: para empezar con suavidad, retomar tras una pausa o complementar otro deporte. Cada movimiento tiene una versión sencilla.",
+  how_often_title: "¿Con qué frecuencia?",
+  how_often_text:
+    "Bastan 2 o 3 sesiones de 20 a 45 minutos por semana. La regularidad cuenta más que la duración: los primeros efectos en la postura suelen notarse en pocas semanas.",
+  builder_cta_title: "Tu sesión de Pilates a medida",
+  builder_cta_text: "Elige tu nivel y las zonas que quieres trabajar: tu sesión está lista en 3 pasos, en el orden de una clase de verdad.",
+  builder: {
+    card_badge: "Nuevo",
+    card_title: "Pilates en esterilla",
+    card_text: "Sin material: movimientos guiados para tu centro, tu espalda y tu postura.",
+    or_equipment: "o con material",
+    level_label: "Tu nivel de Pilates",
+    "level_moves#one": "{count} movimiento de tu nivel",
+    "level_moves#other": "{count} movimientos de tu nivel",
+    zones_hint: "Elige las zonas que quieres trabajar: SahaFit escoge movimientos de tu nivel y los ordena como en una clase.",
+    whole_body: "Todo el cuerpo",
+    zones: {
+      abdominals: { title: "Centro y abdominales", text: "El Hundred, el Roll up, el estiramiento de una pierna" },
+      obliques: { title: "Cintura y oblicuos", text: "Rotaciones: la sierra, el criss cross" },
+      back: { title: "Espalda y postura", text: "El cisne, la natación: una espalda fuerte y larga" },
+      glutes: { title: "Glúteos", text: "Puente de hombros, almeja, patadas laterales" },
+      hamstrings: { title: "Isquiotibiales", text: "Estiramiento de columna, patada con una pierna" },
+      hip_flexor: { title: "Caderas", text: "Círculos con una pierna, tijeras" },
+    },
+  },
   programs_card_title: "Pilates: ejercicios, vídeos y programas",
   programs_card_hint: "El Hundred, el Roll up, el Teaser… explicados con imágenes y vídeos.",
 } as const;

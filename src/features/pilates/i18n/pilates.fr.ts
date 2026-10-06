@@ -13,6 +13,7 @@ export const pilatesFr = {
   cta_generate: "Créer mon programme Pilates",
   nav_label: "Sur cette page",
   nav: {
+    about: "Le Pilates",
     videos: "Vidéos",
     moves: "Mouvements",
     programs: "Programmes",
@@ -60,6 +61,50 @@ export const pilatesFr = {
   equipment_text: "Un tapis épais suffit. En option : un coussin sous la tête, un petit ballon et un élastique.",
   safety:
     "Le Pilates convient à tous les âges et à tous les niveaux. En cas de douleur au dos ou à la nuque, de grossesse ou de rééducation, demande l'avis d'un professionnel de santé et choisis la version la plus simple de chaque mouvement.",
+  about_title: "Le Pilates, c'est quoi ?",
+  about_origin:
+    "Mis au point par Joseph Pilates au début du XXe siècle et enseigné à New York dès les années 1920, le Pilates est ce que son créateur appelait la « Contrologie » : un travail qui renforce le corps de l'intérieur, en commençant par les muscles profonds du ventre, du dos et du bassin, ceux qui tiennent ta posture toute la journée.",
+  about_method:
+    "Chaque mouvement se fait lentement, au rythme de la respiration, avec peu de répétitions mais beaucoup de précision. Pas d'impact, pas de charge lourde : le travail est profond, et doux pour les articulations.",
+  about_sport:
+    "C'est le complément idéal de la musculation, de la course à pied et des sports de combat : plus de gainage, de mobilité et d'équilibre, pour continuer à progresser et limiter le risque de blessure.",
+  about_quote:
+    "« En 10 séances, vous sentirez la différence ; en 20, vous la verrez ; en 30, vous aurez un nouveau corps. »",
+  about_quote_author: "Joseph Pilates",
+  benefits_title: "Ce que le Pilates t'apporte",
+  benefits: {
+    posture: { title: "Une meilleure posture", text: "Le dos s'allonge et les épaules se relâchent : ta posture se redresse au quotidien." },
+    core: { title: "Un centre solide", text: "Les abdominaux profonds et le plancher pelvien se renforcent : un gainage qui sert dans tous tes gestes." },
+    back: { title: "Un dos plus confortable", text: "Les muscles qui soutiennent la colonne se renforcent : un allié précieux quand le dos tire." },
+    mobility: { title: "Souplesse et mobilité", text: "Les hanches, la colonne et les épaules gagnent en amplitude, sans forcer." },
+    calm: { title: "Un esprit apaisé", text: "La respiration guidée et la concentration font retomber le stress." },
+    sport: { title: "Équilibre et coordination", text: "Un corps mieux contrôlé, plus efficace dans tes autres sports." },
+  },
+  for_whom_title: "Pour qui ?",
+  for_whom_text: "Pour tout le monde et à tout âge : pour débuter en douceur, reprendre après une pause ou compléter un autre sport. Chaque mouvement existe en version simple.",
+  how_often_title: "À quelle fréquence ?",
+  how_often_text: "2 à 3 séances de 20 à 45 minutes par semaine suffisent. La régularité compte plus que la durée : les premiers effets sur la posture se sentent souvent en quelques semaines.",
+  builder_cta_title: "Ta séance Pilates sur mesure",
+  builder_cta_text: "Choisis ton niveau et les zones à travailler : ta séance est prête en 3 étapes, dans l'ordre d'un vrai cours.",
+  builder: {
+    card_badge: "Nouveau",
+    card_title: "Pilates au tapis",
+    card_text: "Sans matériel : des mouvements guidés pour ton centre, ton dos et ta posture.",
+    or_equipment: "ou avec du matériel",
+    level_label: "Ton niveau de Pilates",
+    "level_moves#one": "{count} mouvement à ton niveau",
+    "level_moves#other": "{count} mouvements à ton niveau",
+    zones_hint: "Choisis les zones à travailler : SahaFit choisit des mouvements de ton niveau et les place dans l'ordre d'un cours.",
+    whole_body: "Tout le corps",
+    zones: {
+      abdominals: { title: "Centre et abdos", text: "Le Cent, le Roll up, l'étirement d'une jambe" },
+      obliques: { title: "Taille et obliques", text: "Rotations : la Scie, le Criss-cross" },
+      back: { title: "Dos et posture", text: "Le Cygne, la Nage : un dos fort et long" },
+      glutes: { title: "Fessiers", text: "Le Pont d'épaules, le Coquillage, les battements latéraux" },
+      hamstrings: { title: "Arrière des cuisses", text: "L'étirement de la colonne, les coups de pied d'une jambe" },
+      hip_flexor: { title: "Hanches", text: "Les cercles d'une jambe, les Ciseaux" },
+    },
+  },
   programs_card_title: "Pilates : mouvements, vidéos et programmes",
   programs_card_hint: "Le Cent, le Roll up, le Teaser… expliqués en images et en vidéo.",
 } as const;

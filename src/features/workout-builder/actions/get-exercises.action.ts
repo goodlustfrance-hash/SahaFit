@@ -3,6 +3,8 @@
 import { ExerciseAttributeNameEnum } from "@prisma/client";
 
 import { getExercisesSchema } from "../schema/get-exercises.schema";
+import { inTeachingOrder } from "../model/pilates-builder";
+import { builderScope } from "../model/builder-scope";
 
 import { prisma } from "@/shared/lib/prisma";
 import { actionClient } from "@/shared/api/safe-actions";
@@ -19,7 +21,7 @@ function shuffleArray<T>(array: T[]): T[] {
 }
 
 export const getExercisesAction = actionClient.schema(getExercisesSchema).action(async ({ parsedInput }) => {
-  const { equipment, muscles, limit } = parsedInput;
+  const { muscles, limit, discipline } = parsedInput;
 
   try {
     // First, get the attribute name IDs once
@@ -38,9 +40,11 @@ export const getExercisesAction = actionClient.schema(getExercisesSchema).action
     if (!primaryMuscleAttributeName || !secondaryMuscleAttributeName || !equipmentAttributeName) {
       throw new Error("Missing attributes in database");
     }
+    // Equipment (stretches left out), or the Pilates moves of the member's level
+    const scope = builderScope(parsedInput, equipmentAttributeName.id);
 
-    // Get exercises for each selected muscle using Hybrid Algorithm
-    const exercisesByMuscle = await Promise.all(
+    // Get the exercises of each selected muscle (Hybrid Algorithm), then pick among them below
+    const pools = await Promise.all(
       muscles.map(async (muscle) => {
         const MINIMUM_THRESHOLD = 20;
         const TARGET_POOL_SIZE = Math.max(limit * 4, 30); // Larger pool for better randomization
@@ -49,38 +53,13 @@ export const getExercisesAction = actionClient.schema(getExercisesSchema).action
         const primaryExercises = await prisma.exercise.findMany({
           where: {
             AND: [
-              // Only the SahaFit library: coaches' own exercises stay in their programs
-              { isCustom: false },
+              ...scope,
               {
                 attributes: {
                   some: {
                     attributeNameId: primaryMuscleAttributeName.id,
                     attributeValue: {
                       value: muscle,
-                    },
-                  },
-                },
-              },
-              {
-                attributes: {
-                  some: {
-                    attributeNameId: equipmentAttributeName.id,
-                    attributeValue: {
-                      value: {
-                        in: equipment,
-                      },
-                    },
-                  },
-                },
-              },
-              // Exclude stretching exercises
-              {
-                NOT: {
-                  attributes: {
-                    some: {
-                      attributeValue: {
-                        value: "STRETCHING",
-                      },
                     },
                   },
                 },
@@ -105,8 +84,7 @@ export const getExercisesAction = actionClient.schema(getExercisesSchema).action
           const secondaryExercises = await prisma.exercise.findMany({
             where: {
               AND: [
-                // Only the SahaFit library: coaches' own exercises stay in their programs
-                { isCustom: false },
+                ...scope,
                 {
                   attributes: {
                     some: {
@@ -117,34 +95,10 @@ export const getExercisesAction = actionClient.schema(getExercisesSchema).action
                     },
                   },
                 },
-                {
-                  attributes: {
-                    some: {
-                      attributeNameId: equipmentAttributeName.id,
-                      attributeValue: {
-                        value: {
-                          in: equipment,
-                        },
-                      },
-                    },
-                  },
-                },
                 // Exclude exercises already found as primary
                 {
                   id: {
                     notIn: primaryExercises.map((ex) => ex.id),
-                  },
-                },
-                // Exclude stretching exercises
-                {
-                  NOT: {
-                    attributes: {
-                      some: {
-                        attributeValue: {
-                          value: "STRETCHING",
-                        },
-                      },
-                    },
                   },
                 },
               ],
@@ -163,9 +117,19 @@ export const getExercisesAction = actionClient.schema(getExercisesSchema).action
           allExercises = [...allExercises, ...secondaryExercises];
         }
 
+        const secondaryExercises = allExercises.filter((ex) => !primaryExercises.some((primary) => primary.id === ex.id));
+        return { muscle, primaryExercises, secondaryExercises };
+      }),
+    );
+
+    // One exercise once per workout: the muscles pick in turn, each one among the exercises the previous ones did not
+    // take (Pilates moves work several zones: without this, a zone would lose its moves to the one before it)
+    const seen = new Set<string>();
+    const filteredResults = pools
+      .map(({ muscle, primaryExercises, secondaryExercises }) => {
         // Step 3: Weighted randomization (favor primary muscle exercises)
-        const shuffledPrimary = shuffleArray(primaryExercises);
-        const shuffledSecondary = shuffleArray(allExercises.filter((ex) => !primaryExercises.some((primary) => primary.id === ex.id)));
+        const shuffledPrimary = shuffleArray(primaryExercises.filter((ex) => !seen.has(ex.id)));
+        const shuffledSecondary = shuffleArray(secondaryExercises.filter((ex) => !seen.has(ex.id)));
 
         // Step 4: Create final selection with weighted distribution
         const selectedExercises = [];
@@ -190,21 +154,13 @@ export const getExercisesAction = actionClient.schema(getExercisesSchema).action
           }
         }
 
-        // Final shuffle to avoid predictable patterns
-        const finalExercises = shuffleArray(selectedExercises).slice(0, limit);
-
-        return {
-          muscle,
-          exercises: finalExercises,
-        };
-      }),
-    );
-
-    // One exercise once per workout: an exercise that works two of the chosen muscles stays in the first group only.
-    // Then the muscles that have no exercises are left out
-    const seen = new Set<string>();
-    const filteredResults = exercisesByMuscle
-      .map((group) => ({ ...group, exercises: group.exercises.filter((exercise) => !seen.has(exercise.id) && Boolean(seen.add(exercise.id))) }))
+        // Final shuffle to avoid predictable patterns; a Pilates workout follows the order of a class instead
+        const shuffled = shuffleArray(selectedExercises).slice(0, limit);
+        const exercises = discipline === "pilates" ? inTeachingOrder(shuffled) : shuffled;
+        exercises.forEach((exercise) => seen.add(exercise.id));
+        return { muscle, exercises };
+      })
+      // The muscles that have no exercises are left out
       .filter((group) => group.exercises.length > 0);
 
     return filteredResults;

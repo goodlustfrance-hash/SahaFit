@@ -4,7 +4,10 @@ import { useI18n } from "locales/client";
 import { ExerciseAttributeValueEnum } from "@prisma/client";
 
 import { EQUIPMENT_CONFIG } from "../model/equipment-config";
+import { PilatesChoice } from "./pilates-choice";
 import { EquipmentIcon } from "./equipment-icons";
+
+import type { PilatesLevel } from "@/features/pilates/model/pilates-moves";
 
 import { getEquipmentTranslation } from "@/shared/lib/workout-session/equipments";
 import { cn } from "@/shared/lib/utils";
@@ -14,6 +17,10 @@ interface EquipmentSelectionProps {
   onClearEquipment: VoidFunction;
   onToggleEquipment: (equipment: ExerciseAttributeValueEnum) => void;
   selectedEquipment: ExerciseAttributeValueEnum[];
+  pilates: boolean;
+  pilatesLevel: PilatesLevel;
+  onTogglePilates: VoidFunction;
+  onPilatesLevel: (level: PilatesLevel) => void;
 }
 
 interface EquipmentCardProps {
@@ -84,11 +91,28 @@ function EquipmentCard({ equipment, isSelected, onToggle }: EquipmentCardProps) 
   );
 }
 
-export function EquipmentSelection({ onToggleEquipment, selectedEquipment }: EquipmentSelectionProps) {
+export function EquipmentSelection({
+  onToggleEquipment,
+  selectedEquipment,
+  pilates,
+  pilatesLevel,
+  onTogglePilates,
+  onPilatesLevel,
+}: EquipmentSelectionProps) {
+  const t = useI18n();
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* Pilates on a mat, or a workout with equipment: choosing one leaves the other */}
+      <PilatesChoice level={pilatesLevel} onLevel={onPilatesLevel} onToggle={onTogglePilates} selected={pilates} />
+
+      <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-slate-500 rtl:tracking-normal dark:text-slate-400">
+        <span aria-hidden className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+        {t("pilates.builder.or_equipment")}
+        <span aria-hidden className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+      </p>
+
       {/* 9 kinds of equipment: 3 × 3 on every screen */}
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+      <div className={cn("grid grid-cols-3 gap-2.5 transition-opacity sm:gap-4", pilates && "opacity-60 hover:opacity-100")}>
         {EQUIPMENT_CONFIG.map((equipment, index) => (
           <div
             className="animate-fade-in-up"

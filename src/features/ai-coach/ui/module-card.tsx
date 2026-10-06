@@ -36,6 +36,7 @@ const MODULE_ICONS: Record<AiModuleId, LucideIcon> = {
   programs: LayoutGrid,
   program_generator: WandSparkles,
   workout_builder: Dumbbell,
+  pilates_workout: Sparkles,
   hiit: Zap,
   videos: CirclePlay,
   running: Footprints,
