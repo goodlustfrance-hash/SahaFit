@@ -4,10 +4,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
 import { LOCALE_CHOICE_COOKIE, preferredLocale } from "@/shared/constants/locale-preference";
+import { isLinkPreviewOfProgram, isMembersOnlyPath, membersSignUpHref, splitLocalePath } from "@/shared/constants/access";
 
 /** The language of the last address that had one, for a visitor who picked none in the selector. */
 const URL_LOCALE_COOKIE = "sahafit-url-locale";
-import { isLinkPreviewOfProgram, isMembersOnlyPath, membersSignUpHref, splitLocalePath } from "@/shared/constants/access";
 
 const I18nMiddleware = createI18nMiddleware({
   locales: ["en", "fr", "es", "zh-CN", "ru", "pt", "ar"],
