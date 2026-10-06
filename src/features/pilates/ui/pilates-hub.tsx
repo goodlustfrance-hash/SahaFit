@@ -178,7 +178,7 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
         </nav>
 
         <section aria-labelledby="pilates-about-title" className="scroll-mt-24 space-y-4" id="about">
-          <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
             <div className="space-y-3">
               <h2 className={sectionTitle} id="pilates-about-title">
                 {t("pilates.about_title")}
@@ -186,7 +186,8 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
               <p className={aboutText}>{t("pilates.about_origin")}</p>
               <p className={aboutText}>{t("pilates.about_method")}</p>
               <p className={aboutText}>{t("pilates.about_sport")}</p>
-              <figure className="relative mt-2 overflow-hidden rounded-2xl border border-amber-300/70 bg-gradient-to-br from-amber-50 to-white p-4 ps-12 dark:border-amber-400/30 dark:from-amber-400/10 dark:to-slate-800/60">
+              {/* !block: the page sits in a daisyUI .card, whose figures are flex rows */}
+              <figure className="relative mt-2 !block overflow-hidden rounded-2xl border border-amber-300/70 bg-gradient-to-br from-amber-50 to-white p-4 ps-12 dark:border-amber-400/30 dark:from-amber-400/10 dark:to-slate-800/60">
                 <Quote aria-hidden className="absolute start-4 top-4 h-5 w-5 text-amber-500 rtl:-scale-x-100" />
                 <blockquote className="text-base font-semibold leading-relaxed text-slate-900 dark:text-white">{t("pilates.about_quote")}</blockquote>
                 <figcaption className="mt-2 text-sm font-bold text-amber-700 dark:text-amber-300">— {t("pilates.about_quote_author")}</figcaption>
@@ -195,7 +196,8 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
 
             <div>
               <h3 className="text-lg font-black text-slate-900 dark:text-white">{t("pilates.benefits_title")}</h3>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+              {/* Two columns on tablets; one beside the text on wide screens, where two would be too narrow */}
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 {BENEFITS.map(({ key, icon: Icon }) => (
                   <li className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/60" key={key}>
                     <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
