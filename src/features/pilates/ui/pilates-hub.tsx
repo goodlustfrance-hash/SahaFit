@@ -125,12 +125,22 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
 
   return (
     <main className="flex flex-col bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      {/* Hero: SahaFit's Pilates picture, dark from the start side so the white text keeps its contrast */}
-      <header className="relative isolate overflow-hidden">
-        <Image alt="" className="-z-10 object-cover object-center" fill priority sizes="(min-width: 1024px) 1100px, 100vw" src="/images/pilates/cover.webp" />
-        {/* A plain dark veil on phones (the text spans the whole picture there), the gradient from the start side above */}
-        <div className="absolute inset-0 -z-10 bg-[#0c0a09]/75 sm:bg-transparent sm:bg-gradient-to-r sm:from-[#0c0a09]/90 sm:via-[#1c1917]/70 sm:to-transparent sm:rtl:bg-gradient-to-l" />
-        <div className="max-w-2xl p-6 text-white sm:p-10">
+      {/* Hero: SahaFit's Pilates picture. On phones it stands above the text, in full; from tablets on, the text sits on
+          it, dark from the start side, and the picture is mirrored so the face is on the free side (as is in RTL) */}
+      <header className="relative isolate overflow-hidden bg-[#0c0a09]">
+        <div className="relative aspect-[16/9] w-full sm:absolute sm:inset-0 sm:-z-10 sm:aspect-auto">
+          <Image
+            alt=""
+            className="object-cover object-center sm:-scale-x-100 sm:rtl:scale-x-100"
+            fill
+            priority
+            sizes="(min-width: 1024px) 1100px, 100vw"
+            src="/images/pilates/cover.webp"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0c0a09] to-transparent sm:hidden" />
+        </div>
+        <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#0c0a09]/90 via-[#1c1917]/60 to-transparent sm:block rtl:bg-gradient-to-l" />
+        <div className="max-w-2xl px-6 pb-6 text-white sm:p-10">
           <span className="inline-block rounded-full bg-amber-400 px-3 py-1 text-xs font-black uppercase tracking-wide text-amber-950">{t("pilates.badge")}</span>
           <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">{t("pilates.title")}</h1>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-white/90">{t("pilates.subtitle")}</p>

@@ -10,7 +10,7 @@
  *
  * The crops keep the most interesting part of the photo (the person) on each format. JPEG, PNG, WebP and AVIF are read;
  * an iPhone HEIC photo is exported as JPEG first. The original photo is left where it is: delete it from public/
- * afterwards, every file of public/ is published with the site.
+ * afterwards (or move it to docs/images/), every file of public/ is published with the site.
  */
 import fs from "fs";
 import path from "path";
@@ -47,19 +47,23 @@ if (!source || !fs.existsSync(source)) {
 }
 
 const meta = await sharp(source).metadata();
-console.log(`Photo: ${path.relative(process.cwd(), source)} (${meta.width}×${meta.height})`);
-if ((meta.width ?? 0) < 1280 || (meta.height ?? 0) < 720) {
-  console.warn("  The photo is smaller than 1280×720: the banner will be enlarged and may look blurry.");
-}
+// The size once turned the way the phone recorded it
+const { width: sourceWidth, height: sourceHeight } = meta.autoOrient ?? meta;
+console.log(`Photo: ${path.relative(process.cwd(), source)} (${sourceWidth}×${sourceHeight})`);
 
-for (const { file, width, height } of TARGETS) {
-  const target = path.join(PUBLIC, file);
+for (const target of TARGETS) {
+  // Never enlarged: a smaller photo gives a smaller picture of the same shape (the app scales it to fit)
+  const scale = Math.min(1, sourceWidth / target.width, sourceHeight / target.height);
+  const width = Math.round(target.width * scale);
+  const height = Math.round(target.height * scale);
+  const file = target.file;
+  const output = path.join(PUBLIC, file);
   await sharp(source)
     .rotate() // the orientation the phone recorded
     .resize(width, height, { fit: "cover", position: sharp.strategy.attention })
     .webp({ quality: 82 })
-    .toFile(`${target}.tmp`);
-  fs.renameSync(`${target}.tmp`, target);
-  console.log(`  ${file}  ${width}×${height}  ${Math.round(fs.statSync(target).size / 1024)} KB`);
+    .toFile(`${output}.tmp`);
+  fs.renameSync(`${output}.tmp`, output);
+  console.log(`  ${file}  ${width}×${height}  ${Math.round(fs.statSync(output).size / 1024)} KB`);
 }
 console.log("Done. Check the pictures, delete the original photo from public/, then commit and push.");

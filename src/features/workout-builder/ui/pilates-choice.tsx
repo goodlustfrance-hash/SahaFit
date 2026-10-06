@@ -52,13 +52,13 @@ export function PilatesChoice({ selected, level, onToggle, onLevel }: PilatesCho
       >
         <Image
           alt=""
-          className="-z-10 object-cover object-center transition-transform duration-500 group-hover:scale-105"
+          className="-z-10 object-cover object-center transition-transform duration-500 group-hover:scale-105 sm:-scale-x-100 sm:group-hover:-scale-x-105 sm:rtl:scale-x-100 sm:rtl:group-hover:scale-x-105"
           fill
           sizes="(min-width: 1024px) 1100px, 100vw"
           src="/images/pilates/cover.webp"
         />
-        {/* A plain dark veil on phones (the text spans the whole card there), dark from the start side above: the white
-            text keeps its contrast on any picture */}
+        {/* A plain dark veil on phones (the text spans the whole card there), dark from the start side above, where the
+            picture is mirrored so the person is on the free side: the white text keeps its contrast on any picture */}
         <span
           aria-hidden
           className="absolute inset-0 -z-10 bg-[#0c0a09]/75 sm:bg-transparent sm:bg-gradient-to-r sm:from-[#0c0a09]/90 sm:via-[#0c0a09]/70 sm:to-[#0c0a09]/20 sm:rtl:bg-gradient-to-l"
