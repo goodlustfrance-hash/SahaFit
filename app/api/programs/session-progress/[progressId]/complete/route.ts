@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/shared/lib/prisma";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { linkableWorkoutSessionId } from "@/features/programs/lib/linkable-workout.server";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ progressId: string }> }) {
   try {
@@ -45,9 +46,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     // Mark session as completed
+    const linked = await linkableWorkoutSessionId(userId, workoutSessionId, progressId);
     const updatedProgress = await prisma.userSessionProgress.update({
       where: { id: progressId },
-      data: { completedAt: new Date(), workoutSessionId },
+      // Linked only when it is the member's own workout, already uploaded: completion never fails on the link
+      data: { completedAt: new Date(), ...(linked ? { workoutSessionId: linked } : {}) },
     });
 
     // Count completed sessions

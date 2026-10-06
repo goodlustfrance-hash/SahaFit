@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/shared/lib/prisma";
 import { auth } from "@/features/auth/lib/better-auth";
+import { linkableWorkoutSessionId } from "@/features/programs/lib/linkable-workout.server";
 
 export async function completeProgramSession(sessionProgressId: string, workoutSessionId: string) {
   const session = await auth.api.getSession({
@@ -53,13 +54,12 @@ export async function completeProgramSession(sessionProgressId: string, workoutS
     throw new Error("Session progress not found");
   }
 
-  // Update session progress
+  // Update session progress. The workout is linked only when it is the member's own and already uploaded; an earlier
+  // link is kept otherwise, and the session is completed in every case
+  const linked = await linkableWorkoutSessionId(userId, workoutSessionId, sessionProgressId);
   const updatedProgress = await prisma.userSessionProgress.update({
     where: { id: sessionProgressId },
-    data: {
-      completedAt: new Date(),
-      workoutSessionId,
-    },
+    data: { completedAt: new Date(), ...(linked ? { workoutSessionId: linked } : {}) },
   });
 
   // Update enrollment stats

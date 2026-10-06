@@ -70,10 +70,12 @@ export const useWorkoutSessionStore = create<WorkoutSessionState>((set, get) => 
   startWorkout: (exercises, _equipment, muscles) => {
     const sessionExercises: WorkoutSessionExercise[] = exercises.map((ex, idx) => {
       // Check if exercise already has sets (from program)
+      // (or copied from a past workout by "Repeat": its values prefill the sets, which are all still to do)
       if ("sets" in ex && ex.sets && ex.sets.length > 0) {
         return {
           ...ex,
           order: idx,
+          sets: ex.sets.map((set, setIndex) => ({ ...set, setIndex, completed: false })),
         } as WorkoutSessionExercise;
       }
 
@@ -109,12 +111,16 @@ export const useWorkoutSessionStore = create<WorkoutSessionState>((set, get) => 
     if (!workoutSessionLocal.add(newSession)) return false;
     workoutSessionLocal.setCurrent(newSession.id);
 
+    // A new workout starts at its first exercise, with nothing done yet (not where the previous one stopped)
     set({
       session: newSession,
       elapsedTime: 0,
       isTimerRunning: false,
       isWorkoutActive: true,
+      currentExerciseIndex: 0,
       currentExercise: sessionExercises[0],
+      exercisesCompleted: 0,
+      progress: {},
     });
     return true;
   },

@@ -99,28 +99,29 @@ export function WorkoutSessionList() {
             ),
           );
 
-    const exercisesByMuscle = allMuscles.map((muscle) => ({
-      muscle,
-      exercises: sessionToCopy.exercises
-        .filter((ex) => {
-          const primaryMuscle = getPrimaryMuscle(ex.attributes || []);
-          return primaryMuscle && getAttributeValue(primaryMuscle) === muscle;
-        })
-        .map((ex) => ({
-          ...ex,
-          id: ex.id,
-          workoutSessionId: sessionToCopy.id,
-          exerciseId: ex.id,
-          order: ex.order,
-        })),
-    }));
+    // Every exercise comes back: in the group of its primary muscle (added when the session did not list it), or in
+    // the first group when it has none
+    const groups = new Map(
+      allMuscles.map((muscle) => [
+        muscle,
+        [] as Array<(typeof sessionToCopy.exercises)[number] & { workoutSessionId: string; exerciseId: string }>,
+      ]),
+    );
+    for (const ex of sessionToCopy.exercises) {
+      const primaryMuscle = getPrimaryMuscle(ex.attributes || []);
+      const muscle = (primaryMuscle && getAttributeValue(primaryMuscle)) || allMuscles[0];
+      if (!muscle) continue;
+      if (!groups.has(muscle)) groups.set(muscle, []);
+      groups.get(muscle)!.push({ ...ex, id: ex.id, workoutSessionId: sessionToCopy.id, exerciseId: ex.id, order: ex.order });
+    }
+    const exercisesByMuscle = [...groups].map(([muscle, exercises]) => ({ muscle, exercises }));
 
     const exercisesOrder = sessionToCopy.exercises.map((ex) => ex.id);
 
     // 5. inject in the builder and go step 3
     loadFromSession({
       equipment: allEquipment,
-      muscles: allMuscles,
+      muscles: [...groups.keys()],
       exercisesByMuscle,
       exercisesOrder,
     });

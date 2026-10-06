@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { ExerciseAttributeValueEnum } from "@prisma/client";
 
+import { uniqueSessionSlugs } from "../lib/session-slugs";
 import { assertCanEditProgramBySessionId } from "../lib/program-permissions";
 
 import { prisma } from "@/shared/lib/prisma";
@@ -35,48 +36,17 @@ interface UpdateSessionData {
 export async function updateSession(data: UpdateSessionData) {
   await assertCanEditProgramBySessionId(data.sessionId);
 
-  // Get current session to access weekId for slug uniqueness check
+  // Slugs unique in the whole program (not only in the week): the session page is found by program and session slug
   const currentSession = await prisma.programSession.findUnique({
     where: { id: data.sessionId },
-    select: { weekId: true },
+    select: { week: { select: { programId: true } } },
   });
 
   if (!currentSession) {
     throw new Error("SESSION_NOT_FOUND");
   }
 
-  // Helper function to ensure slug uniqueness
-  async function ensureUniqueSessionSlug(baseSlug: string, field: string): Promise<string> {
-    let slug = baseSlug;
-    let counter = 1;
-
-    while (true) {
-      const existing = await prisma.programSession.findFirst({
-        where: {
-          weekId: currentSession?.weekId,
-          id: { not: data.sessionId },
-          [field]: slug,
-        },
-      });
-
-      if (!existing) {
-        return slug;
-      }
-
-      counter++;
-      slug = `${baseSlug}-${counter}`;
-    }
-  }
-
-  // Ensure all slugs are unique
-  const uniqueSlugs = {
-    slug: await ensureUniqueSessionSlug(data.slug, "slug"),
-    slugEn: await ensureUniqueSessionSlug(data.slugEn, "slugEn"),
-    slugEs: await ensureUniqueSessionSlug(data.slugEs, "slugEs"),
-    slugPt: await ensureUniqueSessionSlug(data.slugPt, "slugPt"),
-    slugRu: await ensureUniqueSessionSlug(data.slugRu, "slugRu"),
-    slugZhCn: await ensureUniqueSessionSlug(data.slugZhCn, "slugZhCn"),
-  };
+  const uniqueSlugs = await uniqueSessionSlugs(currentSession.week.programId, data, data.sessionId);
 
   const updatedSession = await prisma.programSession.update({
     where: { id: data.sessionId },

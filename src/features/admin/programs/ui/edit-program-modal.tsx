@@ -80,10 +80,17 @@ export function EditProgramModal({ program, open, onOpenChange }: EditProgramMod
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await updateProgram(program.id, formData);
+      const updated = await updateProgram(program.id, formData);
       setActiveTab("fr");
       onOpenChange(false);
-      router.refresh();
+      // A member's or coach's program edited from its own page (/programs/<slug>/edit): a new French title gave it a
+      // new address, the old one would be a 404
+      const ownPage = window.location.pathname.match(/^(.*\/programs\/)([^/]+)(\/edit\/?)$/);
+      if (ownPage && updated && ownPage[2] !== updated.slug && decodeURIComponent(ownPage[2]) !== updated.slug) {
+        router.replace(`${ownPage[1]}${updated.slug}${ownPage[3]}`);
+      } else {
+        router.refresh();
+      }
     } catch (error) {
       console.error("Error saving program:", error);
       alert(error instanceof Error ? error.message : "Erreur lors de la sauvegarde");

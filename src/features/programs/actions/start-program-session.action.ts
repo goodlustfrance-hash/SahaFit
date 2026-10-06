@@ -81,7 +81,8 @@ export async function startProgramSession(enrollmentId: string, sessionId: strin
     },
   });
 
-  if (!programSession) {
+  // A session of this program only: another program's session would move this enrollment to its position
+  if (!programSession || programSession.week.programId !== enrollment.programId) {
     throw new Error("Session not found");
   }
 

@@ -17,6 +17,8 @@ import { formatSuggestedSets } from "@/features/programs/lib/format-suggested-se
 import { startProgramSession } from "@/features/programs/actions/start-program-session.action";
 import { enrollInProgram } from "@/features/programs/actions/enroll-program.action";
 import { completeProgramSession } from "@/features/programs/actions/complete-program-session.action";
+import { syncWorkoutSessionAction } from "@/features/workout-session/actions/sync-workout-sessions.action";
+import { workoutSessionLocal } from "@/shared/lib/workout-session/workout-session.local";
 import { exerciseBlockOf } from "@/features/program-generator/model/exercise-blocks";
 import { PremiumDialog } from "@/features/billing/ui/premium-lock";
 import { ProgramSessionWithExercises } from "@/entities/program-session/types/program-session.types";
@@ -24,6 +26,7 @@ import { ProgramI18nReference } from "@/entities/program/types/program.types";
 import { ExerciseThumbnail } from "@/entities/exercise/ui/exercise-thumbnail";
 import { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.types";
 import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
+import { getI18nField } from "@/shared/lib/i18n-mapper";
 import { brandedToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { SessionRichSnippets } from "@/components/seo/session-rich-snippets";
@@ -189,8 +192,22 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
       // Complete the workout
       completeWorkout();
 
+      // Upload this workout first, so that the session can point to it: server actions run one at a time, and the
+      // background upload would otherwise send older waiting workouts before it. A failed upload is retried later by the
+      // synchronizer; the session is completed anyway.
+      let workoutId = workoutSession.id;
+      const finished = workoutSessionLocal.getById(workoutSession.id);
+      if (finished && finished.status !== "synced") {
+        const uploaded = await syncWorkoutSessionAction({ session: { ...finished, status: "synced" } }).catch(() => null);
+        const saved = uploaded?.data?.data;
+        if (saved) {
+          workoutSessionLocal.markSynced(finished.id, saved.id, finished);
+          workoutId = saved.id;
+        }
+      }
+
       // Save to database and mark session as complete
-      const { isCompleted, nextWeek, nextSession } = await completeProgramSession(sessionProgressId, workoutSession.id);
+      const { isCompleted, nextWeek, nextSession } = await completeProgramSession(sessionProgressId, workoutId);
 
       setShowCongrats(true);
 
@@ -201,6 +218,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
       }
     } catch (error) {
       console.error("Failed to complete session:", error);
+      brandedToast({ title: t("coach_exercises.error_generic"), variant: "error" });
     }
   };
 
@@ -230,7 +248,8 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
 
   const renderExercise = (exercise: SessionExercise, number: number) => {
     const exerciseName = nameOf(exercise.exercise);
-    const note = locale === "fr" ? exercise.instructions : exercise.instructionsEn;
+    // The note in the page language (generated programs have six), else English, else French (Arabic has no column)
+    const note = getI18nField(exercise, "instructions", locale) || exercise.instructionsEn || exercise.instructions;
     return (
       <button
         className="flex w-full items-center gap-2.5 rounded-lg bg-gray-50 p-3 text-left sm:gap-3 transition-colors hover:bg-amber-500/10 dark:bg-gray-700 dark:hover:bg-gray-600 sm:p-4"

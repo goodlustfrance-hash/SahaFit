@@ -43,13 +43,35 @@ export async function updateProgram(programId: string, data: UpdateProgramData) 
   await assertCanEditProgram(programId);
 
   try {
-    // Generate new slugs from updated titles
-    const slug = generateSlug(data.title);
-    const slugEn = generateSlug(data.titleEn);
-    const slugEs = generateSlug(data.titleEs);
-    const slugPt = generateSlug(data.titlePt);
-    const slugRu = generateSlug(data.titleRu);
-    const slugZhCn = generateSlug(data.titleZhCn);
+    // Addresses stay stable: links already sent (to a client, in a chat) keep working. A catalogue program keeps its
+    // fixed slugs (the seed finds it by them); a member's or coach's program only gets a new slug in the languages
+    // whose title changed, with the program's id suffix like the generated ones, so two programs may share a title.
+    const current = await prisma.program.findUniqueOrThrow({
+      where: { id: programId },
+      select: {
+        ownerId: true,
+        slug: true,
+        slugEn: true,
+        slugEs: true,
+        slugPt: true,
+        slugRu: true,
+        slugZhCn: true,
+        title: true,
+        titleEn: true,
+        titleEs: true,
+        titlePt: true,
+        titleRu: true,
+        titleZhCn: true,
+      },
+    });
+    const slugFor = (title: string, previousTitle: string, previousSlug: string) =>
+      current.ownerId === null || title === previousTitle ? previousSlug : `${generateSlug(title).slice(0, 60)}-${programId.slice(0, 8)}`;
+    const slug = slugFor(data.title, current.title, current.slug);
+    const slugEn = slugFor(data.titleEn, current.titleEn, current.slugEn);
+    const slugEs = slugFor(data.titleEs, current.titleEs, current.slugEs);
+    const slugPt = slugFor(data.titlePt, current.titlePt, current.slugPt);
+    const slugRu = slugFor(data.titleRu, current.titleRu, current.slugRu);
+    const slugZhCn = slugFor(data.titleZhCn, current.titleZhCn, current.slugZhCn);
 
     // Check if any slug already exists (excluding current program)
     const existingProgram = await prisma.program.findFirst({

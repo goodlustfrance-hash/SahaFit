@@ -31,14 +31,21 @@ export function useSyncWorkoutSessions() {
     setSyncState((prev) => ({ ...prev, isSyncing: true, error: null }));
 
     try {
-      const localSessions = workoutSessionLocal.getAll().filter((s) => s.status === "completed");
+      const userId = session.user.id;
+      // A workout recorded on this device without an account belongs to the member signed in now: it is marked with
+      // their id at once (no network needed), so that it never goes to another account signing in later on a shared
+      // device. Another member's workouts are left for them.
+      for (const stored of workoutSessionLocal.getAll()) {
+        if (stored.userId === "local") workoutSessionLocal.update(stored.id, { userId });
+      }
+      const localSessions = workoutSessionLocal.getAll().filter((s) => s.status === "completed" && s.userId === userId);
 
       for (const localSession of localSessions) {
         try {
           const result = await syncWorkoutSessionAction({
             session: {
               ...localSession,
-              userId: localSession.userId === "local" ? session.user.id : localSession.userId,
+              userId,
               status: "synced",
             },
           });

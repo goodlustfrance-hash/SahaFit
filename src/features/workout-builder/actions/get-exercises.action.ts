@@ -200,8 +200,12 @@ export const getExercisesAction = actionClient.schema(getExercisesSchema).action
       }),
     );
 
-    // Filter muscles that have no exercises
-    const filteredResults = exercisesByMuscle.filter((group) => group.exercises.length > 0);
+    // One exercise once per workout: an exercise that works two of the chosen muscles stays in the first group only.
+    // Then the muscles that have no exercises are left out
+    const seen = new Set<string>();
+    const filteredResults = exercisesByMuscle
+      .map((group) => ({ ...group, exercises: group.exercises.filter((exercise) => !seen.has(exercise.id) && Boolean(seen.add(exercise.id))) }))
+      .filter((group) => group.exercises.length > 0);
 
     return filteredResults;
   } catch (error) {

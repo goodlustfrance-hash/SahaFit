@@ -11,9 +11,12 @@ import { useWorkoutSession } from "@/features/workout-builder";
 import { Timer } from "@/components/ui/timer";
 import { Button } from "@/components/ui/button";
 
-/** Pages where the workout itself is displayed: the full timer is only useful there */
-// The builder (/workout, where the session runs) and the program sessions
-const isWorkoutPage = (pathname: string) => /^(\/[a-z]{2}(-[A-Z]{2})?)?\/workout\/?$/.test(pathname) || pathname.includes("/session/");
+/**
+ * Pages where the workout itself is displayed, the only ones where the full timer is useful: the builder (/seance,
+ * where the session runs; it was /workout before) and the program sessions.
+ */
+export const isWorkoutPage = (pathname: string) =>
+  new RegExp(`^(/[a-z]{2}(-[A-Z]{2})?)?(${paths.workout}|/workout)/?$`).test(pathname) || pathname.includes("/session/");
 
 export function WorkoutSessionTimer() {
   const t = useI18n();

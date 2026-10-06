@@ -28,7 +28,7 @@ import {
 import { SendProgramForm } from "@/features/coach/ui/send-program-form";
 import { ProgramInvitationCard } from "@/features/coach/ui/program-invitation-card";
 import { CoachModeration } from "@/features/coach/ui/coach-moderation";
-import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
+import { PremiumBadge, PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { useSession } from "@/features/auth/lib/auth-client";
 import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
@@ -520,9 +520,15 @@ export function ProgramDetailPage({
                                   {t("programs.completed")}
                                 </div>
                               )}
-                              {!isCompleted && (
-                                <div className="bg-[#f59e0b] text-white px-2 py-1 rounded-full text-xs font-bold">{t("programs.free")}</div>
-                              )}
+                              {/* A Premium program seen without Premium: its sessions are not free */}
+                              {!isCompleted &&
+                                (locked ? (
+                                  <PremiumBadge />
+                                ) : (
+                                  <div className="bg-[#f59e0b] text-white px-2 py-1 rounded-full text-xs font-bold">
+                                    {t("programs.free")}
+                                  </div>
+                                ))}
                             </div>
                             {session.highlights.length > 0 && (
                               <p className="text-sm font-semibold leading-snug text-amber-700 dark:text-amber-300">

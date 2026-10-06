@@ -1,9 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 import { getSessionBySlug } from "@/features/programs/actions/get-session-by-slug.action";
+import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
 
-export async function GET(request: Request, { params }: { params: Promise<{ slug: string; sessionSlug: string }> }) {
+/** A program session for the app, members only like the program pages (starting it checks Premium). */
+export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string; sessionSlug: string }> }) {
   try {
+    const user = (await getMobileCompatibleSession(request))?.user;
+    if (!user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
     const { searchParams } = new URL(request.url);
     const locale = searchParams.get("locale") || "fr";
 

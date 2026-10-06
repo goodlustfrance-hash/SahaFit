@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { ExerciseAttributeValueEnum } from "@prisma/client";
 
+import { uniqueSessionSlugs } from "../lib/session-slugs";
 import { assertCanEditProgramByWeekId } from "../lib/program-permissions";
 
 import { prisma } from "@/shared/lib/prisma";
@@ -50,6 +51,10 @@ export async function addSessionToWeek(data: AddSessionData) {
     throw new Error(`La séance ${data.sessionNumber} existe déjà dans cette semaine`);
   }
 
+  // Unique in the whole program: two weeks with the same session title would otherwise share one page
+  const week = await prisma.programWeek.findUniqueOrThrow({ where: { id: data.weekId }, select: { programId: true } });
+  const slugs = await uniqueSessionSlugs(week.programId, data);
+
   const programSession = await prisma.programSession.create({
     data: {
       weekId: data.weekId,
@@ -60,12 +65,7 @@ export async function addSessionToWeek(data: AddSessionData) {
       titlePt: data.titlePt,
       titleRu: data.titleRu,
       titleZhCn: data.titleZhCn,
-      slug: data.slug,
-      slugEn: data.slugEn,
-      slugEs: data.slugEs,
-      slugPt: data.slugPt,
-      slugRu: data.slugRu,
-      slugZhCn: data.slugZhCn,
+      ...slugs,
       description: data.description,
       descriptionEn: data.descriptionEn,
       descriptionEs: data.descriptionEs,

@@ -37,14 +37,18 @@ export async function generateMetadata({ params }: ProgramDetailPageProps): Prom
   const localizedDescription = getProgramDescription(program, locale);
   const seoKeywords = generateProgramSEOKeywords(program, locale, t);
   const previewImage = `${getServerUrl()}/api/og/program/${encodeURIComponent(slug)}?locale=${locale}`;
+  // Its own address, not the home page's (inherited from the root layout otherwise): the shared link shows this program
+  const url = `${getServerUrl()}/${locale}/programs/${encodeURIComponent(slug)}`;
 
   return {
     title: `${localizedTitle} - ${localizedData.title}`,
     description: localizedDescription,
     keywords: seoKeywords,
+    alternates: { canonical: url },
     openGraph: {
       title: `${localizedTitle} - ${localizedData.title}`,
       description: localizedDescription,
+      url,
       // The shared link's preview: SahaFit logo, title, coach and their logo (app/api/og/program/[slug])
       images: [{ url: previewImage, width: 1200, height: 630, alt: localizedTitle }],
     },

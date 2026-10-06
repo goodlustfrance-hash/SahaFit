@@ -84,6 +84,8 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
   const [phase, setPhase] = useState<Phase>("setup");
   const [round, setRound] = useState(1);
+  // Rounds that went to the bell: a round stopped halfway (or the countdown) is not counted nor saved
+  const [completedRounds, setCompletedRounds] = useState(0);
   const [remaining, setRemaining] = useState(0);
   const [paused, setPaused] = useState(false);
   const [combo, setCombo] = useState<string | null>(null);
@@ -130,6 +132,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
     }
     startedAt.current = new Date();
     setRound(1);
+    setCompletedRounds(0);
     setCombo(null);
     setSaved("idle");
     setPaused(false);
@@ -175,6 +178,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
         }
         // end of a round
         beep(audio.current, 440, 700);
+        setCompletedRounds(round);
         if (round >= settings.rounds) {
           stop();
           return 0;
@@ -195,7 +199,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
     [],
   );
 
-  const roundsDone = phase === "done" ? Math.min(round, settings.rounds) : round - 1;
+  const roundsDone = Math.min(completedRounds, settings.rounds);
 
   /** Stores the session locally; the synchronizer uploads it like any other workout */
   const saveSession = async () => {

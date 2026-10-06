@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/shared/lib/prisma";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { programSessionGate } from "@/features/billing/server/program-access.server";
 
 export async function POST(request: NextRequest) {
   try {
@@ -28,6 +29,10 @@ export async function POST(request: NextRequest) {
     if (!enrollment) {
       return NextResponse.json({ error: "Enrollment not found" }, { status: 404 });
     }
+
+    // Same rule as the web: the sessions of a Premium program need Premium, even when joined while it was free
+    const gate = await programSessionGate(userId, enrollment.program);
+    if (gate !== "ok") return NextResponse.json({ error: "PREMIUM_REQUIRED", locked: gate }, { status: 402 });
 
     // Check if session already started
     const existingProgress = await prisma.userSessionProgress.findUnique({
@@ -59,7 +64,8 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    if (!programSession) {
+    // A session of this program only
+    if (!programSession || programSession.week.programId !== enrollment.programId) {
       return NextResponse.json({ error: "Session not found" }, { status: 404 });
     }
 
