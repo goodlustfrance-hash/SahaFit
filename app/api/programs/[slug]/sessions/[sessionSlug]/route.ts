@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { getSessionBySlug } from "@/features/programs/actions/get-session-by-slug.action";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { getSessionBySlug } from "@/features/programs/actions/get-session-by-slug.action";
 
 /** A program session for the app, members only like the program pages (starting it checks Premium). */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string; sessionSlug: string }> }) {

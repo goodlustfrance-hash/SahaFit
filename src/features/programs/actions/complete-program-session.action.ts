@@ -4,8 +4,8 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/shared/lib/prisma";
-import { auth } from "@/features/auth/lib/better-auth";
 import { linkableWorkoutSessionId } from "@/features/programs/lib/linkable-workout.server";
+import { auth } from "@/features/auth/lib/better-auth";
 
 export async function completeProgramSession(sessionProgressId: string, workoutSessionId: string) {
   const session = await auth.api.getSession({

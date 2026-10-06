@@ -6,10 +6,13 @@ import { ArrowLeft, ChevronDown, ChevronRight, Flame, Play, Wind } from "lucide-
 import { useCurrentLocale, useI18n } from "locales/client";
 import { ExerciseAttributeNameEnum, ProgramWeek } from "@prisma/client";
 
+import { workoutSessionLocal } from "@/shared/lib/workout-session/workout-session.local";
+import { getI18nField } from "@/shared/lib/i18n-mapper";
 import { canStartSession } from "@/shared/lib/access-control";
 import { WorkoutSessionSets } from "@/features/workout-session/ui/workout-session-sets";
 import { WorkoutSessionHeader } from "@/features/workout-session/ui/workout-session-header";
 import { useWorkoutSession } from "@/features/workout-session/model/use-workout-session";
+import { syncWorkoutSessionAction } from "@/features/workout-session/actions/sync-workout-sessions.action";
 import { ExerciseVideoModal } from "@/features/workout-builder/ui/exercise-video-modal";
 import { SessionAccessGuard } from "@/features/programs/ui/session-access-guard";
 import { getSessionDescription, getSessionTitle, getSessionSlug, getProgramTitle } from "@/features/programs/lib/translations-mapper";
@@ -17,8 +20,6 @@ import { formatSuggestedSets } from "@/features/programs/lib/format-suggested-se
 import { startProgramSession } from "@/features/programs/actions/start-program-session.action";
 import { enrollInProgram } from "@/features/programs/actions/enroll-program.action";
 import { completeProgramSession } from "@/features/programs/actions/complete-program-session.action";
-import { syncWorkoutSessionAction } from "@/features/workout-session/actions/sync-workout-sessions.action";
-import { workoutSessionLocal } from "@/shared/lib/workout-session/workout-session.local";
 import { exerciseBlockOf } from "@/features/program-generator/model/exercise-blocks";
 import { PremiumDialog } from "@/features/billing/ui/premium-lock";
 import { ProgramSessionWithExercises } from "@/entities/program-session/types/program-session.types";
@@ -26,7 +27,6 @@ import { ProgramI18nReference } from "@/entities/program/types/program.types";
 import { ExerciseThumbnail } from "@/entities/exercise/ui/exercise-thumbnail";
 import { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.types";
 import { useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
-import { getI18nField } from "@/shared/lib/i18n-mapper";
 import { brandedToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { SessionRichSnippets } from "@/components/seo/session-rich-snippets";
