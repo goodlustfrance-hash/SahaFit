@@ -1,7 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { getI18n } from "locales/server";
+import { getCurrentLocale, getI18n } from "locales/server";
 import { UserRole } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
@@ -29,6 +29,8 @@ export const signUpAction = actionClient.schema(signUpSchema).action(async ({ pa
         lastName: parsedInput.lastName,
         // The confirmation link opens the training profile, then the page the visitor signed up from
         callbackURL: onboardingCallback(parsedInput.next),
+        // The confirmation e-mail, and the next ones, in the language of the page
+        locale: await getCurrentLocale(),
       },
     });
 

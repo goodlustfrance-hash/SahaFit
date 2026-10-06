@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
+import { locales } from "locales/types";
 import { UserRole } from "@prisma/client";
 
 import { takeSignUp } from "@/features/auth/server/signup-limit";
@@ -11,6 +12,8 @@ const signUpSchema = z.object({
   firstName: z.string().min(1),
   lastName: z.string().min(1),
   name: z.string().optional(),
+  /** The app's language: the confirmation e-mail is written in it */
+  locale: z.enum(locales).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -38,6 +41,7 @@ export async function POST(req: NextRequest) {
         firstName,
         lastName,
         role: UserRole.user,
+        ...(parsed.data.locale ? { locale: parsed.data.locale } : {}),
       },
     });
 

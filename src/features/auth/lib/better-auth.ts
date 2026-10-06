@@ -4,6 +4,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { betterAuth } from "better-auth";
 import { UserRole } from "@prisma/client";
 import { VerifyEmail } from "@emails/VerifyEmail";
+import { authEmailTexts } from "@emails/utils/auth-email-texts";
 import { ResetPasswordEmail } from "@emails/ResetPasswordEmail";
 
 import { prisma } from "@/shared/lib/prisma";
@@ -18,6 +19,12 @@ import { createPasswordHasher, upgradeLegacyPasswordOnSignIn } from "@/features/
 import { keptOnboardingCallback } from "@/features/auth/lib/app-google-handoff";
 import { isBanActive } from "@/features/admin/users/model/user-admin";
 import { env } from "@/env";
+
+/** The member's language for the account e-mails (French when unknown). */
+async function localeOf(userId: string): Promise<string | null> {
+  const row = await prisma.user.findUnique({ where: { id: userId }, select: { locale: true } }).catch(() => null);
+  return row?.locale ?? null;
+}
 
 /** The origin of an address, or null when it is not one. */
 function originOf(address: string | undefined): string | null {
@@ -144,6 +151,11 @@ export const auth = betterAuth({
       lastName: {
         type: "string",
       },
+      // The language of the site at sign-up (signUpAction): the confirmation e-mail is written in it
+      locale: {
+        type: "string",
+        required: false,
+      },
     },
   },
   database: prismaAdapter(prisma, {
@@ -182,11 +194,14 @@ export const auth = betterAuth({
         urlObject.search = params.toString();
         const finalUrl = urlObject.toString();
 
+        // In the member's language (stored at sign-up)
+        const locale = await localeOf(user.id);
+        const texts = authEmailTexts(locale).verify;
         await sendEmail({
           to: user.email,
-          subject: "Confirme ton adresse e-mail – SahaFit",
-          text: `Ouvre ce lien pour confirmer ton adresse e-mail SahaFit : ${finalUrl}`,
-          react: VerifyEmail({ url: finalUrl }),
+          subject: texts.subject,
+          text: `${texts.text} ${finalUrl}`,
+          react: VerifyEmail({ url: finalUrl, locale }),
         });
       } catch (error) {
         console.error("Error sending verification email:", error);
@@ -202,11 +217,13 @@ export const auth = betterAuth({
       const link = new URL(url);
       link.searchParams.set("callbackURL", `${link.origin}/${paths.resetPassword}`);
       const finalUrl = link.toString();
+      const locale = await localeOf(user.id);
+      const texts = authEmailTexts(locale).reset;
       await sendEmail({
         to: user.email,
-        subject: "Réinitialise ton mot de passe – SahaFit",
-        text: `Choisis un nouveau mot de passe SahaFit en ouvrant ce lien : ${finalUrl}`,
-        react: ResetPasswordEmail({ url: finalUrl }),
+        subject: texts.subject,
+        text: `${texts.text} ${finalUrl}`,
+        react: ResetPasswordEmail({ url: finalUrl, locale }),
       });
     },
     // scrypt with a salt per password; the old sha256 hashes still sign in and are upgraded by the hook below
