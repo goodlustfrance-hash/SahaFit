@@ -9,20 +9,70 @@ import { ResetPasswordEmail } from "@emails/ResetPasswordEmail";
 import { prisma } from "@/shared/lib/prisma";
 import { SAHAFIT_APP_ID } from "@/shared/lib/native/store-app";
 import { sendEmail } from "@/shared/lib/mail/sendEmail";
+import { paths } from "@/shared/constants/paths";
+import { SiteConfig } from "@/shared/config/site-config";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { resolveAccess } from "@/features/billing/model/access";
 import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
 import { createPasswordHasher, upgradeLegacyPasswordOnSignIn } from "@/features/auth/lib/password-hash";
+import { keptOnboardingCallback } from "@/features/auth/lib/app-google-handoff";
 import { isBanActive } from "@/features/admin/users/model/user-admin";
 import { env } from "@/env";
 
+/** The origin of an address, or null when it is not one. */
+function originOf(address: string | undefined): string | null {
+  try {
+    return address ? new URL(address).origin : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The sites better-auth may send a member back to (after signing in, confirming the e-mail, resetting the password),
+ * and whose pages may call it with the session cookie. Never a wildcard: "*" accepts any site, which would hand a
+ * password-reset token to it. The store apps load saha-fit.com itself; Vercel previews are their own deployment address.
+ */
+const TRUSTED_ORIGINS = [
+  SiteConfig.prodUrl,
+  "https://www.saha-fit.com",
+  originOf(env.NEXT_PUBLIC_APP_URL),
+  ...[process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].map((host) => originOf(host ? `https://${host}` : undefined)),
+  "sahafit://",
+].filter((origin, index, list): origin is string => Boolean(origin) && list.indexOf(origin) === index);
+
+/**
+ * The admin plugin's own HTTP endpoints. The app manages accounts through its Server Actions (features/admin/users),
+ * which protect the owner account and cancel the Stripe subscription of a deleted account: these would skip both.
+ * The plugin stays for the ban fields, the refusal of banned accounts at sign-in and the role a sign-up cannot set.
+ */
+const ADMIN_PLUGIN_PATHS = [
+  "/admin/set-role",
+  "/admin/create-user",
+  "/admin/list-users",
+  "/admin/list-user-sessions",
+  "/admin/ban-user",
+  "/admin/unban-user",
+  "/admin/impersonate-user",
+  "/admin/stop-impersonating",
+  "/admin/revoke-user-session",
+  "/admin/revoke-user-sessions",
+  "/admin/remove-user",
+  "/admin/set-user-password",
+  "/admin/has-permission",
+];
+
 export const auth = betterAuth({
-  // trustedOrigins: [SiteConfig.prodUrl, "localhost:3000", "https://better-auth.com", "http://localhost:3000"],
-  trustedOrigins: ["*", "sahafit://", "expo://"],
+  trustedOrigins: TRUSTED_ORIGINS,
+  disabledPaths: ADMIN_PLUGIN_PATHS,
   plugins: [
     admin(),
     customSession(async ({ user, session }) => {
-      console.log("⛏️ customSession executed - fetched from DB - whole user and session data is this ->> \n");
+      // The session must still exist: a password change or reset deletes the other ones, and the cookie cache (30 days)
+      // would otherwise keep them signed in
+      const sessionRow = prisma.session
+        .findUnique({ where: { token: session.token }, select: { id: true } })
+        .catch(() => ({ id: session.id }));
       const userFromDB = await prisma.user.findUnique({
         where: {
           id: user.id,
@@ -51,8 +101,9 @@ export const auth = betterAuth({
       });
 
       // A banned account is signed out at once: the cookie cache (30 days) would otherwise keep its session alive.
-      // Deleted accounts get the same null user.
+      // Deleted accounts and deleted sessions get the same null user.
       const banned = userFromDB ? isBanActive(userFromDB, new Date()) : false;
+      const revoked = !(await sessionRow);
       if (banned) await prisma.session.deleteMany({ where: { userId: user.id } }).catch(() => undefined);
 
       // Only the account type leaves the onboarding JSON (the rest is health data the session does not need)
@@ -67,7 +118,7 @@ export const auth = betterAuth({
 
       return {
         user:
-          userFromDB && !banned
+          userFromDB && !banned && !revoked
             ? { ...(userFields as Omit<typeof userFromDB, "onboardingPreferences" | "stripeSubscriptions">), accountType, isPremium }
             : null,
         session,
@@ -123,8 +174,9 @@ export const auth = betterAuth({
       try {
         const urlObject = new URL(url);
         const params = new URLSearchParams(urlObject.search);
-        // After the click, the user is signed in and lands on the training profile
-        params.set("callbackURL", "/onboarding");
+        // After the click, the user is signed in and lands on the training profile, then on the page they signed up
+        // from (signUpAction): never another address
+        params.set("callbackURL", keptOnboardingCallback(params.get("callbackURL")));
 
         // reconstruction
         urlObject.search = params.toString();
@@ -143,12 +195,18 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     requireEmailVerification: true,
+    // A reset signs the account out everywhere: whoever had the old password loses their session too
+    revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
+      // The link always leads back to SahaFit's reset page, whatever address the request asked for
+      const link = new URL(url);
+      link.searchParams.set("callbackURL", `${link.origin}/${paths.resetPassword}`);
+      const finalUrl = link.toString();
       await sendEmail({
         to: user.email,
         subject: "Réinitialise ton mot de passe – SahaFit",
-        text: `Choisis un nouveau mot de passe SahaFit en ouvrant ce lien : ${url}`,
-        react: ResetPasswordEmail({ url }),
+        text: `Choisis un nouveau mot de passe SahaFit en ouvrant ce lien : ${finalUrl}`,
+        react: ResetPasswordEmail({ url: finalUrl }),
       });
     },
     // scrypt with a salt per password; the old sha256 hashes still sign in and are upgraded by the hook below

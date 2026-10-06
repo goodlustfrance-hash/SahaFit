@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { getI18n } from "locales/server";
 import { UserRole } from "@prisma/client";
 
@@ -8,11 +9,14 @@ import { setupAnalytics } from "@/shared/lib/analytics/server";
 import { LogEvents } from "@/shared/lib/analytics/events";
 import { ActionError, actionClient } from "@/shared/api/safe-actions";
 import { signUpSchema } from "@/features/auth/signup/schema/signup.schema";
+import { takeSignUp } from "@/features/auth/server/signup-limit";
 import { auth } from "@/features/auth/lib/better-auth";
+import { onboardingCallback } from "@/features/auth/lib/app-google-handoff";
 import { env } from "@/env";
 
 export const signUpAction = actionClient.schema(signUpSchema).action(async ({ parsedInput }) => {
   const t = await getI18n();
+  if (!takeSignUp(await headers(), parsedInput.email)) throw new ActionError(t("error.too_many_signups"));
 
   try {
     const user = await auth.api.signUpEmail({
@@ -23,6 +27,8 @@ export const signUpAction = actionClient.schema(signUpSchema).action(async ({ pa
         name: parsedInput.firstName,
         firstName: parsedInput.firstName,
         lastName: parsedInput.lastName,
+        // The confirmation link opens the training profile, then the page the visitor signed up from
+        callbackURL: onboardingCallback(parsedInput.next),
       },
     });
 

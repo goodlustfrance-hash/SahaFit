@@ -11,6 +11,7 @@ import { getServerUrl } from "@/shared/lib/server-url";
 import { isNativeApp } from "@/shared/lib/native/native-app";
 import { startAppGoogleSignIn } from "@/features/auth/ui/app-google-sign-in";
 import { authClient } from "@/features/auth/lib/auth-client";
+import { authCallbackURL, requestedNextPath } from "@/features/auth/lib/app-google-handoff";
 import { Loader } from "@/components/ui/loader";
 import { Button, ButtonProps } from "@/components/ui/button";
 import { GoogleSvg } from "@/components/svg/GoogleSvg";
@@ -62,11 +63,10 @@ export const ProviderButton = (props: ProviderButtonProps) => {
 
   const authMutation = useMutation({
     mutationFn: async () => {
-      const redirectUrl = searchParams.get("redirect");
-      const callbackUrl = searchParams.get("callbackUrl");
+      // Back to the page the visitor came from, when it is one of the site
+      const next = requestedNextPath(searchParams);
       const defaultAction = props.action === "signup" ? "signup" : "signin";
-      const defaultCallback = `${getServerUrl()}/?${defaultAction}=true`;
-      const target = redirectUrl || callbackUrl || defaultCallback;
+      const target = next ? authCallbackURL(next) : `${getServerUrl()}/?${defaultAction}=true`;
 
       if (isNativeApp()) {
         // The website's Google sign-in in a Chrome tab (no key fingerprint to register in Google Cloud); app builds

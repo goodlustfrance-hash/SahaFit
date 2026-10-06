@@ -38,10 +38,56 @@ export async function handoffChallenge(verifier: string): Promise<string> {
   return base64url(new Uint8Array(digest));
 }
 
+/**
+ * A path of the site, or null for anything else: another site ("//evil.example", "https://…"), a script
+ * ("javascript:…"), or a path a browser would read as another site (it drops tabs and line breaks and reads "\\" as
+ * "/", so "/\t/evil.example" opens evil.example).
+ */
+export function sitePath(next: string | null | undefined): string | null {
+  if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
+  for (const char of next) {
+    const code = char.charCodeAt(0);
+    if (char === "\\" || code < 0x20 || code === 0x7f) return null;
+  }
+  return next;
+}
+
 /** Where the app goes after signing in: a page of the site only (never another site). */
 export function safeNextPath(next: string | null | undefined): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return "/";
-  return next;
+  return sitePath(next) ?? "/";
+}
+
+/** The page a visitor asked to come back to after signing in or up (?redirect=, or ?callbackUrl=), when it is one of the site. */
+export function requestedNextPath(params: { get(name: string): string | null }): string | null {
+  return sitePath(params.get("redirect") || params.get("callbackUrl"));
+}
+
+/** better-auth takes a relative address in this form only (its origin check): anything else goes with the site's origin. */
+const RELATIVE_CALLBACK = /^\/(?!\/|\\|%2f|%5c)[\w\-.+/@]*(?:\?[\w\-.+/=&%@]*)?$/i;
+
+/** A path of the site as better-auth's callbackURL (in the browser). */
+export function authCallbackURL(path: string): string {
+  return RELATIVE_CALLBACK.test(path) ? path : `${window.location.origin}${path}`;
+}
+
+/**
+ * Where the e-mail confirmation link leads: the training profile, then (?next=) the page the visitor signed up from.
+ * Only a page of the site, in a form better-auth accepts.
+ */
+export function onboardingCallback(next: string | null | undefined): string {
+  const page = sitePath(next);
+  const callback = page && page !== "/" ? `/onboarding?next=${encodeURIComponent(page)}` : "/onboarding";
+  return RELATIVE_CALLBACK.test(callback) ? callback : "/onboarding";
+}
+
+const ONBOARDING_NEXT = "/onboarding?next=";
+
+/**
+ * The confirmation link's callbackURL, kept only when onboardingCallback made it. better-auth puts it in the link
+ * as is, so it comes back decoded once: the page after "?next=" is read whole.
+ */
+export function keptOnboardingCallback(callbackURL: string | null): string {
+  return callbackURL?.startsWith(ONBOARDING_NEXT) ? onboardingCallback(callbackURL.slice(ONBOARDING_NEXT.length)) : "/onboarding";
 }
 
 export type AppReturn = { token: string } | { error: string };

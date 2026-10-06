@@ -12,7 +12,7 @@ const shuffleExerciseSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
 
     const parsed = shuffleExerciseSchema.safeParse(body);
     if (!parsed.success) {
@@ -20,15 +20,17 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await shuffleExerciseAction(parsed.data);
+    // The action answers "nothing left" as its data, not as a thrown error
+    const serverError = result?.serverError ?? (result?.data && "serverError" in result.data ? result.data.serverError : undefined);
 
-    if (result?.serverError) {
-      if (result.serverError === "No alternative exercises found") {
+    if (serverError) {
+      if (serverError === "No alternative exercises found") {
         return NextResponse.json({ error: "NO_EXERCISES_FOUND" }, { status: 404 });
       }
-      return NextResponse.json({ error: "SHUFFLE_FAILED", message: result.serverError }, { status: 500 });
+      return NextResponse.json({ error: "SHUFFLE_FAILED", message: serverError }, { status: 500 });
     }
 
-    if (!result?.data?.exercise) {
+    if (!result?.data || !("exercise" in result.data) || !result.data.exercise) {
       return NextResponse.json({ error: "NO_EXERCISE_RETURNED" }, { status: 500 });
     }
 

@@ -27,7 +27,14 @@ export async function PUT(req: NextRequest) {
     }
 
     // Use the core password update function directly
-    await updateUserPassword(session.user.id, parsed.data.currentPassword, parsed.data.newPassword, parsed.data.confirmPassword);
+    // The other devices are signed out; this one stays
+    await updateUserPassword(
+      session.user.id,
+      parsed.data.currentPassword,
+      parsed.data.newPassword,
+      parsed.data.confirmPassword,
+      session.session?.token,
+    );
 
     return NextResponse.json({
       success: true,

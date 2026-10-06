@@ -4,6 +4,7 @@ import { useI18n } from "locales/client";
 import { paths } from "@/shared/constants/paths";
 import { LoginSchema } from "@/features/auth/signin/schema/signin.schema";
 import { authClient } from "@/features/auth/lib/auth-client";
+import { authCallbackURL, requestedNextPath } from "@/features/auth/lib/app-google-handoff";
 import { brandedToast } from "@/components/ui/toast";
 
 export const useSignIn = () => {
@@ -11,9 +12,10 @@ export const useSignIn = () => {
   const searchParams = useSearchParams();
 
   const signIn = async (values: LoginSchema) => {
-    const redirectUrl = searchParams.get("redirect");
-    const callbackURL = redirectUrl || `${paths.root}?signin=true`;
-    
+    // Back to the page the visitor came from, when it is one of the site
+    const next = requestedNextPath(searchParams);
+    const callbackURL = next ? authCallbackURL(next) : `${paths.root}?signin=true`;
+
     const response = await authClient.signIn.email({
       email: values.email,
       password: values.password,

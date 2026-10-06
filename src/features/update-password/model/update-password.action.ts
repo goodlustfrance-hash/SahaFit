@@ -11,13 +11,15 @@ import { createPasswordHasher } from "@/features/auth/lib/password-hash";
 import { env } from "@/env";
 
 /**
- * Core password update logic that can be used by both the action and API route
+ * Core password update logic that can be used by both the action and API route. Every other session of the account
+ * is signed out (a stolen phone, a leaked password): only the one with `keepSessionToken` stays.
  */
 export async function updateUserPassword(
   userId: string,
   currentPassword: string,
   newPassword: string,
-  confirmPassword: string
+  confirmPassword: string,
+  keepSessionToken?: string,
 ) {
   if (newPassword !== confirmPassword) {
     throw new ActionError(ERROR_MESSAGES.PASSWORDS_DO_NOT_MATCH);
@@ -58,6 +60,8 @@ export async function updateUserPassword(
     },
   });
 
+  await prisma.session.deleteMany({ where: { userId, ...(keepSessionToken ? { token: { not: keepSessionToken } } : {}) } });
+
   return updatedUser;
 }
 
@@ -65,7 +69,7 @@ export const updatePasswordAction = mobileAuthenticatedActionClient
   .schema(UpdatePasswordSchema)
   .action(async ({ parsedInput, ctx }) => {
       const { confirmPassword, currentPassword, newPassword } = parsedInput;
-      const { user } = ctx as { user: any };
+      const { user, session } = ctx as { user: { id: string }; session?: { token?: string } };
 
-      return updateUserPassword(user.id, currentPassword, newPassword, confirmPassword);
+      return updateUserPassword(user.id, currentPassword, newPassword, confirmPassword, session?.token);
     });

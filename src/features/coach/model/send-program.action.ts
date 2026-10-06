@@ -9,6 +9,7 @@ import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { inlineImageFromDataUrl } from "@/shared/lib/mail/inline-image";
 import { SiteConfig } from "@/shared/config/site-config";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
+import { SlidingWindowLimiter } from "@/features/fridge/server/fridge-rate-limit";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { recordProgramInvitation } from "@/features/coach/model/program-invitations";
 import { countStudents, isStudentOf } from "@/features/coach/model/coach-seats";
@@ -22,6 +23,13 @@ const sendProgramSchema = z.object({
 });
 
 const EMAIL_SUBJECT = "Ton coach t'a envoyé un programme SahaFit";
+
+/**
+ * Programs sent per coach, and per coach and address, in an hour: each one is an e-mail from SahaFit carrying the
+ * coach's own text (name, program title), so a script must not be able to flood an inbox or send in bulk.
+ */
+const sendsPerCoach = new SlidingWindowLimiter(30);
+const sendsPerAddress = new SlidingWindowLimiter(3);
 
 /**
  * A coach shares one of their own programs with a client by e-mail. Coach accounts only: an individual (a client)
@@ -59,6 +67,9 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
   });
 
   const email = parsedInput.email.trim();
+  if (!sendsPerCoach.take(ctx.user.id) || !sendsPerAddress.take(`${ctx.user.id}:${email.toLowerCase()}`)) {
+    throw new ActionError("RATE_LIMITED");
+  }
 
   const access = await getAccess(ctx.user.id);
   if (access.coachPlan === null) return { status: "locked" as const, reason: "coach_plan" as const, max: 0 };

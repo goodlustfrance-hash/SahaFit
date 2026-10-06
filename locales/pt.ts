@@ -1060,6 +1060,7 @@ export default {
   error: {
     invalid_credentials: "Credenciais inválidas ou conta inexistente",
     account_banned: "A sua conta foi suspensa. Escreva-nos se acha que é um erro.",
+    too_many_signups: "Demasiados registos a partir desta ligação. Tente novamente dentro de uma hora.",
     signin_failed: "Não foi possível entrar. Tente novamente.",
     upload_failed: "Falha ao enviar ficheiro",
     generic_error: "Erro durante a operação",

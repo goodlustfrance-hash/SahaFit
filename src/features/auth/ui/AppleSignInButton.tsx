@@ -8,6 +8,7 @@ import { AppleSignInCancelled, nativeAppleSignIn } from "./apple-sign-in";
 
 import { getServerUrl } from "@/shared/lib/server-url";
 import { useNativePlatform } from "@/shared/lib/native/use-native-app";
+import { requestedNextPath } from "@/features/auth/lib/app-google-handoff";
 import { Loader } from "@/components/ui/loader";
 import { Button } from "@/components/ui/button";
 import { AppleSvg } from "@/components/svg/AppleSvg";
@@ -30,7 +31,8 @@ export function AppleSignInButton({ action, className }: AppleSignInButtonProps)
   const mutation = useMutation({
     mutationFn: async () => {
       await nativeAppleSignIn();
-      const target = searchParams.get("redirect") || searchParams.get("callbackUrl") || `${getServerUrl()}/?${action}=true`;
+      // Back to the page the visitor came from, when it is one of the site
+      const target = requestedNextPath(searchParams) ?? `${getServerUrl()}/?${action}=true`;
       window.location.assign(target);
     },
   });

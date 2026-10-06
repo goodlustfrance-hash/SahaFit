@@ -43,13 +43,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json({ error: "Workout session not found or unauthorized" }, { status: 404 });
     }
 
-    // Update the workout session with feedback (map to existing fields)
-    const updatedSession = await prisma.workoutSession.update({
-      where: { id: sessionId },
-      data: {
-        ratingComment: feedbackText || null,
-      },
-    });
+    // Update the workout session with feedback (map to existing fields). A comment is only replaced when one is sent:
+    // an emoji alone keeps the one given with the rating
+    const updatedSession =
+      feedbackText === undefined
+        ? workoutSession
+        : await prisma.workoutSession.update({
+            where: { id: sessionId },
+            data: { ratingComment: feedbackText || null },
+          });
 
     return NextResponse.json({
       success: true,

@@ -103,6 +103,8 @@ export function normalizeVideoInput(input: string): VideoInputResult {
   if (!address) return { ok: true, url: null };
   const embed = videoEmbedOf(address.startsWith("//") ? `https:${address}` : address);
   if (!embed) return { ok: false };
+  // The site and the store apps are served over https: an http video file would be blocked there
+  if (embed.kind === "file" && !embed.src.startsWith("https:")) return { ok: false };
   if (embed.kind === "youtube") return { ok: true, url: `https://www.youtube.com/embed/${embed.id}` };
   return { ok: true, url: embed.src };
 }

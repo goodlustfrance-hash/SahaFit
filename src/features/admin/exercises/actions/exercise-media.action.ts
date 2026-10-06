@@ -26,7 +26,8 @@ export const updateExerciseMediaAction = authenticatedActionClient.schema(mediaS
   if (ctx.user.role !== UserRole.admin) throw new ActionError("FORBIDDEN");
 
   const imageUrl = parsedInput.imageUrl.trim();
-  if (imageUrl && !/^https?:\/\/.+\.(gif|png|jpe?g|webp|avif)(\?.*)?$/i.test(imageUrl)) throw new ActionError("INVALID_IMAGE_URL");
+  // https only, like the coaches' exercises: the site and the store apps would block an http picture
+  if (imageUrl && !/^https:\/\/.+\.(gif|png|jpe?g|webp|avif)(\?.*)?$/i.test(imageUrl)) throw new ActionError("INVALID_IMAGE_URL");
 
   const exercise = await prisma.exercise.update({
     where: { id: parsedInput.exerciseId },

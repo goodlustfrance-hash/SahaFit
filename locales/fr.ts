@@ -1102,6 +1102,7 @@ export default {
   error: {
     invalid_credentials: "Identifiants invalides ou compte inexistant",
     account_banned: "Ton compte a été suspendu. Écris-nous si tu penses que c'est une erreur.",
+    too_many_signups: "Trop d'inscriptions depuis cette connexion. Réessaie dans une heure.",
     signin_failed: "La connexion a échoué. Réessaie.",
     upload_failed: "Erreur lors du téléchargement",
     generic_error: "Erreur lors de l'opération",

@@ -64,6 +64,8 @@ describe("normalizeVideoInput", () => {
     expect(normalizeVideoInput("https://example.com/watch/123")).toEqual({ ok: false });
     expect(normalizeVideoInput("<iframe src=\"https://evil.example/login\"></iframe>")).toEqual({ ok: false });
     expect(normalizeVideoInput("http://adilo.bigcommand.com/watch/AbC123")).toEqual({ ok: false });
+    expect(normalizeVideoInput("http://cdn.example.com/jab.mp4")).toEqual({ ok: false });
+    expect(normalizeVideoInput("https://cdn.example.com/jab.mp4")).toEqual({ ok: true, url: "https://cdn.example.com/jab.mp4" });
     expect(normalizeVideoInput("javascript:alert(1)")).toEqual({ ok: false });
     expect(normalizeVideoInput("https://notbigcommand.com/watch/1")).toEqual({ ok: false });
   });

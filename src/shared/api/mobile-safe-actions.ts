@@ -38,7 +38,7 @@ async function getMobileCompatibleUser() {
     throw new ActionError("Session is not valid!");
   }
 
-  return session.user;
+  return session;
 }
 
 /**
@@ -65,6 +65,6 @@ export const mobileAuthenticatedActionClient = createSafeActionClient({
     return "An unexpected error occurred.";
   },
 }).use(async ({ next }: { next: any }) => {
-  const user = await getMobileCompatibleUser();
-  return await next({ ctx: { user } });
+  const { user, session } = await getMobileCompatibleUser();
+  return await next({ ctx: { user, session } });
 });

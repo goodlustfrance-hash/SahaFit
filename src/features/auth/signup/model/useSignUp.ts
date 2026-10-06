@@ -6,11 +6,16 @@ import { useMutation } from "@tanstack/react-query";
 
 import { SignUpSchema } from "@/features/auth/signup/schema/signup.schema";
 import { signUpAction } from "@/features/auth/signup/model/signup.action";
+import { requestedNextPath } from "@/features/auth/lib/app-google-handoff";
 import { brandedToast } from "@/components/ui/toast";
 
 export const useSignUp = () => {
   const t = useI18n();
   const searchParams = useSearchParams();
+
+  // The page the visitor came from (members-only page, coach program...). A coach then lands on the coach offers: the
+  // coach tools come with a coach plan
+  const nextFor = (values: SignUpSchema) => requestedNextPath(searchParams) ?? (values.accountType === "coach" ? "/abonnement?tab=coach" : null);
 
   const mutation = useMutation({
     mutationFn: async (values: SignUpSchema) => {
@@ -18,7 +23,7 @@ export const useSignUp = () => {
         throw new Error("PASSWORD_MISMATCH");
       }
 
-      const result = await signUpAction(values);
+      const result = await signUpAction({ ...values, next: nextFor(values) ?? undefined });
 
       if (result?.serverError) {
         throw new Error(result.serverError);
@@ -28,9 +33,8 @@ export const useSignUp = () => {
     },
 
     onSuccess: async (_result, values) => {
-      // The account exists but cannot be used until the e-mail address is confirmed. A coach then lands on the coach
-      // offers: the coach tools come with a coach plan
-      const redirectUrl = searchParams.get("redirect") ?? (values.accountType === "coach" ? "/abonnement?tab=coach" : null);
+      // The account exists but cannot be used until the e-mail address is confirmed
+      const redirectUrl = nextFor(values);
       window.location.href = `/auth/verify-request${redirectUrl ? `?redirect=${encodeURIComponent(redirectUrl)}` : ""}`;
     },
 

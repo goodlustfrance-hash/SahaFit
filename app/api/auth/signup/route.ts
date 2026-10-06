@@ -2,6 +2,7 @@ import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 import { UserRole } from "@prisma/client";
 
+import { takeSignUp } from "@/features/auth/server/signup-limit";
 import { auth } from "@/features/auth/lib/better-auth";
 
 const signUpSchema = z.object({
@@ -14,8 +15,8 @@ const signUpSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    
+    const body = await req.json().catch(() => null);
+
     const parsed = signUpSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -25,6 +26,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { email, password, firstName, lastName } = parsed.data;
+    if (!takeSignUp(req.headers, email)) return NextResponse.json({ error: "TOO_MANY_SIGNUPS" }, { status: 429 });
     const name = parsed.data.name || `${firstName} ${lastName}`;
 
     // Utiliser l'API serveur de Better Auth pour créer l'utilisateur

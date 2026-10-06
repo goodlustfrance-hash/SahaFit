@@ -15,7 +15,8 @@ type Status = "loading" | "ready" | "saving" | "saved" | "error";
 
 const numberOrNull = (value: string) => (value.trim() === "" || Number.isNaN(Number(value)) ? null : Number(value));
 
-export function FitnessProfileForm() {
+/** `next`: a page of the site to open once the profile is saved (the one the member signed up from). */
+export function FitnessProfileForm({ next = null }: { next?: string | null } = {}) {
   const t = useI18n();
   const router = useRouter();
   const [profile, setProfile] = useState<FitnessProfile>(emptyFitnessProfile);
@@ -47,7 +48,8 @@ export function FitnessProfileForm() {
     if (result?.data) {
       setProfile(result.data);
       setStatus("saved");
-      router.refresh();
+      if (next) router.push(next);
+      else router.refresh();
     } else {
       setStatus("error");
     }
@@ -95,6 +97,13 @@ export function FitnessProfileForm() {
 
   return (
     <form className="space-y-5" onSubmit={handleSubmit}>
+      {next && (
+        <div className="flex justify-end">
+          <Link className="text-sm font-semibold text-amber-600 underline dark:text-amber-400" href={next}>
+            {t("workout_builder.navigation.continue")}
+          </Link>
+        </div>
+      )}
       {/* The account type is shown, not chosen: a coach plan (or an administrator) makes the account a coach one */}
       <section className={sectionClass}>
         <h2 className={legendClass}>{t("account_type.question")}</h2>
