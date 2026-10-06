@@ -84,6 +84,7 @@ export const fridgeEn = {
   calories_label: "Calorie target for the day",
   calories_placeholder: "e.g. 2000",
   calories_hint: "Leave empty if you don't know: SahaFit picks one from your goal.",
+  calories_range: "Between {min} and {max} kcal, or leave it empty.",
   cook: "Create my dishes and menu",
   cooking: "Cooking up ideas for you…",
   results_title: "3. Your meal ideas",

@@ -18,3 +18,16 @@ export function aiPlanOf(access: Pick<Access, "premium" | "source" | "trialOnly"
 export function usageMonth(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }
+
+/**
+ * The trial's AI use is counted over these last days instead of from the 1st, so that a trial across two months gets
+ * its allowance once: the longest trial (7 days) and the retries of its first payment fit in it.
+ */
+export const TRIAL_USAGE_WINDOW_DAYS = 45;
+
+/** The first day (UTC) counted in an allowance of the month: the 1st, or for the trial the start of its window. */
+export function allowanceStart(plan: AiPlan, now: Date): Date {
+  if (plan !== "trial") return usageMonth(now);
+  const start = new Date(now.getTime() - TRIAL_USAGE_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  return new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()));
+}

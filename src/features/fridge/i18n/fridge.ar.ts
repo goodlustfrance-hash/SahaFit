@@ -83,6 +83,7 @@ export const fridgeAr = {
   calories_label: "السعرات المستهدفة لليوم",
   calories_placeholder: "مثال: 2000",
   calories_hint: "اتركه فارغًا إن لم تكن متأكدًا: يختار SahaFit حسب هدفك.",
+  calories_range: "بين {min} و{max} سعرة حرارية، أو اتركه فارغًا.",
   cook: "أنشئ أطباقي وقائمتي",
   cooking: "أحضّر لك أفكارًا…",
   results_title: "3. أفكار وجباتك",

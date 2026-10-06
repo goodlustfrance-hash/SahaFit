@@ -9,7 +9,7 @@ import type { AiChatMessage } from "../model/protocol";
 
 
 import { prisma } from "@/shared/lib/prisma";
-import { usageMonth } from "@/features/ai-credits/model/ai-plan";
+import { allowanceStart } from "@/features/ai-credits/model/ai-plan";
 
 /** Messages of the conversation sent back to the model with each new message (older ones live in the memory summary) */
 const HISTORY_MESSAGES = 16;
@@ -36,11 +36,12 @@ export async function recordConsent(userId: string): Promise<void> {
 const counterOf = (allowance: MessageAllowance) => (allowance.period === "month" ? "monthMessages" : "messages");
 
 /**
- * Messages of the days before today counted in the allowance (since the 1st of the month, or ever for messages offered
- * once): they do not change any more, a message is only given back on its own day.
+ * Messages of the days before today counted in the allowance (since the 1st of the month, over the trial's window, or
+ * ever for messages offered once): they do not change any more, a message is only given back on its own day.
  */
 async function usedBeforeToday(userId: string, allowance: MessageAllowance, now: Date): Promise<number> {
-  const day = allowance.period === "month" ? { gte: usageMonth(now), lt: usageDay(now) } : { lt: usageDay(now) };
+  const since = allowanceStart(allowance.trial ? "trial" : "premium", now);
+  const day = allowance.period === "month" ? { gte: since, lt: usageDay(now) } : { lt: usageDay(now) };
   const { _sum } = await prisma.aiUsageDay.aggregate({ where: { userId, day }, _sum: { messages: true, monthMessages: true } });
   return _sum[counterOf(allowance)] ?? 0;
 }

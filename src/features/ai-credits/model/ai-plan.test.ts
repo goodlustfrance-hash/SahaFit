@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { aiPlanOf, usageMonth } from "./ai-plan";
+import { aiPlanOf, allowanceStart, usageMonth } from "./ai-plan";
 
 import { resolveAccess } from "@/features/billing/model/access";
 
@@ -24,6 +24,19 @@ describe("aiPlanOf (through resolveAccess, as the server reads it)", () => {
     expect(planOf({ subscriptions: [{ ...sub("coach_pro", "trialing"), provider: "store" as const }] })).toBe("trial");
   });
 
+  it("a trial whose first payment failed keeps the trial allowance; a later failure keeps Premium", () => {
+    const trialEnd = new Date("2026-09-28T12:00:00Z");
+    const unpaid = { ...sub("premium_monthly", "past_due"), trialEnd, currentPeriodEnd: new Date("2026-10-28T12:00:00Z") };
+    expect(planOf({ subscriptions: [unpaid] })).toBe("trial");
+    // Two months paid after the trial, then the card fails
+    const paidBefore = { ...sub("premium_monthly", "past_due"), trialEnd: new Date("2026-07-28T12:00:00Z"), currentPeriodEnd: new Date("2026-10-28T12:00:00Z") };
+    expect(planOf({ subscriptions: [paidBefore] })).toBe("premium");
+    // A yearly plan: its first period after the trial is a year long
+    expect(planOf({ subscriptions: [{ ...sub("premium_yearly", "past_due"), trialEnd, currentPeriodEnd: new Date("2027-09-28T12:00:00Z") }] })).toBe(
+      "trial",
+    );
+  });
+
   it("a trial beside something that already gives Premium keeps the Premium allowance", () => {
     // Premium or a coach plan given by the admin, then a trial started on top of it
     expect(planOf({ isPremium: true, subscriptions: [sub("coach_starter", "trialing")] })).toBe("premium");
@@ -33,6 +46,13 @@ describe("aiPlanOf (through resolveAccess, as the server reads it)", () => {
     expect(planOf({ subscriptions: [sub("premium_monthly", "active"), sub("coach_pro", "trialing")] })).toBe("premium");
     // An admin grant that has ended does not count
     expect(planOf({ isPremium: true, premiumUntil: new Date("2026-09-01"), subscriptions: [sub("premium_monthly", "trialing")] })).toBe("trial");
+  });
+
+  it("counts the trial over its last days, not from the 1st", () => {
+    expect(allowanceStart("premium", new Date("2026-11-03T08:00:00Z")).toISOString()).toBe("2026-11-01T00:00:00.000Z");
+    // A trial from 28 October to 4 November: its October use still counts on 3 November
+    expect(allowanceStart("trial", new Date("2026-11-03T08:00:00Z")).getTime()).toBeLessThanOrEqual(Date.parse("2026-10-28T00:00:00Z"));
+    expect(allowanceStart("trial", new Date("2026-11-03T08:00:00Z")).toISOString()).toBe("2026-09-19T00:00:00.000Z");
   });
 
   it("starts the month on the 1st, UTC", () => {

@@ -38,6 +38,20 @@ describe("confirmationDetails", () => {
   });
 });
 
+describe("confirmationDetails with a promotion code", () => {
+  const withCoupon = (coupon: Partial<Stripe.Coupon>) =>
+    ({ ...subscription("active", 1299, "month"), discounts: [{ source: { type: "coupon", coupon: { currency: null, ...coupon } } }] }) as Stripe.Subscription;
+  const price = (coupon: Partial<Stripe.Coupon>) => confirmationDetails("premium_monthly", withCoupon(coupon)).price.replace(/\s/g, " ");
+
+  it("gives the price the member pays, for as long as the code lasts", () => {
+    expect(price({ percent_off: 50, duration: "repeating", duration_in_months: 3 })).toBe("6,50 € / mois pendant 3 mois, puis 12,99 € / mois");
+    expect(price({ amount_off: 500, currency: "eur", duration: "once" })).toBe("7,99 € la première échéance, puis 12,99 € / mois");
+    expect(price({ percent_off: 10, duration: "forever" })).toBe("11,69 € / mois");
+    // A coupon id only (not expanded), or in another currency: the usual price
+    expect(price({ amount_off: 500, currency: "usd", duration: "forever" })).toBe("12,99 € / mois");
+  });
+});
+
 describe("SubscriptionConfirmedEmail", () => {
   it("renders the trial, the price and the withdrawal waiver", async () => {
     const { render } = await import("@react-email/components");

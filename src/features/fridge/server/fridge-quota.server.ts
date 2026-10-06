@@ -6,7 +6,7 @@ import type { FridgeAllowance, FridgeUseKind } from "../model/fridge-quota";
 import { prisma } from "@/shared/lib/prisma";
 import { getAccess } from "@/features/billing/server/access.server";
 import { creditBalance, refundCredits, spendCredits } from "@/features/ai-credits/server/credits.server";
-import { aiPlanOf, usageMonth } from "@/features/ai-credits/model/ai-plan";
+import { aiPlanOf, allowanceStart } from "@/features/ai-credits/model/ai-plan";
 import { usageDay } from "@/features/ai-coach/model/quota";
 
 /**
@@ -25,10 +25,13 @@ async function planOf(userId: string): Promise<AiPlan> {
 const monthlyLimitOf = (plan: AiPlan): number | null =>
   plan === "premium" ? PREMIUM_FRIDGE_MONTHLY_USES : plan === "trial" ? TRIAL_FRIDGE_USES : null;
 
-/** Premium uses of the month: before today (they no longer change) and today. */
-async function monthlyUses(userId: string, now: Date): Promise<{ before: number; today: number }> {
+/** Premium uses of the month (of the trial's window during the trial): before today (they no longer change) and today. */
+async function monthlyUses(userId: string, plan: AiPlan, now: Date): Promise<{ before: number; today: number }> {
   const [before, today] = await Promise.all([
-    prisma.aiUsageDay.aggregate({ where: { userId, day: { gte: usageMonth(now), lt: usageDay(now) } }, _sum: { chefUses: true } }),
+    prisma.aiUsageDay.aggregate({
+      where: { userId, day: { gte: allowanceStart(plan, now), lt: usageDay(now) } },
+      _sum: { chefUses: true },
+    }),
     prisma.aiUsageDay.findUnique({ where: { userId_day: { userId, day: usageDay(now) } }, select: { chefUses: true } }),
   ]);
   return { before: before._sum.chefUses ?? 0, today: today?.chefUses ?? 0 };
@@ -40,7 +43,7 @@ async function readAllowance(userId: string, plan: AiPlan, now = new Date()): Pr
   const [used, credits, month] = await Promise.all([
     prisma.fridgeUsage.findUnique({ where: { userId }, select: { analyses: true, menus: true } }),
     unlimited ? 0 : creditBalance(userId),
-    limit === null ? null : monthlyUses(userId, now),
+    limit === null ? null : monthlyUses(userId, plan, now),
   ]);
   return allowanceFrom(used, unlimited, credits, limit === null || !month ? null : { used: month.before + month.today, limit });
 }
@@ -65,15 +68,15 @@ const giveBackMonthlyUse = (userId: string, day: Date) =>
  * One Premium use of the month, if the days before (of the month) and today leave one. A request still counting on the
  * day before, around midnight, could take one too: the month is read again and this use given back when it went over.
  */
-async function takeMonthlyUse(userId: string, limit: number, now: Date): Promise<boolean> {
+async function takeMonthlyUse(userId: string, plan: AiPlan, limit: number, now: Date): Promise<boolean> {
   const day = usageDay(now);
-  const { before } = await monthlyUses(userId, now);
+  const { before } = await monthlyUses(userId, plan, now);
   const cap = limit - before;
   if (cap <= 0) return false;
   await prisma.aiUsageDay.upsert({ where: { userId_day: { userId, day } }, create: { userId, day }, update: {} });
   const { count } = await prisma.aiUsageDay.updateMany({ where: { userId, day, chefUses: { lt: cap } }, data: { chefUses: { increment: 1 } } });
   if (count !== 1) return false;
-  const after = await monthlyUses(userId, now);
+  const after = await monthlyUses(userId, plan, now);
   if (after.before + after.today <= limit) return true;
   await giveBackMonthlyUse(userId, day);
   return false;
@@ -100,7 +103,7 @@ export async function reserveFridgeUse(userId: string, kind: FridgeUseKind): Pro
 
   const limit = monthlyLimitOf(plan);
   let paidWith: FridgeReservation["paidWith"] = null;
-  if (limit !== null && (await takeMonthlyUse(userId, limit, now))) paidWith = "monthly";
+  if (limit !== null && (await takeMonthlyUse(userId, plan, limit, now))) paidWith = "monthly";
   else if (await takeFreeUse(userId, kind)) paidWith = "free";
   else if (await spendCredits(userId, FRIDGE_CREDIT_COST)) paidWith = "credits";
   return { ok: paidWith !== null, allowance: await readAllowance(userId, plan, now), paidWith, day: usageDay(now) };

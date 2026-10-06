@@ -83,6 +83,7 @@ export const fridgeZhCn = {
   calories_label: "一天的目标热量",
   calories_placeholder: "例如：2000",
   calories_hint: "不确定就留空：SahaFit 会按你的目标来定。",
+  calories_range: "请填写 {min} 到 {max} 千卡之间，或留空。",
   cook: "生成菜品和菜单",
   cooking: "正在为你构思菜品……",
   results_title: "3. 你的餐食灵感",

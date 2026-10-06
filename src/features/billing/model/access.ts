@@ -63,6 +63,21 @@ export interface Access {
 
 export const LIVE_STATUSES: readonly string[] = ["trialing", "active", "past_due"];
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const INTERVAL_MS = { month: 31 * DAY_MS, year: 366 * DAY_MS } as const;
+
+/**
+ * Still a trial: the free trial itself, or the payment that should have followed it failing (past_due during Stripe's
+ * or the store's retries). The period after the trial then ends about one interval after it: a later failure, after
+ * paid periods, is a paying member's bank hiccup and keeps the paid allowance.
+ */
+export function isUnpaidTrial(subscription: SubscriptionState & { plan: PlanKey }): boolean {
+  if (subscription.status === "trialing") return true;
+  if (subscription.status !== "past_due" || !subscription.trialEnd || !subscription.currentPeriodEnd) return false;
+  const afterTrial = subscription.currentPeriodEnd.getTime() - subscription.trialEnd.getTime();
+  return afterTrial <= INTERVAL_MS[PLANS[subscription.plan].interval] + 3 * DAY_MS;
+}
+
 /** Plans from the most to the least generous: the one shown when a member somehow has two. */
 const RANK: PlanKey[] = ["coach_elite", "coach_pro", "coach_starter", "premium_yearly", "premium_monthly"];
 
@@ -87,8 +102,9 @@ export function resolveAccess({ role, isPremium, premiumUntil, subscriptions, co
     coachGrant !== null && (subscribedCoachPlan === null || RANK.indexOf(coachGrant) < RANK.indexOf(subscribedCoachPlan));
   const coachPlan = grantIsBetter ? coachGrant : subscribedCoachPlan;
   const granted = Boolean(isPremium) && (!premiumUntil || premiumUntil.getTime() > now.getTime());
-  // Every subscription in force is a trial, and nothing else gives Premium: a cancelled trial must cost little
-  const trialOnly = live.length > 0 && live.every((subscription) => subscription.status === "trialing") && !granted && coachGrant === null;
+  // Every subscription in force is a trial (or its first payment failed), and nothing else gives Premium: a cancelled
+  // trial must cost little
+  const trialOnly = live.length > 0 && live.every(isUnpaidTrial) && !granted && coachGrant === null;
 
   if (role === "admin") {
     return {

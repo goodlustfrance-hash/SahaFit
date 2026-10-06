@@ -137,6 +137,7 @@ export async function runCoachTurn({ anthropic = getClient(), userId, locale, me
     );
 
     let separated = false;
+    const textBefore = result.text.length;
     let message: Anthropic.Message;
     try {
       for await (const event of stream) {
@@ -156,8 +157,9 @@ export async function runCoachTurn({ anthropic = getClient(), userId, locale, me
         result.aborted = true;
         return result;
       }
-      // With eager input streaming, a tool input that is not JSON at all rejects here: re-issue the turn once
-      if (!(error instanceof Anthropic.APIError) && jsonRetries++ < 1) {
+      // With eager input streaming, a tool input that is not JSON at all rejects here: re-issue the turn once, unless
+      // this round already wrote to the member (the answer would be written twice)
+      if (!(error instanceof Anthropic.APIError) && result.text.length === textBefore && jsonRetries++ < 1) {
         round--;
         continue;
       }

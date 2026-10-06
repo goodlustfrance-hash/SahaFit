@@ -83,6 +83,7 @@ export const fridgeRu = {
   calories_label: "Цель по калориям на день",
   calories_placeholder: "Например: 2000",
   calories_hint: "Оставь пустым, если не знаешь: SahaFit выберет по твоей цели.",
+  calories_range: "От {min} до {max} ккал, или оставь пустым.",
   cook: "Создать блюда и меню",
   cooking: "Придумываю идеи для тебя…",
   results_title: "3. Идеи блюд",

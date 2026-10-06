@@ -52,7 +52,8 @@ async function markAsCoach(userId: string) {
 }
 
 /** `created`: SahaFit sees this subscription for the first time (its confirmation e-mail can leave, once). */
-export type SavedSubscription = { userId: string; plan: PlanKey; created: boolean };
+/** `becameLive`: SahaFit sees it in force for the first time (just created in force, or out of "incomplete"). */
+export type SavedSubscription = { userId: string; plan: PlanKey; created: boolean; becameLive: boolean };
 
 export async function saveSubscription(subscription: Stripe.Subscription): Promise<SavedSubscription | null> {
   const plan = planOfSubscription(subscription);
@@ -77,18 +78,22 @@ export async function saveSubscription(subscription: Stripe.Subscription): Promi
     discountPercent: Number.isFinite(discount) && discount > 0 ? discount : null,
   };
   // Create first: when the webhook and the return from the checkout arrive together, only one of them creates the row
+  const live = LIVE_STATUSES.includes(subscription.status);
   let created = true;
+  let becameLive = live;
   try {
     await prisma.stripeSubscription.create({ data: { id: subscription.id, ...data } });
   } catch (error) {
     if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) throw error;
     created = false;
+    // Out of "incomplete" (a paid plan waiting for its card payment): only one of the callers makes that switch
+    becameLive = live && (await prisma.stripeSubscription.updateMany({ where: { id: subscription.id, status: "incomplete" }, data })).count === 1;
     await prisma.stripeSubscription.update({ where: { id: subscription.id }, data });
   }
   // The customer of a member who paid before SahaFit stored it (created by the checkout itself)
   await prisma.user.updateMany({ where: { id: userId, stripeCustomerId: null }, data: { stripeCustomerId: customerId } });
-  if (isCoachPlan(plan) && LIVE_STATUSES.includes(subscription.status)) await markAsCoach(userId);
-  return { userId, plan, created };
+  if (isCoachPlan(plan) && live) await markAsCoach(userId);
+  return { userId, plan, created, becameLive };
 }
 
 /**

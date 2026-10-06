@@ -65,6 +65,17 @@ const secondaryButton =
   "flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-300 px-4 font-semibold text-slate-800 transition hover:border-emerald-400 dark:border-slate-600 dark:text-slate-100";
 
 /** Error code of the API → message key. */
+/** Arabic-Indic and Persian digits (an Arabic keypad) as 0-9. */
+const westernDigits = (value: string) => value.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) % 16));
+
+/** A detected ingredient as one chip, "name (quantity)", within the length a menu request accepts. */
+function ingredientChip(name: string, quantity: string | null | undefined): string {
+  const max = FRIDGE_LIMITS.maxIngredientLength;
+  if (!quantity) return name.slice(0, max);
+  const amount = quantity.slice(0, Math.floor(max / 2)).trim();
+  return `${name.slice(0, Math.max(1, max - amount.length - 3)).trim()} (${amount})`;
+}
+
 function errorKey(status: number, code: unknown): ErrorKey {
   if (status === 401) return "unauthorized";
   if (status === 402) return "quota";
@@ -449,7 +460,8 @@ export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefPro
       fail(result);
       return;
     }
-    setIngredients(result.value.ingredients.map((item) => (item.quantity ? `${item.name} (${item.quantity})` : item.name)));
+    // One chip per ingredient, within the length a menu request accepts: the name is shortened, the quantity kept
+    setIngredients(result.value.ingredients.map((item) => ingredientChip(item.name, item.quantity)));
     setNote(result.value.note);
     setStep("ingredients");
     // Nothing recognised: said plainly, the ingredients can still be typed
@@ -483,10 +495,11 @@ export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefPro
     setDraft("");
   };
 
-  const calorieTarget = (() => {
-    const value = Number.parseInt(calories, 10);
-    return Number.isFinite(value) && value >= FRIDGE_LIMITS.minCalories && value <= FRIDGE_LIMITS.maxCalories ? value : null;
-  })();
+  const calorieValue = Number.parseInt(calories, 10);
+  const calorieTarget =
+    Number.isFinite(calorieValue) && calorieValue >= FRIDGE_LIMITS.minCalories && calorieValue <= FRIDGE_LIMITS.maxCalories ? calorieValue : null;
+  // A target typed outside the range is said, never silently replaced by the goal's
+  const calorieOutOfRange = calories !== "" && calorieTarget === null;
 
   const cook = async () => {
     setBusy("cook");
@@ -825,18 +838,29 @@ export function FridgeChef({ initialAllowance, initialConsented }: FridgeChefPro
                   inputMode="numeric"
                   max={FRIDGE_LIMITS.maxCalories}
                   min={FRIDGE_LIMITS.minCalories}
-                  onChange={(event) => setCalories(event.target.value.replace(/\D/g, "").slice(0, 4))}
+                  onChange={(event) => setCalories(westernDigits(event.target.value).replace(/\D/g, "").slice(0, 4))}
                   placeholder={t("fridge.calories_placeholder")}
                   type="text"
                   value={calories}
                 />
-                <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{t("fridge.calories_hint")}</span>
+                {calorieOutOfRange ? (
+                  <span className="mt-1 block text-xs font-semibold text-red-600 dark:text-red-400" role="alert">
+                    {t("fridge.calories_range", { min: FRIDGE_LIMITS.minCalories, max: FRIDGE_LIMITS.maxCalories })}
+                  </span>
+                ) : (
+                  <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{t("fridge.calories_hint")}</span>
+                )}
               </label>
             </div>
           </div>
 
           {canCook ? (
-            <button className={cn(primaryButton, "mt-5")} disabled={ingredients.length === 0 || busy !== null} onClick={cook} type="button">
+            <button
+              className={cn(primaryButton, "mt-5")}
+              disabled={ingredients.length === 0 || busy !== null || calorieOutOfRange}
+              onClick={cook}
+              type="button"
+            >
               {busy === "cook" ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : <ChefHat aria-hidden className="h-5 w-5" />}
               {busy === "cook" ? t("fridge.cooking") : t("fridge.cook")}
             </button>

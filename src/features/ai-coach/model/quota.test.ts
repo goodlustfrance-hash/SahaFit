@@ -6,7 +6,7 @@ describe("AI coach allowance", () => {
   it("offers a free account its messages once, gives Premium members theirs each month, and does not count admins", () => {
     expect(messageAllowanceFor("free")).toEqual({ limit: AI_FREE_MESSAGES, period: "once" });
     expect(messageAllowanceFor("premium")).toEqual({ limit: AI_PREMIUM_MONTHLY_MESSAGES, period: "month" });
-    expect(messageAllowanceFor("trial")).toEqual({ limit: AI_TRIAL_MESSAGES, period: "month" });
+    expect(messageAllowanceFor("trial")).toEqual({ limit: AI_TRIAL_MESSAGES, period: "month", trial: true });
     expect(messageAllowanceFor("unlimited").limit).toBeNull();
   });
 

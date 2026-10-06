@@ -84,6 +84,7 @@ export const fridgePt = {
   calories_label: "Calorias alvo do dia",
   calories_placeholder: "Ex.: 2000",
   calories_hint: "Deixe vazio se não souber: o SahaFit escolhe conforme o objetivo.",
+  calories_range: "Entre {min} e {max} kcal, ou deixe vazio.",
   cook: "Criar os meus pratos e o meu menu",
   cooking: "A cozinhar ideias para si…",
   results_title: "3. As suas ideias de refeições",

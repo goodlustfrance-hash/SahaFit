@@ -1,9 +1,12 @@
+import { Prisma } from "@prisma/client";
+
 import { AI_CREDIT_PACKS, isAiCreditPackId } from "../model/credits";
 import { grantCredits } from "./credits.server";
 
 import type Stripe from "stripe";
 import type { AiCreditPackId } from "../model/credits";
 
+import { prisma } from "@/shared/lib/prisma";
 import { getStripe } from "@/features/billing/server/stripe.server";
 import { ensureCustomer, stripeLocale } from "@/features/billing/server/billing.server";
 import { env } from "@/env";
@@ -74,6 +77,36 @@ export async function grantStripeCreditsCheckout(session: Stripe.Checkout.Sessio
     amountCents: session.amount_total,
     currency: session.currency,
   });
+}
+
+/**
+ * A credits pack paid on the site, then refunded in full or disputed (chargeback): its credits are taken back once, as
+ * many as the member still has. The take-back is recorded as a purchase of minus the pack ("refund:<session>").
+ */
+export async function revokeStripeCredits(stripe: Stripe, paymentIntentId: string): Promise<"revoked" | "duplicate" | "ignored"> {
+  const session = (await stripe.checkout.sessions.list({ payment_intent: paymentIntentId, limit: 1 })).data[0];
+  if (!session || session.mode !== "payment" || session.metadata?.kind !== CREDITS_METADATA_KIND) return "ignored";
+  const purchase = await prisma.aiCreditPurchase.findUnique({
+    where: { externalId: session.id },
+    select: { userId: true, pack: true, credits: true },
+  });
+  if (!purchase) return "ignored";
+  const externalId = `refund:${session.id}`;
+  if (await prisma.aiCreditPurchase.findUnique({ where: { externalId }, select: { id: true } })) return "duplicate";
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.aiCreditPurchase.create({
+        data: { userId: purchase.userId, source: "stripe", externalId, pack: purchase.pack, credits: -purchase.credits },
+      });
+      const member = await tx.user.findUnique({ where: { id: purchase.userId }, select: { aiCredits: true } });
+      const taken = Math.min(member?.aiCredits ?? 0, purchase.credits);
+      if (taken > 0) await tx.user.update({ where: { id: purchase.userId }, data: { aiCredits: { decrement: taken } } });
+    });
+    return "revoked";
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return "duplicate";
+    throw error;
+  }
 }
 
 /**

@@ -2,7 +2,6 @@ import { locales } from "locales/types";
 import { SubscriptionConfirmedEmail } from "@emails/SubscriptionConfirmedEmail";
 
 import { discountedCents, PLANS } from "../model/plans";
-import { LIVE_STATUSES } from "../model/access";
 import { saveSubscription } from "./sync.server";
 
 import type Stripe from "stripe";
@@ -29,6 +28,30 @@ const longDay = (seconds: number | null | undefined, withTime = false) =>
       )
     : null;
 
+/** The coupon of a promotion code the member typed at checkout, as Stripe applied it (retrieved with its discounts). */
+function promotionCoupon(subscription: Stripe.Subscription): Stripe.Coupon | null {
+  for (const discount of subscription.discounts ?? []) {
+    const coupon = typeof discount === "string" ? null : discount.source?.coupon;
+    if (coupon && typeof coupon !== "string") return coupon;
+  }
+  return null;
+}
+
+/** The price with a promotion code: the reduced amount, for how long, then the usual price. */
+function promotionPrice(amount: number, interval: string, coupon: Stripe.Coupon): string | null {
+  const reduced = coupon.percent_off
+    ? Math.round((amount * (100 - coupon.percent_off)) / 100)
+    : coupon.amount_off && (coupon.currency ?? "eur") === "eur"
+      ? Math.max(0, amount - coupon.amount_off)
+      : null;
+  if (reduced === null || reduced === amount) return null;
+  const regular = `${euros(amount)} / ${interval}`;
+  if (coupon.duration === "forever") return `${euros(reduced)} / ${interval}`;
+  if (coupon.duration === "once") return `${euros(reduced)} la première échéance, puis ${regular}`;
+  const months = coupon.duration_in_months ?? 1;
+  return `${euros(reduced)} / ${interval} pendant ${months} mois, puis ${regular}`;
+}
+
 /** What the confirmation e-mail says about the subscription, as Stripe has it (price paid, trial, next payment). */
 export function confirmationDetails(plan: PlanKey, subscription: Stripe.Subscription) {
   const item = subscription.items.data[0];
@@ -37,9 +60,12 @@ export function confirmationDetails(plan: PlanKey, subscription: Stripe.Subscrip
   const discountPercent = Number.isFinite(discount) && discount > 0 ? discount : null;
   const interval = (item?.price.recurring?.interval ?? PLANS[plan].interval) === "year" ? "an" : "mois";
   const trialing = subscription.status === "trialing";
+  // The student discount, or else a promotion code typed at checkout (Stripe never takes both)
+  const coupon = discountPercent ? null : promotionCoupon(subscription);
   return {
     planName: PLAN_NAMES[plan],
-    price: `${euros(discountPercent ? discountedCents(amount) : amount)} / ${interval}`,
+    price:
+      (coupon && promotionPrice(amount, interval, coupon)) ?? `${euros(discountPercent ? discountedCents(amount) : amount)} / ${interval}`,
     // A trial can last 24 hours: its end shows the time too
     trialEnd: trialing ? longDay(subscription.trial_end, true) : null,
     nextPayment: trialing ? null : longDay(item?.current_period_end),
@@ -68,13 +94,14 @@ async function sendConfirmation(userId: string, plan: PlanKey, subscription: Str
 
 /**
  * Fetches the subscription from Stripe and saves it; the first time SahaFit sees it in force, the member gets the
- * confirmation e-mail (Stripe sends nothing when a free trial starts). The e-mail never makes the sync fail: the
- * subscription is saved whatever happens to it.
+ * confirmation e-mail (Stripe sends nothing when a free trial starts). A paid plan first seen "incomplete" (the card
+ * payment, 3-D Secure) gets it once the payment goes through. The e-mail never makes the sync fail: the subscription
+ * is saved whatever happens to it.
  */
 export async function syncSubscriptionAndConfirm(stripe: Stripe, subscriptionId: string) {
-  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId, { expand: ["discounts.source.coupon"] });
   const saved = await saveSubscription(subscription);
-  if (saved?.created && LIVE_STATUSES.includes(subscription.status)) {
+  if (saved?.becameLive) {
     await sendConfirmation(saved.userId, saved.plan, subscription).catch((error) =>
       console.error("[billing] confirmation e-mail not sent", subscription.id, error),
     );

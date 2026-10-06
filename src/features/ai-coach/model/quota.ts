@@ -9,10 +9,14 @@ export const AI_FREE_MESSAGES = 20;
 export const AI_PREMIUM_MONTHLY_MESSAGES = 100;
 export const AI_TRIAL_MESSAGES = 30;
 
-/** limit null: not counted. period "once": offered once with the account; "month": again from the 1st (UTC). */
+/**
+ * limit null: not counted. period "once": offered once with the account; "month": again from the 1st (UTC), or for
+ * the trial (`trial`) over its last days only (ai-plan.ts, allowanceStart).
+ */
 export interface MessageAllowance {
   limit: number | null;
   period: "once" | "month";
+  trial?: boolean;
 }
 
 /** Short burst limit per member, kept in memory: stops a runaway loop or a script between two database checks */
@@ -21,7 +25,7 @@ export const AI_MESSAGES_PER_MINUTE = 6;
 export function messageAllowanceFor(plan: AiPlan): MessageAllowance {
   if (plan === "unlimited") return { limit: null, period: "month" };
   if (plan === "premium") return { limit: AI_PREMIUM_MONTHLY_MESSAGES, period: "month" };
-  if (plan === "trial") return { limit: AI_TRIAL_MESSAGES, period: "month" };
+  if (plan === "trial") return { limit: AI_TRIAL_MESSAGES, period: "month", trial: true };
   return { limit: AI_FREE_MESSAGES, period: "once" };
 }
 

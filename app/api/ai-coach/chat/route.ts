@@ -73,16 +73,35 @@ export async function POST(request: Request) {
   // What the member got nothing for is given back where it came from
   const giveBack = () =>
     paidWithCredit ? refundCredits(user.id, AI_CREDIT_COST.coachMessage) : refundMessage(user.id, allowance, reservation.day);
-  const credits = await creditBalance(user.id);
 
-  const conversationId = await resolveConversation(user.id, parsed.data.conversationId, message);
-  const question = await saveUserMessage(conversationId, message);
-  const [history, member] = await Promise.all([loadModelHistory(conversationId), loadMemberSnapshot(user.id, locale)]);
+  // A failure from here to the stream gives the message back and takes the question out again
+  let saved: { conversationId: string; questionId: string } | null = null;
+  let setup: { credits: number; history: Awaited<ReturnType<typeof loadModelHistory>>; member: Awaited<ReturnType<typeof loadMemberSnapshot>> };
+  try {
+    const credits = await creditBalance(user.id);
+    const conversationId = await resolveConversation(user.id, parsed.data.conversationId, message);
+    const question = await saveUserMessage(conversationId, message);
+    saved = { conversationId, questionId: question.id };
+    const [history, member] = await Promise.all([loadModelHistory(conversationId), loadMemberSnapshot(user.id, locale)]);
+    setup = { credits, history, member };
+  } catch (error) {
+    console.error("[ai-coach] message not prepared", error instanceof Error ? error.message : error);
+    await giveBack().catch(() => undefined);
+    if (saved) await discardUnansweredMessage(saved.questionId, saved.conversationId).catch(() => undefined);
+    return fail("unavailable");
+  }
+  const { conversationId, questionId } = saved;
+  const { credits, history, member } = setup;
 
-  // Once the answer is sent: alerts for the coach/admins and the coach's memory of the member. Not for a message that
-  // got no answer: it is taken back, and the member will send it again.
+  // Once the answer is saved: alerts for the coach/admins and the coach's memory of the member. Not for a message that
+  // got no answer: it is taken back, and the member will send it again. Decided when the stream ends, not when the
+  // connection closes: a member who taps Stop or leaves closes it before the partial answer is saved.
   let answered = false;
-  after(() => (answered ? analyzeLatestMessage({ userId: user.id, conversationId, locale }) : undefined));
+  let settle: (answered: boolean) => void = () => undefined;
+  const settled = new Promise<boolean>((resolve) => (settle = resolve));
+  after(async () => {
+    if (await settled) await analyzeLatestMessage({ userId: user.id, conversationId, locale });
+  });
 
   // Stopped by the member (Stop button, page closed): the model call stops too, what was written is kept
   const abort = new AbortController();
@@ -104,27 +123,34 @@ export async function POST(request: Request) {
       try {
         const result = await runCoachTurn({ userId: user.id, locale, member, history, signal: abort.signal, emit });
         if (result.text.trim() || result.modules.length) {
-          const saved = await saveAssistantMessage(conversationId, {
+          const answer = await saveAssistantMessage(conversationId, {
             content: result.text.trim(),
             modules: result.modules,
             inputTokens: result.inputTokens,
             outputTokens: result.outputTokens,
           });
           answered = true;
-          emit({ type: "done", messageId: saved.id });
+          emit({ type: "done", messageId: answer.id });
         } else {
           await giveBack();
-          await discardUnansweredMessage(question.id, conversationId);
+          await discardUnansweredMessage(questionId, conversationId);
           emit({ type: "error", code: "unavailable" });
         }
-        await recordTokens(user.id, result.inputTokens, result.outputTokens, reservation.day);
+        // Statistics only: a failure here never takes the answer back
+        await recordTokens(user.id, result.inputTokens, result.outputTokens, reservation.day).catch((error) =>
+          console.error("[ai-coach] tokens not counted", error instanceof Error ? error.message : error),
+        );
       } catch (error) {
         const code = error instanceof CoachAiError ? error.code : "unavailable";
         console.error(`[ai-coach] answer failed (${code})`, error instanceof Error ? error.message : error);
-        await giveBack().catch(() => undefined);
-        await discardUnansweredMessage(question.id, conversationId).catch(() => undefined);
-        emit({ type: "error", code });
+        // An answer already saved and shown stays, and stays counted
+        if (!answered) {
+          await giveBack().catch(() => undefined);
+          await discardUnansweredMessage(questionId, conversationId).catch(() => undefined);
+          emit({ type: "error", code });
+        }
       } finally {
+        settle(answered);
         try {
           controller.close();
         } catch {

@@ -77,6 +77,8 @@ export async function analyzeLatestMessage({ userId, conversationId, locale }: {
     });
     console.info(`[ai-coach] analysis tokens: ${response.usage.input_tokens} in, ${response.usage.output_tokens} out`);
     if (response.stop_reason === "refusal" || !response.parsed_output) return;
+    // The member cleared their history while the model was reading it: nothing of it is written back
+    if ((await prisma.aiConversation.count({ where: { id: conversationId, userId } })) === 0) return;
 
     await applyMemory(userId, response.parsed_output.memory);
     for (const signal of response.parsed_output.signals.slice(0, 3)) {

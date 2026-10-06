@@ -4,7 +4,7 @@ import type Stripe from "stripe";
 
 import { getStripe } from "@/features/billing/server/stripe.server";
 import { syncSubscriptionAndConfirm } from "@/features/billing/server/confirmation.server";
-import { grantStripeCreditsCheckout } from "@/features/ai-credits/server/credits-stripe.server";
+import { grantStripeCreditsCheckout, revokeStripeCredits } from "@/features/ai-credits/server/credits-stripe.server";
 import { env } from "@/env";
 
 
@@ -23,7 +23,8 @@ const SUBSCRIPTION_EVENTS = new Set([
  * POST /api/stripe/webhook — Stripe events, signed with STRIPE_WEBHOOK_SECRET (refused otherwise). The subscription is
  * always fetched again from Stripe before it is saved (sync.server.ts). A 500 makes Stripe retry later.
  * Events to select in the Stripe dashboard: checkout.session.completed, checkout.session.async_payment_succeeded (AI
- * credits paid later) and customer.subscription.* (created, updated, deleted, paused, resumed).
+ * credits paid later), customer.subscription.* (created, updated, deleted, paused, resumed), and charge.refunded and
+ * charge.dispute.created (the credits of a refunded or disputed pack are taken back).
  */
 export async function POST(req: NextRequest) {
   const stripe = getStripe();
@@ -49,6 +50,12 @@ export async function POST(req: NextRequest) {
       if (session.mode === "payment") await grantStripeCreditsCheckout(session);
     } else if (event.type === "checkout.session.async_payment_succeeded") {
       await grantStripeCreditsCheckout(event.data.object);
+    } else if (event.type === "charge.refunded" || event.type === "charge.dispute.created") {
+      // A refund in full, or a chargeback: an AI credits pack loses its credits (a subscription's are handled by Stripe)
+      const object = event.data.object;
+      const fullRefund = event.type === "charge.dispute.created" || (object as Stripe.Charge).refunded;
+      const paymentIntent = typeof object.payment_intent === "string" ? object.payment_intent : object.payment_intent?.id;
+      if (fullRefund && paymentIntent) await revokeStripeCredits(stripe, paymentIntent);
     } else if (SUBSCRIPTION_EVENTS.has(event.type)) {
       await syncSubscriptionAndConfirm(stripe, (event.data.object as Stripe.Subscription).id);
     }

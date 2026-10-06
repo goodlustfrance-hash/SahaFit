@@ -83,6 +83,7 @@ export const fridgeFr = {
   calories_label: "Calories visées pour la journée",
   calories_placeholder: "Ex. : 2000",
   calories_hint: "Laisse vide si tu ne sais pas : SahaFit choisit selon ton objectif.",
+  calories_range: "Entre {min} et {max} kcal, ou laisse vide.",
   cook: "Créer mes plats et mon menu",
   cooking: "Je cuisine des idées pour toi…",
   results_title: "3. Tes idées repas",

@@ -1,5 +1,5 @@
-import { PLANS, STUDENT_COUPON_ID, STUDENT_DISCOUNT_PERCENT } from "../model/plans";
-import { LIVE_STATUSES } from "../model/access";
+import { isCoachPlan, PLANS, STUDENT_COUPON_ID, STUDENT_DISCOUNT_PERCENT } from "../model/plans";
+import { isUnpaidTrial, LIVE_STATUSES } from "../model/access";
 import { forgetCustomer } from "./sync.server";
 import { getStripe } from "./stripe.server";
 import { isStripeMissing } from "./stripe-error";
@@ -72,7 +72,8 @@ export async function ensureCustomer(stripe: Stripe, userId: string): Promise<st
 
 /**
  * The member follows a program of a coach whose plan gives the students -20 % on Premium (Pro or Elite, paid on the
- * website or in the app: an administrator's programs give nothing).
+ * website or in the app: an administrator's programs give nothing). The coach's plan must be paid: a free trial, or
+ * the failed payment after it, gives nothing (the discount lasts for ever).
  */
 export async function hasStudentDiscount(userId: string): Promise<boolean> {
   const enrollments = await prisma.userProgramEnrollment.findMany({
@@ -82,8 +83,9 @@ export async function hasStudentDiscount(userId: string): Promise<boolean> {
   const owners = enrollments.map((enrollment) => enrollment.program.ownerId);
   const coaches = [...new Set(owners.filter((id): id is string => Boolean(id) && id !== userId))];
   for (const coachId of coaches) {
-    const access = await getAccess(coachId);
-    if ((access.source === "stripe" || access.source === "store") && access.coachPlan && PLANS[access.coachPlan].studentDiscount) return true;
+    const { subscription, coachPlan } = await getAccess(coachId);
+    const paidCoachPlan = subscription && isCoachPlan(subscription.plan) && subscription.plan === coachPlan && !isUnpaidTrial(subscription);
+    if (paidCoachPlan && PLANS[coachPlan].studentDiscount) return true;
   }
   return false;
 }
@@ -98,6 +100,18 @@ export async function createPortalUrl(stripe: Stripe, userId: string, locale: st
     ...(configuration ? { configuration } : {}),
   });
   return session.url;
+}
+
+/** Closes the member's subscription Checkout pages still open. Best effort: a page that cannot be closed stays. */
+async function expireOpenCheckouts(stripe: Stripe, customer: string): Promise<void> {
+  try {
+    const open = await stripe.checkout.sessions.list({ customer, status: "open", limit: 20 });
+    for (const session of open.data) {
+      if (session.mode === "subscription") await stripe.checkout.sessions.expire(session.id).catch(() => undefined);
+    }
+  } catch (error) {
+    console.error("[billing] open checkouts not closed", error);
+  }
 }
 
 export interface CheckoutRequest {
@@ -126,6 +140,8 @@ export async function createCheckoutUrl(stripe: Stripe, request: CheckoutRequest
   }
   const price = await findPrice(stripe, plan);
   if (!price) throw new BillingError("price_missing");
+  // A Checkout page opened earlier (another tab, another plan) is closed: paying both would make two billed subscriptions
+  await expireOpenCheckouts(stripe, customer);
   const definition = PLANS[plan];
   const discount = definition.product === "premium" && (await hasStudentDiscount(userId));
   // One free trial per member, of the length the admin set (0 = none, 1 = 24 hours)
