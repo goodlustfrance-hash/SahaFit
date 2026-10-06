@@ -12,7 +12,8 @@
  *   1. Create an API key: https://console.cloud.google.com/apis/library/youtube.googleapis.com
  *   2. Put YOUTUBE_API_KEY in .env.local, then: pnpm run videos:find
  *
- * Order: SahaFit drills first, then the exercises used by the program generator, then the rest of the library.
+ * Order: SahaFit drills first (the Pilates moves, then HIIT and combat), then the exercises used by the program
+ * generator, then the rest of the library.
  * Exercises for which YouTube returns nothing usable go to videos-skipped.json; delete it to retry them.
  *
  * Second pass in English: an exercise in videos-skipped.json (nothing found in French, or no French candidate kept
@@ -29,6 +30,7 @@ import fs from "fs";
 
 import { allExerciseRefs } from "../src/features/program-generator/model/generator-templates";
 import { ALL_DRILLS } from "./technique-drills";
+import { PILATES_DRILLS } from "./pilates-drills";
 import { HIIT_DRILLS } from "./hiit-drills";
 
 // Load environment files like Next.js does (.env.local first, then .env). Variables already set are kept.
@@ -96,8 +98,18 @@ async function main() {
   );
   const programRefs = new Set(allExerciseRefs());
   const targets: Target[] = [
+    // The Pilates moves first: half of them have no video yet. "Pilates" in the search, since their names alone mean
+    // something else on YouTube (the swan, the saw, the seal, the hundred)
+    ...PILATES_DRILLS.map((d) => {
+      const nameEn = d.nameEn.replace(/\s*\([^)]*\)/g, "");
+      return {
+        id: d.slug,
+        name: d.name,
+        query: `pilates ${nameEn} ${shortName(d.name)} tutoriel`,
+        queryEn: `pilates ${nameEn} tutorial how to`,
+      };
+    }),
     // English and French names together keep the search in the right sport ("cross" alone means many things)
-    // The HIIT drills have no video yet: searched first
     ...[...HIIT_DRILLS, ...ALL_DRILLS].map((d) => ({
       id: d.slug,
       name: d.name,
