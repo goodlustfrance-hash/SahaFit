@@ -5,6 +5,8 @@ import { getI18n } from "locales/server";
 import { CalorieCalculatorClient } from "app/[locale]/(app)/tools/calorie-calculator/shared/CalorieCalculatorClient";
 import { calculatorConfigs } from "app/[locale]/(app)/tools/calorie-calculator/shared/calculator-configs";
 
+import { formulaLabels } from "../shared/formula-labels";
+
 import { getServerUrl } from "@/shared/lib/server-url";
 import { generateSEOMetadata, SEOScripts } from "@/components/seo/SEOHead";
 
@@ -42,6 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function MifflinStJeorCalculatorPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  const L = formulaLabels(locale);
   const t = await getI18n();
 
   return (
@@ -104,8 +107,11 @@ export default async function MifflinStJeorCalculatorPage({ params }: { params: 
               <p className="text-sm leading-relaxed">{t("tools.mifflin-st-jeor.how_it_works_description")}</p>
               <div className="mt-4 p-3 bg-base-100/50 dark:bg-base-100/20 rounded-lg">
                 <p className="text-xs font-mono text-base-content/70">
-                  <strong>Men:</strong> BMR = 10 × weight(kg) + 6.25 × height(cm) - 5 × age + 5<br />
-                  <strong>Women:</strong> BMR = 10 × weight(kg) + 6.25 × height(cm) - 5 × age - 161
+                  <strong>{L.men}{L.colon}</strong>{" "}
+                  <span dir="ltr">BMR = 10 × {L.weight} + 6.25 × {L.height} - 5 × {L.age} + 5</span>
+                  <br />
+                  <strong>{L.women}{L.colon}</strong>{" "}
+                  <span dir="ltr">BMR = 10 × {L.weight} + 6.25 × {L.height} - 5 × {L.age} - 161</span>
                 </p>
               </div>
             </div>

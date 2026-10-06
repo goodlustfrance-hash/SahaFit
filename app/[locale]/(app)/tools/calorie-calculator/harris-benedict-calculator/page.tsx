@@ -5,6 +5,8 @@ import { getI18n } from "locales/server";
 import { CalorieCalculatorClient } from "app/[locale]/(app)/tools/calorie-calculator/shared/CalorieCalculatorClient";
 import { calculatorConfigs } from "app/[locale]/(app)/tools/calorie-calculator/shared/calculator-configs";
 
+import { formulaLabels } from "../shared/formula-labels";
+
 import { getServerUrl } from "@/shared/lib/server-url";
 import { generateSEOMetadata, SEOScripts } from "@/components/seo/SEOHead";
 import "../styles.css";
@@ -41,6 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function HarrisBenedictCalculatorPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  const L = formulaLabels(locale);
   const t = await getI18n();
 
   return (
@@ -103,9 +106,11 @@ export default async function HarrisBenedictCalculatorPage({ params }: { params:
               <p className="text-sm leading-relaxed">{t("tools.harris-benedict.how_it_works_description")}</p>
               <div className="mt-4 p-3 bg-base-100/50 dark:bg-base-100/20 rounded-lg">
                 <p className="text-xs font-mono text-base-content/70">
-                  <strong>Men:</strong> BMR = 88.362 + (13.397 × weight) + (4.799 × height) - (5.677 × age)
+                  <strong>{L.men}{L.colon}</strong>{" "}
+                  <span dir="ltr">BMR = 88.362 + (13.397 × {L.weight}) + (4.799 × {L.height}) - (5.677 × {L.age})</span>
                   <br />
-                  <strong>Women:</strong> BMR = 447.593 + (9.247 × weight) + (3.098 × height) - (4.330 × age)
+                  <strong>{L.women}{L.colon}</strong>{" "}
+                  <span dir="ltr">BMR = 447.593 + (9.247 × {L.weight}) + (3.098 × {L.height}) - (4.330 × {L.age})</span>
                 </p>
               </div>
             </div>

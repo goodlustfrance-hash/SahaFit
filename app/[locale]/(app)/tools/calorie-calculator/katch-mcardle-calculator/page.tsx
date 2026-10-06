@@ -5,6 +5,8 @@ import { getI18n } from "locales/server";
 import { CalorieCalculatorClient } from "app/[locale]/(app)/tools/calorie-calculator/shared/CalorieCalculatorClient";
 import { calculatorConfigs } from "app/[locale]/(app)/tools/calorie-calculator/shared/calculator-configs";
 
+import { formulaLabels } from "../shared/formula-labels";
+
 import { getServerUrl } from "@/shared/lib/server-url";
 import { generateSEOMetadata, SEOScripts } from "@/components/seo/SEOHead";
 import "../styles.css";
@@ -42,6 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function KatchMcArdleCalculatorPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  const L = formulaLabels(locale);
   const t = await getI18n();
 
   return (
@@ -103,9 +106,11 @@ export default async function KatchMcArdleCalculatorPage({ params }: { params: P
               <p className="text-sm leading-relaxed">{t("tools.katch-mcardle.how_it_works_description")}</p>
               <div className="mt-4 p-3 bg-base-100/50 dark:bg-base-100/20 rounded-lg">
                 <p className="text-xs font-mono text-base-content/70">
-                  <strong>Katch-McArdle:</strong> BMR = 370 + (21.6 × lean body mass)
+                  <strong>Katch-McArdle{L.colon}</strong>{" "}
+                  <span dir="ltr">BMR = 370 + (21.6 × {L.lbm})</span>
                   <br />
-                  <strong>Lean Body Mass:</strong> Weight(kg) × (1 - body fat %/100)
+                  <strong>{L.lbm}{L.colon}</strong>{" "}
+                  <span dir="ltr">{L.weight} × (1 - {L.bodyFat}/100)</span>
                 </p>
               </div>
             </div>

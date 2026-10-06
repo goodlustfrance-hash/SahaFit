@@ -5,6 +5,8 @@ import { getI18n } from "locales/server";
 import { CalorieCalculatorClient } from "app/[locale]/(app)/tools/calorie-calculator/shared/CalorieCalculatorClient";
 import { calculatorConfigs } from "app/[locale]/(app)/tools/calorie-calculator/shared/calculator-configs";
 
+import { formulaLabels } from "../shared/formula-labels";
+
 import { getServerUrl } from "@/shared/lib/server-url";
 import { generateSEOMetadata, SEOScripts } from "@/components/seo/SEOHead";
 import "../styles.css";
@@ -42,6 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function OxfordCalculatorPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  const L = formulaLabels(locale);
   const t = await getI18n();
 
   return (
@@ -103,9 +106,11 @@ export default async function OxfordCalculatorPage({ params }: { params: Promise
               <p className="text-sm leading-relaxed">{t("tools.oxford.how_it_works_description")}</p>
               <div className="mt-4 p-3 bg-base-100/50 dark:bg-base-100/20 rounded-lg">
                 <p className="text-xs font-mono text-base-content/70">
-                  <strong>Men:</strong> BMR = 662 - (9.53 × age) + PA × (15.91 × weight + 539.6 × height)
+                  <strong>{L.men}{L.colon}</strong>{" "}
+                  <span dir="ltr">BMR = 662 - (9.53 × {L.age}) + PA × (15.91 × {L.weight} + 539.6 × {L.height})</span>
                   <br />
-                  <strong>Women:</strong> BMR = 354 - (6.91 × age) + PA × (9.36 × weight + 726 × height)
+                  <strong>{L.women}{L.colon}</strong>{" "}
+                  <span dir="ltr">BMR = 354 - (6.91 × {L.age}) + PA × (9.36 × {L.weight} + 726 × {L.height})</span>
                 </p>
               </div>
             </div>
