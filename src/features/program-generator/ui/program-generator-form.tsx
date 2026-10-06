@@ -20,18 +20,22 @@ import {
 } from "../model/build-program-plan";
 
 import { cn } from "@/shared/lib/utils";
+import { PremiumBadge, PremiumDialog } from "@/features/billing/ui/premium-lock";
 import { Button } from "@/components/ui/button";
 
 interface ProgramGeneratorFormProps {
   initial: GeneratorInput;
   isCoach: boolean;
+  /** Premium (or trial, coach plan, admin): every level; otherwise the beginner level only, as in the catalogue */
+  premium: boolean;
 }
 
-export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormProps) {
+export function ProgramGeneratorForm({ initial, isCoach, premium }: ProgramGeneratorFormProps) {
   const t = useI18n();
   const router = useRouter();
   const [input, setInput] = useState<GeneratorInput>(initial);
   const [status, setStatus] = useState<"ready" | "saving" | "error" | "limit">("ready");
+  const [paywall, setPaywall] = useState(false);
 
   const update = <K extends keyof GeneratorInput>(key: K, value: GeneratorInput[K]) => {
     setInput((current) => ({ ...current, [key]: value }));
@@ -47,10 +51,19 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (!premium && input.level !== "beginner") {
+      setPaywall(true);
+      return;
+    }
     setStatus("saving");
     const result = await generateProgramAction({ ...input, title: input.title?.trim() || undefined }).catch(() => null);
     if (result?.data) {
       router.push(`/programs/${result.data.slug}`);
+      return;
+    }
+    if (result?.serverError === "PREMIUM_REQUIRED") {
+      setStatus("ready");
+      setPaywall(true);
       return;
     }
     setStatus(result?.serverError === "TOO_MANY_PROGRAMS" ? "limit" : "error");
@@ -128,6 +141,8 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
               type="button"
             >
               {levelLabels[value]}
+              {/* The levels above beginner come with Premium, as in the catalogue */}
+              {!premium && value !== "beginner" && <PremiumBadge className="ms-1.5" />}
             </button>
           ))}
         </div>
@@ -270,6 +285,7 @@ export function ProgramGeneratorForm({ initial, isCoach }: ProgramGeneratorFormP
         {status === "error" && <p className="text-sm font-medium text-red-600 dark:text-red-400">{t("program_generator.error")}</p>}
         {status === "limit" && <p className="text-sm font-medium text-red-600 dark:text-red-400">{t("program_generator.limit")}</p>}
       </div>
+      <PremiumDialog feature="programs" onOpenChange={setPaywall} open={paywall} />
     </form>
   );
 }

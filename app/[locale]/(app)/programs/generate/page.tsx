@@ -6,6 +6,7 @@ import { ProgramGeneratorForm } from "@/features/program-generator/ui/program-ge
 import { BlankProgramForm } from "@/features/program-generator/ui/blank-program-form";
 import { GENERATOR_DISCIPLINES, GENERATOR_DURATIONS, type GeneratorInput } from "@/features/program-generator/model/build-program-plan";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { hasPremium } from "@/features/billing/server/access.server";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 import { Link } from "@/components/ui/link";
 
@@ -49,7 +50,7 @@ export default async function GenerateProgramPage({ searchParams }: { searchPara
       </p>
 
       {user ? (
-        <ProgramGeneratorForm initial={initial} isCoach={profile.accountType === "coach"} />
+        <ProgramGeneratorForm initial={initial} isCoach={profile.accountType === "coach"} premium={await hasPremium(user.id)} />
       ) : (
         <div className="rounded-2xl border border-slate-200 p-6 text-center dark:border-slate-700">
           <p className="mb-4 text-slate-700 dark:text-slate-300">{t("program_generator.login_required")}</p>

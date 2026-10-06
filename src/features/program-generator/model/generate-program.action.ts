@@ -9,6 +9,7 @@ import { generatorInputSchema } from "./build-program-plan";
 import { prisma } from "@/shared/lib/prisma";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { hasPremium } from "@/features/billing/server/access.server";
 
 /** A user keeps at most this many generated programs, so that nobody fills the database by accident */
 const MAX_OWNED_PROGRAMS = 20;
@@ -16,6 +17,8 @@ const MAX_OWNED_PROGRAMS = 20;
 export const generateProgramAction = authenticatedActionClient.schema(generatorInputSchema).action(async ({ parsedInput, ctx }) => {
   const owned = await prisma.program.count({ where: { ownerId: ctx.user.id } });
   if (owned >= MAX_OWNED_PROGRAMS) throw new ActionError("TOO_MANY_PROGRAMS");
+  // Free accounts get the beginner level, like the catalogue: a generated program would otherwise open every level
+  if (parsedInput.level !== "beginner" && !(await hasPremium(ctx.user.id))) throw new ActionError("PREMIUM_REQUIRED");
 
   const user = await prisma.user.findUnique({
     where: { id: ctx.user.id },
