@@ -102,7 +102,7 @@ export const pilatesFr = {
       back: { title: "Dos et posture", text: "Le Cygne, la Nage : un dos fort et long" },
       glutes: { title: "Fessiers", text: "Le Pont d'épaules, le Coquillage, les battements latéraux" },
       hamstrings: { title: "Arrière des cuisses", text: "L'étirement de la colonne, les coups de pied d'une jambe" },
-      hip_flexor: { title: "Hanches", text: "Les cercles d'une jambe, les Ciseaux" },
+      hip_flexor: { title: "Hanches", text: "Les cercles d'une jambe, les toe taps en table" },
     },
   },
   programs_card_title: "Pilates : mouvements, vidéos et programmes",

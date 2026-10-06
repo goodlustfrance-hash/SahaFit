@@ -1,7 +1,7 @@
 import { useRouter } from "next/navigation";
 import { Play, Repeat2, Trash2 } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
-import { ExerciseAttributeNameEnum } from "@prisma/client";
+import { ExerciseAttributeNameEnum, ExerciseAttributeValueEnum } from "@prisma/client";
 
 import { useWorkoutSessionService } from "@/shared/lib/workout-session/use-workout-session.service";
 import { useWorkoutFeedback } from "@/shared/hooks/use-workout-feedback";
@@ -9,7 +9,7 @@ import { paths } from "@/shared/constants/paths";
 import { useWorkoutSessionStore } from "@/features/workout-session/model/workout-session.store";
 import { useWorkoutSessions } from "@/features/workout-session/model/use-workout-sessions";
 import { useWorkoutBuilderStore } from "@/features/workout-builder/model/workout-builder.store";
-import { isPilatesWorkout, pilatesLevelOf } from "@/features/workout-builder/model/pilates-builder";
+import { isPilatesWorkout, isPilatesZone, musclesKeptFor, pilatesLevelOf } from "@/features/workout-builder/model/pilates-builder";
 import { formatDuration, NO_VALUE } from "@/features/running/model/format";
 import { getHiitController } from "@/features/hiit/service/hiit-controller";
 import { hiitRepeatHref } from "@/features/hiit/hiit-paths";
@@ -100,8 +100,13 @@ export function WorkoutSessionList() {
             ),
           );
 
+    // A Pilates workout comes back in the Pilates mode, at the level of its hardest move
+    const slugs = sessionToCopy.exercises.map((ex) => (ex as { slugEn?: string | null }).slugEn);
+    const pilates = isPilatesWorkout(slugs.map((slugEn) => ({ slugEn })));
+
     // Every exercise comes back: in the group of its primary muscle (added when the session did not list it), or in
-    // the first group when it has none
+    // the first group when it has none. A move with several primary muscles (Pilates moves) goes to one the session
+    // was built for, else, for Pilates, to one of its zones
     const groups = new Map(
       allMuscles.map((muscle) => [
         muscle,
@@ -109,8 +114,12 @@ export function WorkoutSessionList() {
       ]),
     );
     for (const ex of sessionToCopy.exercises) {
+      const primaries = getExerciseAttributesValueOf(ex, ExerciseAttributeNameEnum.PRIMARY_MUSCLE) as ExerciseAttributeValueEnum[];
       const primaryMuscle = getPrimaryMuscle(ex.attributes || []);
-      const muscle = (primaryMuscle && getAttributeValue(primaryMuscle)) || allMuscles[0];
+      const muscle =
+        primaries.find((value) => allMuscles.includes(value)) ??
+        (pilates ? primaries.find(isPilatesZone) : undefined) ??
+        ((primaryMuscle && getAttributeValue(primaryMuscle)) || allMuscles[0]);
       if (!muscle) continue;
       if (!groups.has(muscle)) groups.set(muscle, []);
       groups.get(muscle)!.push({ ...ex, id: ex.id, workoutSessionId: sessionToCopy.id, exerciseId: ex.id, order: ex.order });
@@ -119,14 +128,11 @@ export function WorkoutSessionList() {
 
     const exercisesOrder = sessionToCopy.exercises.map((ex) => ex.id);
 
-    // A Pilates workout comes back in the Pilates mode, at the level of its hardest move
-    const slugs = sessionToCopy.exercises.map((ex) => (ex as { slugEn?: string | null }).slugEn);
-    const pilates = isPilatesWorkout(slugs.map((slugEn) => ({ slugEn })));
-
     // 5. inject in the builder and go step 3
     loadFromSession({
       equipment: allEquipment,
-      muscles: [...groups.keys()],
+      // Only Pilates zones in the Pilates mode: step 2 could neither show nor remove another muscle
+      muscles: pilates ? musclesKeptFor("pilates", [...groups.keys()]) : [...groups.keys()],
       exercisesByMuscle,
       exercisesOrder,
       ...(pilates && { discipline: "pilates" as const, pilatesLevel: pilatesLevelOf(slugs) }),

@@ -76,6 +76,12 @@ export const AddExerciseModal = ({ isOpen, onClose, selectedEquipment }: AddExer
   }, [isOpen, onClose]);
 
   const handleAddExercise = (exercise: ExerciseWithAttributes, muscle: ExerciseAttributeValueEnum) => {
+    // Already in the workout, maybe under another muscle (a Pilates move is listed under every zone it works)
+    if (exercisesByMuscle.some((group) => group.exercises.some((ex: ExerciseWithAttributes) => ex.id === exercise.id))) {
+      onClose();
+      return;
+    }
+
     // If we're in the stepper, add to the workout builder store
     const muscleGroupIndex = exercisesByMuscle.findIndex((group) => group.muscle === muscle);
 

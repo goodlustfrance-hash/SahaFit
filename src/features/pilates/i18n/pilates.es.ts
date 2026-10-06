@@ -112,7 +112,7 @@ export const pilatesEs = {
       back: { title: "Espalda y postura", text: "El cisne, la natación: una espalda fuerte y larga" },
       glutes: { title: "Glúteos", text: "Puente de hombros, almeja, patadas laterales" },
       hamstrings: { title: "Isquiotibiales", text: "Estiramiento de columna, patada con una pierna" },
-      hip_flexor: { title: "Caderas", text: "Círculos con una pierna, tijeras" },
+      hip_flexor: { title: "Caderas", text: "Círculos con una pierna, toques de pie en mesa" },
     },
   },
   programs_card_title: "Pilates: ejercicios, vídeos y programas",

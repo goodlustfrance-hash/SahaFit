@@ -116,7 +116,7 @@ export const pilatesPt = {
       back: { title: "Costas e postura", text: "O Cisne, a Natação: costas fortes e longas" },
       glutes: { title: "Glúteos", text: "Ponte de ombros, Concha, balanços laterais" },
       hamstrings: { title: "Isquiotibiais", text: "Alongamento da coluna, pontapé com uma perna" },
-      hip_flexor: { title: "Ancas", text: "Círculos com uma perna, Tesoura" },
+      hip_flexor: { title: "Ancas", text: "Círculos com uma perna, Toe Taps" },
     },
   },
   programs_card_title: "Pilates: movimentos, vídeos e programas",

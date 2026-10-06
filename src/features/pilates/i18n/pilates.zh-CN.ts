@@ -100,7 +100,7 @@ export const pilatesZhCn = {
       back: { title: "背部与体态", text: "天鹅式、游泳式：强健舒展的背部" },
       glutes: { title: "臀部", text: "肩桥、蚌式开合、侧踢" },
       hamstrings: { title: "大腿后侧", text: "脊柱前伸、单腿后踢" },
-      hip_flexor: { title: "髋部", text: "单腿画圈、剪刀式" },
+      hip_flexor: { title: "髋部", text: "单腿画圈、桌面式脚尖点地" },
     },
   },
   programs_card_title: "普拉提：动作、视频和训练计划",

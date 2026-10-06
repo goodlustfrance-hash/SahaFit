@@ -112,7 +112,7 @@ export function EquipmentSelection({
       </p>
 
       {/* 9 kinds of equipment: 3 × 3 on every screen */}
-      <div className={cn("grid grid-cols-3 gap-2.5 transition-opacity sm:gap-4", pilates && "opacity-60 hover:opacity-100")}>
+      <div className={cn("grid grid-cols-3 gap-2.5 transition-opacity sm:gap-4", pilates && "opacity-75 hover:opacity-100")}>
         {EQUIPMENT_CONFIG.map((equipment, index) => (
           <div
             className="animate-fade-in-up"

@@ -107,7 +107,7 @@ export const pilatesEn = {
       back: { title: "Back and posture", text: "Swan, Swimming: a strong, long back" },
       glutes: { title: "Glutes", text: "Shoulder bridge, Clam, Side kick" },
       hamstrings: { title: "Back of the thighs", text: "Spine stretch forward, Single leg kick" },
-      hip_flexor: { title: "Hips", text: "Single leg circles, Scissors" },
+      hip_flexor: { title: "Hips", text: "Single leg circles, Toe taps" },
     },
   },
   programs_card_title: "Pilates: moves, videos and programs",

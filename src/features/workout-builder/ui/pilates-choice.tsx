@@ -57,10 +57,11 @@ export function PilatesChoice({ selected, level, onToggle, onLevel }: PilatesCho
           sizes="(min-width: 1024px) 1100px, 100vw"
           src="/images/pilates/cover.webp"
         />
-        {/* Dark from the start side, so the white text keeps its contrast on any picture */}
+        {/* A plain dark veil on phones (the text spans the whole card there), dark from the start side above: the white
+            text keeps its contrast on any picture */}
         <span
           aria-hidden
-          className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0c0a09]/90 via-[#0c0a09]/70 to-[#0c0a09]/20 rtl:bg-gradient-to-l"
+          className="absolute inset-0 -z-10 bg-[#0c0a09]/75 sm:bg-transparent sm:bg-gradient-to-r sm:from-[#0c0a09]/90 sm:via-[#0c0a09]/70 sm:to-[#0c0a09]/20 sm:rtl:bg-gradient-to-l"
         />
 
         {selected && (
@@ -90,7 +91,7 @@ export function PilatesChoice({ selected, level, onToggle, onLevel }: PilatesCho
                 <button
                   aria-pressed={checked}
                   className={cn(
-                    "min-h-11 rounded-2xl border px-2 text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500",
+                    "min-h-11 rounded-2xl border px-1 text-[13px] font-bold leading-tight transition sm:px-2 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500",
                     checked
                       ? "border-amber-400 bg-gradient-to-br from-amber-300 to-orange-500 text-amber-950 shadow-md shadow-amber-500/30"
                       : "border-slate-200 bg-white text-slate-700 hover:border-amber-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-200",

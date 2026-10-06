@@ -145,7 +145,7 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
           </ul>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link
-              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] px-5 text-base font-black text-amber-950 !no-underline shadow-lg shadow-amber-500/30 transition active:scale-[0.98] rtl:bg-gradient-to-l"
+              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] px-5 text-base font-black text-amber-950 !no-underline shadow-lg shadow-amber-500/30 transition focus-visible:outline-white active:scale-[0.98] rtl:bg-gradient-to-l"
               href={PILATES_WORKOUT_HREF}
             >
               <ListChecks aria-hidden className="h-5 w-5" />
@@ -230,7 +230,7 @@ export async function PilatesHub({ locale }: { locale: Locale }) {
 
           {/* The custom Pilates workout of the builder: level, zones, moves in the order of a class */}
           <Link
-            className="group relative isolate flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-[#1c1917] to-[#3b2a12] p-5 text-white !no-underline shadow-lg transition hover:shadow-xl rtl:bg-gradient-to-l"
+            className="group relative isolate flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-[#1c1917] to-[#3b2a12] p-5 text-white !no-underline shadow-lg transition hover:shadow-xl focus-visible:outline-slate-900 rtl:bg-gradient-to-l dark:focus-visible:outline-amber-400"
             href={PILATES_WORKOUT_HREF}
           >
             <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 text-amber-950 shadow-lg shadow-amber-500/30">
