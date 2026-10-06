@@ -73,8 +73,10 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
   const [showCongrats, setShowCongrats] = useState(false);
   const [hasStartedWorkout, setHasStartedWorkout] = useState(false);
   const [openExercise, setOpenExercise] = useState<ExerciseWithAttributes | null>(null);
-  // Premium program without Premium, or a coach without a free seat: the offer instead of the session
-  const [locked, setLocked] = useState<"premium" | "coach_full" | null>(null);
+  // Premium program without Premium, a coach without a free seat, a coach to accept first (or blocked by the member):
+  // said instead of starting the session
+  const [locked, setLocked] = useState<"premium" | "coach_full" | "needs_consent" | "blocked" | null>(null);
+  const [coachName, setCoachName] = useState<string | null>(null);
 
   const programTitle = getProgramTitle(program, locale);
   const programSessionTitle = getSessionTitle(session, locale);
@@ -87,17 +89,20 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
     isAuthenticated,
   };
 
-  const handleStartWorkout = async () => {
+  /** `acceptCoach`: the member accepted the coach in the consent card (a coach's program joined by link). */
+  const handleStartWorkout = async (acceptCoach = false) => {
     if (!canStartSession(accessContext)) return;
 
     setIsLoading(true);
     try {
       // Ensure user is enrolled
-      const joined = await enrollInProgram(program.id);
+      const joined = await enrollInProgram(program.id, { acceptCoach });
       if (!joined.enrollment) {
-        setLocked(joined.locked === "coach_full" ? "coach_full" : "premium");
+        setCoachName(joined.coachName);
+        setLocked(joined.locked === "coach_full" || joined.locked === "needs_consent" || joined.locked === "blocked" ? joined.locked : "premium");
         return;
       }
+      setLocked(null);
       const { enrollment } = joined;
       setEnrollmentId(enrollment.id);
 
@@ -384,7 +389,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
                 <Button
                   className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] hover:from-[#f59e0b]/80 hover:to-[#fbbf24]/80 text-white px-8 py-4 text-lg font-bold rounded-xl flex items-center gap-3"
                   disabled={isLoading}
-                  onClick={handleStartWorkout}
+                  onClick={() => handleStartWorkout()}
                 >
                   {isLoading ? (
                     <>
@@ -408,10 +413,33 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated }
         </main>
       </div>
       <PremiumDialog feature="programs" onOpenChange={(open) => setLocked(open ? "premium" : null)} open={locked === "premium"} />
-      {locked === "coach_full" && (
+      {(locked === "coach_full" || locked === "blocked") && (
         <p className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-2xl bg-slate-900 p-4 text-center text-sm font-semibold text-white shadow-xl" role="alert">
-          {t("billing.lock.coach_full")}
+          {locked === "blocked" ? t("coach_tools.blocked_join") : t("billing.lock.coach_full")}
         </p>
+      )}
+      {/* A coach's program joined by link: the same yes as on an invitation, before the coach sees anything */}
+      {locked === "needs_consent" && (
+        <div
+          aria-labelledby="coach-consent-title"
+          className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-2xl border border-amber-400/60 bg-white p-4 shadow-xl dark:bg-slate-900"
+          role="dialog"
+        >
+          <p className="font-bold text-slate-900 dark:text-white" id="coach-consent-title">
+            {t("coach_tools.invitation_text", { name: coachName ?? "", title: programTitle })}
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {t("coach_tools.invitation_consent", { name: coachName ?? "" })}
+          </p>
+          <div className="mt-3 flex flex-wrap justify-end gap-2">
+            <Button onClick={() => setLocked(null)} size="small" type="button" variant="outline">
+              {t("coach_tools.invitation_decline")}
+            </Button>
+            <Button disabled={isLoading} onClick={() => handleStartWorkout(true)} size="small" type="button">
+              {t("coach_tools.invitation_accept")}
+            </Button>
+          </div>
+        </div>
       )}
     </SessionAccessGuard>
   );

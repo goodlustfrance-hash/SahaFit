@@ -478,16 +478,8 @@ export function EditProgramModal({ program, open, onOpenChange }: EditProgramMod
 
           {/* Premium */}
           <div>
-            <label className="label cursor-pointer justify-start gap-2">
-              <input
-                checked={formData.isPremium}
-                className="checkbox"
-                disabled={isSaving}
-                onChange={(e) => setFormData({ ...formData, isPremium: e.target.checked })}
-                type="checkbox"
-              />
-              <span className="label-text">Programme Premium</span>
-            </label>
+            {/* Not a choice: the gates follow the level (program-premium.ts) */}
+            <p className="text-sm opacity-70">Accès : Débutant gratuit, Intermédiaire et Avancé Premium (programmes du catalogue).</p>
           </div>
 
           {/* Coachs */}

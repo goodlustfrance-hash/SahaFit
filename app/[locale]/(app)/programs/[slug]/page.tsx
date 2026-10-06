@@ -17,6 +17,7 @@ import { pendingInvitationsFor } from "@/features/coach/model/program-invitation
 import { hasBlocked } from "@/features/coach/model/coach-blocks";
 import { programSessionGate } from "@/features/billing/server/program-access.server";
 import { getAccess } from "@/features/billing/server/access.server";
+import { isPremiumProgram } from "@/features/billing/model/program-premium";
 import { auth } from "@/features/auth/lib/better-auth";
 
 interface ProgramDetailPageProps {
@@ -109,7 +110,7 @@ export default async function ProgramDetailPageRoute({ params }: ProgramDetailPa
       sessionsPerWeek: program.sessionsPerWeek,
       sessionDurationMin: program.sessionDurationMin,
       equipment: program.equipment,
-      isPremium: program.isPremium,
+      isPremium: isPremiumProgram(program),
       participantCount: program.participantCount,
       totalSessions: program.weeks.reduce((acc, week) => acc + week.sessions.length, 0),
       totalExercises: program.weeks.reduce(

@@ -13,6 +13,7 @@ import { EditProgramModal } from "./edit-program-modal";
 import { AddWeekModal } from "./add-week-modal";
 
 import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
+import { isPremiumProgram } from "@/features/billing/model/program-premium";
 import { programCategoryLabel } from "@/features/admin/programs/model/program-categories";
 
 interface ProgramBuilderProps {
@@ -73,8 +74,8 @@ export function ProgramBuilder({ program, mode = "admin", canCustomize = false }
                 <div className="flex flex-wrap gap-2">
                   {!isOwnerMode && <VisibilityBadge currentVisibility={program.visibility} programId={program.id} />}
                   {!isOwnerMode && (
-                    <div className={`badge ${program.isPremium ? "badge-primary" : "badge-secondary"}`}>
-                      {program.isPremium ? "Premium" : "Gratuit"}
+                    <div className={`badge ${isPremiumProgram(program) ? "badge-primary" : "badge-secondary"}`}>
+                      {isPremiumProgram(program) ? "Premium" : "Gratuit"}
                     </div>
                   )}
                   <div className="badge badge-outline">{t(`levels.${program.level}` as keyof typeof t)}</div>

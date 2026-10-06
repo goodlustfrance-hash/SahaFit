@@ -7,6 +7,7 @@ import { assertCanEditProgram } from "../lib/program-permissions";
 
 import { generateSlug } from "@/shared/lib/slug";
 import { prisma } from "@/shared/lib/prisma";
+import { isPremiumProgram } from "@/features/billing/model/program-premium";
 
 interface UpdateProgramData {
   title: string;
@@ -122,7 +123,8 @@ export async function updateProgram(programId: string, data: UpdateProgramData) 
           sessionsPerWeek: data.sessionsPerWeek,
           sessionDurationMin: data.sessionDurationMin,
           equipment: data.equipment,
-          isPremium: data.isPremium,
+          // The catalogue's rule (beginner free, the other levels Premium), whatever the form sent
+          isPremium: isPremiumProgram({ ownerId: current.ownerId, level: data.level }),
         },
       });
 

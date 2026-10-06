@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Ban, BellRing, Clapperboard, Crown, GraduationCap, Images, Users, Target } from "lucide-react";
 
 import { prisma } from "@/shared/lib/prisma";
+import { LIVE_STATUSES } from "@/features/billing/model/access";
 import { userFilterWhere } from "@/features/admin/users/model/user-admin";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -30,12 +31,11 @@ async function getDashboardStats() {
     // Exercises with a video (from the YouTube review or chosen in the admin)
     prisma.exercise.count({ where: { isCustom: false, fullVideoUrl: { not: null }, NOT: { fullVideoUrl: "" } } }),
 
-    // Active subscriptions
-    prisma.subscription.count({
-      where: {
-        status: "ACTIVE",
-      },
-    }),
+    // Members with a subscription in force, on the website (Stripe) or in the store apps (trials included)
+    Promise.all([
+      prisma.stripeSubscription.findMany({ where: { status: { in: [...LIVE_STATUSES] } }, select: { userId: true }, distinct: ["userId"] }),
+      prisma.storeSubscription.findMany({ where: { status: { in: [...LIVE_STATUSES] } }, select: { userId: true }, distinct: ["userId"] }),
+    ]).then(([web, store]) => new Set([...web, ...store].map((row) => row.userId)).size),
 
     // Users created in last 7 days
     prisma.user.count({
@@ -55,8 +55,8 @@ async function getDashboardStats() {
       },
     }),
 
-    // Total programs
-    prisma.program.count(),
+    // Programs of the catalogue (members' and coaches' own programs are theirs)
+    prisma.program.count({ where: { ownerId: null } }),
   ]);
 
   return {
@@ -235,7 +235,7 @@ async function AdminShortcuts() {
     { href: "/admin/users", icon: Users, title: "Inscrits", text: "Rôles, accès, bannir, supprimer" },
     { href: "/admin/ai-signals", icon: BellRing, title: `${openAlerts} alerte${openAlerts > 1 ? "s" : ""} IA`, text: "Blessures, motivation, bugs à traiter" },
     { href: "/admin/users?filter=coaches", icon: GraduationCap, title: `${coaches} coach${coaches > 1 ? "s" : ""}`, text: "Comptes coach" },
-    { href: "/admin/users?filter=premium", icon: Crown, title: `${premium} premium`, text: "Accès donnés ou payés" },
+    { href: "/admin/users?filter=premium", icon: Crown, title: `${premium} premium`, text: "Accès offerts par l'admin" },
     { href: "/admin/users?filter=banned", icon: Ban, title: `${banned} banni${banned > 1 ? "s" : ""}`, text: "Bannissements en cours" },
     { href: "/admin/exercises", icon: Clapperboard, title: "Exercices", text: `${withoutVideo} sans vidéo` },
     { href: "/admin/media", icon: Images, title: "Médiathèque", text: "Importer vidéos et photos" },

@@ -428,16 +428,8 @@ export function CreateProgramForm({ currentStep, onStepComplete, onSuccess, onCa
           </div>
 
           <div className="form-control">
-            <label className="label cursor-pointer justify-start gap-2">
-              <input
-                className="toggle toggle-primary"
-                defaultChecked={true}
-                id="isPremium"
-                onChange={(e) => setValue("isPremium", e.target.checked)}
-                type="checkbox"
-              />
-              <span className="label-text">Programme premium</span>
-            </label>
+            {/* Not a choice: the gates follow the level (program-premium.ts) */}
+            <p className="text-sm opacity-70">Accès : les programmes Débutant sont gratuits, les niveaux Intermédiaire et Avancé sont Premium.</p>
           </div>
         </div>
       </div>

@@ -1828,6 +1828,12 @@ export default {
     unblock: "إلغاء الحظر",
     unblock_label: "إلغاء حظر {name}",
     unblock_done: "يمكن لـ {name} إرسال برامج إليك من جديد.",
+    pending_title: "دعوات بانتظار الرد",
+    pending_hint: "كل دعوة بلا رد تشغل مقعدًا من اشتراكك. اسحب الدعوات المرسلة بالخطأ.",
+    pending_cancel: "سحب",
+    pending_cancel_label: "سحب دعوة {email} إلى برنامج «{title}»",
+    pending_error: "تعذّر سحب الدعوة. حاول مرة أخرى.",
+    blocked_join: "لقد حظرت هذا المدرب: ألغِ الحظر من ملفك الشخصي لمتابعة برنامجه.",
   },
   splash: {
     tagline: "ملفك. أهدافك. تقدّمك. مساحة لكل رياضي ولكل مدرّب.",

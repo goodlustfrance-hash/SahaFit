@@ -91,4 +91,13 @@ describe("a coach sends a program", () => {
     expect(mocks.recordProgramInvitation).not.toHaveBeenCalled();
     expect(mocks.sendEmail).not.toHaveBeenCalled();
   });
+
+  it("stops sending the same address again and again", async () => {
+    mocks.userFindFirst.mockResolvedValue(null);
+    const flood = (sendProgramToClientAction as unknown as Handler);
+    const once = () => flood({ parsedInput: { programId: "p1", email: "target@example.com" }, ctx: { user: { id: "flooding-coach" } } });
+    for (let i = 0; i < 3; i++) await expect(once()).resolves.toMatchObject({ status: "invited" });
+    await expect(once()).rejects.toThrow("RATE_LIMITED");
+    expect(mocks.sendEmail).toHaveBeenCalledTimes(3);
+  });
 });

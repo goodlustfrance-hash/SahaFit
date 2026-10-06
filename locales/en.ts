@@ -1881,6 +1881,12 @@ export default {
     unblock: "Unblock",
     unblock_label: "Unblock {name}",
     unblock_done: "{name} can send you programs again.",
+    pending_title: "Pending invitations",
+    pending_hint: "Each unanswered invitation keeps a seat of your plan. Withdraw the ones sent by mistake.",
+    pending_cancel: "Withdraw",
+    pending_cancel_label: "Withdraw the invitation of {email} to “{title}”",
+    pending_error: "The invitation could not be withdrawn. Try again.",
+    blocked_join: "You blocked this coach: unblock them from your profile to follow their program.",
   },
   splash: {
     tagline: "Your profile. Your goals. Your progress. A space for every athlete and every coach.",

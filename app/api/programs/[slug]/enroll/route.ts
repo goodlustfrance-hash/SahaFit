@@ -38,8 +38,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       });
     }
 
+    // A coach's program: the member's yes to that coach, after reading the consent text ({ acceptCoach: true })
+    const body = (await req.json().catch(() => null)) as { acceptCoach?: unknown } | null;
+    const gate = await programEnrollGate(userId, program, { coachConsent: body?.acceptCoach === true });
+    if (gate === "needs_consent") {
+      return NextResponse.json({ error: "The member must accept the coach first", code: "COACH_CONSENT_REQUIRED" }, { status: 409 });
+    }
+    if (gate === "blocked") return NextResponse.json({ error: "Coach blocked by the member", code: "COACH_BLOCKED" }, { status: 403 });
     // Premium catalogue program, or a coach without a free seat (402: the app shows the offers)
-    const gate = await programEnrollGate(userId, program);
     if (gate !== "ok") {
       return NextResponse.json(
         { error: gate === "premium" ? "Premium required" : "Coach student limit reached", code: gate === "premium" ? "PREMIUM_REQUIRED" : "COACH_FULL" },

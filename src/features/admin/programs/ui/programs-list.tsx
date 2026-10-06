@@ -7,6 +7,7 @@ import { getPrograms } from "../actions/get-programs.action";
 import { VisibilityBadge } from "./visibility-badge";
 import { DeleteProgramButton } from "./delete-program-button";
 
+import { isPremiumProgram } from "@/features/billing/model/program-premium";
 import { programCategoryLabel } from "@/features/admin/programs/model/program-categories";
 
 export async function ProgramsList() {
@@ -51,8 +52,8 @@ export async function ProgramsList() {
                     <div className="font-bold flex items-center gap-2">{program.title}</div>
                     <div className="text-sm opacity-50 line-clamp-2 max-w-xs">{program.description}</div>
                     <div className="flex gap-1 mt-1">
-                      <div className={`badge badge-xs ${program.isPremium ? "badge-primary" : "badge-secondary"}`}>
-                        {program.isPremium ? "Premium" : "Gratuit"}
+                      <div className={`badge badge-xs ${isPremiumProgram(program) ? "badge-primary" : "badge-secondary"}`}>
+                        {isPremiumProgram(program) ? "Premium" : "Gratuit"}
                       </div>
                       <div className="badge badge-xs badge-outline">{t(`levels.${program.level}` as keyof typeof t)}</div>
                       <div className="badge badge-xs badge-ghost">{programCategoryLabel(program.category)}</div>
@@ -91,7 +92,7 @@ export async function ProgramsList() {
                   <Link className="btn btn-ghost btn-xs" href={`/admin/programs/${program.id}/edit`} title="Gérer le programme">
                     <Edit className="h-4 w-4" />
                   </Link>
-                  <DeleteProgramButton programId={program.id} programTitle={program.title} />
+                  <DeleteProgramButton enrollments={program.totalEnrollments} programId={program.id} programTitle={program.title} />
                 </div>
               </td>
             </tr>

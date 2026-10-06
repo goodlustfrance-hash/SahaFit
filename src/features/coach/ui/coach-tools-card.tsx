@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BellRing, ChevronRight } from "lucide-react";
 import { getI18n } from "locales/server";
 
+import { PendingInvitations } from "./pending-invitations";
 import { CoachLogoCard } from "./coach-logo-card";
 
 import { prisma } from "@/shared/lib/prisma";
@@ -25,12 +26,18 @@ export async function CoachToolsCard() {
   const accountType = parseFitnessProfile(user?.onboardingPreferences).accountType;
   if (accountType !== "coach") return null;
 
-  const [t, clients, openAlerts, access, students] = await Promise.all([
+  const [t, clients, openAlerts, access, students, invitations] = await Promise.all([
     getI18n(),
     getCoachClients(sessionUser.id),
     countOpenSignalsForCoach(sessionUser.id).catch(() => 0),
     getAccess(sessionUser.id),
     countStudents(sessionUser.id),
+    prisma.programInvitation.findMany({
+      where: { coachId: sessionUser.id },
+      select: { id: true, email: true, program: { select: { title: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    }),
   ]);
 
   return (
@@ -75,6 +82,12 @@ export async function CoachToolsCard() {
         </>
       ) : (
         <PremiumLockCard feature="coach" />
+      )}
+
+      {invitations.length > 0 && (
+        <PendingInvitations
+          invitations={invitations.map((invitation) => ({ id: invitation.id, email: invitation.email, programTitle: invitation.program.title }))}
+        />
       )}
 
       <div className="rounded-2xl border border-amber-300/60 bg-amber-50 p-4 dark:border-amber-700/40 dark:bg-amber-900/10">

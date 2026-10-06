@@ -10,7 +10,11 @@ import { programEnrollGate } from "@/features/billing/server/program-access.serv
 import { auth } from "@/features/auth/lib/better-auth";
 import { env } from "@/env";
 
-export async function enrollInProgram(programId: string) {
+/**
+ * Joins a program. A coach's program needs the member's yes to that coach (`acceptCoach`, sent once the consent text
+ * was shown): without it, `locked` is "needs_consent" with the coach's name for that text.
+ */
+export async function enrollInProgram(programId: string, { acceptCoach = false }: { acceptCoach?: boolean } = {}) {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -36,14 +40,20 @@ export async function enrollInProgram(programId: string) {
   });
 
   if (existingEnrollment) {
-    return { enrollment: existingEnrollment, isNew: false, locked: null };
+    return { enrollment: existingEnrollment, isNew: false, locked: null, coachName: null };
   }
 
   // Premium catalogue program, or a coach without a free seat: returned (a thrown message would not reach the client)
-  const program = await prisma.program.findUnique({ where: { id: programId }, select: { ownerId: true, level: true } });
+  const program = await prisma.program.findUnique({
+    where: { id: programId },
+    select: { ownerId: true, level: true, owner: { select: { firstName: true, lastName: true, name: true } } },
+  });
   if (!program) throw new Error("Program not found");
-  const gate = await programEnrollGate(userId, program);
-  if (gate !== "ok") return { enrollment: null, isNew: false, locked: gate };
+  const gate = await programEnrollGate(userId, program, { coachConsent: acceptCoach });
+  if (gate !== "ok") {
+    const coachName = [program.owner?.firstName, program.owner?.lastName].filter(Boolean).join(" ").trim() || program.owner?.name || null;
+    return { enrollment: null, isNew: false, locked: gate, coachName };
+  }
 
   // Create new enrollment
   const enrollment = await prisma.userProgramEnrollment.create({
@@ -82,5 +92,5 @@ export async function enrollInProgram(programId: string) {
     });
   }
 
-  return { enrollment, isNew: true, locked: null };
+  return { enrollment, isNew: true, locked: null, coachName: null };
 }

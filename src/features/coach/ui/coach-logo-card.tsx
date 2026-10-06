@@ -13,6 +13,26 @@ interface CoachLogoCardProps {
 
 type Status = "idle" | "saving" | "saved" | "error";
 
+/** Server Actions take 1 MB at most: a bigger picture is first made smaller here (the server keeps 256 px anyway). */
+const MAX_UPLOAD_BYTES = 900 * 1024;
+
+async function uploadable(file: File): Promise<Blob> {
+  if (file.size <= MAX_UPLOAD_BYTES) return file;
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const encode = (type: string) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.9));
+  // Safari cannot write WebP (it gives a PNG back): JPEG then
+  let blob = await encode("image/webp");
+  if (blob?.type !== "image/webp") blob = await encode("image/jpeg");
+  if (!blob || blob.size > MAX_UPLOAD_BYTES) throw new Error("TOO_LARGE");
+  return blob;
+}
+
 /** Lets a coach upload (or remove) the logo shown on the programs they send to clients. */
 export function CoachLogoCard({ initialLogo }: CoachLogoCardProps) {
   const t = useI18n();
@@ -26,9 +46,14 @@ export function CoachLogoCard({ initialLogo }: CoachLogoCardProps) {
     if (!file) return;
 
     setStatus("saving");
-    const formData = new FormData();
-    formData.append("logo", file);
-    const result = await saveCoachLogoAction(formData);
+    // A failed upload (picture too big, network) shows the error instead of staying on "saving"
+    const result = await uploadable(file)
+      .then((picture) => {
+        const formData = new FormData();
+        formData.append("logo", picture, file.name);
+        return saveCoachLogoAction(formData);
+      })
+      .catch(() => ({ error: "SAVE_FAILED" as const }));
     if ("error" in result) {
       setStatus("error");
       return;
@@ -39,7 +64,7 @@ export function CoachLogoCard({ initialLogo }: CoachLogoCardProps) {
 
   const handleRemove = async () => {
     setStatus("saving");
-    const result = await removeCoachLogoAction();
+    const result = await removeCoachLogoAction().catch(() => ({ error: "SAVE_FAILED" as const }));
     if ("error" in result) {
       setStatus("error");
       return;

@@ -1859,6 +1859,12 @@ export default {
     unblock: "Desbloquear",
     unblock_label: "Desbloquear {name}",
     unblock_done: "{name} pode voltar a enviar-lhe programas.",
+    pending_title: "Convites pendentes",
+    pending_hint: "Cada convite sem resposta ocupa um lugar do seu plano. Retire os que enviou por engano.",
+    pending_cancel: "Retirar",
+    pending_cancel_label: "Retirar o convite de {email} para o programa «{title}»",
+    pending_error: "Não foi possível retirar o convite. Tente novamente.",
+    blocked_join: "Bloqueou este coach: desbloqueie-o no seu perfil para seguir o programa dele.",
   },
   splash: {
     tagline: "O seu perfil. Os seus objetivos. O seu progresso. Um espaço para cada atleta e cada treinador.",

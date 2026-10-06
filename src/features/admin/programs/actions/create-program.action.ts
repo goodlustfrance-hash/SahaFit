@@ -6,6 +6,7 @@ import { ProgramLevel, ExerciseAttributeValueEnum, UserRole, ProgramVisibility }
 
 import { generateSlug } from "@/shared/lib/slug";
 import { prisma } from "@/shared/lib/prisma";
+import { isPremiumProgram } from "@/features/billing/model/program-premium";
 import { auth } from "@/features/auth/lib/better-auth";
 
 interface CreateProgramData {
@@ -100,7 +101,8 @@ export async function createProgram(data: CreateProgramData) {
       sessionsPerWeek: data.sessionsPerWeek,
       sessionDurationMin: data.sessionDurationMin,
       equipment: data.equipment,
-      isPremium: data.isPremium,
+      // The catalogue's rule (beginner free, the other levels Premium), whatever the form sent
+      isPremium: isPremiumProgram({ ownerId: null, level: data.level }),
       visibility: ProgramVisibility.DRAFT, // Always start as draft
       coaches: {
         create: data.coaches || [],

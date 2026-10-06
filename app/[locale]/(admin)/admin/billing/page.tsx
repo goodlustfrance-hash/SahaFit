@@ -93,7 +93,7 @@ export default async function AdminBillingPage() {
   if (admin.role !== UserRole.admin) redirect("/");
 
   const stripe = getStripe();
-  const [catalog, subscriptions, offers, codes] = await Promise.all([
+  const [catalog, subscriptions, live, offers, codes] = await Promise.all([
     catalogState(),
     prisma.stripeSubscription.findMany({
       orderBy: { updatedAt: "desc" },
@@ -110,15 +110,16 @@ export default async function AdminBillingPage() {
         user: { select: { email: true, name: true } },
       },
     }),
+    // The figures count every subscription in force, not only the 100 last ones of the table
+    prisma.stripeSubscription.findMany({
+      where: { status: { in: [...LIVE_STATUSES] } },
+      select: { plan: true, status: true, discountPercent: true, priceId: true },
+    }),
     getOffers(),
     promoCodes(stripe),
   ]);
-  const live = subscriptions.filter((subscription) => LIVE_STATUSES.includes(subscription.status));
   const byPlan = PLAN_KEYS.map((plan) => ({ plan, count: live.filter((subscription) => subscription.plan === plan).length }));
-  const prices = await paidPrices(
-    stripe,
-    subscriptions.map((subscription) => subscription.priceId),
-  );
+  const prices = await paidPrices(stripe, [...new Set([...subscriptions, ...live].map((subscription) => subscription.priceId))]);
   const revenue = monthlyRevenueCents(live, prices);
   const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
 

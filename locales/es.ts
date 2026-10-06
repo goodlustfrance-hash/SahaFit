@@ -1859,6 +1859,12 @@ export default {
     unblock: "Desbloquear",
     unblock_label: "Desbloquear a {name}",
     unblock_done: "{name} puede volver a enviarte programas.",
+    pending_title: "Invitaciones pendientes",
+    pending_hint: "Cada invitación sin respuesta ocupa una plaza de tu plan. Retira las que enviaste por error.",
+    pending_cancel: "Retirar",
+    pending_cancel_label: "Retirar la invitación de {email} al programa «{title}»",
+    pending_error: "No se pudo retirar la invitación. Inténtalo de nuevo.",
+    blocked_join: "Bloqueaste a este coach: desbloquéalo desde tu perfil para seguir su programa.",
   },
   splash: {
     tagline: "Tu perfil. Tus objetivos. Tu progreso. Un espacio para cada deportista y cada entrenador.",

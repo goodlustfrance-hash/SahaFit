@@ -8,8 +8,7 @@ import {
   Exercise,
   ExerciseAttribute,
   ExerciseAttributeName,
-  ExerciseAttributeValue,
-  UserProgramEnrollment
+  ExerciseAttributeValue
 } from "@prisma/client";
 
 // Type pour getProgramById avec toutes les associations
@@ -30,18 +29,9 @@ export type ProgramWithFullDetails = Program & {
   })[];
 };
 
-// Type pour getPrograms avec les propriétés calculées
+// Type pour getPrograms avec les propriétés calculées (les compteurs seulement, sans le contenu des séances)
 export type ProgramWithStats = Program & {
   coaches: ProgramCoach[];
-  weeks: (ProgramWeek & {
-    sessions: (ProgramSession & {
-      exercises: (ProgramSessionExercise & {
-        exercise: Exercise;
-        suggestedSets: ProgramSuggestedSet[];
-      })[];
-    })[];
-  })[];
-  enrollments: Pick<UserProgramEnrollment, "id">[];
   // Propriétés calculées
   totalEnrollments: number;
   totalWeeks: number;

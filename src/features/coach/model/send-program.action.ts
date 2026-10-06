@@ -67,14 +67,14 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
   });
 
   const email = parsedInput.email.trim();
-  if (!sendsPerCoach.take(ctx.user.id) || !sendsPerAddress.take(`${ctx.user.id}:${email.toLowerCase()}`)) {
-    throw new ActionError("RATE_LIMITED");
-  }
 
   const access = await getAccess(ctx.user.id);
   if (access.coachPlan === null) return { status: "locked" as const, reason: "coach_plan" as const, max: 0 };
   if (!(await isStudentOf(ctx.user.id, { email })) && !canAddStudent(access, await countStudents(ctx.user.id))) {
     return { status: "locked" as const, reason: "coach_full" as const, max: access.maxStudents ?? 0 };
+  }
+  if (!sendsPerCoach.take(ctx.user.id) || !sendsPerAddress.take(`${ctx.user.id}:${email.toLowerCase()}`)) {
+    throw new ActionError("RATE_LIMITED");
   }
 
   const client = await prisma.user.findFirst({

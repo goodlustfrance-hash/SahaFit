@@ -20,47 +20,26 @@ export async function getPrograms(visibility?: ProgramVisibility): Promise<Progr
     throw new Error("Unauthorized");
   }
 
+  // The catalogue only (programs without an owner): the programs members generate and coaches build are theirs, and
+  // listing them all with their content would make the page heavier with every member. Counts only, no content.
   const programs = await prisma.program.findMany({
-    where: visibility ? { visibility } : undefined,
+    where: { ownerId: null, ...(visibility ? { visibility } : {}) },
     include: {
       coaches: {
         orderBy: { order: "asc" },
       },
-      weeks: {
-        include: {
-          sessions: {
-            include: {
-              exercises: {
-                include: {
-                  exercise: true,
-                  suggestedSets: true,
-                },
-                orderBy: { order: "asc" },
-              },
-            },
-            orderBy: { sessionNumber: "asc" },
-          },
-        },
-        orderBy: { weekNumber: "asc" },
-      },
-      enrollments: {
-        select: {
-          id: true,
-        },
-      },
+      weeks: { select: { sessions: { select: { _count: { select: { exercises: true } } } } } },
+      _count: { select: { enrollments: true, weeks: true } },
     },
     orderBy: { createdAt: "desc" },
   });
 
-  return programs.map((program) => ({
+  return programs.map(({ weeks, _count, ...program }) => ({
     ...program,
-    totalEnrollments: program.enrollments.length,
-    totalWeeks: program.weeks.length,
-    totalSessions: program.weeks.reduce((acc, week) => acc + week.sessions.length, 0),
-    totalExercises: program.weeks.reduce(
-      (acc, week) => acc + week.sessions.reduce((sessAcc, session) => sessAcc + session.exercises.length, 0),
-      0,
-    ),
+    totalEnrollments: _count.enrollments,
+    totalWeeks: _count.weeks,
+    totalSessions: weeks.reduce((acc, week) => acc + week.sessions.length, 0),
+    totalExercises: weeks.reduce((acc, week) => acc + week.sessions.reduce((sessAcc, session) => sessAcc + session._count.exercises, 0), 0),
   }));
 }
 

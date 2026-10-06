@@ -1799,6 +1799,12 @@ export default {
     unblock: "解除屏蔽",
     unblock_label: "解除屏蔽 {name}",
     unblock_done: "{name} 可以再次向您发送训练计划。",
+    pending_title: "待回复的邀请",
+    pending_hint: "每个未回复的邀请都会占用你方案中的一个名额。撤回误发的邀请。",
+    pending_cancel: "撤回",
+    pending_cancel_label: "撤回发给 {email} 的“{title}”计划邀请",
+    pending_error: "无法撤回邀请，请重试。",
+    blocked_join: "你已屏蔽这位教练：请在个人资料中解除屏蔽后再参加他的计划。",
   },
   splash: {
     tagline: "你的资料，你的目标，你的进步。为每一位运动者和每一位教练打造的专属空间。",

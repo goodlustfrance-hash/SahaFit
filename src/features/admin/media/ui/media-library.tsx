@@ -265,7 +265,7 @@ function MediaCard({ item }: { item: LibraryMediaItem }) {
 
   const handleDelete = async () => {
     const question = item.usedBy.length
-      ? `Ce fichier est utilisé par : ${item.usedBy.join(", ")}.\nCes exercices n'auront plus ce média.\n\nSupprimer quand même ?`
+      ? `Ce fichier est utilisé par : ${item.usedBy.join(", ")}.\nCes contenus n'auront plus ce média.\n\nSupprimer quand même ?`
       : `Supprimer définitivement « ${item.name} » ?`;
     if (!window.confirm(question)) return;
     setDeleting(true);

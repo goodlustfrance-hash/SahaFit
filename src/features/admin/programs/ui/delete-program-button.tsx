@@ -9,9 +9,11 @@ import { deleteProgram } from "../actions/delete-program.action";
 interface DeleteProgramButtonProps {
   programId: string;
   programTitle: string;
+  /** Members following the program: their enrollment and progress go with it */
+  enrollments?: number;
 }
 
-export function DeleteProgramButton({ programId, programTitle }: DeleteProgramButtonProps) {
+export function DeleteProgramButton({ programId, programTitle, enrollments = 0 }: DeleteProgramButtonProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const router = useRouter();
@@ -41,11 +43,14 @@ export function DeleteProgramButton({ programId, programTitle }: DeleteProgramBu
           <div className="modal-box">
             <h3 className="font-bold text-lg">Confirmer la suppression</h3>
             <p className="py-4">
-              Es-tu sûr de vouloir supprimer le programme <strong>{programTitle}</strong> ? Cette action est irréversible. Au bout de 30
-              jours, tu ne pourras plus accéder à ton compte, ni à tes données. Tu devras créer un nouveau compte si tu veux continuer à
-              utiliser l&apos;application.
+              Es-tu sûr de vouloir supprimer le programme <strong>{programTitle}</strong> ? Cette action est irréversible.
             </p>
-            {/* Warning if program has enrollments */}
+            {enrollments > 0 && (
+              <p className="alert alert-error mb-3 text-sm font-semibold">
+                {enrollments === 1 ? "1 membre suit" : `${enrollments} membres suivent`} ce programme : sa progression sera effacée.
+                Pour le retirer sans rien effacer, passe-le plutôt en brouillon.
+              </p>
+            )}
             <div className="alert alert-warning">
               <svg className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path
