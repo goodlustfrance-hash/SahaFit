@@ -1,6 +1,7 @@
 import { runningRu } from "@/features/running/i18n/running.ru";
 import { runningHistoryRu } from "@/features/running/i18n/running-history.ru";
 import { pilatesRu } from "@/features/pilates/i18n/pilates.ru";
+import { sitePagesRu } from "@/features/page/i18n/site-pages.ru";
 import { oneRepMaxRu } from "@/features/one-rep-max/i18n/one-rep-max.ru";
 import { homeRu } from "@/features/home/i18n/home.ru";
 import { hiitRu } from "@/features/hiit/i18n/hiit.ru";
@@ -298,6 +299,7 @@ export default {
       max_heart_rate_info: "Ваш максимальный пульс из теста или интенсивной тренировки. Точнее, чем оценка по возрасту.",
 
       results: {
+        overview: "Обзор твоих зон",
         title: "Ваши зоны пульса",
         max_heart_rate: "Максимальная ЧСС",
         heart_rate_reserve: "Резерв пульса",
@@ -1199,6 +1201,7 @@ export default {
       forearms: "Предплечья",
       traps: "Трапеции",
       obliques: "Косые мышцы",
+      lats: "Широчайшие",
       neck: "Шея",
       groin: "Пах",
       full_body: "Все тело",
@@ -1315,6 +1318,7 @@ export default {
       quit_workout: "Завершить тренировку",
       elapsed_time: "Прошедшее время",
       chronometer: "Хронометр",
+      total_workout_time: "Общее время тренировки",
       exercise_progress: "Прогресс упражнений",
       total_volume: "Общий объем",
       current_exercise: "Текущее упражнение",
@@ -1397,6 +1401,7 @@ export default {
     upgrade_to_premium: "Стань Премиум",
     last_activity: "Последняя активность",
     registered_on: "Зарегистрирован",
+    refresh: "Обновить",
     just_now: "только что",
     signup_with: "Регистрация через {provider}",
     signin_with: "Вход через {provider}",
@@ -1970,4 +1975,5 @@ export default {
   discover: discoverRu,
   billing: billingRu,
   account: accountRu,
+  site_pages: sitePagesRu,
 } as const;

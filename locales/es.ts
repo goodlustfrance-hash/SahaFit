@@ -1,6 +1,7 @@
 import { runningEs } from "@/features/running/i18n/running.es";
 import { runningHistoryEs } from "@/features/running/i18n/running-history.es";
 import { pilatesEs } from "@/features/pilates/i18n/pilates.es";
+import { sitePagesEs } from "@/features/page/i18n/site-pages.es";
 import { oneRepMaxEs } from "@/features/one-rep-max/i18n/one-rep-max.es";
 import { homeEs } from "@/features/home/i18n/home.es";
 import { hiitEs } from "@/features/hiit/i18n/hiit.es";
@@ -338,6 +339,7 @@ export default {
       forearms: "Antebrazos",
       traps: "Trapecios",
       obliques: "Oblicuos",
+      lats: "Dorsales",
       neck: "Cuello",
       groin: "Ingle",
       full_body: "Cuerpo completo",
@@ -536,6 +538,7 @@ export default {
     upgrade_to_premium: "Torne-se Premium",
     last_activity: "Última actividad",
     registered_on: "Inscrito el",
+    refresh: "Actualizar",
     just_now: "ahora mismo",
     signup_with: "Registrarse con {provider}",
     signin_with: "Iniciar sesión con {provider}",
@@ -757,7 +760,7 @@ export default {
         carbs: "Carbohidratos",
         fat: "Grasa",
         disclaimer:
-          "These calculations are estimates based on average formulas. Actual caloric needs may vary based on individual factors. Consult with a healthcare professional or registered dietitian for personalized advice.",
+          "Estos cálculos son estimaciones basadas en fórmulas promedio. Las necesidades calóricas reales pueden variar según factores individuales. Consulta a un profesional de la salud o a un dietista-nutricionista para recibir consejos personalizados.",
       },
       faq: {
         title: "Preguntas Frecuentes",
@@ -815,6 +818,7 @@ export default {
         "Tu frecuencia cardíaca máxima real de una prueba de esfuerzo o entrenamiento de esfuerzo máximo. Más preciso que las estimaciones basadas en edad.",
 
       results: {
+        overview: "Resumen de tus zonas",
         title: "Tus Zonas de Frecuencia Cardíaca",
         max_heart_rate: "Frecuencia Cardíaca Máxima",
         heart_rate_reserve: "Reserva de Frecuencia Cardíaca",
@@ -1980,4 +1984,5 @@ export default {
   discover: discoverEs,
   billing: billingEs,
   account: accountEs,
+  site_pages: sitePagesEs,
 } as const;

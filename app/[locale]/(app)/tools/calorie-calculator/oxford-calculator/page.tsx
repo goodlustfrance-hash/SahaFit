@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("tools.oxford.meta.description"),
     keywords: t("tools.oxford.meta.keywords").split(", "),
     locale,
-    canonical: `${getServerUrl()}/${locale}/tools/oxford-calculator`,
+    canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/oxford-calculator`,
     structuredData: {
       type: "Calculator",
       calculatorData: {
@@ -47,7 +47,7 @@ export default async function OxfordCalculatorPage({ params }: { params: Promise
   return (
     <>
       <SEOScripts
-        canonical={`${getServerUrl()}/${locale}/tools/oxford-calculator`}
+        canonical={`${getServerUrl()}/${locale}/tools/calorie-calculator/oxford-calculator`}
         description={t("tools.oxford.meta.description")}
         locale={locale}
         structuredData={{

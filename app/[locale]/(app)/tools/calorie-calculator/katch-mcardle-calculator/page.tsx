@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("tools.katch-mcardle.meta.description"),
     keywords: t("tools.katch-mcardle.meta.keywords").split(", "),
     locale,
-    canonical: `${getServerUrl()}/${locale}/tools/katch-mcardle-calculator`,
+    canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/katch-mcardle-calculator`,
     structuredData: {
       type: "Calculator",
       calculatorData: {
@@ -47,7 +47,7 @@ export default async function KatchMcArdleCalculatorPage({ params }: { params: P
   return (
     <>
       <SEOScripts
-        canonical={`${getServerUrl()}/${locale}/tools/katch-mcardle-calculator`}
+        canonical={`${getServerUrl()}/${locale}/tools/calorie-calculator/katch-mcardle-calculator`}
         description={t("tools.katch-mcardle.meta.description")}
         locale={locale}
         structuredData={{

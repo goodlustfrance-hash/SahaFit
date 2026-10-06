@@ -2,6 +2,7 @@
 import { runningAr } from "@/features/running/i18n/running.ar";
 import { runningHistoryAr } from "@/features/running/i18n/running-history.ar";
 import { pilatesAr } from "@/features/pilates/i18n/pilates.ar";
+import { sitePagesAr } from "@/features/page/i18n/site-pages.ar";
 import { oneRepMaxAr } from "@/features/one-rep-max/i18n/one-rep-max.ar";
 import { homeAr } from "@/features/home/i18n/home.ar";
 import { hiitAr } from "@/features/hiit/i18n/hiit.ar";
@@ -1951,4 +1952,5 @@ export default {
   discover: discoverAr,
   billing: billingAr,
   account: accountAr,
+  site_pages: sitePagesAr,
 } as const;

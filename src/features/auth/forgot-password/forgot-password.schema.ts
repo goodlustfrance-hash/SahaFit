@@ -1,7 +1,9 @@
 import { z } from "zod";
 
-export const forgotPasswordSchema = z.object({
-  email: z.string().email("Adresse e-mail invalide"),
-});
+/** `invalidEmail`: the message in the page's language (site_pages.invalid_email). */
+export const forgotPasswordSchemaFor = (invalidEmail: string) =>
+  z.object({
+    email: z.string().email(invalidEmail),
+  });
 
-export type ForgotPasswordSchema = z.infer<typeof forgotPasswordSchema>;
+export type ForgotPasswordSchema = z.infer<ReturnType<typeof forgotPasswordSchemaFor>>;

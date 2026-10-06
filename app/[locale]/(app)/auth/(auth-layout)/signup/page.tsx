@@ -1,14 +1,22 @@
 import Link from "next/link";
 import { getI18n } from "locales/server";
 
+import type { Metadata } from "next";
+
+import { pageMetadata } from "@/shared/lib/page-metadata";
 import { paths } from "@/shared/constants/paths";
 import { SignUpForm } from "@/features/auth/signup/ui/signup-form";
 import { MembersOnlyNotice } from "@/features/access/ui/members-only-notice";
 
-export const metadata = {
-  title: "Sign Up - SahaFit",
-  description: "Crée ton compte pour commencer",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getI18n();
+  // A form, not content: kept out of search results (robots.txt lets engines read this)
+  return {
+    ...pageMetadata({ locale, path: "/auth/signup", title: `${t("register_title")} | SahaFit`, description: t("register_description") }),
+    robots: { index: false, follow: true },
+  };
+}
 
 export default async function AuthSignUpPage({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
   const t = await getI18n();

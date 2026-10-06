@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 
 import { generateStructuredData, StructuredDataScript } from "@/shared/lib/structured-data";
 import { getServerUrl } from "@/shared/lib/server-url";
+import { languageAlternates, OG_LOCALE } from "@/shared/lib/page-metadata";
 import { SiteConfig } from "@/shared/config/site-config";
 
 
@@ -31,6 +32,12 @@ interface SEOHeadProps {
       relatedCalculators?: string[];
     };
   };
+}
+
+/** "/tools/bmi-calculator" from "https://saha-fit.com/fr/tools/bmi-calculator": the page, whatever its language. */
+function pathWithoutLocale(canonical: string, baseUrl: string): string {
+  const path = canonical.startsWith(baseUrl) ? canonical.slice(baseUrl.length) : new URL(canonical, baseUrl).pathname;
+  return path.replace(/^\/(fr|en|es|pt|ru|zh-CN|ar)(?=\/|$)/, "").replace(/\/$/, "");
 }
 
 export function generateSEOMetadata({
@@ -70,71 +77,17 @@ export function generateSEOMetadata({
             "max-video-preview": -1,
           },
         },
-    alternates: {
-      canonical: finalCanonical,
-      languages: {
-        "fr-FR": `${baseUrl}/fr`,
-        "en-US": `${baseUrl}/en`,
-        "es-ES": `${baseUrl}/es`,
-        "pt-PT": `${baseUrl}/pt`,
-        "ru-RU": `${baseUrl}/ru`,
-        "zh-CN": `${baseUrl}/zh-CN`,
-        "x-default": baseUrl,
-      },
-    },
+    // The same page in the other languages (not their home pages)
+    alternates: { canonical: finalCanonical, languages: languageAlternates(pathWithoutLocale(finalCanonical, baseUrl)) },
     openGraph: {
       title: fullTitle,
       description: finalDescription,
       url: finalCanonical,
       siteName: SiteConfig.title,
-      locale:
-        locale === "en"
-          ? "en_US"
-          : locale === "es"
-            ? "es_ES"
-            : locale === "pt"
-              ? "pt_PT"
-              : locale === "ru"
-                ? "ru_RU"
-                : locale === "zh-CN"
-                  ? "zh_CN"
-                  : "fr_FR",
-      alternateLocale: [
-        "fr_FR",
-        "fr_CA",
-        "fr_CH",
-        "fr_BE",
-        "en_US",
-        "en_GB",
-        "en_CA",
-        "en_AU",
-        "es_ES",
-        "es_MX",
-        "es_AR",
-        "es_CL",
-        "pt_PT",
-        "pt_BR",
-        "ru_RU",
-        "ru_BY",
-        "ru_KZ",
-        "zh_CN",
-        "zh_TW",
-        "zh_HK",
-      ].filter(
-        (alt) =>
-          alt !==
-          (locale === "en"
-            ? "en_US"
-            : locale === "es"
-              ? "es_ES"
-              : locale === "pt"
-                ? "pt_PT"
-                : locale === "ru"
-                  ? "ru_RU"
-                  : locale === "zh-CN"
-                    ? "zh_CN"
-                    : "fr_FR"),
-      ),
+      locale: OG_LOCALE[locale] ?? "fr_FR",
+      alternateLocale: Object.entries(OG_LOCALE)
+        .filter(([code]) => code !== locale)
+        .map(([, ogLocale]) => ogLocale),
       images: [
         {
           url: finalOgImage,
@@ -163,8 +116,8 @@ export function generateSEOMetadata({
 
 interface SEOScriptsProps extends SEOHeadProps {
   children?: React.ReactNode;
-  // Add hreflang support
-  hreflangPath?: string; // e.g., "/tools/heart-rate-zones"
+  /** Kept for the callers: the hreflang alternates now come with the page's metadata (generateSEOMetadata) */
+  hreflangPath?: string;
 }
 
 export function SEOScripts({
@@ -174,7 +127,6 @@ export function SEOScripts({
   canonical,
   ogImage,
   structuredData,
-  hreflangPath,
   children,
 }: SEOScriptsProps) {
   const baseUrl = getServerUrl();
@@ -197,23 +149,9 @@ export function SEOScripts({
     });
   }
 
-  // Generate hreflang tags if path is provided
-  const hreflangTags = hreflangPath ? (
-    <>
-      <link href={`${baseUrl}/en${hreflangPath}`} hrefLang="en" rel="alternate" />
-      <link href={`${baseUrl}/es${hreflangPath}`} hrefLang="es" rel="alternate" />
-      <link href={`${baseUrl}/fr${hreflangPath}`} hrefLang="fr" rel="alternate" />
-      <link href={`${baseUrl}/pt${hreflangPath}`} hrefLang="pt" rel="alternate" />
-      <link href={`${baseUrl}/ru${hreflangPath}`} hrefLang="ru" rel="alternate" />
-      <link href={`${baseUrl}/zh-CN${hreflangPath}`} hrefLang="zh-CN" rel="alternate" />
-      <link href={`${baseUrl}/en${hreflangPath}`} hrefLang="x-default" rel="alternate" />
-    </>
-  ) : null;
-
   return (
     <>
       {structuredDataObj && <StructuredDataScript data={structuredDataObj} />}
-      {hreflangTags}
       {children}
     </>
   );

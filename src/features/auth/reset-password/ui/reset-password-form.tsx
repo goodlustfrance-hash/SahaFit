@@ -1,9 +1,11 @@
 "use client";
 
 import { useForm } from "react-hook-form";
+import { useMemo } from "react";
+import { useI18n } from "locales/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { ResetPasswordFormData, resetPasswordSchema } from "@/features/auth/reset-password/schema/reset-password.schema";
+import { ResetPasswordFormData, resetPasswordSchemaFor } from "@/features/auth/reset-password/schema/reset-password.schema";
 import { useResetPassword } from "@/features/auth/reset-password/model/useResetPassword";
 import { InputPasswordStrength } from "@/components/ui/input-password-strength";
 import { Input } from "@/components/ui/input";
@@ -12,10 +14,22 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export function ResetPasswordForm() {
+  const t = useI18n();
   const { isLoading, hasToken, resetPassword } = useResetPassword();
+  const schema = useMemo(
+    () =>
+      resetPasswordSchemaFor({
+        minLength: t("site_pages.password.min_length"),
+        uppercase: t("site_pages.password.uppercase"),
+        lowercase: t("site_pages.password.lowercase"),
+        number: t("site_pages.password.number"),
+        mismatch: t("site_pages.reset.mismatch"),
+      }),
+    [t],
+  );
 
   const form = useForm<ResetPasswordFormData>({
-    resolver: zodResolver(resetPasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       password: "",
       confirmPassword: "",
@@ -29,7 +43,7 @@ export function ResetPasswordForm() {
   if (!hasToken) {
     return (
       <Alert variant="error">
-        <AlertDescription>Le lien de réinitialisation est invalide ou a expiré. Demande un nouveau lien.</AlertDescription>
+        <AlertDescription>{t("site_pages.reset.invalid_link")}</AlertDescription>
       </Alert>
     );
   }
@@ -37,8 +51,8 @@ export function ResetPasswordForm() {
   return (
     <div className="space-y-6 py-10">
       <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Réinitialisation du mot de passe</h1>
-        <p className="text-muted-foreground text-sm">Choisis un nouveau mot de passe</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("site_pages.reset.title")}</h1>
+        <p className="text-muted-foreground text-sm">{t("site_pages.reset.subtitle")}</p>
       </div>
 
       <Form form={form} onSubmit={onSubmit}>
@@ -48,7 +62,7 @@ export function ResetPasswordForm() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Nouveau mot de passe</FormLabel>
+                <FormLabel>{t("site_pages.reset.new_password")}</FormLabel>
                 <FormControl>
                   <InputPasswordStrength {...field} />
                 </FormControl>
@@ -62,7 +76,7 @@ export function ResetPasswordForm() {
             name="confirmPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Confirmer le mot de passe</FormLabel>
+                <FormLabel>{t("site_pages.reset.confirm_password")}</FormLabel>
                 <FormControl>
                   <Input autoComplete="new-password" placeholder="••••••••" type="password" {...field} />
                 </FormControl>
@@ -73,7 +87,7 @@ export function ResetPasswordForm() {
         </div>
 
         <Button className="mt-6 w-full" disabled={isLoading} type="submit">
-          {isLoading ? "Réinitialisation en cours..." : "Réinitialiser le mot de passe"}
+          {isLoading ? t("site_pages.reset.submitting") : t("site_pages.reset.submit")}
         </Button>
       </Form>
     </div>

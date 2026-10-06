@@ -1,0 +1,50 @@
+export const sitePagesEs = {
+  terms: {
+    title: "Condiciones de uso",
+    subtitle: "Lee atentamente estas condiciones antes de usar nuestros servicios.",
+    meta_description: "Las condiciones de uso de SahaFit, del sitio y de las aplicaciones.",
+  },
+  privacy: {
+    title: "Política de privacidad",
+    subtitle: "Así tratamos tus datos personales.",
+    meta_description: "Cómo SahaFit recoge, usa y protege tus datos personales.",
+  },
+  sales: {
+    meta_description: "Las condiciones de venta de las suscripciones y los créditos de IA de SahaFit.",
+  },
+  about: {
+    title: "Acerca de SahaFit",
+    description: "SahaFit, la app de fitness, deportes de combate y Pilates: sesiones, programas, coach IA y herramientas.",
+  },
+  signin: {
+    title: "Iniciar sesión",
+    description: "Inicia sesión en tu cuenta SahaFit.",
+  },
+  reset: {
+    title: "Restablecer la contraseña",
+    subtitle: "Elige una nueva contraseña",
+    invalid_link: "El enlace de restablecimiento no es válido o ha caducado. Pide un enlace nuevo.",
+    new_password: "Nueva contraseña",
+    confirm_password: "Confirmar la contraseña",
+    submit: "Restablecer la contraseña",
+    submitting: "Restableciendo…",
+    mismatch: "Las contraseñas no coinciden",
+  },
+  password: {
+    placeholder: "Contraseña",
+    label: "Seguridad de la contraseña",
+    requirements: "Requisitos de la contraseña",
+    enter: "Escribe una contraseña",
+    weak: "Contraseña débil",
+    medium: "Contraseña media",
+    strong: "Contraseña segura",
+    must_contain: "Debe contener:",
+    min_length: "Al menos 8 caracteres",
+    number: "Al menos 1 número",
+    lowercase: "Al menos 1 minúscula",
+    uppercase: "Al menos 1 mayúscula",
+    met: " – requisito cumplido",
+    not_met: " – requisito no cumplido",
+  },
+  invalid_email: "Dirección de correo no válida",
+} as const;

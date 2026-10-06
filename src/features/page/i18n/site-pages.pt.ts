@@ -1,0 +1,50 @@
+export const sitePagesPt = {
+  terms: {
+    title: "Termos de utilização",
+    subtitle: "Leia atentamente estes termos antes de utilizar os nossos serviços.",
+    meta_description: "Os termos de utilização do SahaFit, do site e das aplicações.",
+  },
+  privacy: {
+    title: "Política de privacidade",
+    subtitle: "Saiba como tratamos os seus dados pessoais.",
+    meta_description: "Como o SahaFit recolhe, utiliza e protege os seus dados pessoais.",
+  },
+  sales: {
+    meta_description: "Os termos de venda das subscrições e dos créditos de IA do SahaFit.",
+  },
+  about: {
+    title: "Sobre o SahaFit",
+    description: "SahaFit, a aplicação de fitness, desportos de combate e Pilates: treinos, programas, coach IA e ferramentas.",
+  },
+  signin: {
+    title: "Iniciar sessão",
+    description: "Inicie sessão na sua conta SahaFit.",
+  },
+  reset: {
+    title: "Redefinir a palavra-passe",
+    subtitle: "Escolha uma nova palavra-passe",
+    invalid_link: "Este link de redefinição é inválido ou expirou. Peça um novo link.",
+    new_password: "Nova palavra-passe",
+    confirm_password: "Confirmar a palavra-passe",
+    submit: "Redefinir a palavra-passe",
+    submitting: "A redefinir…",
+    mismatch: "As palavras-passe não coincidem",
+  },
+  password: {
+    placeholder: "Palavra-passe",
+    label: "Força da palavra-passe",
+    requirements: "Requisitos da palavra-passe",
+    enter: "Introduza uma palavra-passe",
+    weak: "Palavra-passe fraca",
+    medium: "Palavra-passe média",
+    strong: "Palavra-passe forte",
+    must_contain: "Deve conter:",
+    min_length: "Pelo menos 8 caracteres",
+    number: "Pelo menos 1 número",
+    lowercase: "Pelo menos 1 minúscula",
+    uppercase: "Pelo menos 1 maiúscula",
+    met: " – requisito cumprido",
+    not_met: " – requisito não cumprido",
+  },
+  invalid_email: "Endereço de e-mail inválido",
+} as const;

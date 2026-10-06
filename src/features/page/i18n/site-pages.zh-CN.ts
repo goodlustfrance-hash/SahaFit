@@ -1,0 +1,50 @@
+export const sitePagesZhCN = {
+  terms: {
+    title: "使用条款",
+    subtitle: "使用我们的服务前，请仔细阅读这些条款。",
+    meta_description: "SahaFit 网站和应用的使用条款。",
+  },
+  privacy: {
+    title: "隐私政策",
+    subtitle: "我们如何处理你的个人数据。",
+    meta_description: "SahaFit 如何收集、使用和保护你的个人数据。",
+  },
+  sales: {
+    meta_description: "SahaFit 订阅和 AI 点数的销售条款。",
+  },
+  about: {
+    title: "关于 SahaFit",
+    description: "SahaFit：健身、格斗运动和普拉提应用，提供训练、计划、AI 教练和实用工具。",
+  },
+  signin: {
+    title: "登录",
+    description: "登录你的 SahaFit 账户。",
+  },
+  reset: {
+    title: "重置密码",
+    subtitle: "请设置新密码",
+    invalid_link: "重置链接无效或已过期，请重新申请链接。",
+    new_password: "新密码",
+    confirm_password: "确认密码",
+    submit: "重置密码",
+    submitting: "正在重置…",
+    mismatch: "两次输入的密码不一致",
+  },
+  password: {
+    placeholder: "密码",
+    label: "密码强度",
+    requirements: "密码要求",
+    enter: "请输入密码",
+    weak: "弱密码",
+    medium: "中等密码",
+    strong: "强密码",
+    must_contain: "必须包含：",
+    min_length: "至少 8 个字符",
+    number: "至少 1 个数字",
+    lowercase: "至少 1 个小写字母",
+    uppercase: "至少 1 个大写字母",
+    met: "（已满足）",
+    not_met: "（未满足）",
+  },
+  invalid_email: "电子邮件地址无效",
+} as const;

@@ -39,7 +39,7 @@ export const SignUpForm = () => {
   async function onSubmit(values: SignUpSchema) {
     if (values.password !== values.verifyPassword) {
       form.setError("verifyPassword", {
-        message: "Password does not match",
+        message: t("site_pages.reset.mismatch"),
       });
       return;
     }

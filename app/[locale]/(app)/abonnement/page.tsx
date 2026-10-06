@@ -4,6 +4,7 @@ import { getI18n } from "locales/server";
 import type { Metadata } from "next";
 
 import { prisma } from "@/shared/lib/prisma";
+import { pageMetadata } from "@/shared/lib/page-metadata";
 import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { countStudents } from "@/features/coach/model/coach-seats";
@@ -24,9 +25,10 @@ interface PageProps {
   searchParams: Promise<{ checkout?: string; session_id?: string; tab?: string; plan?: string; from?: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getI18n();
-  return { title: t("billing.meta_title"), description: t("billing.meta_description") };
+  return pageMetadata({ locale, path: "/abonnement", title: t("billing.meta_title"), description: t("billing.meta_description") });
 }
 
 /**

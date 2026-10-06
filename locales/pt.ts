@@ -2,6 +2,7 @@
 import { runningPt } from "@/features/running/i18n/running.pt";
 import { runningHistoryPt } from "@/features/running/i18n/running-history.pt";
 import { pilatesPt } from "@/features/pilates/i18n/pilates.pt";
+import { sitePagesPt } from "@/features/page/i18n/site-pages.pt";
 import { oneRepMaxPt } from "@/features/one-rep-max/i18n/one-rep-max.pt";
 import { homePt } from "@/features/home/i18n/home.pt";
 import { hiitPt } from "@/features/hiit/i18n/hiit.pt";
@@ -1209,6 +1210,7 @@ export default {
       forearms: "Antebraços",
       traps: "Trapézio",
       obliques: "Oblíquos",
+      lats: "Dorsais",
       neck: "Pescoço",
       groin: "Virilha",
       full_body: "Corpo inteiro",
@@ -1324,6 +1326,7 @@ export default {
       quit_workout: "Abandonar treino",
       elapsed_time: "Tempo decorrido",
       chronometer: "Cronómetro",
+      total_workout_time: "Tempo total de treino",
       exercise_progress: "Progresso do exercício",
       total_volume: "Volume total",
       current_exercise: "Exercício atual",
@@ -1407,6 +1410,7 @@ export default {
     upgrade_to_premium: "Torne-se Premium",
     last_activity: "Última atividade",
     registered_on: "Inscrito em",
+    refresh: "Atualizar",
     just_now: "agora mesmo",
     signup_with: "Inscrever com {provider}",
     signin_with: "Entrar com {provider}",
@@ -1980,4 +1984,5 @@ export default {
   discover: discoverPt,
   billing: billingPt,
   account: accountPt,
+  site_pages: sitePagesPt,
 } as const;

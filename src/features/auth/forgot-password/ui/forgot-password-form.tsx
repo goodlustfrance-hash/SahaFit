@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForgotPassword } from "../model/useForgotPassword";
 
 import { paths } from "@/shared/constants/paths";
-import { forgotPasswordSchema, ForgotPasswordSchema } from "@/features/auth/forgot-password/forgot-password.schema";
+import { forgotPasswordSchemaFor, ForgotPasswordSchema } from "@/features/auth/forgot-password/forgot-password.schema";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ export const ForgotPasswordForm = () => {
   const { forgotPassword, isLoading, isEmailSent } = useForgotPassword();
 
   const form = useForm<ForgotPasswordSchema>({
-    resolver: zodResolver(forgotPasswordSchema),
+    resolver: zodResolver(forgotPasswordSchemaFor(t("site_pages.invalid_email"))),
     defaultValues: {
       email: "",
     },

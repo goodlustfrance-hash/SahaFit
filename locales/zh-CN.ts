@@ -1,6 +1,7 @@
 import { runningZhCn } from "@/features/running/i18n/running.zh-CN";
 import { runningHistoryZhCn } from "@/features/running/i18n/running-history.zh-CN";
 import { pilatesZhCn } from "@/features/pilates/i18n/pilates.zh-CN";
+import { sitePagesZhCN } from "@/features/page/i18n/site-pages.zh-CN";
 import { oneRepMaxZhCn } from "@/features/one-rep-max/i18n/one-rep-max.zh-CN";
 import { homeZhCn } from "@/features/home/i18n/home.zh-CN";
 import { hiitZhCn } from "@/features/hiit/i18n/hiit.zh-CN";
@@ -338,6 +339,7 @@ export default {
       forearms: "前臂",
       traps: "斜方肌",
       obliques: "腹斜肌",
+      lats: "背阔肌",
       neck: "颈部",
       groin: "腹股沟",
       full_body: "全身",
@@ -453,6 +455,7 @@ export default {
       quit_workout: "退出锻炼",
       elapsed_time: "已用时间",
       chronometer: "计时器",
+      total_workout_time: "总训练时间",
       exercise_progress: "练习进度",
       total_volume: "总训练量",
       current_exercise: "当前练习",
@@ -535,6 +538,7 @@ export default {
     upgrade_to_premium: "成为高级",
     last_activity: "最近活动",
     registered_on: "注册于",
+    refresh: "刷新",
     just_now: "刚刚",
     signup_with: "使用 {provider} 注册",
     signin_with: "使用 {provider} 登录",
@@ -804,6 +808,7 @@ export default {
       max_heart_rate_info: "通过负荷测试或最大努力训练测得的真实最大心率，比基于年龄的估算更精确。",
 
       results: {
+        overview: "你的心率区间概览",
         title: "您的心率区间",
         max_heart_rate: "最大心率",
         heart_rate_reserve: "心率储备",
@@ -1920,4 +1925,5 @@ export default {
   discover: discoverZhCn,
   billing: billingZhCN,
   account: accountZhCN,
+  site_pages: sitePagesZhCN,
 } as const;

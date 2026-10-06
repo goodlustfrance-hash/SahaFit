@@ -10,14 +10,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static routes with locale support
   const locales = ["fr", "en", "es", "pt", "ru", "zh-CN", "ar"];
 
+  // Only addresses that answer 200 in their language: no address without a locale (it redirects or duplicates the
+  // French page), no sign-in or sign-up page (not indexed)
   const staticRoutes = [
-    // Home page (root)
-    {
-      url: baseUrl,
-      lastModified: currentDate,
-      changeFrequency: "daily" as const,
-      priority: 1.0,
-    },
     // Home pages for all locales
     ...locales.map((locale) => ({
       url: `${baseUrl}/${locale}`,
@@ -63,7 +58,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Calorie calculator formula pages for all locales
     ...locales.flatMap((locale) =>
       [
-        `${baseUrl}/${locale}/tools/calorie-calculator`,
         `${baseUrl}/${locale}/tools/calorie-calculator/mifflin-st-jeor-calculator`,
         `${baseUrl}/${locale}/tools/calorie-calculator/harris-benedict-calculator`,
         `${baseUrl}/${locale}/tools/calorie-calculator/katch-mcardle-calculator`,
@@ -117,53 +111,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
     ),
 
-    // Auth pages (lower priority as they're functional pages)
-    {
-      url: `${baseUrl}/auth/signin`,
-      lastModified: currentDate,
-      changeFrequency: "monthly" as const,
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/auth/signup`,
-      lastModified: currentDate,
-      changeFrequency: "monthly" as const,
-      priority: 0.3,
-    },
     // About pages for all locales
-    {
-      url: `${baseUrl}/about`,
-      lastModified: currentDate,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    },
     ...locales.map((locale) => ({
       url: `${baseUrl}/${locale}/about`,
       lastModified: currentDate,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
-    // Tools pages for all locales
-    {
-      url: `${baseUrl}/tools`,
-      lastModified: currentDate,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    },
-
-    // Legal pages
-    {
-      url: `${baseUrl}/legal/privacy`,
-      lastModified: currentDate,
-      changeFrequency: "yearly" as const,
-      priority: 0.2,
-    },
-    {
-      url: `${baseUrl}/legal/terms`,
-      lastModified: currentDate,
-      changeFrequency: "yearly" as const,
-      priority: 0.2,
-    },
     // Legal pages for all locales
     ...locales.flatMap((locale) => [
       {

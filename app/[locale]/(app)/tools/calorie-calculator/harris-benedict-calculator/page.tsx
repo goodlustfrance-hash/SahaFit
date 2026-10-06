@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("tools.harris-benedict.meta.description"),
     keywords: t("tools.harris-benedict.meta.keywords").split(", "),
     locale,
-    canonical: `${getServerUrl()}/${locale}/tools/harris-benedict-calculator`,
+    canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/harris-benedict-calculator`,
     structuredData: {
       type: "Calculator",
       calculatorData: {
@@ -46,7 +46,7 @@ export default async function HarrisBenedictCalculatorPage({ params }: { params:
   return (
     <>
       <SEOScripts
-        canonical={`${getServerUrl()}/${locale}/tools/harris-benedict-calculator`}
+        canonical={`${getServerUrl()}/${locale}/tools/calorie-calculator/harris-benedict-calculator`}
         description={t("tools.harris-benedict.meta.description")}
         locale={locale}
         structuredData={{

@@ -26,6 +26,9 @@ import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistr
 
 import "@/shared/styles/globals.css";
 
+/** Open Graph locale of each language of the site. */
+const OG_LOCALE: Record<string, string> = { fr: "fr_FR", en: "en_US", es: "es_ES", pt: "pt_PT", ru: "ru_RU", "zh-CN": "zh_CN", ar: "ar_AR" };
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const localizedData = getLocalizedMetadata(locale);
@@ -55,95 +58,22 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     verification: {
       google: process.env.GOOGLE_SITE_VERIFICATION,
     },
+    // No url here: every page gives its own (shared/lib/page-metadata.ts), the home page's would make it a duplicate
     openGraph: {
       title: localizedData.title,
       description: localizedData.description,
-      url: getServerUrl(),
       siteName: SiteConfig.title,
-      locale:
-        locale === "en"
-          ? "en_US"
-          : locale === "es"
-            ? "es_ES"
-            : locale === "pt"
-              ? "pt_PT"
-              : locale === "ru"
-                ? "ru_RU"
-                : locale === "zh-CN"
-                  ? "zh_CN"
-                  : "fr_FR",
-      alternateLocale: [
-        "fr_FR",
-        "fr_CA",
-        "fr_CH",
-        "fr_BE",
-        "en_US",
-        "en_GB",
-        "en_CA",
-        "en_AU",
-        "es_ES",
-        "es_MX",
-        "es_AR",
-        "es_CL",
-        "pt_PT",
-        "pt_BR",
-        "ru_RU",
-        "ru_BY",
-        "ru_KZ",
-        "zh_CN",
-        "zh_TW",
-        "zh_HK",
-      ].filter(
-        (alt) =>
-          alt !==
-          (locale === "en"
-            ? "en_US"
-            : locale === "es"
-              ? "es_ES"
-              : locale === "pt"
-                ? "pt_PT"
-                : locale === "ru"
-                  ? "ru_RU"
-                  : locale === "zh-CN"
-                    ? "zh_CN"
-                    : "fr_FR"),
-      ),
+      locale: OG_LOCALE[locale] ?? "fr_FR",
+      alternateLocale: Object.entries(OG_LOCALE)
+        .filter(([code]) => code !== locale)
+        .map(([, ogLocale]) => ogLocale),
+      // The share image of the page's language only
       images: [
         {
-          url: `${getServerUrl()}/images/default-og-image_fr.jpg`,
+          url: `${getServerUrl()}/images/default-og-image_${locale === "zh-CN" ? "zh" : locale}.jpg`,
           width: SiteConfig.seo.ogImage.width,
           height: SiteConfig.seo.ogImage.height,
-          alt: `${SiteConfig.title} - Plateforme de fitness moderne`,
-        },
-        {
-          url: `${getServerUrl()}/images/default-og-image_en.jpg`,
-          width: SiteConfig.seo.ogImage.width,
-          height: SiteConfig.seo.ogImage.height,
-          alt: `${SiteConfig.title} - Modern fitness platform`,
-        },
-        {
-          url: `${getServerUrl()}/images/default-og-image_es.jpg`,
-          width: SiteConfig.seo.ogImage.width,
-          height: SiteConfig.seo.ogImage.height,
-          alt: `${SiteConfig.title} - Plataforma de fitness moderna`,
-        },
-        {
-          url: `${getServerUrl()}/images/default-og-image_pt.jpg`,
-          width: SiteConfig.seo.ogImage.width,
-          height: SiteConfig.seo.ogImage.height,
-          alt: `${SiteConfig.title} - Plataforma de fitness moderna`,
-        },
-        {
-          url: `${getServerUrl()}/images/default-og-image_ru.jpg`,
-          width: SiteConfig.seo.ogImage.width,
-          height: SiteConfig.seo.ogImage.height,
-          alt: `${SiteConfig.title} - Современная фитнес платформа`,
-        },
-        {
-          url: `${getServerUrl()}/images/default-og-image_zh.jpg`,
-          width: SiteConfig.seo.ogImage.width,
-          height: SiteConfig.seo.ogImage.height,
-          alt: `${SiteConfig.title} - 现代健身平台`,
+          alt: localizedData.ogAlt,
         },
       ],
       type: "website",
@@ -161,19 +91,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         },
       ],
     },
-    alternates: {
-      canonical: "https://saha-fit.com",
-      languages: {
-        "fr-FR": "https://saha-fit.com/fr",
-        "en-US": "https://saha-fit.com/en",
-        "es-ES": "https://saha-fit.com/es",
-        "pt-PT": "https://saha-fit.com/pt",
-        "ru-RU": "https://saha-fit.com/ru",
-        "zh-CN": "https://saha-fit.com/zh-CN",
-        ar: "https://saha-fit.com/ar",
-        "x-default": "https://saha-fit.com",
-      },
-    },
+    // No canonical nor hreflang here: inherited, they would point every page to the home page (pageMetadata gives them)
     authors: [{ name: SiteConfig.company.name, url: getServerUrl() }],
     creator: SiteConfig.company.name,
     publisher: SiteConfig.company.name,
@@ -262,15 +180,6 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
 
           <link as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="preload" />
 
-          {/* Alternate hreflang for i18n */}
-          <link href="https://saha-fit.com/fr" hrefLang="fr" rel="alternate" />
-          <link href="https://saha-fit.com/en" hrefLang="en" rel="alternate" />
-          <link href="https://saha-fit.com/es" hrefLang="es" rel="alternate" />
-          <link href="https://saha-fit.com/pt" hrefLang="pt" rel="alternate" />
-          <link href="https://saha-fit.com/ru" hrefLang="ru" rel="alternate" />
-          <link href="https://saha-fit.com/zh-CN" hrefLang="zh-CN" rel="alternate" />
-          <link href="https://saha-fit.com/ar" hrefLang="ar" rel="alternate" />
-          <link href="https://saha-fit.com" hrefLang="x-default" rel="alternate" />
 
           {/* Theme color for PWA */}
           <meta content="#f59e0b" name="theme-color" />

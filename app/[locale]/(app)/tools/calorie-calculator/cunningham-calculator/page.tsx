@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("tools.cunningham.meta.description"),
     keywords: t("tools.cunningham.meta.keywords").split(", "),
     locale,
-    canonical: `${getServerUrl()}/${locale}/tools/cunningham-calculator`,
+    canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/cunningham-calculator`,
     structuredData: {
       type: "Calculator",
       calculatorData: {
@@ -47,7 +47,7 @@ export default async function CunninghamCalculatorPage({ params }: { params: Pro
   return (
     <>
       <SEOScripts
-        canonical={`${getServerUrl()}/${locale}/tools/cunningham-calculator`}
+        canonical={`${getServerUrl()}/${locale}/tools/calorie-calculator/cunningham-calculator`}
         description={t("tools.cunningham.meta.description")}
         locale={locale}
         structuredData={{

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("tools.calorie-calculator-comparison.meta.description"),
     keywords: t("tools.calorie-calculator-comparison.meta.keywords").split(", "),
     locale,
-    canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator-comparison`,
+    canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/calorie-calculator-comparison`,
     structuredData: {
       type: "Calculator",
       calculatorData: {
@@ -47,7 +47,7 @@ export default async function CalorieCalculatorComparisonPage({ params }: { para
   return (
     <>
       <SEOScripts
-        canonical={`${getServerUrl()}/${locale}/tools/calorie-calculator-comparison`}
+        canonical={`${getServerUrl()}/${locale}/tools/calorie-calculator/calorie-calculator-comparison`}
         description={t("tools.calorie-calculator-comparison.meta.description")}
         locale={locale}
         structuredData={{

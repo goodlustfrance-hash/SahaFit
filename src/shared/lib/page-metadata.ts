@@ -14,11 +14,17 @@ const HREFLANG: ReadonlyArray<[string, string]> = [
   ["ar", "ar"],
 ];
 
-/** Open Graph locales of the site's pages (the root layout's are replaced here, since openGraph is set as a whole). */
-const OG_LOCALE: Record<string, string> = { fr: "fr_FR", en: "en_US", es: "es_ES", pt: "pt_PT", ru: "ru_RU", "zh-CN": "zh_CN", ar: "ar_AR" };
+/** hreflang alternates of a page of the site (`path` without the locale), x-default without a locale. */
+export function languageAlternates(path: string): Record<string, string> {
+  const base = getServerUrl();
+  return { ...Object.fromEntries(HREFLANG.map(([code, prefix]) => [code, `${base}/${prefix}${path}`])), "x-default": `${base}${path}` };
+}
 
-/** Share images that exist (public/images/default-og-image_<name>.jpg); Arabic has none and uses the English one. */
-const OG_IMAGE: Record<string, string> = { fr: "fr", en: "en", es: "es", pt: "pt", ru: "ru", "zh-CN": "zh" };
+/** Open Graph locales of the site's pages (the root layout's are replaced here, since openGraph is set as a whole). */
+export const OG_LOCALE: Record<string, string> = { fr: "fr_FR", en: "en_US", es: "es_ES", pt: "pt_PT", ru: "ru_RU", "zh-CN": "zh_CN", ar: "ar_AR" };
+
+/** Share images that exist (public/images/default-og-image_<name>.jpg). */
+const OG_IMAGE: Record<string, string> = { fr: "fr", en: "en", es: "es", pt: "pt", ru: "ru", "zh-CN": "zh", ar: "ar" };
 
 /**
  * Canonical, alternates and share card of a page (`path` without the locale, e.g. "/hiit"): without them a page inherits
@@ -41,7 +47,7 @@ export function pageMetadata(options: { locale: string; path: string; title: str
     alternates: {
       canonical,
       // x-default without a locale, like the rest of the site: the middleware picks the visitor's language
-      languages: { ...Object.fromEntries(HREFLANG.map(([code, prefix]) => [code, `${base}/${prefix}${path}`])), "x-default": `${base}${path}` },
+      languages: languageAlternates(path),
     },
     openGraph: {
       title,

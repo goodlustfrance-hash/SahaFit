@@ -4,6 +4,7 @@ import { getSessionCookie } from "better-auth/cookies";
 
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/shared/lib/page-metadata";
 import { HomePage } from "@/features/home/ui/home-page";
 import { DiscoverPage } from "@/features/discover/ui/discover-page";
 import { discoverMetadata } from "@/features/discover/lib/discover-metadata";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!(await isMember())) return discoverMetadata(locale);
   const t = await getI18n();
-  return { title: t("home.meta_title"), description: t("home.meta_description") };
+  return pageMetadata({ locale, path: "", title: t("home.meta_title"), description: t("home.meta_description") });
 }
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {

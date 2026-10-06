@@ -5,6 +5,7 @@ import { Metadata } from "next";
 import { CalculatorIcon, ChefHat, HeartIcon, DumbbellIcon, RepeatIcon, Sparkles, ZapIcon } from "lucide-react";
 import { getI18n } from "locales/server";
 
+import { pageMetadata } from "@/shared/lib/page-metadata";
 import { hiitHref } from "@/features/hiit/hiit-paths";
 
 interface FitnessTool {
@@ -60,12 +61,12 @@ const fitnessTools: FitnessTool[] = [
   },
 ];
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getI18n();
 
   return {
-    title: t("tools.meta.title"),
-    description: t("tools.meta.description"),
+    ...pageMetadata({ locale, path: "/tools", title: t("tools.meta.title"), description: t("tools.meta.description") }),
     keywords: t("tools.meta.keywords"),
   };
 }

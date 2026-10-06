@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("tools.mifflin-st-jeor.meta.description"),
     keywords: t("tools.mifflin-st-jeor.meta.keywords").split(", "),
     locale,
-    canonical: `${getServerUrl()}/${locale}/tools/mifflin-st-jeor-calculator`,
+    canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/mifflin-st-jeor-calculator`,
     structuredData: {
       type: "Calculator",
       calculatorData: {
@@ -47,7 +47,7 @@ export default async function MifflinStJeorCalculatorPage({ params }: { params: 
   return (
     <>
       <SEOScripts
-        canonical={`${getServerUrl()}/${locale}/tools/mifflin-st-jeor-calculator`}
+        canonical={`${getServerUrl()}/${locale}/tools/calorie-calculator/mifflin-st-jeor-calculator`}
         description={t("tools.mifflin-st-jeor.meta.description")}
         locale={locale}
         structuredData={{

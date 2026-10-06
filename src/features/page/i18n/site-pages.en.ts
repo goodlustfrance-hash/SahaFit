@@ -1,0 +1,50 @@
+export const sitePagesEn = {
+  terms: {
+    title: "Terms of Use",
+    subtitle: "Please read these terms carefully before using our services.",
+    meta_description: "SahaFit's terms of use for the website and the apps.",
+  },
+  privacy: {
+    title: "Privacy Policy",
+    subtitle: "How we handle your personal data at SahaFit.",
+    meta_description: "How SahaFit collects, uses and protects your personal data.",
+  },
+  sales: {
+    meta_description: "The terms of sale of SahaFit subscriptions and AI credits.",
+  },
+  about: {
+    title: "About SahaFit",
+    description: "SahaFit, the app for fitness, combat sports and Pilates: workouts, programs, AI coach and tools.",
+  },
+  signin: {
+    title: "Sign in",
+    description: "Sign in to your SahaFit account.",
+  },
+  reset: {
+    title: "Reset your password",
+    subtitle: "Choose a new password",
+    invalid_link: "This reset link is invalid or has expired. Ask for a new link.",
+    new_password: "New password",
+    confirm_password: "Confirm the password",
+    submit: "Reset the password",
+    submitting: "Resetting…",
+    mismatch: "The passwords do not match",
+  },
+  password: {
+    placeholder: "Password",
+    label: "Password strength",
+    requirements: "Password requirements",
+    enter: "Enter a password",
+    weak: "Weak password",
+    medium: "Medium password",
+    strong: "Strong password",
+    must_contain: "It must contain:",
+    min_length: "At least 8 characters",
+    number: "At least 1 number",
+    lowercase: "At least 1 lowercase letter",
+    uppercase: "At least 1 uppercase letter",
+    met: " – requirement met",
+    not_met: " – requirement not met",
+  },
+  invalid_email: "Invalid e-mail address",
+} as const;

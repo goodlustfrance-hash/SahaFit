@@ -53,6 +53,10 @@ export interface StructuredDataProps {
   };
 }
 
+/** The language of a page, as schema.org's inLanguage (BCP 47). */
+const IN_LANGUAGE: Record<string, string> = { fr: "fr-FR", en: "en-US", es: "es-ES", pt: "pt-PT", ru: "ru-RU", "zh-CN": "zh-CN", ar: "ar" };
+const inLanguageOf = (locale: string) => IN_LANGUAGE[locale] ?? "fr-FR";
+
 export function generateStructuredData({
   type,
   locale = "en",
@@ -76,18 +80,7 @@ export function generateStructuredData({
     url: url || baseUrl,
     name: title || localizedData.title,
     description: description || localizedData.description,
-    inLanguage:
-      locale === "en"
-        ? "en-US"
-        : locale === "es"
-          ? "es-ES"
-          : locale === "pt"
-            ? "pt-PT"
-            : locale === "ru"
-              ? "ru-RU"
-              : locale === "zh-CN"
-                ? "zh-CN"
-                : "fr-FR",
+    inLanguage: inLanguageOf(locale),
     publisher: {
       "@type": "Organization",
       name: SiteConfig.company.name,
@@ -218,11 +211,6 @@ export function generateStructuredData({
                     ? "最新更新包括改进的运动数据库和更好的用户体验"
                     : "La dernière mise à jour inclut une base de données d'exercices améliorée et une meilleure expérience utilisateur",
         screenshot: image || `${baseUrl}/images/default-og-image_${locale}.jpg`,
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: "4.8",
-          ratingCount: "127",
-        },
       };
 
     case "Article":
@@ -304,13 +292,6 @@ export function generateStructuredData({
         },
         totalTime: `PT${courseData.sessionDurationMin * courseData.totalSessions}M`,
         numberOfCredits: courseData.totalExercises,
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: "4.7",
-          ratingCount: Math.max(courseData.participantCount, 10),
-          bestRating: "5",
-          worstRating: "1",
-        },
         offers: {
           "@type": "Offer",
           price: courseData.isPremium ? "7.90" : "0",
@@ -319,18 +300,7 @@ export function generateStructuredData({
           category: courseData.isPremium ? "Premium" : "Free",
         },
         keywords: [courseData.category, difficultyLevel, "fitness", "workout", "training", ...courseData.equipment].join(", "),
-        inLanguage:
-          locale === "en"
-            ? "en-US"
-            : locale === "es"
-              ? "es-ES"
-              : locale === "pt"
-                ? "pt-PT"
-                : locale === "ru"
-                  ? "ru-RU"
-                  : locale === "zh-CN"
-                    ? "zh-CN"
-                    : "fr-FR",
+        inLanguage: inLanguageOf(locale),
         isAccessibleForFree: !courseData.isPremium,
         syllabusSections: [
           {
@@ -409,24 +379,8 @@ export function generateStructuredData({
           "exercise",
           "training",
         ].join(", "),
-        inLanguage:
-          locale === "en"
-            ? "en-US"
-            : locale === "es"
-              ? "es-ES"
-              : locale === "pt"
-                ? "pt-PT"
-                : locale === "ru"
-                  ? "ru-RU"
-                  : locale === "zh-CN"
-                    ? "zh-CN"
-                    : "fr-FR",
+        inLanguage: inLanguageOf(locale),
         embedUrl: url,
-        interactionStatistic: {
-          "@type": "InteractionCounter",
-          interactionType: "https://schema.org/WatchAction",
-          userInteractionCount: Math.floor(Math.random() * 1000) + 100,
-        },
       };
 
     case "Calculator":
@@ -590,26 +544,8 @@ export function generateStructuredData({
         isAccessibleForFree: true,
         featureList: calculatorData.inputFields.concat(calculatorData.outputFields),
         keywords: currentKeywords.join(", "),
-        inLanguage:
-          locale === "en"
-            ? "en-US"
-            : locale === "es"
-              ? "es-ES"
-              : locale === "pt"
-                ? "pt-PT"
-                : locale === "ru"
-                  ? "ru-RU"
-                  : locale === "zh-CN"
-                    ? "zh-CN"
-                    : "fr-FR",
+        inLanguage: inLanguageOf(locale),
         image: image || `${baseUrl}/images/calculator-og.jpg`,
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: "4.9",
-          ratingCount: "13",
-          bestRating: "5",
-          worstRating: "1",
-        },
         // review: [
         //   {
         //     "@type": "Review",

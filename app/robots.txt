@@ -1,34 +1,17 @@
+# Every crawler follows the same rules. The pages exist in each language (/fr/..., /en/...): the private sections are
+# closed whatever the language. Sign-in and sign-up pages stay readable: they say themselves not to be indexed.
 User-agent: *
 Allow: /
-Disallow: /admin/
 Disallow: /api/
+Disallow: /admin/
+Disallow: /*/admin/
 Disallow: /dashboard/
+Disallow: /*/dashboard/
+Disallow: /onboarding
+Disallow: /*/onboarding
+Disallow: /profile
+Disallow: /*/profile
 Disallow: /preview/
-Disallow: /auth/
-Disallow: /onboarding/
-Disallow: /profile/
-Disallow: /_next/
-Disallow: /.*\?
-
-# Crawl delay
-Crawl-delay: 1
-
-# Specific bot configurations
-User-agent: Googlebot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /onboarding/
-Disallow: /profile/
-
-User-agent: Bingbot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /auth/
-Disallow: /onboarding/
-Disallow: /profile/
 
 # Sitemap
 Sitemap: https://saha-fit.com/sitemap.xml

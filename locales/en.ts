@@ -1,6 +1,7 @@
 import { runningEn } from "@/features/running/i18n/running.en";
 import { runningHistoryEn } from "@/features/running/i18n/running-history.en";
 import { pilatesEn } from "@/features/pilates/i18n/pilates.en";
+import { sitePagesEn } from "@/features/page/i18n/site-pages.en";
 import { oneRepMaxEn } from "@/features/one-rep-max/i18n/one-rep-max.en";
 import { homeEn } from "@/features/home/i18n/home.en";
 import { hiitEn } from "@/features/hiit/i18n/hiit.en";
@@ -1343,6 +1344,7 @@ export default {
       quit_workout: "Quit Workout",
       elapsed_time: "Elapsed Time",
       chronometer: "Chronometer",
+      total_workout_time: "Total workout time",
       exercise_progress: "Exercise Progress",
       total_volume: "Total Volume",
       current_exercise: "Current Exercise",
@@ -2002,4 +2004,5 @@ export default {
   discover: discoverEn,
   billing: billingEn,
   account: accountEn,
+  site_pages: sitePagesEn,
 } as const;

@@ -1,6 +1,7 @@
 import { runningFr } from "@/features/running/i18n/running.fr";
 import { runningHistoryFr } from "@/features/running/i18n/running-history.fr";
 import { pilatesFr } from "@/features/pilates/i18n/pilates.fr";
+import { sitePagesFr } from "@/features/page/i18n/site-pages.fr";
 import { oneRepMaxFr } from "@/features/one-rep-max/i18n/one-rep-max.fr";
 import { homeFr } from "@/features/home/i18n/home.fr";
 import { hiitFr } from "@/features/hiit/i18n/hiit.fr";
@@ -2026,4 +2027,5 @@ export default {
   discover: discoverFr,
   billing: billingFr,
   account: accountFr,
+  site_pages: sitePagesFr,
 } as const;

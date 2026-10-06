@@ -2,18 +2,20 @@
 
 import { useId, useMemo, forwardRef } from "react";
 import { Check, X } from "lucide-react";
+import { useI18n } from "locales/client";
 
 import { Input, InputProps } from "@/components/ui/input";
 
 export const InputPasswordStrength = forwardRef<HTMLInputElement, InputProps>(({ onChange, value, ...props }, ref) => {
   const id = useId();
+  const t = useI18n();
 
   const checkStrength = (pass: string) => {
     const requirements = [
-      { regex: /.{8,}/, text: "At least 8 characters" },
-      { regex: /[0-9]/, text: "At least 1 number" },
-      { regex: /[a-z]/, text: "At least 1 lowercase letter" },
-      { regex: /[A-Z]/, text: "At least 1 uppercase letter" },
+      { regex: /.{8,}/, text: t("site_pages.password.min_length") },
+      { regex: /[0-9]/, text: t("site_pages.password.number") },
+      { regex: /[a-z]/, text: t("site_pages.password.lowercase") },
+      { regex: /[A-Z]/, text: t("site_pages.password.uppercase") },
     ];
 
     return requirements.map((req) => ({
@@ -37,14 +39,14 @@ export const InputPasswordStrength = forwardRef<HTMLInputElement, InputProps>(({
   };
 
   const getStrengthText = (score: number) => {
-    if (score === 0) return "Enter a password";
-    if (score <= 2) return "Weak password";
-    if (score === 3) return "Medium password";
-    return "Strong password";
+    if (score === 0) return t("site_pages.password.enter");
+    if (score <= 2) return t("site_pages.password.weak");
+    if (score === 3) return t("site_pages.password.medium");
+    return t("site_pages.password.strong");
   };
 
   return (
-    <div className="min-w-[300px]">
+    <div className="w-full">
       <div className="space-y-2">
         <div className="relative">
           <Input
@@ -53,7 +55,7 @@ export const InputPasswordStrength = forwardRef<HTMLInputElement, InputProps>(({
             className="pe-9"
             id={id}
             onChange={onChange}
-            placeholder="Password"
+            placeholder={t("site_pages.password.placeholder")}
             ref={ref}
             type={"password"}
             value={value}
@@ -63,7 +65,7 @@ export const InputPasswordStrength = forwardRef<HTMLInputElement, InputProps>(({
       </div>
 
       <div
-        aria-label="Password strength"
+        aria-label={t("site_pages.password.label")}
         aria-valuemax={4}
         aria-valuemin={0}
         aria-valuenow={strengthScore}
@@ -77,10 +79,10 @@ export const InputPasswordStrength = forwardRef<HTMLInputElement, InputProps>(({
       </div>
 
       <p className="text-foreground mb-2 text-sm font-medium" id={`${id}-description`}>
-        {getStrengthText(strengthScore)}. Must contain:
+        {getStrengthText(strengthScore)}. {t("site_pages.password.must_contain")}
       </p>
 
-      <ul aria-label="Password requirements" className="space-y-1.5">
+      <ul aria-label={t("site_pages.password.requirements")} className="space-y-1.5">
         {strength.map((req, index) => (
           <li className="flex items-center gap-2" key={index}>
             {req.met ? (
@@ -90,7 +92,7 @@ export const InputPasswordStrength = forwardRef<HTMLInputElement, InputProps>(({
             )}
             <span className={`text-xs ${req.met ? "text-emerald-600" : "text-muted-foreground"}`}>
               {req.text}
-              <span className="sr-only">{req.met ? " - Requirement met" : " - Requirement not met"}</span>
+              <span className="sr-only">{req.met ? t("site_pages.password.met") : t("site_pages.password.not_met")}</span>
             </span>
           </li>
         ))}

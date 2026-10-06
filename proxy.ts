@@ -16,9 +16,11 @@ const I18nMiddleware = createI18nMiddleware({
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  // The language the visitor picked in the selector, else French. next-international decides from its own cookie,
-  // which older visits may have filled with the browser's language: it is overridden here so that guess no longer counts.
-  const locale = preferredLocale(request.cookies.get(LOCALE_CHOICE_COOKIE)?.value);
+  // The language the visitor picked in the selector; without a choice, the one of the address (a shared /en/... link,
+  // search engines indexing every language), else French. next-international decides from its own cookie, which older
+  // visits may have filled with the browser's language: it is overridden here so that guess no longer counts.
+  const choice = request.cookies.get(LOCALE_CHOICE_COOKIE)?.value;
+  const locale = choice ? preferredLocale(choice) : preferredLocale(splitLocalePath(pathname).locale);
   const staleLocaleCookie = request.cookies.get("Next-Locale")?.value !== locale;
   request.cookies.set("Next-Locale", locale);
 

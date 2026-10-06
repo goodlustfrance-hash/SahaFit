@@ -3,6 +3,7 @@ import { getI18n } from "locales/server";
 
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/shared/lib/page-metadata";
 import { Typography } from "@/components/ui/typography";
 
 type PageProps = {
@@ -11,9 +12,15 @@ type PageProps = {
 
 const SECTIONS = ["seller", "offers", "payment", "store", "renewal", "trial", "cancel", "withdrawal", "student", "coach", "credits", "changes", "law"] as const;
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getI18n();
-  return { title: `${t("billing.terms.title")} | SahaFit` };
+  return pageMetadata({
+    locale,
+    path: "/legal/sales",
+    title: `${t("billing.terms.title")} | SahaFit`,
+    description: t("site_pages.sales.meta_description"),
+  });
 }
 
 /** Terms of sale of the SahaFit subscriptions (linked from the offers page and from the Stripe portal). */
