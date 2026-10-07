@@ -54,19 +54,21 @@ export function ChatMessage({ entry }: { entry: ChatEntry }) {
     );
   }
 
-  const waiting = entry.status === "waiting" && !entry.content;
-  const reportable = Boolean(entry.content.trim()) && entry.status !== "waiting" && entry.status !== "streaming";
+  // Without a button the model wrote as text (the server turns it into a real button)
+  const visible = withoutWrittenButtons(entry.content);
+  const waiting = (entry.status === "waiting" || entry.status === "streaming") && !visible;
+  const reportable = Boolean(visible) && entry.status !== "waiting" && entry.status !== "streaming";
   return (
     <div className={cn("flex min-w-0 items-start gap-2 pe-4", appear)}>
       <CoachAvatar className="mt-0.5" />
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
         <span className="sr-only">{t("ai_coach.coach")}</span>
-        {(waiting || entry.content) && (
+        {(waiting || visible) && (
           <div
             className="min-w-0 max-w-full rounded-3xl rounded-ss-md bg-slate-100 px-4 py-2.5 text-[15px] leading-relaxed text-slate-800 shadow-sm dark:bg-white/10 dark:text-slate-100"
             dir="auto"
           >
-            {waiting ? <TypingDots label={t("ai_coach.typing")} /> : <RichText streaming={entry.status === "streaming"} text={withoutWrittenButtons(entry.content)} />}
+            {waiting ? <TypingDots label={t("ai_coach.typing")} /> : <RichText streaming={entry.status === "streaming"} text={visible} />}
           </div>
         )}
         {entry.modules.length > 0 && (
@@ -80,7 +82,7 @@ export function ChatMessage({ entry }: { entry: ChatEntry }) {
         {reportable && (
           <AiReportButton
             className="-mt-1"
-            excerpt={entry.content}
+            excerpt={visible}
             label={t("ai_coach.report.label")}
             messageId={entry.savedId}
             namespace="ai_coach"

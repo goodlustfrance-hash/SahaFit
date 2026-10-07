@@ -6,17 +6,21 @@ import { isAiModuleId, type AiModuleId } from "./modules";
  * chat screen (a marker already streamed is never shown).
  */
 
-const MARKER = /\[\s*(?:buttons?(?:\s+shown)?|boutons?(?:\s+affich[ée]s?)?|open_module|modules?)\s*:\s*([^\]\n]*)\]/gi;
+const MARKER = /(?:\*{1,2}|_{1,2})?\[\s*(buttons?(?:\s+shown)?|boutons?(?:\s+affich[ée]s?)?|open_module|modules?)\s*[:：]\s*([^\]\n]*)\](?:\*{1,2}|_{1,2})?/gi;
+/** Words only a written button uses: "[Module : Haut du corps]" in a plan is the coach's text, not a button */
+const BUTTON_WORDS = /^(?:buttons?\s+shown|boutons?\s+affich[ée]s?|open_module)$/i;
 /** The start of a marker at the very end of a text still being written */
-const OPEN_MARKER = /\[\s*(?:buttons?|boutons?|open_module|modules?)\b[^\]\n]*$/i;
+const OPEN_MARKER = /(?:\*{1,2}|_{1,2})?\[\s*(?:buttons?\s+shown|boutons?\s+affich|open_module)[^\]\n]*$/i;
 
 export function splitWrittenButtons(text: string): { text: string; moduleIds: AiModuleId[] } {
   const moduleIds: AiModuleId[] = [];
-  const cleaned = text.replace(MARKER, (_marker, list: string) => {
-    for (const raw of list.split(/[,;\s]+/)) {
-      const id = raw.trim().replace(/^["'`]|["'`]$/g, "");
-      if (isAiModuleId(id) && !moduleIds.includes(id)) moduleIds.push(id);
-    }
+  const cleaned = text.replace(MARKER, (marker: string, word: string, list: string) => {
+    const ids = list
+      .split(/[,;、，\s]+/)
+      .map((raw) => raw.trim().replace(/^["'`]|["'`]$/g, ""))
+      .filter(isAiModuleId);
+    if (ids.length === 0 && !BUTTON_WORDS.test(word.trim())) return marker;
+    for (const id of ids) if (!moduleIds.includes(id)) moduleIds.push(id);
     return "";
   });
   return { text: cleaned.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim(), moduleIds };

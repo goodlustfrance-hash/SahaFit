@@ -17,6 +17,15 @@ describe("splitWrittenButtons", () => {
     });
   });
 
+  it("keeps text between brackets that names no module, and takes the emphasis around a marker", () => {
+    expect(splitWrittenButtons("Semaine 1 [Module : Haut du corps] puis repos.")).toEqual({
+      text: "Semaine 1 [Module : Haut du corps] puis repos.",
+      moduleIds: [],
+    });
+    expect(splitWrittenButtons("À toi de jouer.\n\n*[Buttons shown: hiit]*")).toEqual({ text: "À toi de jouer.", moduleIds: ["hiit"] });
+    expect(splitWrittenButtons("Go [modules: pilates]")).toEqual({ text: "Go", moduleIds: ["pilates"] });
+  });
+
   it("leaves an answer without a marker as it is", () => {
     expect(splitWrittenButtons("Fais 3 séries de 10 [au poids du corps].")).toEqual({
       text: "Fais 3 séries de 10 [au poids du corps].",

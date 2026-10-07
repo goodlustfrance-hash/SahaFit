@@ -165,7 +165,8 @@ export async function saveAssistantMessage(
 
 /**
  * The last messages as the model reads them: it must start with the member. The buttons shown under an answer go
- * apart (modules), never in its text: the model would copy them as text instead of calling open_module.
+ * apart (modules), never in its text: the model would copy them as text instead of calling open_module. They are
+ * given back to the model as the open_module calls that showed them (chat.server.ts).
  */
 export async function loadModelHistory(conversationId: string): Promise<ChatTurn[]> {
   const rows = await prisma.aiMessage.findMany({
@@ -177,12 +178,16 @@ export async function loadModelHistory(conversationId: string): Promise<ChatTurn
   const ordered = rows.reverse();
   while (ordered.length && ordered[0].role !== "user") ordered.shift();
   return ordered.map((row): ChatTurn => {
+    if (row.role === "user") return { role: row.role, content: row.content.trim() || "…" };
     const shown = Array.isArray(row.modules)
-      ? row.modules.map((item) => (item as { module?: unknown }).module).filter((module): module is string => typeof module === "string")
+      ? row.modules
+          .map((item) => item as { module?: unknown; label?: unknown })
+          .filter((item) => typeof item.module === "string")
+          .map((item) => ({ module: item.module as string, label: typeof item.label === "string" ? item.label : (item.module as string) }))
       : [];
     // An answer saved before the fix may still hold a button written as text
     const text = withoutWrittenButtons(row.content) || "…";
-    return row.role === "assistant" && shown.length ? { role: row.role, content: text, modules: shown } : { role: row.role, content: text };
+    return shown.length ? { role: row.role, content: text, modules: shown } : { role: row.role, content: text };
   });
 }
 

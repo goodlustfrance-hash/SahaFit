@@ -109,16 +109,17 @@ describe("loadModelHistory", () => {
   it("keeps the buttons apart from the answers, and cleans a button an old answer wrote as text", async () => {
     // Newest first, as the query reads them
     prisma.aiMessage.findMany.mockResolvedValueOnce([
-      { role: "user", content: "Et ensuite ?", modules: null },
+      { role: "user", content: "Le [Bouton : Démarrer] ne marche pas, et [Buttons shown: hiit] ?", modules: null },
       { role: "assistant", content: "Ajuste tes macros.\n\n[Buttons shown: calorie_calculator]", modules: null },
       { role: "assistant", content: "Va voir le module Combat.", modules: [{ module: "combat", label: "Ouvrir Combat" }] },
       { role: "user", content: "Je veux boxer", modules: null },
     ]);
     await expect(loadModelHistory("c1")).resolves.toEqual([
       { role: "user", content: "Je veux boxer" },
-      { role: "assistant", content: "Va voir le module Combat.", modules: ["combat"] },
+      { role: "assistant", content: "Va voir le module Combat.", modules: [{ module: "combat", label: "Ouvrir Combat" }] },
       { role: "assistant", content: "Ajuste tes macros." },
-      { role: "user", content: "Et ensuite ?" },
+      // The member's words are never touched
+      { role: "user", content: "Le [Bouton : Démarrer] ne marche pas, et [Buttons shown: hiit] ?" },
     ]);
   });
 });

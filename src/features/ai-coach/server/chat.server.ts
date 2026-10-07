@@ -118,21 +118,61 @@ export interface CoachTurnResult {
 export interface ChatTurn {
   role: "user" | "assistant";
   content: string;
-  /** The modules whose buttons were shown under this answer (told to the model apart from the text) */
-  modules?: string[];
+  /** The buttons shown under this answer, given back to the model as the open_module calls that showed them */
+  modules?: Array<{ module: string; label: string }>;
 }
 
+/** What open_module answers the model once a button is shown */
+const shownMessage = (label: string) => `Button « ${label} » shown under your answer. Do not repeat it as a link.`;
+/** The id of a replayed call: 9 letters and digits, the format every provider takes (Mistral asks for exactly that) */
+const replayId = (turn: number, call: number) => `b${String(turn).padStart(4, "0")}${String(call).padStart(4, "0")}`;
+
 /**
- * The buttons already shown in the conversation, as a note of the instructions: written in the answers, they would be
- * copied as text by the model instead of called with open_module.
+ * The conversation for the Anthropic API. The buttons of an earlier answer come back as its open_module calls and
+ * their results (at the start of the member's next message): the model sees how a button is shown, the text stays
+ * the text, and the history is the same from one message to the next (prompt cache).
  */
-function shownButtonsNote(history: ChatTurn[]): string | null {
-  const shown = [...new Set(history.flatMap((turn) => turn.modules ?? []))];
-  if (shown.length === 0) return null;
-  return (
-    `# Buttons already shown in this conversation\nThe app showed the member buttons for: ${shown.join(", ")} (under your earlier ` +
-    "answers). Show one again only if it helps now, and only by calling open_module."
-  );
+function anthropicHistory(history: ChatTurn[]): Anthropic.MessageParam[] {
+  const messages: Anthropic.MessageParam[] = [];
+  let results: Anthropic.ToolResultBlockParam[] = [];
+  history.forEach((turn, index) => {
+    if (turn.role === "assistant") {
+      const calls = (turn.modules ?? []).map((link, call) => ({ id: replayId(index, call), link }));
+      if (calls.length === 0) {
+        messages.push({ role: "assistant", content: turn.content });
+        return;
+      }
+      messages.push({
+        role: "assistant",
+        content: [
+          { type: "text", text: turn.content },
+          ...calls.map(({ id, link }) => ({ type: "tool_use" as const, id, name: "open_module", input: { module: link.module, label: link.label } })),
+        ],
+      });
+      results = calls.map(({ id, link }) => ({ type: "tool_result" as const, tool_use_id: id, content: shownMessage(link.label) }));
+      return;
+    }
+    messages.push({ role: "user", content: results.length ? [...results, { type: "text", text: turn.content }] : turn.content });
+    results = [];
+  });
+  if (results.length) messages.push({ role: "user", content: results });
+  return messages;
+}
+
+/** The conversation for the OpenAI chat completions API: the buttons come back as tool calls and tool messages. */
+function compatHistory(history: ChatTurn[]): CompatMessage[] {
+  return history.flatMap((turn, index): CompatMessage[] => {
+    if (turn.role !== "assistant" || !turn.modules?.length) return [{ role: turn.role, content: turn.content }];
+    const calls = turn.modules.map((link, call) => ({
+      id: replayId(index, call),
+      type: "function" as const,
+      function: { name: "open_module", arguments: JSON.stringify({ module: link.module, label: link.label }) },
+    }));
+    return [
+      { role: "assistant", content: turn.content, tool_calls: calls },
+      ...turn.modules.map((link, call): CompatMessage => ({ role: "tool", tool_call_id: calls[call].id, content: shownMessage(link.label) })),
+    ];
+  });
 }
 
 /**
@@ -223,13 +263,11 @@ async function runAnthropicTurn(
   { userId, locale, member, history, signal, emit }: CoachTurnInput,
   { deadline, last }: ProviderAttempt,
 ): Promise<CoachTurnResult> {
-  const messages: Anthropic.MessageParam[] = history.map((turn) => ({ role: turn.role, content: turn.content }));
-  const note = shownButtonsNote(history);
+  const messages = anthropicHistory(history);
   // Fixed instructions first, the member's context after: the prefix stays identical from one message to the next
   const system: Anthropic.TextBlockParam[] = [
     { type: "text", text: COACH_SYSTEM_PROMPT },
     { type: "text", text: renderMemberContext(member) },
-    ...(note ? [{ type: "text" as const, text: note }] : []),
   ];
   const result = emptyResult();
   let jsonRetries = 0;
@@ -320,8 +358,8 @@ async function runCompatTurn(
   if (provider.kind === "anthropic") throw new Error("Not an OpenAI-compatible provider");
   const config = { kind: provider.kind, apiKey: provider.apiKey, model: provider.model };
   const messages: CompatMessage[] = [
-    { role: "system", content: [COACH_SYSTEM_PROMPT, renderMemberContext(member), shownButtonsNote(history)].filter(Boolean).join("\n\n") },
-    ...history.map((turn): CompatMessage => ({ role: turn.role, content: turn.content })),
+    { role: "system", content: `${COACH_SYSTEM_PROMPT}\n\n${renderMemberContext(member)}` },
+    ...compatHistory(history),
   ];
   const result = emptyResult();
 
@@ -416,7 +454,7 @@ async function runTool(
     const link = moduleLink(parsed.data.module, parsed.data.label, locale);
     result.modules.push(link);
     emit({ type: "module", link });
-    return ok(`Button « ${link.label} » shown under your answer. Do not repeat it as a link.`);
+    return ok(shownMessage(link.label));
   }
 
   if (name === "get_recent_activity") {

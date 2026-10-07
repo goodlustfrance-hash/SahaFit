@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCurrentLocale } from "locales/client";
 
+import { withoutWrittenButtons } from "../model/written-buttons";
 import { AI_MESSAGE_MAX_LENGTH } from "../model/protocol";
 import { applyToAnswer, errorFromResponse, isChatErrorCode, isRetryable, readEventStream, toEntries } from "./chat-stream";
 
@@ -164,7 +165,9 @@ export function useAiCoachChat() {
         setMessages((previous) =>
           previous.flatMap((entry) => {
             if (entry.id === questionId) return [{ ...entry, status: "failed" as const }];
-            if (entry.id === answerId) return entry.content || entry.modules.length ? [{ ...entry, status: "failed" as const }] : [];
+            if (entry.id === answerId) {
+              return withoutWrittenButtons(entry.content) || entry.modules.length ? [{ ...entry, status: "failed" as const }] : [];
+            }
             return [entry];
           }),
         );

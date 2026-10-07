@@ -131,6 +131,41 @@ describe("runCoachTurn", () => {
     expect(result.modules).toEqual([]);
   });
 
+  it("gives the buttons of earlier answers back to Anthropic as tool calls and results", async () => {
+    const { client, calls } = fakeClient([{ text: ["D'accord."] }]);
+    await runCoachTurn({
+      anthropic: client,
+      userId: "u1",
+      locale: "fr",
+      member,
+      history: [
+        { role: "user", content: "Je veux boxer" },
+        { role: "assistant", content: "Va voir le module.", modules: [{ module: "combat", label: "Ouvrir Combat" }] },
+        { role: "user", content: "Merci !" },
+      ],
+      signal: new AbortController().signal,
+      emit: () => undefined,
+    });
+    const messages = calls[0].messages as Anthropic.MessageParam[];
+    expect(messages).toEqual([
+      { role: "user", content: "Je veux boxer" },
+      {
+        role: "assistant",
+        content: [
+          { type: "text", text: "Va voir le module." },
+          { type: "tool_use", id: "b00010000", name: "open_module", input: { module: "combat", label: "Ouvrir Combat" } },
+        ],
+      },
+      {
+        role: "user",
+        content: [
+          { type: "tool_result", tool_use_id: "b00010000", content: "Button « Ouvrir Combat » shown under your answer. Do not repeat it as a link." },
+          { type: "text", text: "Merci !" },
+        ],
+      },
+    ]);
+  });
+
   it("reports a refusal with no text as an error", async () => {
     await expect(run([{ stop: "refusal" }])).rejects.toMatchObject({ code: "refused" });
   });
@@ -306,9 +341,8 @@ describe("runCoachTurn with an OpenAI-compatible key", () => {
     expect(events.filter((event) => event.type === "module")).toHaveLength(1);
   });
 
-  it("tells the model the buttons already shown apart from the answers", async () => {
+  it("gives the buttons of earlier answers back as the open_module calls that showed them", async () => {
     fetchMock.mockResolvedValueOnce(sse([textChunk("D'accord.")]));
-    const events: AiStreamEvent[] = [];
     await runCoachTurn({
       providers: [compatProvider("first")],
       userId: "u1",
@@ -316,15 +350,29 @@ describe("runCoachTurn with an OpenAI-compatible key", () => {
       member,
       history: [
         { role: "user", content: "Combien de calories ?" },
-        { role: "assistant", content: "Calcule-les ici.", modules: ["calorie_calculator"] },
+        { role: "assistant", content: "Calcule-les ici.", modules: [{ module: "calorie_calculator", label: "Calculer mes calories" }] },
         { role: "user", content: "Et ensuite ?" },
       ],
       signal: new AbortController().signal,
-      emit: (event) => events.push(event),
+      emit: () => undefined,
     });
     const { messages } = bodies()[0];
-    expect(messages[0].content).toContain("The app showed the member buttons for: calorie_calculator");
-    expect(messages[2]).toEqual({ role: "assistant", content: "Calcule-les ici." });
+    expect(messages[0].content).not.toContain("Buttons already shown");
+    expect(messages.slice(2)).toEqual([
+      {
+        role: "assistant",
+        content: "Calcule-les ici.",
+        tool_calls: [
+          {
+            id: "b00010000",
+            type: "function",
+            function: { name: "open_module", arguments: "{\"module\":\"calorie_calculator\",\"label\":\"Calculer mes calories\"}" },
+          },
+        ],
+      },
+      { role: "tool", tool_call_id: "b00010000", content: "Button « Calculer mes calories » shown under your answer. Do not repeat it as a link." },
+      { role: "user", content: "Et ensuite ?" },
+    ]);
   });
 
   it("does not ask another key once the member saw part of an answer", async () => {
