@@ -18,7 +18,7 @@ ce qui compte : douleurs, blessures, baisses de motivation, retours de séance, 
 | | `model/signals.ts` | Types d'alertes, destinataires, regroupement, schéma de la sortie structurée de l'analyse. |
 | | `model/quota.ts` | Messages : 20 offerts une seule fois au compte gratuit, 100 par mois en Premium (30 pendant l'essai), illimité admin ; ensuite les crédits IA. |
 | Serveur | `server/member-context.server.ts` | Profil, IMC, séances, courses, programmes et mémoire IA du membre, relus à chaque message. |
-| | `server/chat.server.ts` | Boucle Claude en streaming avec les outils `open_module` et `get_recent_activity`. |
+| | `server/chat.server.ts` | Boucle de l'IA en streaming avec les outils `open_module` et `get_recent_activity`, sur la première clé IA qui répond. |
 | | `server/analyzer.server.ts` | Analyse en tâche de fond du dernier message : alertes, mémoire, e-mail si urgent. |
 | | `server/conversations.server.ts` | Conversations, messages, quota, consentement, effacement. |
 | Routes | `app/api/ai-coach/chat` | `POST` : un message, réponse en NDJSON. |
@@ -61,7 +61,7 @@ acceptant.
    - les instructions fixes (rôle, modules, règles de sécurité), identiques pour tous ;
    - le contexte du membre, relu dans la base ;
    - les 16 derniers messages.
-3. Claude répond en streaming. Deux outils :
+3. L'IA répond en streaming. Deux outils :
    - `open_module` : bouton vers un module, deux au plus par réponse. Le lien est construit côté serveur à partir de
      l'identifiant.
    - `get_recent_activity` : détail des dernières séances, courses ou programmes du membre, et de lui seul.
@@ -87,19 +87,31 @@ de session.
 
 ## Modèle, coûts et configuration
 
-- Modèle : Claude Haiku 4.5 (`claude-haiku-4-5`), comme pour le « Chef IA » : le moins cher de la gamme. Constante
-  `AI_COACH_MODEL` dans `server/chat.server.ts`.
-- Variable : `ANTHROPIC_API_KEY`, déjà utilisée par le « Chef IA ». Sans elle, le chat affiche qu'il n'est pas disponible.
+- Clés : **Admin → Fournisseurs IA** (`/admin/ai`), partagées avec le « Chef IA ». Fournisseurs possibles :
+  Anthropic, OpenAI, Google Gemini, Mistral, DeepSeek et OpenRouter (`src/features/ai-providers/`). Chaque clé a son
+  modèle, un bouton « Tester » (un message court, puis une petite image si la clé doit lire les photos) et une place
+  dans l'ordre. L'app prend la première clé active ; si elle est refusée, à court de crédit, en panne ou si son modèle
+  n'existe pas, elle passe à la suivante. Une clé qui échoue en production l'affiche dans la liste. Le Coach IA ne
+  change pas de clé au milieu d'une réponse déjà affichée.
+- Dernier recours : la variable Vercel `ANTHROPIC_API_KEY`, avec Claude Haiku 4.5 (`claude-haiku-4-5`). Sans aucune
+  clé, le chat affiche qu'il n'est pas disponible.
+- Les clés sont chiffrées en base (AES-256-GCM) avec `AI_KEYS_SECRET`, ou `BETTER_AUTH_SECRET` s'il n'est pas défini,
+  et ne repartent jamais vers le navigateur (seulement leurs 4 derniers caractères). Changer ce secret rend les clés
+  illisibles : il faut les saisir de nouveau.
+- Les écrans des membres parlent de « notre fournisseur d'IA » ; la politique de confidentialité liste les fournisseurs
+  possibles. Avant d'activer DeepSeek (serveurs en Chine), l'ajouter à cette liste.
 - Coût indicatif : environ 2 000 à 4 000 jetons en entrée et 150 à 300 en sortie par message, plus l'analyse, soit
   quelques dixièmes de centime par message. Les jetons de chaque appel sont dans les logs Vercel (`[ai-coach]`) et
   cumulés par membre dans `ai_usage_days` (fiche admin du membre).
-- Pas de LLM gratuit : les offres gratuites (Gemini, Groq…) limitent fortement le débit et peuvent réutiliser les
-  conversations pour entraîner leurs modèles. Ce n'est pas acceptable pour des données de santé (blessures, poids).
+- Pas de LLM gratuit : les offres gratuites (clé Gemini sans facturation, modèles « :free » d'OpenRouter, Groq…)
+  limitent fortement le débit et peuvent réutiliser les conversations pour entraîner leurs modèles. Ce n'est pas
+  acceptable pour des données de santé (blessures, poids). L'admin le rappelle à côté de ces fournisseurs.
 
 ## Sécurité et vie privée
 
-- Le membre accepte les conditions au premier lancement : profil utilisé pour les réponses, signaux transmis à son
-  coach et à l'équipe. La date est enregistrée.
+- Le membre accepte les conditions au premier lancement : profil utilisé pour les réponses, envoi à notre fournisseur
+  d'IA, signaux transmis à son coach et à l'équipe. La date est enregistrée ; un accord donné avant
+  `AI_PROVIDER_DISCLOSED_AT` (`server/conversations.server.ts`) est redemandé une fois.
 - « Effacer mon historique » supprime les conversations et la mémoire. Les alertes déjà transmises restent chez le
   coach, sans lien vers la conversation.
 - Le prompt interdit les diagnostics et les régimes sous 1 200 kcal. Il renvoie vers le 15 ou le 112 en cas de

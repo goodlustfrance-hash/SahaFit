@@ -24,8 +24,12 @@ export const env = createEnv({
     SMTP_FROM: z.string().optional(),
     //issue fixed in zod 4. See https://github.com/colinhacks/zod/issues/3906
     SMTP_SECURE: booleanString.default("false"),
-    // Claude API key of the "What's in my fridge" tool (photo analysis and recipes); the tool says it is off without it
+    // Anthropic API key, the last resort of the AI keys of Admin → Fournisseurs IA (Coach IA, Chef IA); optional when
+    // keys are set there
     ANTHROPIC_API_KEY: z.string().optional(),
+    // Encrypts the AI keys stored by Admin → Fournisseurs IA; BETTER_AUTH_SECRET is used when it is not set. Changing
+    // it makes the stored keys unreadable (they must be entered again)
+    AI_KEYS_SECRET: z.string().min(16).optional(),
     // Vercel Blob store of the admin uploads (videos, photos); without it the admin keeps pasting links
     BLOB_READ_WRITE_TOKEN: z.string().optional(),
     // Web Push (notifications of student alerts on the coaches' and admins' phones); off without the key pair

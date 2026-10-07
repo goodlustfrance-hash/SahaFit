@@ -198,8 +198,8 @@ La course utilise un service de premier plan de type **Localisation** (`FOREGROU
   `https://saha-fit.com/fr/legal/delete-account`. La suppression est aussi possible dans l'appli (Profil → Supprimer
   mon compte).
 
-**Partage** : réponds **« non partagé »** pour chaque type ci-dessous. Les prestataires (Vercel, Neon, Anthropic,
-Stripe, Google, RevenueCat, l'hébergeur e-mail) agissent pour le compte de SahaFit, ce que Google ne compte pas comme un
+**Partage** : réponds **« non partagé »** pour chaque type ci-dessous. Les prestataires (Vercel, Neon, le fournisseur
+d'IA, Stripe, Google, RevenueCat, l'hébergeur e-mail) agissent pour le compte de SahaFit, ce que Google ne compte pas comme un
 partage. Les informations vues par un coach ne lui parviennent qu'après que le membre a accepté son invitation, sur un
 écran qui l'explique : c'est un transfert consenti par l'utilisateur, que Google ne compte pas non plus.
 

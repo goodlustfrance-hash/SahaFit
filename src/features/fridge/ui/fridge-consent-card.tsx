@@ -9,7 +9,7 @@ import type { LucideIcon } from "lucide-react";
 
 /**
  * Shown once, before anything is sent: what the Chef IA reads, that the photos, ingredients and choices go to the AI
- * provider (Anthropic), that SahaFit keeps no photo, and that the numbers are estimates. Accepting is recorded server
+ * provider (an outside service), that SahaFit keeps no photo, and that the numbers are estimates. Accepting is recorded server
  * side (the API sends nothing without it), and a failure shows the server's code; "Not now" goes back to the tools.
  */
 export function FridgeConsentCard({ onAccept, pending, failed }: { onAccept(): void; pending: boolean; failed: string | null }) {

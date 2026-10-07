@@ -1,4 +1,4 @@
-import { BellRing, Clapperboard, CreditCard, Dumbbell, Images, LayoutDashboard, Users } from "lucide-react";
+import { BellRing, Bot, Clapperboard, CreditCard, Dumbbell, Images, LayoutDashboard, Users } from "lucide-react";
 
 /** Sections of the admin area, shared by the desktop sidebar and the phone menu. */
 export const ADMIN_NAVIGATION = [
@@ -6,6 +6,7 @@ export const ADMIN_NAVIGATION = [
   { name: "Inscrits", href: "/admin/users", icon: Users, description: "Rôles, accès premium, bannir, supprimer." },
   { name: "Paiements", href: "/admin/billing", icon: CreditCard, description: "Stripe, abonnés, revenu mensuel." },
   { name: "Alertes IA", href: "/admin/ai-signals", icon: BellRing, description: "Blessures, démotivation, bugs repérés par le coach IA." },
+  { name: "Fournisseurs IA", href: "/admin/ai", icon: Bot, description: "Clés IA, test et ordre de secours." },
   { name: "Exercices", href: "/admin/exercises", icon: Clapperboard, description: "Vidéo, GIF ou photo de chaque exercice." },
   { name: "Médiathèque", href: "/admin/media", icon: Images, description: "Importer des vidéos et des photos." },
   { name: "Programmes", href: "/admin/programs", icon: Dumbbell, description: "Créer et modifier les programmes." },

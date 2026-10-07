@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 
 /**
  * POST /api/nutrition/fridge/consent — the member accepted the Chef IA card: their photos, ingredients and choices may
- * be sent to the AI provider (Anthropic). 200 { ok }, 401 not signed in, 503 not recorded (database).
+ * be sent to SahaFit's AI provider. 200 { ok }, 401 not signed in, 503 not recorded (database).
  */
 export async function POST(req: NextRequest) {
   const session = await getMobileCompatibleSession(req);

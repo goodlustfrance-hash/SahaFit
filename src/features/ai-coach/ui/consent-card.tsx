@@ -8,9 +8,9 @@ import { CoachAvatar } from "./coach-avatar";
 import type { LucideIcon } from "lucide-react";
 
 /**
- * Shown once, before the first message (and once more to members who accepted it before it named the AI provider): what
+ * Shown once, before the first message (and once more to members who accepted an earlier version): what
  * the coach is (an AI, not a doctor), what it reads to personalise its answers, that the messages and this summary go to
- * the AI provider (Anthropic), and that important signals reach the member's coach and the SahaFit team. Accepting is
+ * SahaFit's AI provider (an outside service), and that important signals reach the member's coach and the SahaFit team. Accepting is
  * recorded server side.
  */
 export function ConsentCard({ onAccept, pending, failed }: { onAccept(): void; pending: boolean; failed: boolean }) {

@@ -1051,6 +1051,33 @@ model AiUsageDay {
   @@map("ai_usage_days")
 }
 
+/// An AI provider key entered in Admin → Fournisseurs IA. The key is stored encrypted (AES-256-GCM, see
+/// src/features/ai-providers/server/key-crypto.server.ts) and never sent back to the browser; the AI features try the
+/// enabled keys by priority and move to the next one when a key fails.
+model AiProviderKey {
+  id              String    @id @default(cuid())
+  /// anthropic, openai, gemini, mistral, deepseek or openrouter (src/features/ai-providers/model/provider-kinds.ts)
+  kind            String
+  label           String?
+  model           String
+  apiKeyCipher    String
+  /// The last 4 characters of the key, to recognise it in the list
+  apiKeyHint      String
+  enabled         Boolean   @default(true)
+  /// Lower first
+  priority        Int       @default(0)
+  /// The model reads photos (Chef IA): a key without it is skipped for the photo analyses
+  vision          Boolean   @default(true)
+  lastTestAt      DateTime?
+  lastTestOk      Boolean?
+  lastTestMessage String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([enabled, priority])
+  @@map("ai_provider_keys")
+}
+
 /// A phone or browser where the member accepted notifications: the Web Push endpoint and its keys
 model PushSubscription {
   id         String   @id @default(cuid())

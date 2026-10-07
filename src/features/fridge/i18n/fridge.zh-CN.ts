@@ -30,11 +30,11 @@ export const fridgeZhCn = {
   analyze: "分析我的食材",
   analyzing: "AI 大厨正在查看你的食材……",
   no_photo: "没有照片？直接输入食材",
-  photo_privacy: "你的照片会发送给我们的 AI 服务商 Anthropic（Claude），仅用于分析：SahaFit 不会保存。",
+  photo_privacy: "你的照片会发送给我们的 AI 服务商，仅用于分析：SahaFit 不会保存。",
   consent: {
     title: "和 AI 大厨一起做饭之前",
     what: "AI 大厨会读取你的照片（食材或餐盘）和食材清单，为你推荐菜品、一日菜单或估算热量。",
-    provider: "为此，你的照片、食材和选择（目标、饮食限制、份数、目标热量）会发送给 SahaFit 的 AI 服务商 Anthropic（Claude）。",
+    provider: "为此，你的照片、食材和选择（目标、饮食限制、份数、目标热量）会发送给我们的 AI 服务商（一项外部服务）。",
     photos: "SahaFit 不会保存你的照片：照片只用于分析。",
     estimates: "热量和三大营养素都是估算，不构成医疗或营养建议。",
     accept: "我同意，开始做饭",

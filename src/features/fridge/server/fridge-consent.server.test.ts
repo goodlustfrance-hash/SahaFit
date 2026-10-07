@@ -13,9 +13,14 @@ describe("Chef IA consent", () => {
     await expect(hasFridgeConsent("u1")).resolves.toBe(false);
     prisma.fridgeUsage.findUnique.mockResolvedValueOnce({ consentAt: null });
     await expect(hasFridgeConsent("u1")).resolves.toBe(false);
-    prisma.fridgeUsage.findUnique.mockResolvedValueOnce({ consentAt: new Date("2026-10-04T10:00:00Z") });
+    prisma.fridgeUsage.findUnique.mockResolvedValueOnce({ consentAt: new Date("2026-10-08T10:00:00Z") });
     await expect(hasFridgeConsent("u1")).resolves.toBe(true);
     expect(prisma.fridgeUsage.findUnique).toHaveBeenCalledWith({ where: { userId: "u1" }, select: { consentAt: true } });
+  });
+
+  it("is asked again of a member who accepted the card that named a single provider", async () => {
+    prisma.fridgeUsage.findUnique.mockResolvedValueOnce({ consentAt: new Date("2026-10-04T10:00:00Z") });
+    await expect(hasFridgeConsent("u1")).resolves.toBe(false);
   });
 
   it("is recorded on the member's row, created if needed, without touching the allowance", async () => {

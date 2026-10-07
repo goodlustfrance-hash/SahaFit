@@ -1,6 +1,3 @@
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import Anthropic from "@anthropic-ai/sdk";
-
 import {
   analysisSchema,
   audienceFor,
@@ -14,7 +11,7 @@ import {
 } from "../model/signals";
 import { ANALYST_SYSTEM_PROMPT, languageName } from "../model/prompts";
 import { coachesOf, SIGNAL_KIND_LABELS_FR } from "./signals.server";
-import { AI_COACH_MODEL, isCoachAiConfigured } from "./chat.server";
+import { isCoachAiConfigured } from "./chat.server";
 
 import type { AiSignalAudience, AiSignalKind, AiSignalSeverity, Prisma } from "@prisma/client";
 
@@ -24,20 +21,20 @@ import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { SiteConfig } from "@/shared/config/site-config";
 import { sendPushToUsers } from "@/features/push/server/push.server";
 import { signalKindLabel } from "@/features/coach-alerts/i18n/labels";
+import { generateJson } from "@/features/ai-providers/server/structured.server";
+import { AiProviderError } from "@/features/ai-providers/model/ai-provider-error";
 
 /**
  * Background analysis of the member's latest message (run with after(), once the answer is sent): alerts for the
- * coach/admins and the coach's memory of the member. Same model as the chat, structured output validated against
+ * coach/admins and the coach's memory of the member. Same AI keys as the chat, structured answer validated against
  * analysisSchema. It never throws: a failed analysis only costs one alert.
  */
 const CONTEXT_MESSAGES = 6;
-
-let client: Anthropic | null = null;
-const getClient = () => (client ??= new Anthropic({ timeout: 30_000, maxRetries: 1 }));
+const TIMEOUT_MS = 30_000;
 
 export async function analyzeLatestMessage({ userId, conversationId, locale }: { userId: string; conversationId: string; locale: string }) {
   try {
-    if (!isCoachAiConfigured()) return;
+    if (!(await isCoachAiConfigured())) return;
     const [rows, context] = await Promise.all([
       prisma.aiMessage.findMany({
         where: { conversationId },
@@ -68,24 +65,24 @@ export async function analyzeLatestMessage({ userId, conversationId, locale }: {
       `<latest_member_message>\n${clip(ordered[latestIndex].content, 2000)}\n</latest_member_message>`,
     ].join("\n");
 
-    const response = await getClient().messages.parse({
-      model: AI_COACH_MODEL,
-      max_tokens: 2000,
+    const { data: analysis } = await generateJson({
+      purpose: "coach analysis",
       system: ANALYST_SYSTEM_PROMPT,
-      output_config: { format: zodOutputFormat(analysisSchema) },
-      messages: [{ role: "user", content }],
+      text: content,
+      schema: analysisSchema,
+      maxTokens: 2000,
+      timeoutMs: TIMEOUT_MS,
     });
-    console.info(`[ai-coach] analysis tokens: ${response.usage.input_tokens} in, ${response.usage.output_tokens} out`);
-    if (response.stop_reason === "refusal" || !response.parsed_output) return;
     // The member cleared their history while the model was reading it: nothing of it is written back
     if ((await prisma.aiConversation.count({ where: { id: conversationId, userId } })) === 0) return;
 
-    await applyMemory(userId, response.parsed_output.memory);
-    for (const signal of response.parsed_output.signals.slice(0, 3)) {
+    await applyMemory(userId, analysis.memory);
+    for (const signal of analysis.signals.slice(0, 3)) {
       await recordSignal({ userId, conversationId, ...signal });
     }
   } catch (error) {
-    console.error("[ai-coach] analysis failed", error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : error);
+    if (error instanceof AiProviderError && error.reason === "refused") return;
+    console.error("[ai-coach] analysis failed", error instanceof AiProviderError ? `${error.reason} ${error.status ?? ""} ${error.message}` : error);
   }
 }
 

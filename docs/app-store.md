@@ -165,7 +165,7 @@ Apple répond en général sous 24 à 48 heures.
 | 3.1.1 Achats intégrés | Dans l'application, seuls les abonnements App Store sont proposés ; le paiement Stripe et le portail Stripe sont refusés côté serveur. |
 | 3.1.2 Abonnements : renouvellement, liens | L'écran Abonnement affiche le renouvellement automatique (résiliation au moins 24 h avant), le lien vers les conditions de vente, les conditions d'utilisation et la confidentialité ; la description aussi. |
 | 5.1.1(v) Suppression du compte dans l'application | Profil → Supprimer mon compte ; avec la clé Sign in with Apple, les jetons Apple sont révoqués. |
-| 5.1.2(i) Données envoyées à une IA tierce | Le Coach IA et le Chef IA demandent chacun l'accord du membre avant le premier envoi à Anthropic (une carte qui dit ce qui est envoyé, avec « J'accepte » et « Pas maintenant ») ; le serveur n'envoie rien sans cet accord. |
+| 5.1.2(i) Données envoyées à une IA tierce | Le Coach IA et le Chef IA demandent chacun l'accord du membre avant le premier envoi à notre fournisseur d'IA, un service tiers (une carte qui dit ce qui est envoyé, avec « J'accepte » et « Pas maintenant ») ; le serveur n'envoie rien sans cet accord. |
 | 1.4.1 Mesures de santé | La mesure du pouls est présentée comme une estimation pour le sport, « pas un appareil médical ». |
 | 2.3.10 Pas d'autre plateforme dans la fiche | Description et captures sans Android ni Google Play. |
 

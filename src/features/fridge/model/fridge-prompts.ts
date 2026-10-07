@@ -1,5 +1,5 @@
 /**
- * Instructions given to Claude for the two steps of "What's in my fridge" and for the estimate of a plate (pure text
+ * Instructions given to the AI for the two steps of "What's in my fridge" and for the estimate of a plate (pure text
  * builders, tested with vitest). The user's own words (typed ingredients) only ever go in the user message, as a list:
  * never in the instructions.
  */

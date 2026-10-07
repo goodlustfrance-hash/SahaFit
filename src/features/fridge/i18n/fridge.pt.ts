@@ -31,11 +31,11 @@ export const fridgePt = {
   analyzing: "O Chef IA está a ver os seus ingredientes…",
   no_photo: "Sem fotografia? Escreva os ingredientes",
   photo_privacy:
-    "As suas fotografias são enviadas à Anthropic (Claude), o nosso fornecedor de IA, apenas para a análise: o SahaFit não as guarda.",
+    "As suas fotografias são enviadas ao nosso fornecedor de IA apenas para a análise: o SahaFit não as guarda.",
   consent: {
     title: "Antes de cozinhar com o Chef IA",
     what: "O Chef IA lê as suas fotografias (ingredientes ou prato) e a sua lista de ingredientes para lhe propor pratos, um menu do dia ou uma estimativa das calorias.",
-    provider: "Para isso, as suas fotografias, os seus ingredientes e as suas escolhas (objetivo, regime, porções, calorias pretendidas) são enviados à Anthropic (Claude), o fornecedor de IA do SahaFit.",
+    provider: "Para isso, as suas fotografias, os seus ingredientes e as suas escolhas (objetivo, regime, porções, calorias pretendidas) são enviados ao nosso fornecedor de IA, um serviço externo.",
     photos: "O SahaFit não guarda as suas fotografias: servem apenas para a análise.",
     estimates: "As calorias e os macros são estimativas, não um conselho médico nem dietético.",
     accept: "Aceito, vamos cozinhar",

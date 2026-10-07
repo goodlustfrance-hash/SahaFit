@@ -35,7 +35,7 @@ export async function GET(request: Request) {
     remaining: messagesAvailable(remainingMessages(allowance.limit, used), credits),
     dailyLimit: allowance.limit,
     allowancePeriod: allowance.period,
-    configured: isCoachAiConfigured(),
+    configured: await isCoachAiConfigured(),
   };
   return NextResponse.json(state, { headers: { "Cache-Control": "no-store" } });
 }

@@ -5,20 +5,29 @@ import { COACH_SYSTEM_PROMPT, renderMemberContext, type MemberSnapshot } from ".
 import { AI_MODULE_IDS, moduleLink, type AiModuleLink } from "../model/modules";
 import { loadRecentActivity } from "./member-context.server";
 
+import type { ResolvedProvider } from "@/features/ai-providers/server/providers.server";
+import type { CompatMessage, CompatTool } from "@/features/ai-providers/server/openai-compat.server";
 import type { AiErrorCode, AiStreamEvent } from "../model/protocol";
 
+import { ENV_ANTHROPIC_MODEL, hasAiProvider, withProviders } from "@/features/ai-providers/server/providers.server";
+import { compatComplete } from "@/features/ai-providers/server/openai-compat.server";
+import { anthropicClient, anthropicFailure } from "@/features/ai-providers/server/anthropic.server";
+import { AiProviderError } from "@/features/ai-providers/model/ai-provider-error";
+
 /**
- * The conversation with Claude, streamed. Claude Haiku 4.5, as for the Chef IA: the owner chose the cheapest
- * model for the app's AI features; the coaching answers are short and the tools do the app-specific work. No extended
- * thinking (cost and latency on a phone).
+ * The conversation with the AI, streamed, through the AI keys of Admin → Fournisseurs IA (the first that answers;
+ * when one fails before writing anything, the next one is tried). The Vercel key uses Claude Haiku 4.5, the model the
+ * owner chose for the app's AI features: the coaching answers are short and the tools do the app-specific work. No
+ * extended thinking (cost and latency on a phone).
  */
-export const AI_COACH_MODEL = "claude-haiku-4-5";
 /** Answers are asked to stay short; this only caps a runaway answer */
 const MAX_TOKENS = 2048;
 /** Model calls per member message: answer, and up to 3 rounds of tool calls before a forced text answer */
 const MAX_ROUNDS = 4;
 /** Module buttons per answer */
 const MAX_MODULES = 2;
+/** Per model call */
+const TIMEOUT_MS = 45_000;
 
 export class CoachAiError extends Error {
   constructor(readonly code: AiErrorCode, message: string) {
@@ -26,27 +35,19 @@ export class CoachAiError extends Error {
   }
 }
 
-let client: Anthropic | null = null;
-
-export function isCoachAiConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
-}
-
-function getClient(): Anthropic {
-  if (!isCoachAiConfigured()) throw new CoachAiError("not_configured", "ANTHROPIC_API_KEY is not set");
-  client ??= new Anthropic({ timeout: 45_000, maxRetries: 1 });
-  return client;
+export async function isCoachAiConfigured(): Promise<boolean> {
+  return hasAiProvider();
 }
 
 export function asCoachAiError(error: unknown): CoachAiError {
   if (error instanceof CoachAiError) return error;
-  if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
-    return new CoachAiError("not_configured", error.message);
+  const failure = error instanceof AiProviderError ? error : anthropicFailure(error);
+  if (failure.reason === "auth") return new CoachAiError("not_configured", failure.message);
+  if (failure.reason === "refused") return new CoachAiError("refused", failure.message);
+  if (failure.reason === "rate_limit" || (failure.reason === "unavailable" && (failure.status === 529 || failure.status === 503))) {
+    return new CoachAiError("busy", failure.message);
   }
-  if (error instanceof Anthropic.RateLimitError) return new CoachAiError("busy", error.message);
-  if (error instanceof Anthropic.InternalServerError && error.status === 529) return new CoachAiError("busy", error.message);
-  if (error instanceof Anthropic.APIError) return new CoachAiError("unavailable", `${error.status ?? ""} ${error.message}`);
-  return new CoachAiError("unavailable", error instanceof Error ? error.message : String(error));
+  return new CoachAiError("unavailable", `${failure.status ?? ""} ${failure.message}`);
 }
 
 const openModuleInput = z.object({ module: z.enum(AI_MODULE_IDS), label: z.string().min(1).max(80) });
@@ -55,15 +56,13 @@ const recentActivityInput = z.object({
   limit: z.number().int().min(1).max(10).optional(),
 });
 
-// Eager input streaming: the inputs are tiny, but the rule for streamed client tools is to take them unbuffered and
-// validate them here (the zod schemas above) before acting on them.
-const TOOLS: Anthropic.Tool[] = [
+/** The coach's tools, in each API's format. Their inputs are validated here (the zod schemas above) before acting. */
+const TOOL_DEFINITIONS = [
   {
     name: "open_module",
     description:
       "Shows the member a button that opens a SahaFit module, under your answer. Use it when a module does what the member needs (see the module list in your instructions). Say in your text why you suggest it; do not write the address.",
-    eager_input_streaming: true,
-    input_schema: {
+    parameters: {
       type: "object",
       properties: {
         module: { type: "string", enum: [...AI_MODULE_IDS], description: "Module id from the list" },
@@ -76,8 +75,7 @@ const TOOLS: Anthropic.Tool[] = [
     name: "get_recent_activity",
     description:
       "Returns the member's latest workouts (date, duration, exercises, feeling, comment), runs (distance, pace, time, feeling) or program enrolments (progress, status). Use it when you need details the member context does not give.",
-    eager_input_streaming: true,
-    input_schema: {
+    parameters: {
       type: "object",
       properties: {
         kind: { type: "string", enum: ["workouts", "runs", "programs"] },
@@ -88,6 +86,17 @@ const TOOLS: Anthropic.Tool[] = [
   },
 ];
 
+// Eager input streaming: the inputs are tiny, but the rule for streamed client tools is to take them unbuffered and
+// validate them here before acting on them.
+const ANTHROPIC_TOOLS: Anthropic.Tool[] = TOOL_DEFINITIONS.map((tool) => ({
+  name: tool.name,
+  description: tool.description,
+  eager_input_streaming: true,
+  input_schema: tool.parameters as Anthropic.Tool.InputSchema,
+}));
+
+const COMPAT_TOOLS: CompatTool[] = TOOL_DEFINITIONS.map((tool) => ({ type: "function", function: tool }));
+
 export interface CoachTurnResult {
   text: string;
   modules: AiModuleLink[];
@@ -97,36 +106,82 @@ export interface CoachTurnResult {
   aborted: boolean;
 }
 
+/** A message of the conversation as the model reads it */
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
 interface CoachTurnInput {
-  /** For tests: a stand-in for the Anthropic client */
+  /** For tests: a stand-in for the Anthropic client, used alone */
   anthropic?: Pick<Anthropic, "messages">;
+  /** For tests: the keys to try, instead of the admin's */
+  providers?: ResolvedProvider[];
   userId: string;
   locale: string;
   member: MemberSnapshot;
-  history: Anthropic.MessageParam[];
+  history: ChatTurn[];
   signal: AbortSignal;
   emit: (event: AiStreamEvent) => void;
 }
 
-/** One answer of the coach, streamed through `emit`, tools run in between. Throws a CoachAiError. */
-export async function runCoachTurn({ anthropic = getClient(), userId, locale, member, history, signal, emit }: CoachTurnInput): Promise<CoachTurnResult> {
+const emptyResult = (): CoachTurnResult => ({ text: "", modules: [], inputTokens: 0, outputTokens: 0, aborted: false });
+
+/**
+ * One answer of the coach, streamed through `emit`, tools run in between. The keys are tried in order until one
+ * answers; once something was shown to the member, a failure is not retried elsewhere (it would show twice). Throws a
+ * CoachAiError.
+ */
+export async function runCoachTurn(input: CoachTurnInput): Promise<CoachTurnResult> {
+  if (input.anthropic) {
+    try {
+      return await runAnthropicTurn(input.anthropic, ENV_ANTHROPIC_MODEL, input);
+    } catch (error) {
+      throw asCoachAiError(error);
+    }
+  }
+  let shown = false;
+  const emit = (event: AiStreamEvent) => {
+    shown = true;
+    input.emit(event);
+  };
+  try {
+    return await withProviders(
+      {},
+      (provider) =>
+        provider.kind === "anthropic"
+          ? runAnthropicTurn(anthropicClient(provider.apiKey, TIMEOUT_MS), provider.model, { ...input, emit })
+          : runCompatTurn(provider, { ...input, emit }),
+      { canRetry: () => !shown, providers: input.providers },
+    );
+  } catch (error) {
+    throw asCoachAiError(error);
+  }
+}
+
+/** The Anthropic API: streamed messages, prompt caching, tools with eager input streaming. */
+async function runAnthropicTurn(
+  anthropic: Pick<Anthropic, "messages">,
+  model: string,
+  { userId, locale, member, history, signal, emit }: CoachTurnInput,
+): Promise<CoachTurnResult> {
   const messages: Anthropic.MessageParam[] = [...history];
   // Fixed instructions first, the member's context after: the prefix stays identical from one message to the next
   const system: Anthropic.TextBlockParam[] = [
     { type: "text", text: COACH_SYSTEM_PROMPT },
     { type: "text", text: renderMemberContext(member) },
   ];
-  const result: CoachTurnResult = { text: "", modules: [], inputTokens: 0, outputTokens: 0, aborted: false };
+  const result = emptyResult();
   let jsonRetries = 0;
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
     const lastRound = round === MAX_ROUNDS - 1;
     const stream = anthropic.messages.stream(
       {
-        model: AI_COACH_MODEL,
+        model,
         max_tokens: MAX_TOKENS,
         system,
-        tools: TOOLS,
+        tools: ANTHROPIC_TOOLS,
         // On the last round the coach must answer in words, whatever it wanted to look up
         ...(lastRound ? { tool_choice: { type: "none" as const } } : {}),
         messages,
@@ -163,7 +218,7 @@ export async function runCoachTurn({ anthropic = getClient(), userId, locale, me
         round--;
         continue;
       }
-      throw asCoachAiError(error);
+      throw anthropicFailure(error, signal);
     }
 
     result.inputTokens += message.usage.input_tokens + (message.usage.cache_read_input_tokens ?? 0) + (message.usage.cache_creation_input_tokens ?? 0);
@@ -174,7 +229,7 @@ export async function runCoachTurn({ anthropic = getClient(), userId, locale, me
     );
 
     if (message.stop_reason === "refusal") {
-      if (!result.text) throw new CoachAiError("refused", "The request was declined");
+      if (!result.text) throw new AiProviderError("refused", "The request was declined");
       return result;
     }
 
@@ -184,42 +239,108 @@ export async function runCoachTurn({ anthropic = getClient(), userId, locale, me
 
     messages.push({ role: "assistant", content: message.content });
     const toolResults: Anthropic.ToolResultBlockParam[] = [];
-    for (const tool of toolUses) toolResults.push(await runTool(tool, { userId, locale, result, emit }));
+    for (const tool of toolUses) {
+      const outcome = await runTool(tool.name, tool.input, { userId, locale, result, emit });
+      toolResults.push({ type: "tool_result", tool_use_id: tool.id, content: outcome.content, ...(outcome.isError ? { is_error: true } : {}) });
+    }
     messages.push({ role: "user", content: toolResults });
   }
   return result;
 }
 
-async function runTool(
-  tool: Anthropic.ToolUseBlock,
-  { userId, locale, result, emit }: { userId: string; locale: string; result: CoachTurnResult; emit: (event: AiStreamEvent) => void },
-): Promise<Anthropic.ToolResultBlockParam> {
-  const error = (content: string): Anthropic.ToolResultBlockParam => ({ type: "tool_result", tool_use_id: tool.id, is_error: true, content });
+/** The OpenAI chat completions API (OpenAI, Gemini, Mistral, DeepSeek, OpenRouter): streamed, tools as functions. */
+async function runCompatTurn(provider: ResolvedProvider, { userId, locale, member, history, signal, emit }: CoachTurnInput): Promise<CoachTurnResult> {
+  if (provider.kind === "anthropic") throw new Error("Not an OpenAI-compatible provider");
+  const config = { kind: provider.kind, apiKey: provider.apiKey, model: provider.model };
+  const messages: CompatMessage[] = [
+    { role: "system", content: `${COACH_SYSTEM_PROMPT}\n\n${renderMemberContext(member)}` },
+    ...history.map((turn): CompatMessage => ({ role: turn.role, content: turn.content })),
+  ];
+  const result = emptyResult();
 
-  if (tool.name === "open_module") {
-    const parsed = openModuleInput.safeParse(tool.input);
-    if (!parsed.success) return error(JSON.stringify({ INVALID_INPUT: JSON.stringify(tool.input), issues: parsed.error.issues.map((issue) => issue.message) }));
-    if (result.modules.some((link) => link.module === parsed.data.module)) {
-      return { type: "tool_result", tool_use_id: tool.id, content: "This button is already shown." };
+  for (let round = 0; round < MAX_ROUNDS; round++) {
+    const lastRound = round === MAX_ROUNDS - 1;
+    let separated = false;
+    let answer;
+    try {
+      answer = await compatComplete(
+        config,
+        // On the last round the coach must answer in words, whatever it wanted to look up
+        { messages, maxTokens: MAX_TOKENS, tools: COMPAT_TOOLS, toolChoice: lastRound ? "none" : "auto" },
+        {
+          signal,
+          timeoutMs: TIMEOUT_MS,
+          onText: (piece) => {
+            let delta = piece;
+            // Text after a tool call starts a new paragraph of the same answer
+            if (!separated && result.text && !/\s$/.test(result.text)) delta = `\n\n${delta.trimStart()}`;
+            separated = true;
+            result.text += delta;
+            emit({ type: "text", delta });
+          },
+        },
+      );
+    } catch (error) {
+      if (error instanceof AiProviderError && error.reason === "aborted") {
+        result.aborted = true;
+        return result;
+      }
+      throw error;
     }
+
+    result.inputTokens += answer.inputTokens;
+    result.outputTokens += answer.outputTokens;
+    console.info(`[ai-coach] ${provider.kind}/${provider.model} round ${round + 1}: ${answer.inputTokens} in, ${answer.outputTokens} out, stop ${answer.finishReason}`);
+
+    if (answer.finishReason === "content_filter" && !result.text) throw new AiProviderError("refused", "The request was declined");
+    // A tool call cut off at the length limit can still look valid: never act on it
+    if (answer.toolCalls.length === 0 || answer.finishReason === "length" || lastRound) return result;
+
+    messages.push({ role: "assistant", content: answer.text, tool_calls: answer.toolCalls });
+    for (const call of answer.toolCalls) {
+      let input: unknown;
+      try {
+        input = JSON.parse(call.function.arguments || "{}");
+      } catch {
+        input = call.function.arguments;
+      }
+      const outcome = await runTool(call.function.name, input, { userId, locale, result, emit });
+      messages.push({ role: "tool", tool_call_id: call.id, content: outcome.isError ? `Error: ${outcome.content}` : outcome.content });
+    }
+  }
+  return result;
+}
+
+async function runTool(
+  name: string,
+  input: unknown,
+  { userId, locale, result, emit }: { userId: string; locale: string; result: CoachTurnResult; emit: (event: AiStreamEvent) => void },
+): Promise<{ content: string; isError: boolean }> {
+  const error = (content: string) => ({ content, isError: true });
+  const ok = (content: string) => ({ content, isError: false });
+
+  if (name === "open_module") {
+    const parsed = openModuleInput.safeParse(input);
+    if (!parsed.success) return error(JSON.stringify({ INVALID_INPUT: JSON.stringify(input), issues: parsed.error.issues.map((issue) => issue.message) }));
+    if (result.modules.some((link) => link.module === parsed.data.module)) return ok("This button is already shown.");
     if (result.modules.length >= MAX_MODULES) return error(`At most ${MAX_MODULES} module buttons per answer: continue in words.`);
     const link = moduleLink(parsed.data.module, parsed.data.label, locale);
     result.modules.push(link);
     emit({ type: "module", link });
-    return { type: "tool_result", tool_use_id: tool.id, content: `Button « ${link.label} » shown under your answer. Do not repeat it as a link.` };
+    return ok(`Button « ${link.label} » shown under your answer. Do not repeat it as a link.`);
   }
 
-  if (tool.name === "get_recent_activity") {
-    const parsed = recentActivityInput.safeParse(tool.input);
-    if (!parsed.success) return error(JSON.stringify({ INVALID_INPUT: JSON.stringify(tool.input) }));
+  if (name === "get_recent_activity") {
+    const parsed = recentActivityInput.safeParse(input);
+    if (!parsed.success) return error(JSON.stringify({ INVALID_INPUT: JSON.stringify(input) }));
     try {
       const data = await loadRecentActivity(userId, parsed.data.kind, parsed.data.limit ?? 5, locale);
-      return { type: "tool_result", tool_use_id: tool.id, content: JSON.stringify(data.length ? data : { none: true }) };
+      return ok(JSON.stringify(data.length ? data : { none: true }));
     } catch (failure) {
       console.error("[ai-coach] get_recent_activity failed", failure);
       return error("The activity could not be read right now: answer without it.");
     }
   }
 
-  return error(`Unknown tool ${tool.name}`);
+  return error(`Unknown tool ${name}`);
 }

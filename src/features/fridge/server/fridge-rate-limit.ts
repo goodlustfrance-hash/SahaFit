@@ -1,5 +1,5 @@
 /**
- * Requests allowed per user and per hour on "What's in my fridge" (each one is a paid call to Claude). Kept in the
+ * Requests allowed per user and per hour on "What's in my fridge" (each one is a paid call to the AI). Kept in the
  * memory of the server instance: a best effort against a runaway loop or a script, not an exact quota (several
  * instances each keep their own count).
  */

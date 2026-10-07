@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { runCoachTurn } from "./chat.server";
 
 import type Anthropic from "@anthropic-ai/sdk";
+import type { ResolvedProvider } from "@/features/ai-providers/server/providers.server";
 import type { AiStreamEvent } from "../model/protocol";
 import type { MemberSnapshot } from "../model/prompts";
 
@@ -132,5 +133,126 @@ describe("runCoachTurn", () => {
 
   it("reports a refusal with no text as an error", async () => {
     await expect(run([{ stop: "refusal" }])).rejects.toMatchObject({ code: "refused" });
+  });
+});
+
+/** A streamed answer of the OpenAI chat completions API */
+function sse(chunks: unknown[]): Response {
+  const text = [...chunks.map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`), "data: [DONE]\n\n"].join("");
+  return new Response(new TextEncoder().encode(text), { status: 200, headers: { "content-type": "text/event-stream" } });
+}
+const textChunk = (content: string) => ({ choices: [{ index: 0, delta: { content }, finish_reason: null }] });
+const toolChunk = (id: string, name: string, args: unknown) => ({
+  choices: [{ index: 0, delta: { tool_calls: [{ index: 0, id, type: "function", function: { name, arguments: JSON.stringify(args) } }] }, finish_reason: "tool_calls" }],
+});
+const usageChunk = { choices: [], usage: { prompt_tokens: 200, completion_tokens: 40 } };
+
+const compatProvider = (id: string, kind: ResolvedProvider["kind"] = "mistral"): ResolvedProvider => ({
+  id: null,
+  kind,
+  label: id,
+  model: `${kind}-model`,
+  apiKey: `sk-${id}`,
+  vision: true,
+});
+
+async function runWith(providers: ResolvedProvider[]) {
+  const events: AiStreamEvent[] = [];
+  const result = await runCoachTurn({
+    providers,
+    userId: "u1",
+    locale: "fr",
+    member,
+    history: [
+      { role: "user", content: "Salut" },
+      { role: "assistant", content: "Bonjour Lina !" },
+      { role: "user", content: "Je fais quoi ce soir ?" },
+    ],
+    signal: new AbortController().signal,
+    emit: (event) => events.push(event),
+  });
+  return { result, events };
+}
+
+describe("runCoachTurn with an OpenAI-compatible key", () => {
+  const fetchMock = vi.fn();
+  const bodies = () => fetchMock.mock.calls.map(([, init]) => JSON.parse((init as RequestInit).body as string));
+  beforeEach(() => {
+    loadRecentActivity.mockReset();
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("streams the answer, runs the tools and sends their results back", async () => {
+    loadRecentActivity.mockResolvedValue([{ date: "2026-09-27", km: 5, pacePerKm: "6:00" }]);
+    fetchMock
+      .mockResolvedValueOnce(sse([textChunk("Je regarde tes sorties."), toolChunk("call_1", "get_recent_activity", { kind: "runs", limit: 3 }), usageChunk]))
+      .mockResolvedValueOnce(sse([textChunk("Belle sortie "), textChunk("de 5 km !"), usageChunk]));
+
+    const { result, events } = await runWith([compatProvider("mistral")]);
+    expect(result.text).toBe("Je regarde tes sorties.\n\nBelle sortie de 5 km !");
+    expect(events.map((event) => (event.type === "text" ? event.delta : event.type))).toEqual([
+      "Je regarde tes sorties.",
+      "\n\nBelle sortie ",
+      "de 5 km !",
+    ]);
+    expect(result).toMatchObject({ inputTokens: 400, outputTokens: 80, aborted: false });
+    expect(loadRecentActivity).toHaveBeenCalledWith("u1", "runs", 3, "fr");
+
+    const [first, second] = bodies();
+    expect(fetchMock.mock.calls[0][0]).toBe("https://api.mistral.ai/v1/chat/completions");
+    expect(first.messages[0].role).toBe("system");
+    expect(first.messages[0].content).toContain("You are the SahaFit coach");
+    expect(first.messages[0].content).toContain("Weight: 60 kg");
+    expect(first.messages.slice(1).map((message: { role: string }) => message.role)).toEqual(["user", "assistant", "user"]);
+    expect(first.tools.map((tool: { function: { name: string } }) => tool.function.name)).toEqual(["open_module", "get_recent_activity"]);
+    expect(first.tool_choice).toBe("auto");
+    expect(second.messages.at(-2)).toMatchObject({ role: "assistant", tool_calls: [{ id: "call_1", function: { name: "get_recent_activity" } }] });
+    expect(second.messages.at(-1)).toMatchObject({ role: "tool", tool_call_id: "call_1" });
+    expect(second.messages.at(-1).content).toContain("6:00");
+  });
+
+  it("turns open_module into a button and forces words on the last round", async () => {
+    const button = toolChunk("call_m", "open_module", { module: "fridge", label: "Ouvrir le Chef IA" });
+    const lookup = toolChunk("call_l", "get_recent_activity", { kind: "workouts" });
+    loadRecentActivity.mockResolvedValue([]);
+    fetchMock
+      .mockResolvedValueOnce(sse([button]))
+      .mockResolvedValueOnce(sse([lookup]))
+      .mockResolvedValueOnce(sse([lookup]))
+      .mockResolvedValueOnce(sse([textChunk("Voilà.")]));
+    const { result } = await runWith([compatProvider("openai", "openai")]);
+    expect(result.modules).toEqual([{ module: "fridge", href: "/fr/tools/chef-ia", label: "Ouvrir le Chef IA" }]);
+    expect(bodies().map((body) => body.tool_choice)).toEqual(["auto", "auto", "auto", "none"]);
+    expect(bodies()[0]).toHaveProperty("max_completion_tokens");
+  });
+
+  it("tries the next key when the first fails before writing anything", async () => {
+    fetchMock
+      .mockResolvedValueOnce(new Response("overloaded", { status: 503 }))
+      .mockResolvedValueOnce(sse([textChunk("Réponse du secours.")]));
+    const { result, events } = await runWith([compatProvider("first"), compatProvider("second", "gemini")]);
+    expect(result.text).toBe("Réponse du secours.");
+    expect(events).toEqual([{ type: "text", delta: "Réponse du secours." }]);
+    expect(fetchMock.mock.calls[1][0]).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
+  });
+
+  it("does not ask another key once the member saw part of an answer", async () => {
+    fetchMock.mockResolvedValueOnce(sse([textChunk("Je commence"), { error: { message: "Stream cut" } }]));
+    await expect(runWith([compatProvider("first"), compatProvider("second")])).rejects.toMatchObject({ code: "unavailable" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports no key at all as not configured, and a filtered answer as refused", async () => {
+    await expect(runWith([])).rejects.toMatchObject({ code: "not_configured" });
+    fetchMock.mockResolvedValueOnce(sse([{ choices: [{ index: 0, delta: {}, finish_reason: "content_filter" }] }]));
+    await expect(runWith([compatProvider("first"), compatProvider("second")])).rejects.toMatchObject({ code: "refused" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

@@ -6,11 +6,11 @@
  *
  * Two shapes live here:
  * - the request bodies of POST /api/nutrition/fridge (checked with the app's zod, like every API route);
- * - the answers asked from Claude (structured outputs, zod/v4 as the SDK helper requires). The answer schemas carry no
- *   numeric bounds and no enums: the SDK helper only turns an enum into a description, so a model writing "légume"
- *   instead of "vegetable" would make the whole answer fail validation. Codes are plain strings described in the
- *   schema; normalizeMealPlan(), normalizeDetection() and normalizePlate() map unknown codes to a default and bound the
- *   numbers.
+ * - the answers asked from the AI (structured outputs with Anthropic, checked against the same schema for the other
+ *   providers; zod/v4 as the Anthropic SDK helper requires). The answer schemas carry no numeric bounds and no enums:
+ *   the SDK helper only turns an enum into a description, so a model writing "légume" instead of "vegetable" would
+ *   make the whole answer fail validation. Codes are plain strings described in the schema; normalizeMealPlan(),
+ *   normalizeDetection() and normalizePlate() map unknown codes to a default and bound the numbers.
  */
 import * as z4 from "zod/v4";
 import { z } from "zod";
@@ -79,7 +79,7 @@ export type CookRequest = z.infer<typeof cookRequestSchema>;
 export type PlateRequest = z.infer<typeof plateRequestSchema>;
 
 // ---------------------------------------------------------------------------------------------------------------
-// Answers asked from Claude
+// Answers asked from the AI
 // ---------------------------------------------------------------------------------------------------------------
 
 export const INGREDIENT_CATEGORIES = ["vegetable", "fruit", "meat", "fish", "egg_dairy", "grain", "legume", "condiment", "drink", "other"] as const;

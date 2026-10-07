@@ -27,17 +27,17 @@ const STATUS: Record<FridgeAiError["code"], number> = {
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 /**
- * POST /api/nutrition/fridge — "What's in my fridge", for signed-in users (each request is a paid call to Claude).
+ * POST /api/nutrition/fridge — "What's in my fridge", for signed-in users (each request is a paid call to the AI).
  * Body { mode: "detect", locale, images[] } → 200 { ingredients, note, allowance }: the food seen on 1 to 3 photos.
  * Body { mode: "cook", locale, ingredients[], goal, diet, servings, calorieTarget } → 200 { dishes, dayMenu, shoppingTips, allowance }.
  * Body { mode: "plate", locale, images[] } → 200 { name, description, portion, components, total, confidence, note,
  * allowance }: the estimate of a ready plate on 1 or 2 photos; no component when no food was seen (the page says so).
- * Nothing reaches Claude before the member accepted the Chef IA card (fridge-consent.server.ts, App Store rule 5.1.2(i)).
+ * Nothing reaches the AI before the member accepted the Chef IA card (fridge-consent.server.ts, App Store rule 5.1.2(i)).
  * A member has a free allowance of photo analyses (ingredients or plate) and menus (fridge-quota.ts): a use is taken
  * before the call and given back if it fails; "allowance" is what is left after this request.
  * Errors { error, allowance? }: 400 INVALID_INPUT, 401 UNAUTHORIZED, 402 QUOTA_EXCEEDED (free allowance used up), 403
  * CONSENT_REQUIRED (the card not accepted yet), 413, 415, 429 RATE_LIMITED or BUSY, 422 REFUSED, 502 UNAVAILABLE, 503
- * NOT_CONFIGURED (no ANTHROPIC_API_KEY on the server) or QUOTA_UNAVAILABLE (the consent or the allowance could not be
+ * NOT_CONFIGURED (no AI key that works on the server) or QUOTA_UNAVAILABLE (the consent or the allowance could not be
  * read: a fridge_usage migration is missing?).
  */
 export async function POST(req: NextRequest) {
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
   try {
     reservation = await reserveFridgeUse(userId, kind);
   } catch (error) {
-    // No call to Claude without counting it: the tool stays closed until the allowance can be read again
+    // No call to the AI without counting it: the tool stays closed until the allowance can be read again
     console.error(`[fridge] allowance unavailable: ${error instanceof Error ? error.message : String(error)}`);
     return json({ error: "QUOTA_UNAVAILABLE" }, 503);
   }

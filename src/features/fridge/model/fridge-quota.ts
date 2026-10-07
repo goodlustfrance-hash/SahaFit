@@ -1,5 +1,5 @@
 /**
- * Allowance of "What's in my fridge" (each use is a paid call to Claude): a free account is offered a few photo analyses
+ * Allowance of "What's in my fridge" (each use is a paid call to the AI): a free account is offered a few photo analyses
  * (of the ingredients or of a plate) and a few menus once; a Premium member gets a number of uses (analyses and menus
  * together) each month, fewer during the free trial, so a subscription always brings more than its uses cost. Admins
  * are not counted. Beyond it, AI credits pay. Pure values, shared by the server (fridge-quota.server.ts) and the page.

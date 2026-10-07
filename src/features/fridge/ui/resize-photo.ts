@@ -1,7 +1,7 @@
 /**
- * A photo from the camera or the gallery, made small enough to send: longest side 1280 px (Claude reads food labels
- * well at that size and resizes larger images anyway), JPEG at 82 %. A 12-megapixel phone photo of 4 MB becomes about
- * 200 KB. Browser only (canvas).
+ * A photo from the camera or the gallery, made small enough to send: longest side 1280 px (the AI models read food
+ * labels well at that size and shrink larger images anyway), JPEG at 82 %. A 12-megapixel phone photo of 4 MB becomes
+ * about 200 KB. Browser only (canvas).
  */
 const MAX_SIDE = 1280;
 const QUALITY = 0.82;

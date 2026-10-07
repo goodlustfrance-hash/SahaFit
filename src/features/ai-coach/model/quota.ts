@@ -1,7 +1,7 @@
 import type { AiPlan } from "@/features/ai-credits/model/ai-plan";
 
 /**
- * Allowance of the AI coach (each message is a paid call to Claude), set so that a subscription always brings more than
+ * Allowance of the AI coach (each message is a paid call to the AI), set so that a subscription always brings more than
  * its messages cost: a free account gets messages offered once, which never refill; a Premium member a number of
  * messages each month (fewer during the free trial); admins are not counted. Beyond it, AI credits pay.
  */

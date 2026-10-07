@@ -30,12 +30,12 @@ export const fridgeEn = {
   analyze: "Analyze my ingredients",
   analyzing: "The AI Chef is looking at your ingredients…",
   no_photo: "No photo? Type your ingredients",
-  photo_privacy: "Your photos are sent to Anthropic (Claude), our AI provider, only for the analysis: SahaFit does not keep them.",
+  photo_privacy: "Your photos are sent to our AI provider only for the analysis: SahaFit does not keep them.",
   /** Asked once, before anything is sent to the AI provider (App Store rule 5.1.2(i)) */
   consent: {
     title: "Before you cook with the AI Chef",
     what: "The AI Chef reads your photos (ingredients or plate) and your ingredient list to suggest dishes, a day menu or a calorie estimate.",
-    provider: "To do this, your photos, your ingredients and your choices (goal, diet, servings, calorie target) are sent to Anthropic (Claude), SahaFit's AI provider.",
+    provider: "To do this, your photos, your ingredients and your choices (goal, diet, servings, calorie target) are sent to our AI provider, an outside service.",
     photos: "SahaFit does not keep your photos: they are only used for the analysis.",
     estimates: "Calories and macros are estimates, not medical or dietary advice.",
     accept: "I agree, let's cook",

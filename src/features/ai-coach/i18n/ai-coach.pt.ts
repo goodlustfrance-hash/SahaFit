@@ -33,7 +33,7 @@ export const aiCoachPt = {
     not_doctor: "Não é um médico: os conselhos dele nunca substituem uma opinião médica.",
     data: "Para personalizar as respostas, utiliza o seu perfil e a sua atividade: idade, peso, objetivos, treinos, corridas e programas.",
     provider:
-      "As suas mensagens e um resumo do seu perfil e da sua atividade são enviados à Anthropic (Claude), o fornecedor de IA da SahaFit, para redigir as respostas.",
+      "As suas mensagens e um resumo do seu perfil e da sua atividade são enviados ao nosso fornecedor de IA, um serviço externo, para redigir as respostas.",
     signals:
       "Os sinais importantes (dor, lesão, desânimo, um erro na app) são resumidos para o seu coach e para a equipa SahaFit, para que o possam ajudar.",
     history: "Pode apagar o seu histórico a qualquer momento.",

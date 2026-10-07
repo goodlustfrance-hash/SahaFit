@@ -3,9 +3,9 @@ import { Prisma } from "@prisma/client";
 import { usageDay } from "../model/quota";
 import { parseModuleLinks, type AiModuleLink } from "../model/modules";
 
-import type Anthropic from "@anthropic-ai/sdk";
 import type { MessageAllowance } from "../model/quota";
 import type { AiChatMessage } from "../model/protocol";
+import type { ChatTurn } from "./chat.server";
 
 
 import { prisma } from "@/shared/lib/prisma";
@@ -17,10 +17,11 @@ const HISTORY_MESSAGES = 16;
 const SHOWN_MESSAGES = 60;
 
 /**
- * The consent card names the AI provider (Anthropic) since this date: a member who accepted the card before it accepts
- * the new one once (the chat shows it again). Never later than the release, or a new consent would not count.
+ * The consent card speaks of "our AI provider" (any of the providers listed in the privacy policy) since this date: a
+ * member who accepted an earlier card accepts the new one once (the chat shows it again). Never later than the
+ * release, or a new consent would not count.
  */
-export const AI_PROVIDER_DISCLOSED_AT = new Date("2026-10-02T00:00:00Z");
+export const AI_PROVIDER_DISCLOSED_AT = new Date("2026-10-07T00:00:00Z");
 
 export async function hasConsented(userId: string): Promise<boolean> {
   const context = await prisma.aiMemberContext.findUnique({ where: { userId }, select: { consentAt: true } });
@@ -69,7 +70,7 @@ export interface MessageReservation {
 }
 
 /**
- * Takes one message of the allowance before calling Claude: one conditional UPDATE of today's row, so two messages
+ * Takes one message of the allowance before calling the AI: one conditional UPDATE of today's row, so two messages
  * sent at the same time cannot both take the last one. Today's row may only reach what the days before (of the month,
  * or ever) left. A request still counting on the day before, around midnight, could take one too: the total is read
  * again and this message given back when it went over. `limit` null = not counted against a limit (still recorded).
@@ -161,7 +162,7 @@ export async function saveAssistantMessage(
 }
 
 /** The last messages as the model reads them: it must start with the member, and knows which buttons it showed. */
-export async function loadModelHistory(conversationId: string): Promise<Anthropic.MessageParam[]> {
+export async function loadModelHistory(conversationId: string): Promise<ChatTurn[]> {
   const rows = await prisma.aiMessage.findMany({
     where: { conversationId },
     orderBy: { createdAt: "desc" },
@@ -170,7 +171,7 @@ export async function loadModelHistory(conversationId: string): Promise<Anthropi
   });
   const ordered = rows.reverse();
   while (ordered.length && ordered[0].role !== "user") ordered.shift();
-  return ordered.map((row) => {
+  return ordered.map((row): ChatTurn => {
     const shown = Array.isArray(row.modules) ? row.modules.map((item) => (item as { module?: string }).module).filter(Boolean) : [];
     const text = row.content.trim() || "…";
     return {

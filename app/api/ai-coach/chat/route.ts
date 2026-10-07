@@ -61,7 +61,7 @@ export async function POST(request: Request) {
   if (message.length > AI_MESSAGE_MAX_LENGTH) return fail("too_long");
   const locale = parsed.data.locale ?? (user.locale && (locales as readonly string[]).includes(user.locale) ? user.locale : "fr");
 
-  if (!isCoachAiConfigured()) return fail("not_configured");
+  if (!(await isCoachAiConfigured())) return fail("not_configured");
   if (!(await hasConsented(user.id))) return fail("consent_required");
   if (!coachBurstLimiter.take(user.id)) return fail("too_many");
 

@@ -12,7 +12,7 @@ import { usageDay } from "@/features/ai-coach/model/quota";
 /**
  * Allowance of "What's in my fridge". The uses a free account is offered once are counted in the fridge_usage table;
  * a Premium member's uses of the month in ai_usage_days (chefUses, one row a day). A use is reserved before the call to
- * Claude (one conditional UPDATE, so two requests at the same time cannot both take the last one) and given back when
+ * the AI (one conditional UPDATE, so two requests at the same time cannot both take the last one) and given back when
  * the call fails. Once those are taken, bought AI credits pay for each use (FRIDGE_CREDIT_COST).
  */
 

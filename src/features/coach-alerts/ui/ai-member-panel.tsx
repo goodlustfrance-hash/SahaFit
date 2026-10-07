@@ -25,7 +25,7 @@ export async function AiMemberPanel({ userId }: { userId: string }) {
   ]);
   const injuries = parseInjuries(context?.injuries);
   const messages = total._sum.messages ?? 0;
-  // Claude Haiku 4.5 prices ($1 in, $5 out per million tokens): an order of magnitude, not an invoice
+  // Prices of Claude Haiku 4.5, the default model ($1 in, $5 out per million tokens): an order of magnitude, not an invoice
   const cost = ((total._sum.inputTokens ?? 0) * 1 + (total._sum.outputTokens ?? 0) * 5) / 1_000_000;
 
   return (
