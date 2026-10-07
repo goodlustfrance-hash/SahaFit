@@ -98,8 +98,8 @@ async function main() {
   );
   const programRefs = new Set(allExerciseRefs());
   const targets: Target[] = [
-    // The Pilates moves first: half of them have no video yet. "Pilates" in the search, since their names alone mean
-    // something else on YouTube (the swan, the saw, the seal, the hundred)
+    // The Pilates moves first, with "pilates" in the search, since their names alone mean something else on YouTube
+    // (the swan, the saw, the seal, the hundred)
     ...PILATES_DRILLS.map((d) => {
       const nameEn = d.nameEn.replace(/\s*\([^)]*\)/g, "");
       return {
@@ -130,7 +130,10 @@ async function main() {
   const candidates = readJson<Record<string, { name: string; language?: "en"; candidates: Candidate[] }>>(CANDIDATES_PATH, {});
   const skipped = readJson<Record<string, string>>(SKIPPED_PATH, {});
   const refused = new Set([...Object.values(videos), ...Object.keys(readJson<Record<string, string>>(REJECTED_PATH, {}))]);
-  const open = targets.filter((t) => !videos[t.id] && !candidates[t.id]);
+  // Once per exercise: the Pilates moves are also in ALL_DRILLS, the first search (with "pilates") is the one kept
+  const open = targets.filter(
+    (t, index) => !videos[t.id] && !candidates[t.id] && targets.findIndex((other) => other.id === t.id) === index,
+  );
   // Every exercise gets its French search first, then the skipped ones get one search in English
   const todo = [
     ...open.filter((t) => !skipped[t.id]).map((t) => ({ ...t, english: false })),
