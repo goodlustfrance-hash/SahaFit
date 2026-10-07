@@ -2,6 +2,7 @@
 
 import { useI18n } from "locales/client";
 
+import { withoutWrittenButtons } from "../model/written-buttons";
 import { RichText } from "./rich-text";
 import { ModuleCard } from "./module-card";
 import { CoachAvatar } from "./coach-avatar";
@@ -65,7 +66,7 @@ export function ChatMessage({ entry }: { entry: ChatEntry }) {
             className="min-w-0 max-w-full rounded-3xl rounded-ss-md bg-slate-100 px-4 py-2.5 text-[15px] leading-relaxed text-slate-800 shadow-sm dark:bg-white/10 dark:text-slate-100"
             dir="auto"
           >
-            {waiting ? <TypingDots label={t("ai_coach.typing")} /> : <RichText streaming={entry.status === "streaming"} text={entry.content} />}
+            {waiting ? <TypingDots label={t("ai_coach.typing")} /> : <RichText streaming={entry.status === "streaming"} text={withoutWrittenButtons(entry.content)} />}
           </div>
         )}
         {entry.modules.length > 0 && (

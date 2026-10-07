@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const prisma = vi.hoisted(() => ({
   aiUsageDay: { aggregate: vi.fn(), upsert: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn() },
+  aiMessage: { findMany: vi.fn() },
 }));
 vi.mock("@/shared/lib/prisma", () => ({ prisma }));
 
-import { messagesUsed, refundMessage, reserveMessage } from "./conversations.server";
+import { loadModelHistory, messagesUsed, refundMessage, reserveMessage } from "./conversations.server";
 
 const now = new Date("2026-10-05T18:00:00Z");
 const today = new Date("2026-10-05T00:00:00Z");
@@ -101,5 +102,23 @@ describe("Coach IA allowance in the database", () => {
     rows({ messages: 30, monthMessages: 10 }, { messages: 2, monthMessages: 1 });
     expect(await messagesUsed("u1", once, now)).toBe(32);
     expect(await messagesUsed("u1", month, now)).toBe(11);
+  });
+});
+
+describe("loadModelHistory", () => {
+  it("keeps the buttons apart from the answers, and cleans a button an old answer wrote as text", async () => {
+    // Newest first, as the query reads them
+    prisma.aiMessage.findMany.mockResolvedValueOnce([
+      { role: "user", content: "Et ensuite ?", modules: null },
+      { role: "assistant", content: "Ajuste tes macros.\n\n[Buttons shown: calorie_calculator]", modules: null },
+      { role: "assistant", content: "Va voir le module Combat.", modules: [{ module: "combat", label: "Ouvrir Combat" }] },
+      { role: "user", content: "Je veux boxer", modules: null },
+    ]);
+    await expect(loadModelHistory("c1")).resolves.toEqual([
+      { role: "user", content: "Je veux boxer" },
+      { role: "assistant", content: "Va voir le module Combat.", modules: ["combat"] },
+      { role: "assistant", content: "Ajuste tes macros." },
+      { role: "user", content: "Et ensuite ?" },
+    ]);
   });
 });

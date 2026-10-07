@@ -298,6 +298,35 @@ describe("runCoachTurn with an OpenAI-compatible key", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("turns a button written as text into a real button", async () => {
+    fetchMock.mockResolvedValueOnce(sse([textChunk("Évalue d'abord tes besoins."), textChunk("\n\n[Buttons shown: calorie_calculator]")]));
+    const { result, events } = await runWith([compatProvider("first")]);
+    expect(result.text).toBe("Évalue d'abord tes besoins.");
+    expect(result.modules).toEqual([{ module: "calorie_calculator", href: "/fr/tools/calorie-calculator", label: "Calculer mes calories" }]);
+    expect(events.filter((event) => event.type === "module")).toHaveLength(1);
+  });
+
+  it("tells the model the buttons already shown apart from the answers", async () => {
+    fetchMock.mockResolvedValueOnce(sse([textChunk("D'accord.")]));
+    const events: AiStreamEvent[] = [];
+    await runCoachTurn({
+      providers: [compatProvider("first")],
+      userId: "u1",
+      locale: "fr",
+      member,
+      history: [
+        { role: "user", content: "Combien de calories ?" },
+        { role: "assistant", content: "Calcule-les ici.", modules: ["calorie_calculator"] },
+        { role: "user", content: "Et ensuite ?" },
+      ],
+      signal: new AbortController().signal,
+      emit: (event) => events.push(event),
+    });
+    const { messages } = bodies()[0];
+    expect(messages[0].content).toContain("The app showed the member buttons for: calorie_calculator");
+    expect(messages[2]).toEqual({ role: "assistant", content: "Calcule-les ici." });
+  });
+
   it("does not ask another key once the member saw part of an answer", async () => {
     fetchMock.mockResolvedValueOnce(sse([textChunk("Je commence"), { error: { message: "Stream cut" } }]));
     await expect(runWith([compatProvider("first"), compatProvider("second")])).rejects.toMatchObject({ code: "unavailable" });

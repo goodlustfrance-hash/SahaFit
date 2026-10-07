@@ -1,6 +1,7 @@
 import { z } from "zod";
 import Anthropic from "@anthropic-ai/sdk";
 
+import { defaultModuleLabel, splitWrittenButtons } from "../model/written-buttons";
 import { COACH_SYSTEM_PROMPT, renderMemberContext, type MemberSnapshot } from "../model/prompts";
 import { AI_MODULE_IDS, moduleLink, type AiModuleLink } from "../model/modules";
 import { loadRecentActivity } from "./member-context.server";
@@ -117,6 +118,37 @@ export interface CoachTurnResult {
 export interface ChatTurn {
   role: "user" | "assistant";
   content: string;
+  /** The modules whose buttons were shown under this answer (told to the model apart from the text) */
+  modules?: string[];
+}
+
+/**
+ * The buttons already shown in the conversation, as a note of the instructions: written in the answers, they would be
+ * copied as text by the model instead of called with open_module.
+ */
+function shownButtonsNote(history: ChatTurn[]): string | null {
+  const shown = [...new Set(history.flatMap((turn) => turn.modules ?? []))];
+  if (shown.length === 0) return null;
+  return (
+    `# Buttons already shown in this conversation\nThe app showed the member buttons for: ${shown.join(", ")} (under your earlier ` +
+    "answers). Show one again only if it helps now, and only by calling open_module."
+  );
+}
+
+/**
+ * A button the model wrote as text ("[Buttons shown: calorie_calculator]"): taken out of the answer and shown as a real
+ * button, within the limit per answer. The chat screen hides the marker it already received.
+ */
+function recoverWrittenButtons(result: CoachTurnResult, locale: string, emit: (event: AiStreamEvent) => void): void {
+  const { text, moduleIds } = splitWrittenButtons(result.text);
+  if (text === result.text.trim() && moduleIds.length === 0) return;
+  result.text = text;
+  for (const module of moduleIds) {
+    if (result.modules.length >= MAX_MODULES || result.modules.some((link) => link.module === module)) continue;
+    const link = moduleLink(module, defaultModuleLabel(module, locale), locale);
+    result.modules.push(link);
+    emit({ type: "module", link });
+  }
 }
 
 interface CoachTurnInput {
@@ -143,7 +175,9 @@ export async function runCoachTurn(input: CoachTurnInput): Promise<CoachTurnResu
   const deadline = Date.now() + TURN_MS;
   if (input.anthropic) {
     try {
-      return await runAnthropicTurn(input.anthropic, ENV_ANTHROPIC_MODEL, input, { deadline, last: true });
+      const result = await runAnthropicTurn(input.anthropic, ENV_ANTHROPIC_MODEL, input, { deadline, last: true });
+      recoverWrittenButtons(result, input.locale, input.emit);
+      return result;
     } catch (error) {
       throw asCoachAiError(error);
     }
@@ -161,6 +195,7 @@ export async function runCoachTurn(input: CoachTurnInput): Promise<CoachTurnResu
           provider.kind === "anthropic"
             ? await runAnthropicTurn(anthropicClient(provider.apiKey), provider.model, { ...input, emit }, attempt)
             : await runCompatTurn(provider, { ...input, emit }, attempt);
+        recoverWrittenButtons(result, input.locale, emit);
         // Nothing to show (a model that spent its whole length limit thinking, an empty answer): the next key answers
         if (!result.aborted && !input.signal.aborted && !result.text.trim() && result.modules.length === 0) {
           throw new AiProviderError("bad_output", "Empty answer");
@@ -188,11 +223,13 @@ async function runAnthropicTurn(
   { userId, locale, member, history, signal, emit }: CoachTurnInput,
   { deadline, last }: ProviderAttempt,
 ): Promise<CoachTurnResult> {
-  const messages: Anthropic.MessageParam[] = [...history];
+  const messages: Anthropic.MessageParam[] = history.map((turn) => ({ role: turn.role, content: turn.content }));
+  const note = shownButtonsNote(history);
   // Fixed instructions first, the member's context after: the prefix stays identical from one message to the next
   const system: Anthropic.TextBlockParam[] = [
     { type: "text", text: COACH_SYSTEM_PROMPT },
     { type: "text", text: renderMemberContext(member) },
+    ...(note ? [{ type: "text" as const, text: note }] : []),
   ];
   const result = emptyResult();
   let jsonRetries = 0;
@@ -283,7 +320,7 @@ async function runCompatTurn(
   if (provider.kind === "anthropic") throw new Error("Not an OpenAI-compatible provider");
   const config = { kind: provider.kind, apiKey: provider.apiKey, model: provider.model };
   const messages: CompatMessage[] = [
-    { role: "system", content: `${COACH_SYSTEM_PROMPT}\n\n${renderMemberContext(member)}` },
+    { role: "system", content: [COACH_SYSTEM_PROMPT, renderMemberContext(member), shownButtonsNote(history)].filter(Boolean).join("\n\n") },
     ...history.map((turn): CompatMessage => ({ role: turn.role, content: turn.content })),
   ];
   const result = emptyResult();

@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 
+import { withoutWrittenButtons } from "../model/written-buttons";
 import { usageDay } from "../model/quota";
 import { parseModuleLinks, type AiModuleLink } from "../model/modules";
 
@@ -162,7 +163,10 @@ export async function saveAssistantMessage(
   return message;
 }
 
-/** The last messages as the model reads them: it must start with the member, and knows which buttons it showed. */
+/**
+ * The last messages as the model reads them: it must start with the member. The buttons shown under an answer go
+ * apart (modules), never in its text: the model would copy them as text instead of calling open_module.
+ */
 export async function loadModelHistory(conversationId: string): Promise<ChatTurn[]> {
   const rows = await prisma.aiMessage.findMany({
     where: { conversationId },
@@ -173,12 +177,12 @@ export async function loadModelHistory(conversationId: string): Promise<ChatTurn
   const ordered = rows.reverse();
   while (ordered.length && ordered[0].role !== "user") ordered.shift();
   return ordered.map((row): ChatTurn => {
-    const shown = Array.isArray(row.modules) ? row.modules.map((item) => (item as { module?: string }).module).filter(Boolean) : [];
-    const text = row.content.trim() || "…";
-    return {
-      role: row.role,
-      content: row.role === "assistant" && shown.length ? `${text}\n\n[Buttons shown: ${shown.join(", ")}]` : text,
-    };
+    const shown = Array.isArray(row.modules)
+      ? row.modules.map((item) => (item as { module?: unknown }).module).filter((module): module is string => typeof module === "string")
+      : [];
+    // An answer saved before the fix may still hold a button written as text
+    const text = withoutWrittenButtons(row.content) || "…";
+    return row.role === "assistant" && shown.length ? { role: row.role, content: text, modules: shown } : { role: row.role, content: text };
   });
 }
 
@@ -202,7 +206,7 @@ export async function loadConversationForChat(userId: string, conversationId: st
       (row): AiChatMessage => ({
         id: row.id,
         role: row.role,
-        content: row.content,
+        content: row.role === "assistant" ? withoutWrittenButtons(row.content) : row.content,
         modules: parseModuleLinks(row.modules, locale),
         createdAt: row.createdAt.toISOString(),
       }),
