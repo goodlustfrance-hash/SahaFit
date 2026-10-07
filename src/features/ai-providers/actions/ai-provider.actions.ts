@@ -66,33 +66,60 @@ const saveSchema = z.object({
   enabled: z.boolean(),
 });
 
-/** Saves the key, then tests it so that the list shows straight away whether it works. */
+const UNREADABLE = "Clé illisible (le secret de chiffrement a changé) : saisissez-la à nouveau.";
+
+/** The same key already saved (compared in clear: each stored copy is encrypted differently). */
+async function alreadySaved(kind: string, apiKey: string, exceptId?: string): Promise<boolean> {
+  const sameEnd = await prisma.aiProviderKey.findMany({
+    where: { kind, apiKeyHint: keyHint(apiKey), ...(exceptId ? { NOT: { id: exceptId } } : {}) },
+    select: { apiKeyCipher: true },
+  });
+  return sameEnd.some((row) => {
+    try {
+      return decryptApiKey(row.apiKeyCipher) === apiKey;
+    } catch {
+      return false;
+    }
+  });
+}
+
+/**
+ * Tests the key, then saves it with the result, so that the list shows straight away whether it works. The test comes
+ * first: if the connection drops while the model answers, nothing was written, and saving again creates no duplicate.
+ */
 export const saveAiProviderAction = adminActionClient.schema(saveSchema).action(async ({ parsedInput }) => {
   const { id, kind, model, vision, enabled } = parsedInput;
-  const apiKey = parsedInput.apiKey || null;
+  const newKey = parsedInput.apiKey || null;
   const label = parsedInput.label || null;
 
-  let row: { id: string; apiKeyCipher: string };
+  let apiKey: string;
   if (id) {
-    const existing = await prisma.aiProviderKey.findUnique({ where: { id }, select: { id: true, kind: true } });
+    const existing = await prisma.aiProviderKey.findUnique({ where: { id }, select: { kind: true, apiKeyCipher: true } });
     if (!existing) throw new ActionError("Cette clé n'existe plus.");
-    if (existing.kind !== kind && !apiKey) throw new ActionError("Nouveau fournisseur : saisissez sa clé.");
-    row = await prisma.aiProviderKey.update({
-      where: { id },
-      data: {
-        kind,
-        label,
-        model,
-        vision,
-        enabled,
-        ...(apiKey ? { apiKeyCipher: encryptApiKey(apiKey), apiKeyHint: keyHint(apiKey) } : {}),
-      },
-      select: { id: true, apiKeyCipher: true },
-    });
+    if (existing.kind !== kind && !newKey) throw new ActionError("Nouveau fournisseur : saisissez sa clé.");
+    if (newKey) {
+      apiKey = newKey;
+    } else {
+      try {
+        apiKey = decryptApiKey(existing.apiKeyCipher);
+      } catch {
+        throw new ActionError(UNREADABLE);
+      }
+    }
   } else {
-    if (!apiKey) throw new ActionError("Saisissez la clé.");
+    if (!newKey) throw new ActionError("Saisissez la clé.");
+    apiKey = newKey;
+  }
+  if (newKey && (await alreadySaved(kind, newKey, id))) throw new ActionError("Cette clé est déjà dans la liste.");
+
+  const result = await testProvider({ kind, model, vision, apiKey });
+  const tested = { lastTestAt: new Date(), lastTestOk: result.ok, lastTestMessage: result.message };
+  const keyFields = newKey ? { apiKeyCipher: encryptApiKey(newKey), apiKeyHint: keyHint(newKey) } : {};
+  if (id) {
+    await prisma.aiProviderKey.update({ where: { id }, data: { kind, label, model, vision, enabled, ...keyFields, ...tested } });
+  } else {
     const last = await prisma.aiProviderKey.aggregate({ _max: { priority: true } });
-    row = await prisma.aiProviderKey.create({
+    await prisma.aiProviderKey.create({
       data: {
         kind,
         label,
@@ -102,16 +129,10 @@ export const saveAiProviderAction = adminActionClient.schema(saveSchema).action(
         apiKeyCipher: encryptApiKey(apiKey),
         apiKeyHint: keyHint(apiKey),
         priority: (last._max.priority ?? -1) + 1,
+        ...tested,
       },
-      select: { id: true, apiKeyCipher: true },
     });
   }
-
-  const result = await testProvider({ kind, model, vision, apiKey: apiKey ?? decryptApiKey(row.apiKeyCipher) });
-  await prisma.aiProviderKey.update({
-    where: { id: row.id },
-    data: { lastTestAt: new Date(), lastTestOk: result.ok, lastTestMessage: result.message },
-  });
   refresh();
   return result;
 });
@@ -124,7 +145,7 @@ export const testAiProviderAction = adminActionClient.schema(z.object({ id: z.st
   try {
     apiKey = decryptApiKey(row.apiKeyCipher);
   } catch {
-    throw new ActionError("Clé illisible (le secret de chiffrement a changé) : saisissez-la à nouveau.");
+    throw new ActionError(UNREADABLE);
   }
   const result = await testProvider({ kind: row.kind as (typeof PROVIDER_KINDS)[number], model: row.model, vision: row.vision, apiKey });
   await prisma.aiProviderKey.update({

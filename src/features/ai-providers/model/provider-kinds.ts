@@ -27,6 +27,8 @@ export interface ProviderKindInfo {
   warning?: string;
   /** Where to create a key */
   keysUrl: string;
+  /** False when a new key of this provider should start turned off (the admin turns it on knowingly) */
+  enabledByDefault?: boolean;
 }
 
 export const PROVIDER_INFO: Record<ProviderKind, ProviderKindInfo> = {
@@ -57,8 +59,8 @@ export const PROVIDER_INFO: Record<ProviderKind, ProviderKindInfo> = {
     name: "Google Gemini",
     api: "openai",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-    defaultModel: "gemini-2.5-flash",
-    suggestedModels: ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"],
+    defaultModel: "gemini-3.5-flash",
+    suggestedModels: ["gemini-3.5-flash"],
     vision: true,
     json: "schema",
     maxTokensParam: "max_tokens",
@@ -83,8 +85,8 @@ export const PROVIDER_INFO: Record<ProviderKind, ProviderKindInfo> = {
     name: "DeepSeek",
     api: "openai",
     baseUrl: "https://api.deepseek.com",
-    defaultModel: "deepseek-chat",
-    suggestedModels: ["deepseek-chat"],
+    defaultModel: "deepseek-v4-flash",
+    suggestedModels: ["deepseek-v4-flash", "deepseek-v4-pro"],
     vision: false,
     json: "object",
     maxTokensParam: "max_tokens",
@@ -92,14 +94,15 @@ export const PROVIDER_INFO: Record<ProviderKind, ProviderKindInfo> = {
     warning:
       "Serveurs en Chine, sans décision d'adéquation de l'UE : à éviter pour les messages du Coach IA (santé, blessures) de membres européens. La politique de confidentialité ne le cite pas : ajoutez-le avant de l'activer. Pas d'analyse de photos.",
     keysUrl: "https://platform.deepseek.com/api_keys",
+    enabledByDefault: false,
   },
   openrouter: {
     name: "OpenRouter",
     api: "openai",
     baseUrl: "https://openrouter.ai/api/v1",
-    defaultModel: "google/gemini-2.5-flash",
+    defaultModel: "google/gemini-3.5-flash",
     suggestedModels: [
-      "google/gemini-2.5-flash",
+      "google/gemini-3.5-flash",
       "openai/gpt-5-mini",
       "anthropic/claude-haiku-4.5",
       "mistralai/mistral-small-3.2-24b-instruct",
@@ -113,6 +116,25 @@ export const PROVIDER_INFO: Record<ProviderKind, ProviderKindInfo> = {
     keysUrl: "https://openrouter.ai/settings/keys",
   },
 };
+
+/**
+ * The models that think before answering (OpenAI gpt-5 and o series, Gemini 2.5 and 3, DeepSeek V4): their thinking
+ * counts in the answer's length limit. They are asked to think little (the coach's answers are short, the JSON
+ * answers are simple), and the limit gets room for that thinking, so that the visible answer is never cut to nothing.
+ */
+export const REASONING_HEADROOM_TOKENS = 4096;
+
+export function reasoningOf(kind: ProviderKind, model: string): { effort: "low" } | null {
+  const name = model.toLowerCase();
+  if (kind === "openai") return /^(gpt-5|o\d)/.test(name) ? { effort: "low" } : null;
+  if (kind === "gemini") return /^gemini-(2\.5|[3-9])/.test(name) ? { effort: "low" } : null;
+  if (kind === "openrouter") return /^(openai\/(gpt-5|o\d)|google\/gemini-(2\.5|[3-9]))/.test(name) ? { effort: "low" } : null;
+  return null;
+}
+
+/** DeepSeek V4 thinks or not depending on the request: only the limit gets room, the request is left as is */
+export const thinksByDefault = (kind: ProviderKind, model: string): boolean =>
+  reasoningOf(kind, model) !== null || (kind === "deepseek" && /v4|reasoner/i.test(model));
 
 export const isProviderKind = (value: unknown): value is ProviderKind =>
   typeof value === "string" && (PROVIDER_KINDS as readonly string[]).includes(value);

@@ -1,5 +1,5 @@
-import { PROVIDER_INFO } from "../model/provider-kinds";
-import { AiProviderError, failureFromStatus } from "../model/ai-provider-error";
+import { PROVIDER_INFO, REASONING_HEADROOM_TOKENS, reasoningOf, thinksByDefault } from "../model/provider-kinds";
+import { AiProviderError, failureFromStatus, providerMessage } from "../model/ai-provider-error";
 
 import type { ProviderKind } from "../model/provider-kinds";
 
@@ -17,11 +17,13 @@ export interface CompatToolCall {
   id: string;
   type: "function";
   function: { name: string; arguments: string };
+  /** Gemini's thought signature: sent back unchanged with the call, or Gemini 3 refuses the next round */
+  extra_content?: Record<string, unknown>;
 }
 
 export type CompatMessage =
   | { role: "system" | "user"; content: string | CompatPart[] }
-  | { role: "assistant"; content: string | null; tool_calls?: CompatToolCall[] }
+  | { role: "assistant"; content: string | null; tool_calls?: CompatToolCall[]; reasoning_details?: unknown[] }
   | { role: "tool"; tool_call_id: string; content: string };
 
 export interface CompatTool {
@@ -48,18 +50,27 @@ export interface CompatResult {
   text: string;
   toolCalls: CompatToolCall[];
   finishReason: string | null;
+  /** The model declined (OpenAI's refusal field), with no text */
+  refusal: string | null;
+  /** OpenRouter's reasoning blocks: sent back with the tool calls, as its documentation asks */
+  reasoningDetails: unknown[];
   inputTokens: number;
   outputTokens: number;
 }
 
+type ToolCallPiece = {
+  index?: number;
+  id?: string;
+  function?: { name?: string; arguments?: string };
+  extra_content?: Record<string, unknown>;
+};
+type ReasoningDetail = { type?: string; index?: number; text?: string; summary?: string; signature?: string; data?: string };
+
 interface CompatChunk {
   error?: { message?: string };
   choices?: Array<{
-    delta?: {
-      content?: string | null;
-      tool_calls?: Array<{ index?: number; id?: string; function?: { name?: string; arguments?: string } }>;
-    };
-    message?: { content?: string | null; tool_calls?: CompatToolCall[]; refusal?: string | null };
+    delta?: { content?: string | null; refusal?: string | null; tool_calls?: ToolCallPiece[]; reasoning_details?: ReasoningDetail[] };
+    message?: { content?: string | null; tool_calls?: CompatToolCall[]; refusal?: string | null; reasoning_details?: unknown[] };
     finish_reason?: string | null;
   }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number } | null;
@@ -70,11 +81,16 @@ const STREAM_USAGE_OPTION: ReadonlySet<ProviderKind> = new Set(["openai", "deeps
 
 export function compatBody(config: CompatConfig, request: CompatRequest, stream: boolean): Record<string, unknown> {
   const info = PROVIDER_INFO[config.kind];
+  const reasoning = reasoningOf(config.kind, config.model);
   const body: Record<string, unknown> = {
     model: config.model,
     messages: request.messages,
-    [info.maxTokensParam]: request.maxTokens,
+    [info.maxTokensParam]: request.maxTokens + (thinksByDefault(config.kind, config.model) ? REASONING_HEADROOM_TOKENS : 0),
   };
+  if (reasoning) {
+    if (config.kind === "openrouter") body.reasoning = { effort: reasoning.effort };
+    else body.reasoning_effort = reasoning.effort;
+  }
   if (request.tools?.length) {
     body.tools = request.tools;
     body.tool_choice = request.toolChoice ?? "auto";
@@ -127,7 +143,9 @@ export async function compatComplete(
   if (!response.ok) throw failureFromStatus(response.status, await response.text().catch(() => ""));
 
   try {
-    if (!stream) return resultOf((await response.json()) as CompatChunk);
+    // Some providers answer a streamed request that failed with a plain JSON body (status 200)
+    const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
+    if (!stream || isJson) return resultOf((await response.json()) as CompatChunk);
     return await readStream(response, onText!);
   } catch (error) {
     if (error instanceof AiProviderError) throw error;
@@ -141,13 +159,17 @@ function networkFailure(error: unknown, signal?: AbortSignal): AiProviderError {
   return new AiProviderError("unavailable", timedOut ? "No answer in time" : error instanceof Error ? error.message : String(error));
 }
 
+const streamError = (message: string | undefined) => new AiProviderError("unavailable", providerMessage(message ?? "Provider error"));
+
 function resultOf(body: CompatChunk): CompatResult {
-  if (body.error) throw new AiProviderError("unavailable", body.error.message ?? "Provider error");
+  if (body.error) throw streamError(body.error.message);
   const choice = body.choices?.[0];
   return {
     text: choice?.message?.content ?? "",
     toolCalls: choice?.message?.tool_calls ?? [],
     finishReason: choice?.finish_reason ?? null,
+    refusal: choice?.message?.refusal ?? null,
+    reasoningDetails: choice?.message?.reasoning_details ?? [],
     inputTokens: body.usage?.prompt_tokens ?? 0,
     outputTokens: body.usage?.completion_tokens ?? 0,
   };
@@ -155,12 +177,55 @@ function resultOf(body: CompatChunk): CompatResult {
 
 /** Reads a server-sent events answer: text pieces, tool calls assembled from their pieces, then the token counts. */
 export async function readStream(response: Response, onText: (delta: string) => void): Promise<CompatResult> {
-  const result: CompatResult = { text: "", toolCalls: [], finishReason: null, inputTokens: 0, outputTokens: 0 };
+  const result: CompatResult = {
+    text: "",
+    toolCalls: [],
+    finishReason: null,
+    refusal: null,
+    reasoningDetails: [],
+    inputTokens: 0,
+    outputTokens: 0,
+  };
   const calls = new Map<number, CompatToolCall>();
+  const details: ReasoningDetail[] = [];
+  // Most providers number the pieces of each call (index); some send whole calls without a number: each one then
+  // gets the next free place, and a piece with neither id nor name continues the call before it
+  let nextSlot = 0;
+  let lastSlot = 0;
   const reader = response.body?.getReader();
   if (!reader) throw new AiProviderError("bad_output", "Empty answer");
   const decoder = new TextDecoder();
   let buffer = "";
+
+  const addPiece = (piece: ToolCallPiece) => {
+    let slot: number;
+    if (typeof piece.index === "number") slot = piece.index;
+    else if (piece.id || piece.function?.name) slot = nextSlot;
+    else slot = lastSlot;
+    const current = calls.get(slot);
+    // A new id where a call already sits: another call that reused the number
+    if (current?.id && piece.id && piece.id !== current.id) slot = Math.max(nextSlot, slot + 1);
+    nextSlot = Math.max(nextSlot, slot + 1);
+    lastSlot = slot;
+    const call = calls.get(slot) ?? { id: "", type: "function" as const, function: { name: "", arguments: "" } };
+    if (piece.id) call.id = piece.id;
+    if (piece.function?.name) call.function.name += piece.function.name;
+    if (piece.function?.arguments) call.function.arguments += piece.function.arguments;
+    if (piece.extra_content) call.extra_content = { ...call.extra_content, ...piece.extra_content };
+    calls.set(slot, call);
+  };
+
+  const addDetail = (detail: ReasoningDetail) => {
+    const same = details.find((item) => item.type === detail.type && item.index !== undefined && item.index === detail.index);
+    if (!same) {
+      details.push({ ...detail });
+      return;
+    }
+    if (detail.text) same.text = (same.text ?? "") + detail.text;
+    if (detail.summary) same.summary = (same.summary ?? "") + detail.summary;
+    if (detail.data) same.data = (same.data ?? "") + detail.data;
+    if (detail.signature) same.signature = detail.signature;
+  };
 
   const handle = (line: string): boolean => {
     if (!line.startsWith("data:")) return false;
@@ -172,7 +237,7 @@ export async function readStream(response: Response, onText: (delta: string) => 
     } catch {
       return false;
     }
-    if (chunk.error) throw new AiProviderError("unavailable", chunk.error.message ?? "Provider error");
+    if (chunk.error) throw streamError(chunk.error.message);
     if (chunk.usage) {
       result.inputTokens = chunk.usage.prompt_tokens ?? result.inputTokens;
       result.outputTokens = chunk.usage.completion_tokens ?? result.outputTokens;
@@ -184,14 +249,10 @@ export async function readStream(response: Response, onText: (delta: string) => 
       result.text += delta.content;
       onText(delta.content);
     }
-    for (const piece of delta?.tool_calls ?? []) {
-      const index = piece.index ?? 0;
-      const call = calls.get(index) ?? { id: "", type: "function" as const, function: { name: "", arguments: "" } };
-      if (piece.id) call.id = piece.id;
-      if (piece.function?.name) call.function.name += piece.function.name;
-      if (piece.function?.arguments) call.function.arguments += piece.function.arguments;
-      calls.set(index, call);
-    }
+    // A refusal is never shown as the coach's words: the caller decides
+    if (delta?.refusal) result.refusal = (result.refusal ?? "") + delta.refusal;
+    for (const piece of delta?.tool_calls ?? []) addPiece(piece);
+    for (const detail of delta?.reasoning_details ?? []) addDetail(detail);
     if (choice.finish_reason) result.finishReason = choice.finish_reason;
     return false;
   };
@@ -207,6 +268,10 @@ export async function readStream(response: Response, onText: (delta: string) => 
   }
   await reader.cancel().catch(() => undefined);
   // Some providers give a tool call no id: one is made up, the answer to it is matched by order
-  result.toolCalls = [...calls.entries()].sort(([a], [b]) => a - b).map(([index, call]) => ({ ...call, id: call.id || `call_${index}` }));
+  result.toolCalls = [...calls.entries()]
+    .sort(([a], [b]) => a - b)
+    .filter(([, call]) => call.function.name)
+    .map(([slot, call]) => ({ ...call, id: call.id || `call_${slot}` }));
+  result.reasoningDetails = details;
   return result;
 }

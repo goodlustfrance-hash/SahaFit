@@ -243,6 +243,50 @@ describe("runCoachTurn with an OpenAI-compatible key", () => {
     expect(fetchMock.mock.calls[1][0]).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
   });
 
+  it("tries the next key when one answers nothing (a model that spent its limit thinking)", async () => {
+    fetchMock
+      .mockResolvedValueOnce(sse([{ choices: [{ index: 0, delta: {}, finish_reason: "length" }] }]))
+      .mockResolvedValueOnce(sse([textChunk("Réponse du secours.")]));
+    const { result } = await runWith([compatProvider("thinker", "openai"), compatProvider("second")]);
+    expect(result.text).toBe("Réponse du secours.");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("sends Gemini's thought signatures and OpenRouter's reasoning blocks back with the tool calls", async () => {
+    loadRecentActivity.mockResolvedValue([]);
+    const signature = { google: { thought_signature: "sig-1" } };
+    fetchMock
+      .mockResolvedValueOnce(
+        sse([
+          { choices: [{ index: 0, delta: { reasoning_details: [{ type: "reasoning.encrypted", index: 0, data: "enc" }] }, finish_reason: null }] },
+          {
+            choices: [
+              {
+                index: 0,
+                delta: {
+                  tool_calls: [
+                    { id: "call_1", type: "function", function: { name: "get_recent_activity", arguments: "{\"kind\":\"runs\"}" }, extra_content: signature },
+                  ],
+                },
+                finish_reason: "tool_calls",
+              },
+            ],
+          },
+        ]),
+      )
+      .mockResolvedValueOnce(sse([textChunk("Pas encore de course : on commence ?")]));
+    await runWith([compatProvider("router", "openrouter")]);
+    const assistant = bodies()[1].messages.at(-2);
+    expect(assistant.tool_calls[0].extra_content).toEqual(signature);
+    expect(assistant.reasoning_details).toEqual([{ type: "reasoning.encrypted", index: 0, data: "enc" }]);
+  });
+
+  it("reports a refusal without asking another key", async () => {
+    fetchMock.mockResolvedValueOnce(sse([{ choices: [{ index: 0, delta: { refusal: "I can't help with that." }, finish_reason: "stop" }] }]));
+    await expect(runWith([compatProvider("first", "openai"), compatProvider("second")])).rejects.toMatchObject({ code: "refused" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("does not ask another key once the member saw part of an answer", async () => {
     fetchMock.mockResolvedValueOnce(sse([textChunk("Je commence"), { error: { message: "Stream cut" } }]));
     await expect(runWith([compatProvider("first"), compatProvider("second")])).rejects.toMatchObject({ code: "unavailable" });

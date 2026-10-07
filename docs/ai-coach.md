@@ -91,8 +91,15 @@ de session.
   Anthropic, OpenAI, Google Gemini, Mistral, DeepSeek et OpenRouter (`src/features/ai-providers/`). Chaque clé a son
   modèle, un bouton « Tester » (un message court, puis une petite image si la clé doit lire les photos) et une place
   dans l'ordre. L'app prend la première clé active ; si elle est refusée, à court de crédit, en panne ou si son modèle
-  n'existe pas, elle passe à la suivante. Une clé qui échoue en production l'affiche dans la liste. Le Coach IA ne
-  change pas de clé au milieu d'une réponse déjà affichée.
+  n'existe pas, elle passe à la suivante. Une clé refusée ou à court de crédit passe en dernier pendant 2 minutes et
+  l'affiche dans la liste. Le Coach IA ne change pas de clé au milieu d'une réponse déjà affichée, mais une réponse vide
+  passe à la clé suivante.
+- Temps : toute la chaîne de clés tient dans le temps de la route (48 s pour une réponse du Coach, tours d'outils
+  compris ; 105 s pour le Chef IA ; 30 s pour l'analyse), pour que le message ou l'analyse soit rendu à temps si tout
+  échoue.
+- Modèles qui réfléchissent (gpt-5, Gemini 2.5 et 3, DeepSeek V4) : ils sont réglés pour réfléchir peu
+  (`reasoning_effort: low`) et la limite de longueur reçoit 4 096 jetons de plus, sinon la réflexion peut tout prendre
+  et la réponse rester vide (`model/provider-kinds.ts`).
 - Dernier recours : la variable Vercel `ANTHROPIC_API_KEY`, avec Claude Haiku 4.5 (`claude-haiku-4-5`). Sans aucune
   clé, le chat affiche qu'il n'est pas disponible.
 - Les clés sont chiffrées en base (AES-256-GCM) avec `AI_KEYS_SECRET`, ou `BETTER_AUTH_SECRET` s'il n'est pas défini,

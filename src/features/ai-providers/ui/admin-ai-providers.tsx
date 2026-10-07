@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowDown,
@@ -42,7 +42,8 @@ export interface AiProviderRow {
   lastTestMessage: string | null;
 }
 
-type Notice = { tone: "ok" | "error"; text: string } | null;
+/** "form": the result of the form's buttons, shown under them; "page": the others, at the top of the list */
+type Notice = { tone: "ok" | "error"; text: string; place?: "form" | "page" } | null;
 
 interface Draft {
   id?: string;
@@ -60,7 +61,7 @@ const newDraft = (kind: ProviderKind = "openai"): Draft => ({
   model: PROVIDER_INFO[kind].defaultModel,
   apiKey: "",
   vision: PROVIDER_INFO[kind].vision,
-  enabled: true,
+  enabled: PROVIDER_INFO[kind].enabledByDefault ?? true,
 });
 
 const when = (iso: string) =>
@@ -74,17 +75,30 @@ export function AdminAiProviders({ rows, envKeySet }: { rows: AiProviderRow[]; e
   const [draft, setDraft] = useState<Draft | null>(rows.length === 0 ? newDraft() : null);
   const [running, setRunning] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
+  const runningRef = useRef<string | null>(null);
+  const pageNoticeRef = useRef<HTMLParagraphElement>(null);
   const reload = () => startTransition(() => router.refresh());
 
-  const run = async (key: string, task: () => Promise<Notice | void>) => {
+  // A message at the top of the page is brought into view (the button that caused it may be further down)
+  useEffect(() => {
+    if (notice && notice.place !== "form") pageNoticeRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [notice]);
+
+  // Buttons are not disabled while an action runs (the focused one would lose the keyboard focus): a second click is
+  // ignored here instead
+  const run = async (key: string, task: () => Promise<Notice | void>, place: "form" | "page" = "page") => {
+    if (runningRef.current) return;
+    runningRef.current = key;
     setRunning(key);
     setNotice(null);
     try {
       const result = await task();
-      if (result) setNotice(result);
+      if (result) setNotice({ place, ...result });
     } catch {
-      setNotice({ tone: "error", text: "L'action n'a pas abouti. Réessayez." });
+      setNotice({ tone: "error", text: "L'action n'a pas abouti. Rechargez la page pour voir où elle en est.", place });
+      reload();
     }
+    runningRef.current = null;
     setRunning(null);
   };
 
@@ -94,22 +108,35 @@ export function AdminAiProviders({ rows, envKeySet }: { rows: AiProviderRow[]; e
   });
 
   const testDraft = () =>
-    run("draft-test", async () => {
-      if (!draft) return;
-      const result = await testAiProviderDraftAction({ kind: draft.kind, model: draft.model, apiKey: draft.apiKey, vision: draft.vision });
-      if (!result?.data) return failure(result, "Le test n'a pas pu être lancé.");
-      return { tone: result.data.ok ? "ok" : "error", text: `${result.data.message} (${result.data.latencyMs} ms)` };
-    });
+    run(
+      "draft-test",
+      async () => {
+        if (!draft) return;
+        const result = await testAiProviderDraftAction({
+          kind: draft.kind,
+          model: draft.model,
+          apiKey: draft.apiKey,
+          vision: draft.vision,
+        });
+        if (!result?.data) return failure(result, "Le test n'a pas pu être lancé.");
+        return { tone: result.data.ok ? "ok" : "error", text: `${result.data.message} (${result.data.latencyMs} ms)` };
+      },
+      "form",
+    );
 
   const save = () =>
-    run("draft-save", async () => {
-      if (!draft) return;
-      const result = await saveAiProviderAction({ ...draft, label: draft.label || undefined });
-      if (!result?.data) return failure(result, "La clé n'a pas été enregistrée.");
-      setDraft(null);
-      reload();
-      return { tone: result.data.ok ? "ok" : "error", text: `Clé enregistrée. Test : ${result.data.message}` };
-    });
+    run(
+      "draft-save",
+      async () => {
+        if (!draft) return;
+        const result = await saveAiProviderAction({ ...draft, label: draft.label || undefined });
+        if (!result?.data) return failure(result, "La clé n'a pas été enregistrée.");
+        setDraft(null);
+        reload();
+        return { tone: result.data.ok ? "ok" : "error", text: `Clé enregistrée. Test : ${result.data.message}`, place: "page" };
+      },
+      "form",
+    );
 
   const test = (row: AiProviderRow) =>
     run(`test-${row.id}`, async () => {
@@ -159,22 +186,17 @@ export function AdminAiProviders({ rows, envKeySet }: { rows: AiProviderRow[]; e
   const busy = running !== null;
   const activeCount = rows.filter((row) => row.enabled).length;
   const card = "rounded-3xl border border-base-300 bg-base-100 p-4 sm:p-5";
+  // Looks disabled while an action runs, but keeps the focus (see run)
+  const waiting = busy ? "opacity-50 cursor-wait" : "";
+  const keyName = (row: AiProviderRow) => `${nameOf(row.kind)}${row.label ? ` ${row.label}` : ""} (…${row.apiKeyHint})`;
 
   return (
     <div className="space-y-5">
-      {notice && (
-        <p
-          className={`flex items-start gap-2 rounded-2xl p-3 text-sm ${notice.tone === "ok" ? "bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100" : "bg-red-50 text-red-900 dark:bg-red-500/10 dark:text-red-100"}`}
-          role={notice.tone === "ok" ? "status" : "alert"}
-        >
-          {notice.tone === "ok" ? (
-            <CheckCircle2 aria-hidden className="mt-0.5 h-4 w-4 flex-none" />
-          ) : (
-            <CircleAlert aria-hidden className="mt-0.5 h-4 w-4 flex-none" />
-          )}
-          {notice.text}
-        </p>
-      )}
+      {/* Always present, so that screen readers announce each new message */}
+      <p aria-live="polite" className="sr-only">
+        {notice?.text ?? ""}
+      </p>
+      {notice && notice.place !== "form" && <NoticeBox notice={notice} ref={pageNoticeRef} />}
 
       <section className={card}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -224,24 +246,32 @@ export function AdminAiProviders({ rows, envKeySet }: { rows: AiProviderRow[]; e
                 </div>
                 <div className="flex flex-wrap items-center gap-1">
                   <button
-                    aria-label="Monter"
-                    className="btn btn-ghost btn-xs"
-                    disabled={busy || index === 0}
+                    aria-disabled={busy}
+                    aria-label={`Monter ${keyName(row)}`}
+                    className={`btn btn-ghost btn-xs ${waiting}`}
+                    disabled={index === 0}
                     onClick={() => move(row, "up")}
                     type="button"
                   >
                     <ArrowUp aria-hidden className="h-4 w-4" />
                   </button>
                   <button
-                    aria-label="Descendre"
-                    className="btn btn-ghost btn-xs"
-                    disabled={busy || index === rows.length - 1}
+                    aria-disabled={busy}
+                    aria-label={`Descendre ${keyName(row)}`}
+                    className={`btn btn-ghost btn-xs ${waiting}`}
+                    disabled={index === rows.length - 1}
                     onClick={() => move(row, "down")}
                     type="button"
                   >
                     <ArrowDown aria-hidden className="h-4 w-4" />
                   </button>
-                  <button className="btn btn-outline btn-xs" disabled={busy} onClick={() => test(row)} type="button">
+                  <button
+                    aria-disabled={busy}
+                    aria-label={`Tester ${keyName(row)}`}
+                    className={`btn btn-outline btn-xs ${waiting}`}
+                    onClick={() => test(row)}
+                    type="button"
+                  >
                     {running === `test-${row.id}` ? (
                       <LoaderCircle aria-hidden className="h-3.5 w-3.5 animate-spin" />
                     ) : (
@@ -251,23 +281,30 @@ export function AdminAiProviders({ rows, envKeySet }: { rows: AiProviderRow[]; e
                   </button>
                   <label className="label cursor-pointer gap-1 px-1 py-0 text-xs">
                     <input
+                      aria-disabled={busy}
+                      aria-label={`Active : ${keyName(row)}`}
                       checked={row.enabled}
-                      className="toggle toggle-success toggle-xs"
-                      disabled={busy}
+                      className={`toggle toggle-success toggle-xs ${waiting}`}
                       onChange={() => toggle(row)}
                       type="checkbox"
                     />
                     {/* The word only from tablet width: on a phone the row's buttons then fit on one line */}
                     <span className="sr-only sm:not-sr-only">Active</span>
                   </label>
-                  <button aria-label="Modifier" className="btn btn-ghost btn-xs" disabled={busy} onClick={() => edit(row)} type="button">
+                  <button
+                    aria-disabled={busy}
+                    aria-label={`Modifier ${keyName(row)}`}
+                    className={`btn btn-ghost btn-xs ${waiting}`}
+                    onClick={() => !busy && edit(row)}
+                    type="button"
+                  >
                     <Pencil aria-hidden className="h-4 w-4" />
                   </button>
                   <button
-                    aria-label="Supprimer"
-                    className="btn btn-ghost btn-xs text-red-600"
-                    disabled={busy}
-                    onClick={() => remove(row)}
+                    aria-disabled={busy}
+                    aria-label={`Supprimer ${keyName(row)}`}
+                    className={`btn btn-ghost btn-xs text-red-600 ${waiting}`}
+                    onClick={() => !busy && remove(row)}
                     type="button"
                   >
                     <Trash2 aria-hidden className="h-4 w-4" />
@@ -289,7 +326,13 @@ export function AdminAiProviders({ rows, envKeySet }: { rows: AiProviderRow[]; e
                 </p>
               </div>
               {envKeySet && (
-                <button className="btn btn-outline btn-xs" disabled={busy} onClick={testEnv} type="button">
+                <button
+                  aria-disabled={busy}
+                  aria-label="Tester la clé Vercel"
+                  className={`btn btn-outline btn-xs ${waiting}`}
+                  onClick={testEnv}
+                  type="button"
+                >
                   {running === "test-env" ? (
                     <LoaderCircle aria-hidden className="h-3.5 w-3.5 animate-spin" />
                   ) : (
@@ -307,7 +350,11 @@ export function AdminAiProviders({ rows, envKeySet }: { rows: AiProviderRow[]; e
         <DraftForm
           busy={busy}
           draft={draft}
-          onCancel={() => setDraft(null)}
+          notice={notice?.place === "form" ? notice : null}
+          onCancel={() => {
+            setDraft(null);
+            setNotice(null);
+          }}
           onChange={setDraft}
           onSave={save}
           onTest={testDraft}
@@ -324,10 +371,28 @@ export function AdminAiProviders({ rows, envKeySet }: { rows: AiProviderRow[]; e
   );
 }
 
+function NoticeBox({ notice, ref }: { notice: NonNullable<Notice>; ref?: React.Ref<HTMLParagraphElement> }) {
+  return (
+    <p
+      className={`flex items-start gap-2 rounded-2xl p-3 text-sm ${notice.tone === "ok" ? "bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100" : "bg-red-50 text-red-900 dark:bg-red-500/10 dark:text-red-100"}`}
+      ref={ref}
+    >
+      {notice.tone === "ok" ? (
+        <CheckCircle2 aria-hidden className="mt-0.5 h-4 w-4 flex-none" />
+      ) : (
+        <CircleAlert aria-hidden className="mt-0.5 h-4 w-4 flex-none" />
+      )}
+      {/* Provider messages can hold long words (JSON, addresses): they break anywhere rather than overflow */}
+      <span className="min-w-0 [overflow-wrap:anywhere]">{notice.text}</span>
+    </p>
+  );
+}
+
 function DraftForm({
   draft,
   busy,
   running,
+  notice,
   onChange,
   onTest,
   onSave,
@@ -336,6 +401,7 @@ function DraftForm({
   draft: Draft;
   busy: boolean;
   running: string | null;
+  notice: Notice;
   onChange: (draft: Draft) => void;
   onTest: () => void;
   onSave: () => void;
@@ -358,7 +424,13 @@ function DraftForm({
             disabled={busy}
             onChange={(event) => {
               const kind = event.target.value as ProviderKind;
-              onChange({ ...draft, kind, model: PROVIDER_INFO[kind].defaultModel, vision: PROVIDER_INFO[kind].vision });
+              onChange({
+                ...draft,
+                kind,
+                model: PROVIDER_INFO[kind].defaultModel,
+                vision: PROVIDER_INFO[kind].vision,
+                enabled: PROVIDER_INFO[kind].enabledByDefault ?? true,
+              });
             }}
             value={draft.kind}
           >
@@ -387,9 +459,12 @@ function DraftForm({
         </label>
         <label className={field}>
           {draft.id ? "Nouvelle clé (vide = garder l'actuelle)" : "Clé API"}
-          {/* Not a password: the browser must not offer to save or fill it */}
+          {/* A text field shown as dots, not a password field: browsers must neither fill it with the admin's password nor
+              offer to save the key */}
           <input
+            autoCapitalize="off"
             autoComplete="off"
+            autoCorrect="off"
             className="input input-bordered input-sm font-mono"
             data-1p-ignore
             data-lpignore="true"
@@ -398,7 +473,8 @@ function DraftForm({
             onChange={(event) => onChange({ ...draft, apiKey: event.target.value.trim() })}
             placeholder={draft.id ? "••••••••" : "Collez la clé ici"}
             spellCheck={false}
-            type="password"
+            style={{ WebkitTextSecurity: "disc" } as React.CSSProperties}
+            type="text"
             value={draft.apiKey}
           />
         </label>
@@ -416,7 +492,7 @@ function DraftForm({
       </div>
 
       <div className="mt-3 flex flex-wrap gap-4 text-sm">
-        <label className="label cursor-pointer gap-2 py-0">
+        <label className="label cursor-pointer items-start gap-2 whitespace-normal py-0">
           <input
             checked={draft.vision}
             className="checkbox checkbox-sm"
@@ -426,7 +502,7 @@ function DraftForm({
           />
           Photos (Chef IA) : ce modèle lit les images
         </label>
-        <label className="label cursor-pointer gap-2 py-0">
+        <label className="label cursor-pointer items-start gap-2 whitespace-normal py-0">
           <input
             checked={draft.enabled}
             className="checkbox checkbox-sm"
@@ -449,7 +525,13 @@ function DraftForm({
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <button className="btn btn-outline btn-sm" disabled={busy || !canTest} onClick={onTest} type="button">
+        <button
+          aria-disabled={busy}
+          className={`btn btn-outline btn-sm ${busy ? "cursor-wait opacity-50" : ""}`}
+          disabled={!canTest}
+          onClick={onTest}
+          type="button"
+        >
           {running === "draft-test" ? (
             <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" />
           ) : (
@@ -457,7 +539,13 @@ function DraftForm({
           )}
           Tester la clé
         </button>
-        <button className="btn btn-primary btn-sm" disabled={busy || !canSave} onClick={onSave} type="button">
+        <button
+          aria-disabled={busy}
+          className={`btn btn-primary btn-sm ${busy ? "cursor-wait opacity-50" : ""}`}
+          disabled={!canSave}
+          onClick={onSave}
+          type="button"
+        >
           {running === "draft-save" ? <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" /> : null}
           Enregistrer
         </button>
@@ -465,6 +553,12 @@ function DraftForm({
           Annuler
         </button>
       </div>
+      {/* Next to the buttons that caused it: on a phone the top of the page is out of view */}
+      {notice && (
+        <div className="mt-3">
+          <NoticeBox notice={notice} />
+        </div>
+      )}
     </section>
   );
 }

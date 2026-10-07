@@ -9,9 +9,9 @@ import type { ResolvedProvider } from "@/features/ai-providers/server/providers.
 import type { CompatMessage, CompatTool } from "@/features/ai-providers/server/openai-compat.server";
 import type { AiErrorCode, AiStreamEvent } from "../model/protocol";
 
-import { ENV_ANTHROPIC_MODEL, hasAiProvider, withProviders } from "@/features/ai-providers/server/providers.server";
+import { ENV_ANTHROPIC_MODEL, hasAiProvider, timeLeft, withProviders } from "@/features/ai-providers/server/providers.server";
 import { compatComplete } from "@/features/ai-providers/server/openai-compat.server";
-import { anthropicClient, anthropicFailure } from "@/features/ai-providers/server/anthropic.server";
+import { anthropicClient, anthropicFailure, anthropicRequest } from "@/features/ai-providers/server/anthropic.server";
 import { AiProviderError } from "@/features/ai-providers/model/ai-provider-error";
 
 /**
@@ -28,6 +28,13 @@ const MAX_ROUNDS = 4;
 const MAX_MODULES = 2;
 /** Per model call */
 const TIMEOUT_MS = 45_000;
+/**
+ * For the whole answer, every key and round included: the route allows 60 s and must still save the answer, or give
+ * the message back, before it ends
+ */
+const TURN_MS = 48_000;
+/** A new round (after a tool call) is not started with less time left */
+const MIN_ROUND_MS = 6_000;
 
 export class CoachAiError extends Error {
   constructor(readonly code: AiErrorCode, message: string) {
@@ -133,9 +140,10 @@ const emptyResult = (): CoachTurnResult => ({ text: "", modules: [], inputTokens
  * CoachAiError.
  */
 export async function runCoachTurn(input: CoachTurnInput): Promise<CoachTurnResult> {
+  const deadline = Date.now() + TURN_MS;
   if (input.anthropic) {
     try {
-      return await runAnthropicTurn(input.anthropic, ENV_ANTHROPIC_MODEL, input);
+      return await runAnthropicTurn(input.anthropic, ENV_ANTHROPIC_MODEL, input, deadline);
     } catch (error) {
       throw asCoachAiError(error);
     }
@@ -148,15 +156,29 @@ export async function runCoachTurn(input: CoachTurnInput): Promise<CoachTurnResu
   try {
     return await withProviders(
       {},
-      (provider) =>
-        provider.kind === "anthropic"
-          ? runAnthropicTurn(anthropicClient(provider.apiKey, TIMEOUT_MS), provider.model, { ...input, emit })
-          : runCompatTurn(provider, { ...input, emit }),
-      { canRetry: () => !shown, providers: input.providers },
+      async (provider) => {
+        const result =
+          provider.kind === "anthropic"
+            ? await runAnthropicTurn(anthropicClient(provider.apiKey), provider.model, { ...input, emit }, deadline)
+            : await runCompatTurn(provider, { ...input, emit }, deadline);
+        // Nothing to show (a model that spent its whole length limit thinking, an empty answer): the next key answers
+        if (!result.aborted && !input.signal.aborted && !result.text.trim() && result.modules.length === 0) {
+          throw new AiProviderError("bad_output", "Empty answer");
+        }
+        return result;
+      },
+      { canRetry: () => !shown, providers: input.providers, deadline },
     );
   } catch (error) {
     throw asCoachAiError(error);
   }
+}
+
+/** Before a new round: false when too little time is left to start one (the answer so far is then kept). */
+function timeForRound(round: number, deadline: number, result: CoachTurnResult): boolean {
+  if (round === 0 || timeLeft(deadline) >= MIN_ROUND_MS) return true;
+  if (result.text || result.modules.length) return false;
+  throw new AiProviderError("unavailable", "No time left for another round");
 }
 
 /** The Anthropic API: streamed messages, prompt caching, tools with eager input streaming. */
@@ -164,6 +186,7 @@ async function runAnthropicTurn(
   anthropic: Pick<Anthropic, "messages">,
   model: string,
   { userId, locale, member, history, signal, emit }: CoachTurnInput,
+  deadline: number,
 ): Promise<CoachTurnResult> {
   const messages: Anthropic.MessageParam[] = [...history];
   // Fixed instructions first, the member's context after: the prefix stays identical from one message to the next
@@ -175,6 +198,7 @@ async function runAnthropicTurn(
   let jsonRetries = 0;
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
+    if (!timeForRound(round, deadline, result)) return result;
     const lastRound = round === MAX_ROUNDS - 1;
     const stream = anthropic.messages.stream(
       {
@@ -188,7 +212,7 @@ async function runAnthropicTurn(
         // Caches the whole prefix (instructions, context, earlier messages) once it is long enough to be cached
         cache_control: { type: "ephemeral" },
       },
-      { signal },
+      anthropicRequest(Math.min(TIMEOUT_MS, timeLeft(deadline)), signal),
     );
 
     let separated = false;
@@ -208,7 +232,8 @@ async function runAnthropicTurn(
       message = await stream.finalMessage();
       jsonRetries = 0;
     } catch (error) {
-      if (signal.aborted || error instanceof Anthropic.APIUserAbortError) {
+      // Only the member's stop: the request's own time limit is a failure (the next key may answer)
+      if (signal.aborted) {
         result.aborted = true;
         return result;
       }
@@ -249,7 +274,11 @@ async function runAnthropicTurn(
 }
 
 /** The OpenAI chat completions API (OpenAI, Gemini, Mistral, DeepSeek, OpenRouter): streamed, tools as functions. */
-async function runCompatTurn(provider: ResolvedProvider, { userId, locale, member, history, signal, emit }: CoachTurnInput): Promise<CoachTurnResult> {
+async function runCompatTurn(
+  provider: ResolvedProvider,
+  { userId, locale, member, history, signal, emit }: CoachTurnInput,
+  deadline: number,
+): Promise<CoachTurnResult> {
   if (provider.kind === "anthropic") throw new Error("Not an OpenAI-compatible provider");
   const config = { kind: provider.kind, apiKey: provider.apiKey, model: provider.model };
   const messages: CompatMessage[] = [
@@ -259,6 +288,7 @@ async function runCompatTurn(provider: ResolvedProvider, { userId, locale, membe
   const result = emptyResult();
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
+    if (!timeForRound(round, deadline, result)) return result;
     const lastRound = round === MAX_ROUNDS - 1;
     let separated = false;
     let answer;
@@ -269,7 +299,7 @@ async function runCompatTurn(provider: ResolvedProvider, { userId, locale, membe
         { messages, maxTokens: MAX_TOKENS, tools: COMPAT_TOOLS, toolChoice: lastRound ? "none" : "auto" },
         {
           signal,
-          timeoutMs: TIMEOUT_MS,
+          timeoutMs: Math.min(TIMEOUT_MS, timeLeft(deadline)),
           onText: (piece) => {
             let delta = piece;
             // Text after a tool call starts a new paragraph of the same answer
@@ -290,13 +320,24 @@ async function runCompatTurn(provider: ResolvedProvider, { userId, locale, membe
 
     result.inputTokens += answer.inputTokens;
     result.outputTokens += answer.outputTokens;
-    console.info(`[ai-coach] ${provider.kind}/${provider.model} round ${round + 1}: ${answer.inputTokens} in, ${answer.outputTokens} out, stop ${answer.finishReason}`);
+    console.info(
+      `[ai-coach] ${provider.kind}/${provider.model} round ${round + 1}: ` +
+        `${answer.inputTokens} in, ${answer.outputTokens} out, stop ${answer.finishReason}`,
+    );
 
-    if (answer.finishReason === "content_filter" && !result.text) throw new AiProviderError("refused", "The request was declined");
+    if ((answer.finishReason === "content_filter" || answer.refusal) && !result.text) {
+      throw new AiProviderError("refused", answer.refusal ?? "The request was declined");
+    }
     // A tool call cut off at the length limit can still look valid: never act on it
     if (answer.toolCalls.length === 0 || answer.finishReason === "length" || lastRound) return result;
 
-    messages.push({ role: "assistant", content: answer.text, tool_calls: answer.toolCalls });
+    // The tool calls go back as they came (with Gemini's thought signatures and OpenRouter's reasoning blocks)
+    messages.push({
+      role: "assistant",
+      content: answer.text,
+      tool_calls: answer.toolCalls,
+      ...(answer.reasoningDetails.length ? { reasoning_details: answer.reasoningDetails } : {}),
+    });
     for (const call of answer.toolCalls) {
       let input: unknown;
       try {

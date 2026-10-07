@@ -1,7 +1,7 @@
 import { PROVIDER_INFO } from "../model/provider-kinds";
 import { AiProviderError, describeFailure } from "../model/ai-provider-error";
 import { compatComplete } from "./openai-compat.server";
-import { anthropicClient, anthropicFailure } from "./anthropic.server";
+import { anthropicClient, anthropicFailure, anthropicRequest } from "./anthropic.server";
 
 import type { ProviderKind } from "../model/provider-kinds";
 
@@ -13,9 +13,10 @@ import type { ProviderKind } from "../model/provider-kinds";
 /** 64 × 64 px, plain red */
 const RED_SQUARE_PNG =
   "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAn0lEQVR4nO2SUQkAQBSDlsT+oRbmQtyHPBgsgMpSOL3oBJ0AesXuQtxddIJOAL1idyHuLjpBJ4BesbsQdxedoBNAr9hdiLuLTtAJoFfsLsTdRSfoBNArdhfi7qITdALoFbsLcXfRCToB9Irdhbi76ASdAHrF7kLcXXSCTgC9Ynch7i46QSeAXrG7EHcXnaATQK/YXYi7i07QCaBX/LnQA88sgQAzZv/wAAAAAElFTkSuQmCC";
-/** Enough for the models that think before answering (their thinking counts in the limit) */
+/** The answer is one word (the models that think get extra room for it, see compatBody) */
 const TEST_MAX_TOKENS = 1024;
-const TEST_TIMEOUT_MS = 30_000;
+/** Per question, no retry: a test says how the key answers now, and both questions fit in the page's time limit */
+const TEST_TIMEOUT_MS = 25_000;
 
 export interface ProviderTestInput {
   kind: ProviderKind;
@@ -33,21 +34,24 @@ export interface ProviderTestResult {
 async function ask(input: ProviderTestInput, question: string, image?: string): Promise<string> {
   if (input.kind === "anthropic") {
     try {
-      const response = await anthropicClient(input.apiKey, TEST_TIMEOUT_MS).messages.create({
-        model: input.model,
-        max_tokens: TEST_MAX_TOKENS,
-        messages: [
-          {
-            role: "user",
-            content: [
-              ...(image
-                ? [{ type: "image" as const, source: { type: "base64" as const, media_type: "image/png" as const, data: image } }]
-                : []),
-              { type: "text" as const, text: question },
-            ],
-          },
-        ],
-      });
+      const response = await anthropicClient(input.apiKey).messages.create(
+        {
+          model: input.model,
+          max_tokens: TEST_MAX_TOKENS,
+          messages: [
+            {
+              role: "user",
+              content: [
+                ...(image
+                  ? [{ type: "image" as const, source: { type: "base64" as const, media_type: "image/png" as const, data: image } }]
+                  : []),
+                { type: "text" as const, text: question },
+              ],
+            },
+          ],
+        },
+        { ...anthropicRequest(TEST_TIMEOUT_MS), maxRetries: 0 },
+      );
       return response.content
         .map((block) => (block.type === "text" ? block.text : ""))
         .join("")

@@ -2,9 +2,9 @@ import * as z4 from "zod/v4";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 
 import { AiProviderError } from "../model/ai-provider-error";
-import { withProviders } from "./providers.server";
+import { timeLeft, withProviders } from "./providers.server";
 import { compatComplete } from "./openai-compat.server";
-import { anthropicClient, anthropicFailure } from "./anthropic.server";
+import { anthropicClient, anthropicFailure, anthropicRequest } from "./anthropic.server";
 
 import type Anthropic from "@anthropic-ai/sdk";
 import type { ResolvedProvider } from "./providers.server";
@@ -30,7 +30,10 @@ export interface JsonRequest<Schema extends z4.ZodType> {
   images?: JsonImage[];
   schema: Schema;
   maxTokens: number;
+  /** Per key */
   timeoutMs: number;
+  /** When the whole chain must be over (a Date.now() value), so that the route ends before its time limit */
+  deadline?: number;
 }
 
 export interface JsonResult<T> {
@@ -76,13 +79,16 @@ async function viaAnthropic<Schema extends z4.ZodType>(
     { type: "text" as const, text: request.text },
   ];
   try {
-    const response = await anthropicClient(provider.apiKey, request.timeoutMs).messages.parse({
-      model: provider.model,
-      max_tokens: request.maxTokens,
-      system: request.system,
-      output_config: { format: zodOutputFormat(request.schema) },
-      messages: [{ role: "user", content }],
-    });
+    const response = await anthropicClient(provider.apiKey).messages.parse(
+      {
+        model: provider.model,
+        max_tokens: request.maxTokens,
+        system: request.system,
+        output_config: { format: zodOutputFormat(request.schema) },
+        messages: [{ role: "user", content }],
+      },
+      anthropicRequest(Math.min(request.timeoutMs, timeLeft(request.deadline))),
+    );
     if (response.stop_reason === "refusal") throw new AiProviderError("refused", "The request was declined");
     if (!response.parsed_output) throw new AiProviderError("bad_output", `No parsed answer (stop reason ${response.stop_reason})`);
     return {
@@ -123,9 +129,11 @@ async function viaCompat<Schema extends z4.ZodType>(
       maxTokens: request.maxTokens,
       json: { name: "answer", schema },
     },
-    { timeoutMs: request.timeoutMs },
+    { timeoutMs: Math.min(request.timeoutMs, timeLeft(request.deadline)) },
   );
-  if (result.finishReason === "content_filter" && !result.text) throw new AiProviderError("refused", "The request was declined");
+  if ((result.finishReason === "content_filter" || result.refusal) && !result.text.trim()) {
+    throw new AiProviderError("refused", result.refusal ?? "The request was declined");
+  }
   if (!result.text.trim()) throw new AiProviderError("bad_output", `Empty answer (finish reason ${result.finishReason})`);
   const parsed = request.schema.safeParse(extractJson(result.text));
   if (!parsed.success)
@@ -134,8 +142,10 @@ async function viaCompat<Schema extends z4.ZodType>(
 }
 
 export async function generateJson<Schema extends z4.ZodType>(request: JsonRequest<Schema>): Promise<JsonResult<z4.infer<Schema>>> {
-  const result = await withProviders({ vision: Boolean(request.images?.length) }, (provider) =>
-    provider.kind === "anthropic" ? viaAnthropic(provider, request) : viaCompat(provider, request),
+  const result = await withProviders(
+    { vision: Boolean(request.images?.length) },
+    (provider) => (provider.kind === "anthropic" ? viaAnthropic(provider, request) : viaCompat(provider, request)),
+    { deadline: request.deadline },
   );
   console.info(
     `[ai] ${request.purpose}: ${result.provider.kind}/${result.provider.model}, ${result.inputTokens} in, ${result.outputTokens} out`,

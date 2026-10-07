@@ -1,9 +1,9 @@
 import * as z4 from "zod/v4";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { encryptApiKey } from "./key-crypto.server";
-import { clearProviderCache } from "./providers.server";
 import { extractJson, generateJson, jsonSchemaOf } from "./structured.server";
+import { clearProviderCache } from "./providers.server";
+import { encryptApiKey } from "./key-crypto.server";
 
 const { findMany, update } = vi.hoisted(() => ({ findMany: vi.fn(), update: vi.fn() }));
 // Hoisted above the imports by vitest
@@ -13,9 +13,9 @@ const dishSchema = z4.object({ name: z4.string(), kcal: z4.number().int().min(0)
 
 describe("extractJson", () => {
   it("finds the JSON alone, in a ``` block or inside a sentence", () => {
-    expect(extractJson('{"name":"Salade","kcal":320}')).toEqual({ name: "Salade", kcal: 320 });
-    expect(extractJson('```json\n{"name":"Salade","kcal":320}\n```')).toEqual({ name: "Salade", kcal: 320 });
-    expect(extractJson('Voici : {"name":"Salade","kcal":320}. Bon appétit')).toEqual({ name: "Salade", kcal: 320 });
+    expect(extractJson("{\"name\":\"Salade\",\"kcal\":320}")).toEqual({ name: "Salade", kcal: 320 });
+    expect(extractJson("```json\n{\"name\":\"Salade\",\"kcal\":320}\n```")).toEqual({ name: "Salade", kcal: 320 });
+    expect(extractJson("Voici : {\"name\":\"Salade\",\"kcal\":320}. Bon appétit")).toEqual({ name: "Salade", kcal: 320 });
   });
 
   it("reports an answer without JSON as unusable", () => {
@@ -62,8 +62,8 @@ describe("generateJson with OpenAI-compatible keys", () => {
     findMany.mockResolvedValue([row("k1", "mistral", "sk-one"), row("k2", "openai", "sk-two")]);
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(reply('{"name":"Salade","kcal":"beaucoup"}'))
-      .mockResolvedValueOnce(reply('```json\n{"name":"Salade","kcal":320}\n```'));
+      .mockResolvedValueOnce(reply("{\"name\":\"Salade\",\"kcal\":\"beaucoup\"}"))
+      .mockResolvedValueOnce(reply("```json\n{\"name\":\"Salade\",\"kcal\":320}\n```"));
     vi.stubGlobal("fetch", fetchMock);
 
     const result = await generateJson({
@@ -81,12 +81,26 @@ describe("generateJson with OpenAI-compatible keys", () => {
 
     const body = JSON.parse((fetchMock.mock.calls[1][1] as RequestInit).body as string);
     expect(fetchMock.mock.calls[1][0]).toBe("https://api.openai.com/v1/chat/completions");
-    expect(body.messages[0].content).toContain('"kcal"');
+    expect(body.messages[0].content).toContain("\"kcal\"");
     expect(body.messages[1].content).toEqual([
       { type: "image_url", image_url: { url: "data:image/jpeg;base64,AAAA" } },
       { type: "text", text: "Photo du plat" },
     ]);
     expect(body.response_format.type).toBe("json_schema");
+  });
+
+  it("never sends a refused request to another key", async () => {
+    findMany.mockResolvedValue([row("k1", "openai", "sk-one"), row("k2", "mistral", "sk-two")]);
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({ choices: [{ message: { content: null, refusal: "I can't help with that." }, finish_reason: "stop" }] }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(
+      generateJson({ purpose: "test", system: "s", text: "t", schema: dishSchema, maxTokens: 300, timeoutMs: 5000 }),
+    ).rejects.toMatchObject({ reason: "refused" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("never sends a photo to a key that does not read photos", async () => {

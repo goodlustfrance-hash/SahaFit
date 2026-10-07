@@ -15,8 +15,10 @@ import { AiProviderError } from "@/features/ai-providers/model/ai-provider-error
  * - The tokens of each call are logged (no content), to follow the cost.
  */
 
-/** Per call; the route allows 120 s and a failed key moves to the next one */
+/** Per key; a failed key moves to the next one */
 const TIMEOUT_MS = 55_000;
+/** For the whole chain of keys: the route allows 120 s, and the use must be given back in time when all fail */
+const CHAIN_MS = 105_000;
 
 export class FridgeAiError extends Error {
   constructor(
@@ -48,6 +50,7 @@ export async function detectIngredients(request: DetectRequest): Promise<Detecti
       schema: detectionAnswerSchema,
       maxTokens: 8000,
       timeoutMs: TIMEOUT_MS,
+      deadline: Date.now() + CHAIN_MS,
     });
     return normalizeDetection(data);
   } catch (error) {
@@ -64,6 +67,7 @@ export async function planMeals(request: CookRequest): Promise<MealPlan> {
       schema: mealPlanAnswerSchema,
       maxTokens: 16000,
       timeoutMs: TIMEOUT_MS,
+      deadline: Date.now() + CHAIN_MS,
     });
     const plan = normalizeMealPlan(data);
     if (plan.dishes.length === 0) throw new FridgeAiError("empty", "No usable dish in the answer");
@@ -84,6 +88,7 @@ export async function analyzePlate(request: PlateRequest): Promise<PlateEstimate
       schema: plateAnswerSchema,
       maxTokens: 8000,
       timeoutMs: TIMEOUT_MS,
+      deadline: Date.now() + CHAIN_MS,
     });
     return normalizePlate(data);
   } catch (error) {

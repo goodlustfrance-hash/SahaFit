@@ -72,6 +72,8 @@ export async function analyzeLatestMessage({ userId, conversationId, locale }: {
       schema: analysisSchema,
       maxTokens: 2000,
       timeoutMs: TIMEOUT_MS,
+      // The whole chain, not each key: the analysis runs after the answer, within the same function time limit
+      deadline: Date.now() + TIMEOUT_MS,
     });
     // The member cleared their history while the model was reading it: nothing of it is written back
     if ((await prisma.aiConversation.count({ where: { id: conversationId, userId } })) === 0) return;

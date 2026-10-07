@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AiProviderError } from "../model/ai-provider-error";
-import { encryptApiKey } from "./key-crypto.server";
 import { clearProviderCache, hasAiProvider, loadProviders, withProviders } from "./providers.server";
+import { encryptApiKey } from "./key-crypto.server";
 
 import type { ResolvedProvider } from "./providers.server";
 
@@ -79,6 +79,48 @@ describe("withProviders", () => {
     });
   });
 
+  it("tells the member about a passing failure rather than a refused key further down", async () => {
+    let call = 0;
+    const failing = async () => {
+      call += 1;
+      throw call === 1 ? new AiProviderError("rate_limit", "busy", 429) : new AiProviderError("auth", "revoked", 401);
+    };
+    await expect(withProviders({}, failing, { providers: [provider("a"), provider("b")] })).rejects.toMatchObject({ reason: "rate_limit" });
+  });
+
+  it("starts no other key when too little time is left before the deadline", async () => {
+    const tried: string[] = [];
+    await expect(
+      withProviders(
+        {},
+        async (current) => {
+          tried.push(current.label);
+          throw new AiProviderError("unavailable", "slow", 503);
+        },
+        { providers: [provider("a"), provider("b")], deadline: Date.now() + 3_000 },
+      ),
+    ).rejects.toMatchObject({ reason: "unavailable" });
+    expect(tried).toEqual(["a"]);
+  });
+
+  it("puts a refused key last for a while, and writes its failure once", async () => {
+    const tried: string[] = [];
+    const call = async (current: ResolvedProvider) => {
+      tried.push(current.label);
+      if (current.id === "dead") throw new AiProviderError("auth", "revoked", 401);
+      return "ok";
+    };
+    const providers = [provider("dead"), provider("good")];
+    await withProviders({}, call, { providers });
+    await withProviders({}, call, { providers });
+    expect(tried).toEqual(["dead", "good", "good"]);
+    expect(update).toHaveBeenCalledTimes(1);
+    // A change in the admin gives every key its place back
+    clearProviderCache();
+    await withProviders({}, call, { providers });
+    expect(tried.at(-2)).toBe("dead");
+  });
+
   it("gives a photo only to the keys that read photos", async () => {
     const tried: string[] = [];
     await withProviders(
@@ -90,7 +132,9 @@ describe("withProviders", () => {
       { providers: [provider("text-only", { vision: false }), provider("photos")] },
     );
     expect(tried).toEqual(["photos"]);
-    await expect(withProviders({ vision: true }, async () => "ok", { providers: [provider("a", { vision: false })] })).rejects.toMatchObject({
+    await expect(
+      withProviders({ vision: true }, async () => "ok", { providers: [provider("a", { vision: false })] }),
+    ).rejects.toMatchObject({
       reason: "auth",
     });
   });
@@ -158,8 +202,17 @@ describe("loadProviders", () => {
 
   it("keeps the Vercel key working when the table does not exist yet", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "sk-ant-env");
-    findMany.mockRejectedValue(new Error('relation "ai_provider_keys" does not exist'));
+    findMany.mockRejectedValue(new Error("relation \"ai_provider_keys\" does not exist"));
     expect((await loadProviders(1_000)).map((current) => current.id)).toEqual([null]);
+  });
+
+  it("keeps the list read before when the database fails for a moment, and reads it again soon", async () => {
+    findMany.mockResolvedValueOnce([row("r1", "sk-first")]);
+    await loadProviders(1_000);
+    findMany.mockRejectedValueOnce(new Error("Timed out fetching a new connection from the connection pool"));
+    expect((await loadProviders(40_000)).map((current) => current.id)).toEqual(["r1"]);
+    findMany.mockResolvedValueOnce([row("r2", "sk-second")]);
+    expect((await loadProviders(44_000)).map((current) => current.id)).toEqual(["r2"]);
   });
 
   it("reads the list again after 30 seconds or after a change in the admin", async () => {

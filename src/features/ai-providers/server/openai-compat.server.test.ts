@@ -17,7 +17,9 @@ function sse(events: unknown[], pieceSize = 17): Response {
   return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
 }
 
-const delta = (value: Record<string, unknown>, finish: string | null = null) => ({ choices: [{ index: 0, delta: value, finish_reason: finish }] });
+const delta = (value: Record<string, unknown>, finish: string | null = null) => ({
+  choices: [{ index: 0, delta: value, finish_reason: finish }],
+});
 
 describe("readStream", () => {
   it("passes the text on piece by piece, assembles the tool calls and reads the token counts", async () => {
@@ -28,9 +30,9 @@ describe("readStream", () => {
         delta({ role: "assistant", content: "Bonjour" }),
         delta({ content: " Lina" }),
         delta({ tool_calls: [{ index: 0, id: "call_a", type: "function", function: { name: "open_", arguments: "" } }] }),
-        delta({ tool_calls: [{ index: 0, function: { name: "module", arguments: '{"module":' } }] }),
-        delta({ tool_calls: [{ index: 1, id: "call_b", function: { name: "get_recent_activity", arguments: '{"kind":"runs"}' } }] }),
-        delta({ tool_calls: [{ index: 0, function: { arguments: '"fridge","label":"Ouvrir"}' } }] }, "tool_calls"),
+        delta({ tool_calls: [{ index: 0, function: { name: "module", arguments: "{\"module\":" } }] }),
+        delta({ tool_calls: [{ index: 1, id: "call_b", function: { name: "get_recent_activity", arguments: "{\"kind\":\"runs\"}" } }] }),
+        delta({ tool_calls: [{ index: 0, function: { arguments: "\"fridge\",\"label\":\"Ouvrir\"}" } }] }, "tool_calls"),
         { choices: [], usage: { prompt_tokens: 120, completion_tokens: 30 } },
         "[DONE]",
       ]),
@@ -40,8 +42,8 @@ describe("readStream", () => {
     expect(result.text).toBe("Bonjour Lina");
     expect(result.finishReason).toBe("tool_calls");
     expect(result.toolCalls).toEqual([
-      { id: "call_a", type: "function", function: { name: "open_module", arguments: '{"module":"fridge","label":"Ouvrir"}' } },
-      { id: "call_b", type: "function", function: { name: "get_recent_activity", arguments: '{"kind":"runs"}' } },
+      { id: "call_a", type: "function", function: { name: "open_module", arguments: "{\"module\":\"fridge\",\"label\":\"Ouvrir\"}" } },
+      { id: "call_b", type: "function", function: { name: "get_recent_activity", arguments: "{\"kind\":\"runs\"}" } },
     ]);
     expect(result).toMatchObject({ inputTokens: 120, outputTokens: 30 });
   });
@@ -54,19 +56,71 @@ describe("readStream", () => {
     expect(result.toolCalls[0].id).toBe("call_0");
   });
 
+  it("keeps apart whole calls sent without a number, with Gemini's thought signatures", async () => {
+    const signature = { google: { thought_signature: "sig-1" } };
+    const result = await readStream(
+      sse([
+        delta({
+          tool_calls: [
+            {
+              id: "a",
+              type: "function",
+              function: { name: "get_recent_activity", arguments: "{\"kind\":\"workouts\"}" },
+              extra_content: signature,
+            },
+            { id: "b", type: "function", function: { name: "get_recent_activity", arguments: "{\"kind\":\"runs\"}" } },
+          ],
+        }),
+        delta(
+          { tool_calls: [{ id: "c", type: "function", function: { name: "open_module", arguments: "{\"module\":\"hiit\",\"label\":\"HIIT\"}" } }] },
+          "tool_calls",
+        ),
+      ]),
+      () => undefined,
+    );
+    expect(result.toolCalls.map((call) => [call.id, call.function.name, call.function.arguments])).toEqual([
+      ["a", "get_recent_activity", "{\"kind\":\"workouts\"}"],
+      ["b", "get_recent_activity", "{\"kind\":\"runs\"}"],
+      ["c", "open_module", "{\"module\":\"hiit\",\"label\":\"HIIT\"}"],
+    ]);
+    expect(result.toolCalls[0].extra_content).toEqual(signature);
+  });
+
+  it("keeps a refusal apart from the text, and OpenRouter's reasoning blocks", async () => {
+    const pieces: string[] = [];
+    const result = await readStream(
+      sse([
+        delta({ reasoning_details: [{ type: "reasoning.text", index: 0, text: "Thinking " }] }),
+        delta({ reasoning_details: [{ type: "reasoning.text", index: 0, text: "more", signature: "s" }] }),
+        delta({ refusal: "I can't help" }),
+        delta({ refusal: " with that." }, "stop"),
+      ]),
+      (piece) => pieces.push(piece),
+    );
+    expect(pieces).toEqual([]);
+    expect(result.refusal).toBe("I can't help with that.");
+    expect(result.reasoningDetails).toEqual([{ type: "reasoning.text", index: 0, text: "Thinking more", signature: "s" }]);
+  });
+
   it("turns an error sent inside the stream into a failure", async () => {
-    await expect(readStream(sse([delta({ content: "Bon" }), { error: { message: "Overloaded" } }]), () => undefined)).rejects.toMatchObject({
-      reason: "unavailable",
-      message: "Overloaded",
-    });
+    await expect(readStream(sse([delta({ content: "Bon" }), { error: { message: "Overloaded" } }]), () => undefined)).rejects.toMatchObject(
+      {
+        reason: "unavailable",
+        message: "Overloaded",
+      },
+    );
   });
 });
 
 describe("compatBody", () => {
-  const request = { messages: [{ role: "user" as const, content: "Salut" }], maxTokens: 500, json: { name: "answer", schema: { type: "object" } } };
+  const request = {
+    messages: [{ role: "user" as const, content: "Salut" }],
+    maxTokens: 500,
+    json: { name: "answer", schema: { type: "object" } },
+  };
 
   it("uses each provider's name for the length limit and its way to ask for JSON", () => {
-    const openai = compatBody({ kind: "openai", apiKey: "k", model: "gpt-5-mini" }, request, true);
+    const openai = compatBody({ kind: "openai", apiKey: "k", model: "gpt-4.1-mini" }, request, true);
     expect(openai).toMatchObject({
       max_completion_tokens: 500,
       stream: true,
@@ -75,13 +129,33 @@ describe("compatBody", () => {
     });
     expect(openai).not.toHaveProperty("max_tokens");
 
-    const deepseek = compatBody({ kind: "deepseek", apiKey: "k", model: "deepseek-chat" }, request, false);
+    const deepseek = compatBody({ kind: "deepseek", apiKey: "k", model: "deepseek-v3" }, request, false);
     expect(deepseek).toMatchObject({ max_tokens: 500, response_format: { type: "json_object" } });
     expect(deepseek).not.toHaveProperty("stream");
 
     // Mistral and Gemini refuse the stream_options of OpenAI
     expect(compatBody({ kind: "mistral", apiKey: "k", model: "mistral-small-latest" }, request, true)).not.toHaveProperty("stream_options");
-    expect(compatBody({ kind: "gemini", apiKey: "k", model: "gemini-2.5-flash" }, request, true)).not.toHaveProperty("stream_options");
+    expect(compatBody({ kind: "gemini", apiKey: "k", model: "gemini-3.5-flash" }, request, true)).not.toHaveProperty("stream_options");
+  });
+
+  it("asks the models that think to think little, and gives their thinking room in the limit", () => {
+    const body = (kind: CompatConfig["kind"], model: string) => compatBody({ kind, apiKey: "k", model }, request, false);
+    expect(body("openai", "gpt-5-mini")).toMatchObject({ reasoning_effort: "low", max_completion_tokens: 500 + 4096 });
+    expect(body("gemini", "gemini-3.5-flash")).toMatchObject({ reasoning_effort: "low", max_tokens: 500 + 4096 });
+    expect(body("openrouter", "google/gemini-3.5-flash")).toMatchObject({ reasoning: { effort: "low" }, max_tokens: 500 + 4096 });
+    expect(body("openrouter", "google/gemini-3.5-flash")).not.toHaveProperty("reasoning_effort");
+    // DeepSeek V4: room only, its request is left as it is
+    expect(body("deepseek", "deepseek-v4-flash")).toMatchObject({ max_tokens: 500 + 4096 });
+    expect(body("deepseek", "deepseek-v4-flash")).not.toHaveProperty("reasoning_effort");
+    // The others would refuse the parameter
+    for (const [kind, model] of [
+      ["openai", "gpt-4.1-mini"],
+      ["mistral", "mistral-small-latest"],
+      ["openrouter", "anthropic/claude-haiku-4.5"],
+    ] as const) {
+      expect(body(kind, model)).not.toHaveProperty("reasoning_effort");
+      expect(body(kind, model)).not.toHaveProperty("reasoning");
+    }
   });
 
   it("sends the tools only when there are some", () => {
@@ -101,11 +175,22 @@ describe("compatComplete", () => {
 
   it("calls the provider's address with the key and reads a plain answer", async () => {
     const fetchMock = vi.fn(async () =>
-      Response.json({ choices: [{ message: { content: "OK" }, finish_reason: "stop" }], usage: { prompt_tokens: 9, completion_tokens: 1 } }),
+      Response.json({
+        choices: [{ message: { content: "OK" }, finish_reason: "stop" }],
+        usage: { prompt_tokens: 9, completion_tokens: 1 },
+      }),
     );
     vi.stubGlobal("fetch", fetchMock);
     const result = await compatComplete(config, request, { timeoutMs: 5000 });
-    expect(result).toEqual({ text: "OK", toolCalls: [], finishReason: "stop", inputTokens: 9, outputTokens: 1 });
+    expect(result).toEqual({
+      text: "OK",
+      toolCalls: [],
+      finishReason: "stop",
+      refusal: null,
+      reasoningDetails: [],
+      inputTokens: 9,
+      outputTokens: 1,
+    });
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.mistral.ai/v1/chat/completions");
     expect((init.headers as Record<string, string>).authorization).toBe("Bearer sk-mistral-test");
@@ -114,14 +199,28 @@ describe("compatComplete", () => {
   it("names OpenRouter's caller in its headers", async () => {
     const fetchMock = vi.fn(async () => Response.json({ choices: [{ message: { content: "OK" } }] }));
     vi.stubGlobal("fetch", fetchMock);
-    await compatComplete({ kind: "openrouter", apiKey: "sk-or-test", model: "google/gemini-2.5-flash" }, request, { timeoutMs: 5000 });
+    await compatComplete({ kind: "openrouter", apiKey: "sk-or-test", model: "google/gemini-3.5-flash" }, request, { timeoutMs: 5000 });
     const headers = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Record<string, string>;
     expect(headers["X-Title"]).toBeTruthy();
     expect(headers["HTTP-Referer"]).toMatch(/^https?:\/\//);
   });
 
+  it("reads a plain JSON answer to a streamed request (an error with status 200)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ error: { message: "Upstream error" } })),
+    );
+    await expect(compatComplete(config, request, { timeoutMs: 5000, onText: () => undefined })).rejects.toMatchObject({
+      reason: "unavailable",
+      message: "Upstream error",
+    });
+  });
+
   it("sorts an HTTP failure by its status", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response('{"error":{"message":"Invalid API key"}}', { status: 401 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{\"error\":{\"message\":\"Invalid API key\"}}", { status: 401 })),
+    );
     await expect(compatComplete(config, request, { timeoutMs: 5000 })).rejects.toMatchObject({ reason: "auth", status: 401 });
   });
 
@@ -134,13 +233,18 @@ describe("compatComplete", () => {
         throw new DOMException("This operation was aborted", "AbortError");
       }),
     );
-    await expect(compatComplete(config, request, { timeoutMs: 5000, signal: controller.signal })).rejects.toMatchObject({ reason: "aborted" });
+    await expect(compatComplete(config, request, { timeoutMs: 5000, signal: controller.signal })).rejects.toMatchObject({
+      reason: "aborted",
+    });
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => {
         throw new TypeError("fetch failed");
       }),
     );
-    await expect(compatComplete(config, request, { timeoutMs: 5000 })).rejects.toMatchObject({ reason: "unavailable", message: "fetch failed" });
+    await expect(compatComplete(config, request, { timeoutMs: 5000 })).rejects.toMatchObject({
+      reason: "unavailable",
+      message: "fetch failed",
+    });
   });
 });
