@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const prisma = vi.hoisted(() => ({ fridgeUsage: { findUnique: vi.fn(), upsert: vi.fn() } }));
 vi.mock("@/shared/lib/prisma", () => ({ prisma }));
 
-import { hasFridgeConsent, recordFridgeConsent } from "./fridge-consent.server";
+import { FRIDGE_PROVIDER_DISCLOSED_AT, hasFridgeConsent, recordFridgeConsent } from "./fridge-consent.server";
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -18,9 +18,13 @@ describe("Chef IA consent", () => {
     expect(prisma.fridgeUsage.findUnique).toHaveBeenCalledWith({ where: { userId: "u1" }, select: { consentAt: true } });
   });
 
-  it("is asked again of a member who accepted the card that named a single provider", async () => {
+  it("is asked again of a member who accepted the card that named a single provider, even earlier on the release day", async () => {
     prisma.fridgeUsage.findUnique.mockResolvedValueOnce({ consentAt: new Date("2026-10-04T10:00:00Z") });
     await expect(hasFridgeConsent("u1")).resolves.toBe(false);
+    prisma.fridgeUsage.findUnique.mockResolvedValueOnce({ consentAt: new Date(FRIDGE_PROVIDER_DISCLOSED_AT.getTime() - 60_000) });
+    await expect(hasFridgeConsent("u1")).resolves.toBe(false);
+    prisma.fridgeUsage.findUnique.mockResolvedValueOnce({ consentAt: FRIDGE_PROVIDER_DISCLOSED_AT });
+    await expect(hasFridgeConsent("u1")).resolves.toBe(true);
   });
 
   it("is recorded on the member's row, created if needed, without touching the allowance", async () => {

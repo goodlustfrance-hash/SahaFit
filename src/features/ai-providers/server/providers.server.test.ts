@@ -103,6 +103,24 @@ describe("withProviders", () => {
     expect(tried).toEqual(["a"]);
   });
 
+  it("leaves time for the next key: a key that is not the last one gets the chain's time minus a reserve", async () => {
+    const deadline = Date.now() + 48_000;
+    const attempts: Array<{ label: string; deadline?: number; last: boolean }> = [];
+    await withProviders(
+      {},
+      async (current, attempt) => {
+        attempts.push({ label: current.label, ...attempt });
+        if (current.label === "a") throw new AiProviderError("unavailable", "hangs", 504);
+        return "ok";
+      },
+      { providers: [provider("a"), provider("b")], deadline },
+    );
+    expect(attempts).toEqual([
+      { label: "a", deadline: deadline - 15_000, last: false },
+      { label: "b", deadline, last: true },
+    ]);
+  });
+
   it("puts a refused key last for a while, and writes its failure once", async () => {
     const tried: string[] = [];
     const call = async (current: ResolvedProvider) => {

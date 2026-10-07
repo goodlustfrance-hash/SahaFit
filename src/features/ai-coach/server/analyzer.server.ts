@@ -30,7 +30,9 @@ import { AiProviderError } from "@/features/ai-providers/model/ai-provider-error
  * analysisSchema. It never throws: a failed analysis only costs one alert.
  */
 const CONTEXT_MESSAGES = 6;
-const TIMEOUT_MS = 30_000;
+/** Per key, then the whole chain: a key that hangs leaves time for the next one */
+const TIMEOUT_MS = 15_000;
+const CHAIN_MS = 30_000;
 
 export async function analyzeLatestMessage({ userId, conversationId, locale }: { userId: string; conversationId: string; locale: string }) {
   try {
@@ -72,8 +74,8 @@ export async function analyzeLatestMessage({ userId, conversationId, locale }: {
       schema: analysisSchema,
       maxTokens: 2000,
       timeoutMs: TIMEOUT_MS,
-      // The whole chain, not each key: the analysis runs after the answer, within the same function time limit
-      deadline: Date.now() + TIMEOUT_MS,
+      // The analysis runs after the answer, within the same function time limit
+      deadline: Date.now() + CHAIN_MS,
     });
     // The member cleared their history while the model was reading it: nothing of it is written back
     if ((await prisma.aiConversation.count({ where: { id: conversationId, userId } })) === 0) return;

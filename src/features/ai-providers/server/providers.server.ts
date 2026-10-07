@@ -26,6 +26,14 @@ const COOLDOWN_MS = 2 * 60_000;
 const REPORT_EVERY_MS = 5 * 60_000;
 /** Below this much time left, the next key is not tried (its answer could not arrive in time) */
 const MIN_ATTEMPT_MS = 8_000;
+/** Kept for the keys after the one tried, so that a key that hangs does not use the time of the next one */
+const NEXT_KEY_RESERVE_MS = 15_000;
+
+/** What a call may use: its own deadline (part of the chain's), and whether it is the last key to try */
+export interface ProviderAttempt {
+  deadline?: number;
+  last: boolean;
+}
 
 export interface ResolvedProvider {
   /** Row of ai_provider_keys, null for the Vercel key */
@@ -130,12 +138,13 @@ function reportFailure(provider: ResolvedProvider, error: AiProviderError): void
  * Runs `call` with the first key that can do it, then with the next ones while the failure is one another key can
  * solve. `canRetry` lets the caller stop the fallback (an answer already partly shown to the member). `deadline` (a
  * Date.now() value) is when the whole chain must be over, so that the route ends before its time limit: no key is
- * started with less than a few seconds left, and each call keeps to timeLeft(deadline). Throws an AiProviderError:
- * "auth" when no key is set at all, else the most useful failure of the keys tried.
+ * started with less than a few seconds left, a key that is not the last one leaves time for the next, and each call
+ * keeps to timeLeft(attempt.deadline). Throws an AiProviderError: "auth" when no key is set at all, else the most
+ * useful failure of the keys tried.
  */
 export async function withProviders<T>(
   need: { vision?: boolean },
-  call: (provider: ResolvedProvider) => Promise<T>,
+  call: (provider: ResolvedProvider, attempt: ProviderAttempt) => Promise<T>,
   { canRetry = () => true, providers, deadline }: { canRetry?: () => boolean; providers?: ResolvedProvider[]; deadline?: number } = {},
 ): Promise<T> {
   const usable = (providers ?? (await loadProviders())).filter((provider) => !need.vision || provider.vision);
@@ -144,10 +153,13 @@ export async function withProviders<T>(
   const cooling = (provider: ResolvedProvider) => (cooldowns.get(provider.id ?? "env") ?? 0) > now;
   const ordered = [...usable.filter((provider) => !cooling(provider)), ...usable.filter(cooling)];
   const errors: AiProviderError[] = [];
-  for (const provider of ordered) {
+  for (const [index, provider] of ordered.entries()) {
     if (errors.length > 0 && timeLeft(deadline) < MIN_ATTEMPT_MS) break;
+    const last = index === ordered.length - 1;
+    const attemptDeadline =
+      deadline === undefined || last ? deadline : Math.max(Date.now() + MIN_ATTEMPT_MS, deadline - NEXT_KEY_RESERVE_MS);
     try {
-      return await call(provider);
+      return await call(provider, { deadline: attemptDeadline, last });
     } catch (failure) {
       const error = failure instanceof AiProviderError ? failure : anthropicFailure(failure);
       reportFailure(provider, error);

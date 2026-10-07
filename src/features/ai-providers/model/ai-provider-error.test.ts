@@ -13,7 +13,11 @@ describe("failureFromStatus", () => {
   it.each([
     [401, "Incorrect API key provided", "auth"],
     [403, "Forbidden", "auth"],
-    [400, "[{ \"error\": { \"code\": 400, \"message\": \"API key not valid. Please pass a valid API key.\", \"status\": \"INVALID_ARGUMENT\" } }]", "auth"],
+    [
+      400,
+      "[{ \"error\": { \"code\": 400, \"message\": \"API key not valid. Please pass a valid API key.\", \"status\": \"INVALID_ARGUMENT\" } }]",
+      "auth",
+    ],
     [402, "Payment required", "quota"],
     // Gemini words its per-minute limit like this: a passing limit, not an empty account
     [429, "You exceeded your current quota, please check your plan and billing details", "rate_limit"],

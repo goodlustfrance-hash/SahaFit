@@ -79,9 +79,14 @@ interface CompatChunk {
 /** The providers that send the token counts at the end of a stream only when asked (the others refuse the option) */
 const STREAM_USAGE_OPTION: ReadonlySet<ProviderKind> = new Set(["openai", "deepseek", "openrouter"]);
 
-export function compatBody(config: CompatConfig, request: CompatRequest, stream: boolean): Record<string, unknown> {
+export function compatBody(
+  config: CompatConfig,
+  request: CompatRequest,
+  stream: boolean,
+  { withReasoning = true }: { withReasoning?: boolean } = {},
+): Record<string, unknown> {
   const info = PROVIDER_INFO[config.kind];
-  const reasoning = reasoningOf(config.kind, config.model);
+  const reasoning = withReasoning ? reasoningOf(config.kind, config.model) : null;
   const body: Record<string, unknown> = {
     model: config.model,
     messages: request.messages,
@@ -126,26 +131,38 @@ export async function compatComplete(
   request: CompatRequest,
   { signal, timeoutMs, onText }: { signal?: AbortSignal; timeoutMs: number; onText?: (delta: string) => void },
 ): Promise<CompatResult> {
-  const timeout = AbortSignal.timeout(timeoutMs);
+  const timeout = AbortSignal.timeout(Math.max(1, timeoutMs));
   const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const stream = Boolean(onText);
-  let response: Response;
-  try {
-    response = await fetch(`${PROVIDER_INFO[config.kind].baseUrl}/chat/completions`, {
+  const send = (withReasoning: boolean) =>
+    fetch(`${PROVIDER_INFO[config.kind].baseUrl}/chat/completions`, {
       method: "POST",
       headers: headers(config),
-      body: JSON.stringify(compatBody(config, request, stream)),
+      body: JSON.stringify(compatBody(config, request, stream, { withReasoning })),
       signal: combined,
     });
+  let response: Response;
+  try {
+    response = await send(true);
+    // A model the list does not know may refuse the thinking setting: asked once more without it
+    if (response.status === 400 && reasoningOf(config.kind, config.model)) {
+      const body = await response.text().catch(() => "");
+      response = /reasoning/i.test(body) ? await send(false) : new Response(body, { status: 400 });
+    }
   } catch (error) {
     throw networkFailure(error, signal);
   }
   if (!response.ok) throw failureFromStatus(response.status, await response.text().catch(() => ""));
 
   try {
-    // Some providers answer a streamed request that failed with a plain JSON body (status 200)
+    // Some providers answer a streamed request with a plain JSON body (an error, or the whole answer, status 200)
     const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
-    if (!stream || isJson) return resultOf((await response.json()) as CompatChunk);
+    if (stream && isJson) {
+      const result = resultOf((await response.json()) as CompatChunk);
+      if (result.text) onText!(result.text);
+      return result;
+    }
+    if (!stream) return resultOf((await response.json()) as CompatChunk);
     return await readStream(response, onText!);
   } catch (error) {
     if (error instanceof AiProviderError) throw error;

@@ -5,7 +5,7 @@ import { COACH_SYSTEM_PROMPT, renderMemberContext, type MemberSnapshot } from ".
 import { AI_MODULE_IDS, moduleLink, type AiModuleLink } from "../model/modules";
 import { loadRecentActivity } from "./member-context.server";
 
-import type { ResolvedProvider } from "@/features/ai-providers/server/providers.server";
+import type { ProviderAttempt, ResolvedProvider } from "@/features/ai-providers/server/providers.server";
 import type { CompatMessage, CompatTool } from "@/features/ai-providers/server/openai-compat.server";
 import type { AiErrorCode, AiStreamEvent } from "../model/protocol";
 
@@ -143,7 +143,7 @@ export async function runCoachTurn(input: CoachTurnInput): Promise<CoachTurnResu
   const deadline = Date.now() + TURN_MS;
   if (input.anthropic) {
     try {
-      return await runAnthropicTurn(input.anthropic, ENV_ANTHROPIC_MODEL, input, deadline);
+      return await runAnthropicTurn(input.anthropic, ENV_ANTHROPIC_MODEL, input, { deadline, last: true });
     } catch (error) {
       throw asCoachAiError(error);
     }
@@ -156,11 +156,11 @@ export async function runCoachTurn(input: CoachTurnInput): Promise<CoachTurnResu
   try {
     return await withProviders(
       {},
-      async (provider) => {
+      async (provider, attempt) => {
         const result =
           provider.kind === "anthropic"
-            ? await runAnthropicTurn(anthropicClient(provider.apiKey), provider.model, { ...input, emit }, deadline)
-            : await runCompatTurn(provider, { ...input, emit }, deadline);
+            ? await runAnthropicTurn(anthropicClient(provider.apiKey), provider.model, { ...input, emit }, attempt)
+            : await runCompatTurn(provider, { ...input, emit }, attempt);
         // Nothing to show (a model that spent its whole length limit thinking, an empty answer): the next key answers
         if (!result.aborted && !input.signal.aborted && !result.text.trim() && result.modules.length === 0) {
           throw new AiProviderError("bad_output", "Empty answer");
@@ -175,7 +175,7 @@ export async function runCoachTurn(input: CoachTurnInput): Promise<CoachTurnResu
 }
 
 /** Before a new round: false when too little time is left to start one (the answer so far is then kept). */
-function timeForRound(round: number, deadline: number, result: CoachTurnResult): boolean {
+function timeForRound(round: number, deadline: number | undefined, result: CoachTurnResult): boolean {
   if (round === 0 || timeLeft(deadline) >= MIN_ROUND_MS) return true;
   if (result.text || result.modules.length) return false;
   throw new AiProviderError("unavailable", "No time left for another round");
@@ -186,7 +186,7 @@ async function runAnthropicTurn(
   anthropic: Pick<Anthropic, "messages">,
   model: string,
   { userId, locale, member, history, signal, emit }: CoachTurnInput,
-  deadline: number,
+  { deadline, last }: ProviderAttempt,
 ): Promise<CoachTurnResult> {
   const messages: Anthropic.MessageParam[] = [...history];
   // Fixed instructions first, the member's context after: the prefix stays identical from one message to the next
@@ -212,7 +212,7 @@ async function runAnthropicTurn(
         // Caches the whole prefix (instructions, context, earlier messages) once it is long enough to be cached
         cache_control: { type: "ephemeral" },
       },
-      anthropicRequest(Math.min(TIMEOUT_MS, timeLeft(deadline)), signal),
+      anthropicRequest(Math.min(TIMEOUT_MS, timeLeft(deadline)), signal, { retry: last }),
     );
 
     let separated = false;
@@ -243,6 +243,7 @@ async function runAnthropicTurn(
         round--;
         continue;
       }
+      if (keepsAnswerSoFar(round, result, textBefore)) return result;
       throw anthropicFailure(error, signal);
     }
 
@@ -277,7 +278,7 @@ async function runAnthropicTurn(
 async function runCompatTurn(
   provider: ResolvedProvider,
   { userId, locale, member, history, signal, emit }: CoachTurnInput,
-  deadline: number,
+  { deadline }: ProviderAttempt,
 ): Promise<CoachTurnResult> {
   if (provider.kind === "anthropic") throw new Error("Not an OpenAI-compatible provider");
   const config = { kind: provider.kind, apiKey: provider.apiKey, model: provider.model };
@@ -291,6 +292,7 @@ async function runCompatTurn(
     if (!timeForRound(round, deadline, result)) return result;
     const lastRound = round === MAX_ROUNDS - 1;
     let separated = false;
+    const textBefore = result.text.length;
     let answer;
     try {
       answer = await compatComplete(
@@ -315,6 +317,7 @@ async function runCompatTurn(
         result.aborted = true;
         return result;
       }
+      if (keepsAnswerSoFar(round, result, textBefore)) return result;
       throw error;
     }
 
@@ -351,6 +354,14 @@ async function runCompatTurn(
   }
   return result;
 }
+
+/**
+ * A round after a tool call failed (time limit, provider error) before writing anything: the answer of the rounds before
+ * is whole and already shown, so it is kept, as when there is no time left for the round. A round that failed in the
+ * middle of its text is not: that text is cut.
+ */
+const keepsAnswerSoFar = (round: number, result: CoachTurnResult, textBefore: number): boolean =>
+  round > 0 && result.text.length === textBefore && (result.text.trim().length > 0 || result.modules.length > 0);
 
 async function runTool(
   name: string,

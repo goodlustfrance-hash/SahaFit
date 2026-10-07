@@ -150,6 +150,9 @@ describe("compatBody", () => {
     // The others would refuse the parameter
     for (const [kind, model] of [
       ["openai", "gpt-4.1-mini"],
+      ["openai", "gpt-5-chat-latest"],
+      ["openai", "o1-mini"],
+      ["openrouter", "openai/gpt-5.1-chat"],
       ["mistral", "mistral-small-latest"],
       ["openrouter", "anthropic/claude-haiku-4.5"],
     ] as const) {
@@ -214,6 +217,31 @@ describe("compatComplete", () => {
       reason: "unavailable",
       message: "Upstream error",
     });
+  });
+
+  it("asks once more without the thinking setting when a model refuses it", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { message: "Unsupported parameter: 'reasoning_effort' is not supported with this model." } }), {
+          status: 400,
+        }),
+      )
+      .mockResolvedValueOnce(Response.json({ choices: [{ message: { content: "OK" }, finish_reason: "stop" }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await compatComplete({ kind: "openai", apiKey: "k", model: "gpt-5.9-new" }, request, { timeoutMs: 5000 });
+    expect(result.text).toBe("OK");
+    const bodies = fetchMock.mock.calls.map(([, init]) => JSON.parse((init as RequestInit).body as string));
+    expect(bodies[0]).toHaveProperty("reasoning_effort", "low");
+    expect(bodies[1]).not.toHaveProperty("reasoning_effort");
+  });
+
+  it("passes on the text of a whole JSON answer to a streamed request", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ choices: [{ message: { content: "Bonjour" }, finish_reason: "stop" }] })));
+    const pieces: string[] = [];
+    const result = await compatComplete(config, request, { timeoutMs: 5000, onText: (piece) => pieces.push(piece) });
+    expect(pieces).toEqual(["Bonjour"]);
+    expect(result.text).toBe("Bonjour");
   });
 
   it("sorts an HTTP failure by its status", async () => {

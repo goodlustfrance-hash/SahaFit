@@ -3,27 +3,32 @@ import Anthropic from "@anthropic-ai/sdk";
 import { AiProviderError, failureFromStatus, providerMessage } from "../model/ai-provider-error";
 
 /**
- * One Anthropic client per key (the SDK keeps its connections). One quick retry (429, 529, 5xx), then the next key.
- * Each request sets its own time limit and passes a signal that also ends the retry (anthropicRequest).
+ * One Anthropic client per key (the SDK keeps its connections). Each request sets its own time limit, its retries and a
+ * signal that also ends a retry (anthropicRequest).
  */
 const clients = new Map<string, Anthropic>();
 
 export function anthropicClient(apiKey: string): Anthropic {
   let client = clients.get(apiKey);
   if (!client) {
-    client = new Anthropic({ apiKey, timeout: 60_000, maxRetries: 1 });
+    client = new Anthropic({ apiKey, timeout: 60_000, maxRetries: 0 });
     clients.set(apiKey, client);
   }
   return client;
 }
 
 /**
- * The options of one request: `timeoutMs` per attempt, and a signal that stops the request (retry included) when the
- * member stops or when `timeoutMs` is over, so that a retry cannot double the time.
+ * The options of one request: `timeoutMs` in all, and a signal that stops it when the member stops or when that time is
+ * over. One retry (overloaded, 5xx) only for the last key of the list: before it, the next key is the retry (the SDK
+ * would otherwise sleep as long as a 429 asks, through the time of the next key).
  */
-export function anthropicRequest(timeoutMs: number, signal?: AbortSignal): { timeout: number; signal: AbortSignal } {
-  const limit = AbortSignal.timeout(timeoutMs);
-  return { timeout: timeoutMs, signal: signal ? AbortSignal.any([signal, limit]) : limit };
+export function anthropicRequest(
+  timeoutMs: number,
+  signal?: AbortSignal,
+  { retry = false }: { retry?: boolean } = {},
+): { timeout: number; signal: AbortSignal; maxRetries: number } {
+  const limit = AbortSignal.timeout(Math.max(1, timeoutMs));
+  return { timeout: Math.max(1, timeoutMs), signal: signal ? AbortSignal.any([signal, limit]) : limit, maxRetries: retry ? 1 : 0 };
 }
 
 /**

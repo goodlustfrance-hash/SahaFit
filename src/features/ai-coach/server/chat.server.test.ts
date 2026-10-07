@@ -287,6 +287,17 @@ describe("runCoachTurn with an OpenAI-compatible key", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the answer already shown when the round after a tool call fails before writing", async () => {
+    const button = toolChunk("call_m", "open_module", { module: "fridge", label: "Ouvrir le Chef IA" });
+    fetchMock
+      .mockResolvedValueOnce(sse([textChunk("Regarde ce que tu as au frigo."), button]))
+      .mockResolvedValueOnce(new Response("overloaded", { status: 503 }));
+    const { result } = await runWith([compatProvider("first"), compatProvider("second")]);
+    expect(result.text).toBe("Regarde ce que tu as au frigo.");
+    expect(result.modules).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("does not ask another key once the member saw part of an answer", async () => {
     fetchMock.mockResolvedValueOnce(sse([textChunk("Je commence"), { error: { message: "Stream cut" } }]));
     await expect(runWith([compatProvider("first"), compatProvider("second")])).rejects.toMatchObject({ code: "unavailable" });

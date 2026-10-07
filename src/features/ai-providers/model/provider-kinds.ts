@@ -124,11 +124,18 @@ export const PROVIDER_INFO: Record<ProviderKind, ProviderKindInfo> = {
  */
 export const REASONING_HEADROOM_TOKENS = 4096;
 
+/** OpenAI's models that think, but not their chat versions (gpt-5-chat-latest…) nor o1-mini, which refuse the setting */
+const OPENAI_THINKING = /^(?!.*-chat)(?!o1-mini)(gpt-5|o\d)/;
+
 export function reasoningOf(kind: ProviderKind, model: string): { effort: "low" } | null {
   const name = model.toLowerCase();
-  if (kind === "openai") return /^(gpt-5|o\d)/.test(name) ? { effort: "low" } : null;
+  if (kind === "openai") return OPENAI_THINKING.test(name) ? { effort: "low" } : null;
   if (kind === "gemini") return /^gemini-(2\.5|[3-9])/.test(name) ? { effort: "low" } : null;
-  if (kind === "openrouter") return /^(openai\/(gpt-5|o\d)|google\/gemini-(2\.5|[3-9]))/.test(name) ? { effort: "low" } : null;
+  if (kind === "openrouter") {
+    const [vendor, rest = ""] = name.split("/", 2);
+    if (vendor === "openai") return OPENAI_THINKING.test(rest) ? { effort: "low" } : null;
+    if (vendor === "google") return /^gemini-(2\.5|[3-9])/.test(rest) ? { effort: "low" } : null;
+  }
   return null;
 }
 

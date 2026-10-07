@@ -113,6 +113,8 @@ export const saveAiProviderAction = adminActionClient.schema(saveSchema).action(
   if (newKey && (await alreadySaved(kind, newKey, id))) throw new ActionError("Cette clé est déjà dans la liste.");
 
   const result = await testProvider({ kind, model, vision, apiKey });
+  // Checked again: the same key may have been saved during the test (a second click after a dropped connection)
+  if (newKey && (await alreadySaved(kind, newKey, id))) throw new ActionError("Cette clé est déjà dans la liste.");
   const tested = { lastTestAt: new Date(), lastTestOk: result.ok, lastTestMessage: result.message };
   const keyFields = newKey ? { apiKeyCipher: encryptApiKey(newKey), apiKeyHint: keyHint(newKey) } : {};
   if (id) {

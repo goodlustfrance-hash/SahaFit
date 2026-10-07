@@ -12,7 +12,7 @@ import { prisma } from "@/shared/lib/prisma";
  * pushed for release: never later than the release (an agreement given on the new card before this date would not
  * count), and as close to it as possible (an agreement given on the old card between this date and the release counts).
  */
-export const FRIDGE_PROVIDER_DISCLOSED_AT = new Date("2026-10-07T00:00:00Z");
+export const FRIDGE_PROVIDER_DISCLOSED_AT = new Date("2026-10-07T13:17:00Z");
 
 export async function hasFridgeConsent(userId: string): Promise<boolean> {
   const row = await prisma.fridgeUsage.findUnique({ where: { userId }, select: { consentAt: true } });
