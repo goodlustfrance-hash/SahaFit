@@ -20,7 +20,8 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900">
+    // The root layout puts the store app's status bar inset above (0 in a browser)
+    <div className="flex min-h-[calc(100vh-env(safe-area-inset-top))] bg-gray-50 dark:bg-gray-900">
       {/* Sidebar */}
       <AdminSidebar />
 

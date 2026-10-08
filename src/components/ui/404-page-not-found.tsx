@@ -9,7 +9,7 @@ export function NotFoundPage() {
   const t = useI18n();
 
   return (
-    <section className="font-serif flex min-h-screen items-center justify-center bg-white">
+    <section className="font-serif flex min-h-[calc(100vh-env(safe-area-inset-top))] items-center justify-center bg-white">
       <div className="container mx-auto">
         <div className="flex justify-center">
           <div className="w-full text-center sm:w-10/12 md:w-8/12">

@@ -153,7 +153,8 @@ export function WorkoutSessionSets({
           const details = exerciseDetailsMap[ex.id];
           return (
             <li
-              className={`mb-8 ml-2 md:ml-4 ${idx !== currentExerciseIndex ? "cursor-pointer hover:opacity-80" : ""}`}
+              // scroll-mt: scrollIntoView (next exercise) stops below the status bar band of the store app
+              className={`mb-8 ml-2 scroll-mt-[calc(env(safe-area-inset-top)+0.75rem)] md:ml-4 ${idx !== currentExerciseIndex ? "cursor-pointer hover:opacity-80" : ""}`}
               id={`exercise-${idx}`}
               key={ex.id}
               onClick={() => handleExerciseClick(idx)}
