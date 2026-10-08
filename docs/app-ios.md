@@ -97,11 +97,14 @@ de SahaFit arrivent bien chez Gmail).
 
    | Nom de référence | Identifiant du produit | Durée | Prix (comme sur le site) |
    |---|---|---|---|
-   | Premium mensuel | `sahafit_premium_monthly` | 1 mois | 12,99 € |
+   | Premium mensuel | `sahafit_premium_monthly` | 1 mois | 9,99 € |
    | Premium annuel | `sahafit_premium_yearly` | 1 an | 89,99 € |
    | Coach Starter | `sahafit_coach_starter` | 1 mois | 29,99 € |
    | Coach Pro | `sahafit_coach_pro` | 1 mois | 59,99 € |
    | Coach Elite | `sahafit_coach_elite` | 1 mois | 119,99 € |
+
+   Les prix de l'App Store ne suivent pas ceux de Stripe : recopie ceux de **saha-fit.com/fr/abonnement** (les mêmes que
+   dans la Play Console) et, si tu en changes un plus tard, change-le partout.
 
    Pour chacun :
    - **Prix de l'abonnement** → France, le prix ci-dessus. Apple calcule les autres pays (tu peux les ajuster).
