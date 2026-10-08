@@ -18,7 +18,8 @@ const ToastViewport = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Viewport
     className={cn(
-      "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 transition-all duration-300 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[492px]",
+      // pt: on a phone the toasts come from the top, below the iPhone status bar in the app (viewport-fit=cover)
+      "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 pt-[max(1rem,env(safe-area-inset-top))] transition-all duration-300 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col sm:pt-4 md:max-w-[492px]",
       className,
     )}
     ref={ref}

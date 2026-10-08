@@ -234,8 +234,13 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
             <ThemeSynchronizer />
             <NextTopLoader color="#f59e0b" delay={100} showSpinner={false} />
 
+            {/* iPhone app: the page draws under the status bar (capacitor.config.ts, contentInset "never"). This dark band
+                stays under the clock and the battery whatever the theme (their icons are light) and hides what scrolls
+                there; the pt of the next div puts the page below it. In a browser the inset is 0: nothing shows. */}
+            <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[env(safe-area-inset-top)] bg-[#0f0f10]" />
+
             {/* Computers (lg): the app takes the whole screen */}
-            <div className="flex items-center justify-center min-h-screen w-full max-sm:min-h-full lg:items-stretch">
+            <div className="flex items-center justify-center min-h-screen w-full max-sm:min-h-full pt-[env(safe-area-inset-top)] lg:items-stretch">
               <div className="flex items-start gap-2 w-full max-sm:gap-0 justify-center lg:items-stretch">
                 <div className="min-w-0 sm:min-w-auto w-full sm:w-auto lg:w-full">{children}</div>
               </div>

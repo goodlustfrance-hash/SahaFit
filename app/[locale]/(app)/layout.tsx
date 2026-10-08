@@ -20,7 +20,7 @@ interface RootLayoutProps {
  */
 export default async function RootLayout({ children }: RootLayoutProps) {
   return (
-    <div className="mx-auto card w-full max-w-3xl min-h-[500px] max-sm:min-h-screen bg-white dark:bg-[#232324] shadow-xl border border-base-200 dark:border-slate-700 flex flex-col max-sm:rounded-none rounded-lg lg:min-h-screen lg:max-w-none lg:flex-row lg:rounded-none lg:border-0 lg:shadow-none">
+    <div className="mx-auto card w-full max-w-3xl min-h-[500px] max-sm:min-h-[calc(100vh-env(safe-area-inset-top))] bg-white dark:bg-[#232324] shadow-xl border border-base-200 dark:border-slate-700 flex flex-col max-sm:rounded-none rounded-lg lg:min-h-screen lg:max-w-none lg:flex-row lg:rounded-none lg:border-0 lg:shadow-none">
       <DesktopSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
