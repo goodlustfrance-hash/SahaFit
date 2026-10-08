@@ -53,7 +53,9 @@ simplifié et arabe, puis colle le contenu de `listing/<langue>.md` dans chacune
 ## 2. Prix et disponibilité
 
 - Prix : **Gratuit** (0 €), avec les abonnements intégrés.
-- Disponibilité : les pays où tu veux vendre (les prix des abonnements sont fixés à l'étape 5 d'app-ios.md).
+- Disponibilité : tous les pays ou régions **sauf la Chine continentale** : Apple y demande un numéro d'enregistrement
+  ICP (*ICP Filing Number*), délivré par les autorités chinoises, que SahaFit n'a pas. Hong Kong, Macao et Taïwan
+  restent possibles. En Russie, l'application se télécharge mais les achats App Store y sont suspendus.
 - **Disponibilité sur Mac et Apple Vision Pro** : décoche « Rendre cette app disponible » sur les Mac avec puce Apple et
   sur Vision Pro. L'application est faite pour l'iPhone.
 
