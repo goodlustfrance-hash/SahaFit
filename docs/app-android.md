@@ -48,8 +48,8 @@ Aucune clé ne doit être collée dans une conversation : elles vont uniquement 
    | `sahafit_coach_pro` | `monthly` | 1 mois |
    | `sahafit_coach_elite` | `monthly` | 1 mois |
 
-   Un essai gratuit se crée comme « offre » avec une phase gratuite (3 jours, 1 semaine…) : l'application l'affiche
-   toute seule. Les prix et essais du Play Store se règlent dans la Play Console, pas dans l'admin SahaFit.
+   Un essai gratuit se crée comme « offre » avec une phase gratuite de **3 jours** (le minimum de Google, et l'essai
+   choisi partout : App Store et site aussi) : l'application l'affiche toute seule. Les prix et essais du Play Store se règlent dans la Play Console, pas dans l'admin SahaFit.
    Les 3 packs de crédits IA (produits intégrés consommables `sahafit_credits_100`, `_300`, `_1000`) : voir
    [credits-ia.md](credits-ia.md).
 4. **Paramètres → Test de licence** : ajoute ton adresse Gmail pour tester les achats sans être débité.

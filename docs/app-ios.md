@@ -110,8 +110,9 @@ de SahaFit arrivent bien chez Gmail).
    - **Prix de l'abonnement** → France, le prix ci-dessus. Apple calcule les autres pays (tu peux les ajuster).
    - **Localisation de l'App Store** → français : nom affiché (par exemple « Premium mensuel ») et description courte
      (« Tout SahaFit débloqué, résiliable à tout moment »).
-   - **Offre de lancement** (*Introductory Offer*) → **Gratuite**, 1 semaine, pour un essai de 7 jours comme sur le
-     site. L'application l'affiche toute seule.
+   - **Offre de lancement** (*Introductory Offer*) → **Gratuite**, **3 jours** (le plus court qu'Apple propose), tous
+     les pays, sans date de fin. Même essai partout : 3 jours sur Google Play et sur le site (Administration →
+     Paiements). L'application l'affiche toute seule.
    - **Informations pour la vérification** : une capture de l'écran Abonnement de l'application (prise sur iPhone en
      TestFlight) et la note « Unlocks all SahaFit features (Premium) » ou « Coach tools for up to N clients ».
 3. **Niveaux** du groupe (ordre de valeur, le 1 en haut) : Coach Elite, Coach Pro, Coach Starter, puis Premium annuel et
