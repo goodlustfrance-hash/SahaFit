@@ -5,7 +5,7 @@ import { GeistMono } from "geist/font/mono";
 import { Providers } from "app/[locale]/providers";
 
 import type { ReactNode } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import { cn } from "@/shared/lib/utils";
 import { generateStructuredData, StructuredDataScript } from "@/shared/lib/structured-data";
@@ -25,6 +25,18 @@ import { SplashScreen } from "@/components/pwa/SplashScreen";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 
 import "@/shared/styles/globals.css";
+
+/**
+ * The only viewport tag of the page. Written by hand in <head>, Next added its own default one after it, and iOS kept
+ * that last one: without viewport-fit=cover, env(safe-area-inset-*) is 0 in the iPhone app, which then drew the header
+ * under the status bar and the bottom bar under the home indicator.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: "cover",
+};
 
 /** Open Graph locale of each language of the site. */
 const OG_LOCALE: Record<string, string> = { fr: "fr_FR", en: "en_US", es: "es_ES", pt: "pt_PT", ru: "ru_RU", "zh-CN": "zh_CN", ar: "ar_AR" };
@@ -164,7 +176,6 @@ export default async function RootLayout({ params, children }: RootLayoutProps) 
       <html className="h-full" dir={rtlLocales.includes(locale) ? "rtl" : "ltr"} lang={locale} suppressHydrationWarning>
         <head>
           <meta charSet="UTF-8" />
-          <meta content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" name="viewport" />
           {/* PWA Meta Tags */}
           <meta content="yes" name="apple-mobile-web-app-capable" />
           <meta content="default" name="apple-mobile-web-app-status-bar-style" />
