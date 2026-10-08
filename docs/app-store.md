@@ -27,11 +27,25 @@ Fichiers prêts :
 | Droits sur le contenu | « Oui, l'app contient, affiche ou utilise du contenu de tiers » : les vidéos d'exercices sont des vidéos YouTube lues dans le lecteur officiel de YouTube, comme YouTube le permet. Coche que tu as les droits nécessaires. |
 | Contrat de licence | laisse le contrat standard d'Apple : la description donne en plus le lien vers les conditions d'utilisation de SahaFit |
 
-**Classification par âge** (Modifier) : réponds au questionnaire honnêtement. SahaFit parle de forme, de nutrition et de
-santé (sans diagnostic), n'a ni violence, ni contenu sexuel, ni jeux d'argent, ni navigateur web libre, et contient un
-assistant IA (Coach IA, Chef IA). Les conditions d'utilisation de SahaFit réservent l'application aux **18 ans et
-plus** : choisis **18+** dans la classification (option pour fixer un âge plus élevé que le résultat), pour que la fiche
-dise la même chose.
+**Classification par âge** (Modifier) : le questionnaire « Catégories d'âge » a 7 étapes. Réponses de SahaFit
+(données le 8 octobre 2026, à revoir si une fonction change) :
+
+| Étape | Question | Réponse |
+|---|---|---|
+| 1 | Contrôle parental, Validation de l'âge | Non, Non (l'inscription ne vérifie pas l'âge) |
+| 1 | Accès au Web sans restrictions | Non (seul saha-fit.com s'ouvre dans l'app, les autres liens partent dans Safari) |
+| 1 | Contenu généré par les utilisateurs | **Oui** (programmes, photos et vidéos des coachs vus par leurs élèves ; « Signaler ce programme » et « Bloquer ce coach » existent) |
+| 1 | Réseaux sociaux, Réseaux sociaux désactivés avant 13 ans, Messagerie et chat, Publicité | Non à tout (pas de fil, pas de messages entre membres, pas de publicité) |
+| 2 | Thèmes matures (grossièretés, peur, alcool, tabac, drogues) | Aucun partout |
+| 3 | Informations médicales ou de traitement | **Peu fréquent** (bilan du pouls, IMC, Coach IA face à une douleur ; jamais de diagnostic) |
+| 3 | Sujets de santé ou de bien-être | **Oui** |
+| 4 | Sexualité ou nudité | Aucun partout |
+| 5 | Violence animée ou fantastique | Aucun |
+| 5 | Violence réaliste | **Peu fréquent** (gestes de boxe, boxe thaï, MMA et grappling, seul, au sac ou sur un partenaire d'entraînement) |
+| 5 | Violence explicite ou sadique, Armes | Aucun, Aucun |
+| 6 | Simulation de jeux de hasard, Concours | Aucun, Aucun (le classement a été retiré ; le défi du jour n'a ni classement ni récompense) |
+| 6 | Jeux de hasard, Coffres à butin | Non, Non |
+| 7 | Classification calculée : 13+ → **Remplacer par une classification d'âge plus élevée** : **18+** | Les conditions d'utilisation réservent SahaFit aux 18 ans et plus, et Apple demande alors une classification qui le respecte. URL d'adéquation à l'âge : vide. |
 
 **Langues** : ajoute les localisations anglais (États-Unis), espagnol (Espagne), portugais (Portugal), russe, chinois
 simplifié et arabe, puis colle le contenu de `listing/<langue>.md` dans chacune. Le français est la langue principale.
