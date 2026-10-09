@@ -10,7 +10,7 @@ import { LanguageSelector } from "@/widgets/language-selector/language-selector"
 import { ThemeToggle } from "@/features/theme/ThemeToggle";
 import { runningHistoryHref } from "@/features/running/ui/running-paths";
 import { ReleaseNotesDialog } from "@/features/release-notes";
-import { AlertsBell } from "@/features/coach-alerts/ui/alerts-bell";
+import { NotificationsBell } from "@/features/notifications/ui/notifications-bell";
 import { useLogout } from "@/features/auth/model/useLogout";
 import { useIsAdmin, useSession } from "@/features/auth/lib/auth-client";
 import { CoachAvatar } from "@/features/ai-coach/ui/coach-avatar";
@@ -72,9 +72,17 @@ export const Header = () => {
 
         {/* User Menu */}
         <div className="navbar-end w-auto flex-none">
-          {/* Coaches and admins: the bell carries their students' alerts (and the news); the others get the news */}
-          {mounted && session.data?.user && (isAdmin || (session.data.user as { accountType?: string }).accountType === "coach") ? (
-            <AlertsBell userId={session.data.user.id} />
+          {/* Every account has the bell (its notifications, the team's announcements, the release notes; coaches and
+              admins also their students' alerts). Visitors keep the release notes; the room is kept while the session
+              is read, so the icons do not move */}
+          {mounted && session.data?.user ? (
+            <NotificationsBell
+              key={session.data.user.id}
+              staff={isAdmin || (session.data.user as { accountType?: string }).accountType === "coach"}
+              userId={session.data.user.id}
+            />
+          ) : !mounted || session.isPending ? (
+            <span aria-hidden className="inline-block h-10 w-10 flex-none" />
           ) : (
             <ReleaseNotesDialog />
           )}

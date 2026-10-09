@@ -1,4 +1,7 @@
-/** "account" namespace, Arabic: deleting one's account (profile card and public page). */
+/**
+ * "account" namespace, Arabic: deleting one's account (profile card and public page), and the news e-mails
+ * (profile switch, unsubscribe page).
+ */
 export const accountAr = {
   delete: {
     title: "حذف حسابي",
@@ -46,5 +49,23 @@ export const accountAr = {
       "لا يُلغى اشتراك App Store مع الحساب: ألغِه على iPhone من الإعدادات › اسمك › الاشتراكات، وإلا فسيستمر احتساب الرسوم. قبل أن تؤكد الحذف، يوضح لك التطبيق ما سيحدث لاشتراكك.",
     subscription_android:
       "لا يُلغى اشتراك Google Play مع الحساب: ألغِه من Google Play › المدفوعات والاشتراكات › الاشتراكات، وإلا فسيستمر احتساب الرسوم. قبل أن تؤكد الحذف، يوضح لك التطبيق ما سيحدث لاشتراكك.",
+  },
+  /** The profile's switch for the announcement e-mails (off by default) */
+  news_email: {
+    label: "تلقي الأخبار عبر البريد الإلكتروني",
+    hint: "ميزات SahaFit الجديدة وأخبارها وفعالياتها. يمكنك إلغاء الاشتراك في أي وقت.",
+    error: "تعذّر حفظ الإعداد. حاول مرة أخرى.",
+  },
+  /** The page an e-mail's unsubscribe link opens (no account needed) */
+  unsubscribed_page: {
+    meta_title: "إلغاء الاشتراك في الأخبار",
+    ok_title: "تم إلغاء الاشتراك",
+    ok_text: "لن تصلك أخبار SahaFit عبر البريد الإلكتروني بعد الآن. ستستمر الرسائل المتعلقة بحسابك في الوصول.",
+    ok_reenable: "غيّرت رأيك؟ يمكنك إعادة تفعيلها من ملفك الشخصي.",
+    ok_button: "إعادة التفعيل من ملفي الشخصي",
+    invalid_title: "هذا الرابط لا يعمل",
+    invalid_text: "رابط إلغاء الاشتراك غير مكتمل أو تم تعديله. يمكنك إيقاف رسائل الأخبار من ملفك الشخصي.",
+    invalid_button: "فتح ملفي الشخصي",
+    home: "العودة إلى الصفحة الرئيسية",
   },
 } as const;

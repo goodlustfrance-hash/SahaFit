@@ -7,7 +7,8 @@ import { SlidingWindowLimiter } from "@/features/fridge/server/fridge-rate-limit
 /**
  * "Report" on a coach's program (Google Play policy on user-generated content): a member flags a program a coach sent
  * or shared, with an optional reason. The report is e-mailed to the SahaFit contact address with the links the admin
- * needs (the coach's admin page, where they can be banned); nothing is stored.
+ * needs (the coach's admin page, where they can be banned), and every admin also finds it in their bell
+ * (coach-notifications.server.ts): the notification goes with the member's account, the coach's or the program.
  */
 
 export const COACH_REPORT_REASON_MAX = 500;

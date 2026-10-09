@@ -1,4 +1,7 @@
-/** "account" namespace, French, informal "tu": deleting one's account (profile card and public page). */
+/**
+ * "account" namespace, French, informal "tu": deleting one's account (profile card and public page), and the news e-mails
+ * (profile switch, unsubscribe page).
+ */
 export const accountFr = {
   delete: {
     title: "Supprimer mon compte",
@@ -48,5 +51,23 @@ export const accountFr = {
       "Un abonnement App Store n'est pas résilié avec le compte : résilie-le sur ton iPhone dans Réglages › ton nom › Abonnements, sinon il continue d'être facturé. Avant que tu confirmes la suppression, l'app t'indique ce que devient ton abonnement.",
     subscription_android:
       "Un abonnement Google Play n'est pas résilié avec le compte : résilie-le dans Google Play › Paiements et abonnements › Abonnements, sinon il continue d'être facturé. Avant que tu confirmes la suppression, l'app t'indique ce que devient ton abonnement.",
+  },
+  /** The profile's switch for the announcement e-mails (off by default) */
+  news_email: {
+    label: "Recevoir les nouveautés par e-mail",
+    hint: "Nouveautés, news et événements de SahaFit. Tu peux te désinscrire à tout moment.",
+    error: "Le réglage n'a pas pu être enregistré. Réessaie.",
+  },
+  /** The page an e-mail's unsubscribe link opens (no account needed) */
+  unsubscribed_page: {
+    meta_title: "Désinscription des nouveautés",
+    ok_title: "Désinscription confirmée",
+    ok_text: "Tu ne recevras plus les nouveautés de SahaFit par e-mail. Les e-mails liés à ton compte continuent d'arriver.",
+    ok_reenable: "Tu as changé d'avis ? Tu peux les réactiver depuis ton profil.",
+    ok_button: "Réactiver depuis mon profil",
+    invalid_title: "Ce lien ne fonctionne pas",
+    invalid_text: "Le lien de désinscription est incomplet ou a été modifié. Tu peux couper les e-mails de nouveautés depuis ton profil.",
+    invalid_button: "Ouvrir mon profil",
+    home: "Retour à l'accueil",
   },
 } as const;

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/shared/lib/prisma";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { notifyInvitationAnswered } from "@/features/coach/server/coach-notifications.server";
 import { normalizeEmail } from "@/features/coach/model/program-invitations";
 import { programEnrollGate } from "@/features/billing/server/program-access.server";
 
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
 
     const program = await prisma.program.findUnique({
       where: { slug },
-      select: { id: true, participantCount: true, ownerId: true, level: true },
+      select: { id: true, slug: true, title: true, participantCount: true, ownerId: true, level: true },
     });
 
     if (!program) {
@@ -58,9 +59,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     const enrollment = await prisma.userProgramEnrollment.create({
       data: { userId, programId: program.id },
     });
-    // An invitation to this program is answered by joining it: it no longer waits in the coach's list
+    // An invitation to this program is answered by joining it: it no longer waits in the coach's list, and the coach is
+    // told it was accepted (only by the request that removed it), as on the website (enroll-program.action.ts)
     if (program.ownerId && session.user.email) {
-      await prisma.programInvitation.deleteMany({ where: { programId: program.id, email: normalizeEmail(session.user.email) } });
+      const { count } = await prisma.programInvitation.deleteMany({
+        where: { programId: program.id, email: normalizeEmail(session.user.email) },
+      });
+      if (count > 0) {
+        await notifyInvitationAnswered(session.user, "accepted", {
+          coachId: program.ownerId,
+          program: { id: program.id, slug: program.slug, title: program.title },
+        });
+      }
     }
 
     const updatedProgram = await prisma.program.update({

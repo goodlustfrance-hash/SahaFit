@@ -90,6 +90,21 @@ model User {
   aiCredits         Int                @default(0)
   aiCreditPurchases AiCreditPurchase[]
 
+  // The bell: notifications for this account, the ones this account caused (an invitation, an answer, a report) or is
+  // the subject of (a coach reported or blocked), the announcements it read and the ones this admin wrote
+  notifications         Notification[]         @relation("NotificationRecipient")
+  causedNotifications   Notification[]         @relation("NotificationActor")
+  notificationsAbout    Notification[]         @relation("NotificationSubject")
+  announcementReadState AnnouncementReadState?
+  writtenAnnouncements  Announcement[]
+
+  // "Recevoir les nouveautés par e-mail" in the profile: off by default, turned off by the unsubscribe link of each
+  // announcement e-mail; newsEmailOptInAt is when it was last turned on (null while off)
+  newsEmailOptIn   Boolean   @default(false)
+  newsEmailOptInAt DateTime?
+
+  // The announcement e-mails go through the opted-in members by id, in batches
+  @@index([newsEmailOptIn, id])
   @@map("user")
 }
 
@@ -619,10 +634,11 @@ model Program {
   updatedAt DateTime @updatedAt
 
   // Relations
-  weeks       ProgramWeek[]
-  enrollments UserProgramEnrollment[]
-  coaches     ProgramCoach[]
-  invitations ProgramInvitation[]
+  weeks         ProgramWeek[]
+  enrollments   UserProgramEnrollment[]
+  coaches       ProgramCoach[]
+  invitations   ProgramInvitation[]
+  notifications Notification[]
 
   @@index([ownerId])
   @@map("programs")
@@ -1180,4 +1196,115 @@ model AiCreditPurchase {
 
   @@index([userId])
   @@map("ai_credit_purchases")
+}
+
+// ========================================
+// BELL: NOTIFICATIONS AND ANNOUNCEMENTS
+// ========================================
+
+/// What happened, for the bell (src/features/notifications/model/notification-kinds.ts gives the data of each kind):
+/// program_invited / program_added to a member, program_accepted / program_declined to the coach, program_reported /
+/// coach_blocked to every admin.
+enum NotificationKind {
+  program_invited
+  program_added
+  program_accepted
+  program_declined
+  program_reported
+  coach_blocked
+}
+
+/// One notification for one account. The text is written when the bell shows it, in the reader's language, from the
+/// kind and `data` (a snapshot of the names and the program title at that time). That snapshot names the people and the
+/// program it is about, so it goes with them: deleting the account that caused it (actor), the account it is about
+/// (subject: the reported or blocked coach) or the program removes it, as an account deletion must leave nothing of
+/// the member behind (src/features/account/server/delete-account.server.test.ts).
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  kind      NotificationKind
+  /// Who caused it (the coach who invited, the member who answered, reported or blocked)
+  actorId   String?
+  actor     User?            @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+  /// The other account it is about, for the admins (the coach reported or blocked)
+  subjectId String?
+  subject   User?            @relation("NotificationSubject", fields: [subjectId], references: [id], onDelete: Cascade)
+  programId String?
+  program   Program?         @relation(fields: [programId], references: [id], onDelete: Cascade)
+  data      Json
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@index([actorId])
+  @@index([subjectId])
+  @@index([programId])
+  @@map("notifications")
+}
+
+/// feature = "Nouveauté", news = "News", event = "Événement"
+enum AnnouncementKind {
+  feature
+  news
+  event
+}
+
+enum AnnouncementStatus {
+  draft
+  published
+  unpublished
+}
+
+/// A message of the SahaFit team to every member (Admin → Annonces), shown in the bell in the member's language
+/// (src/features/announcements). Sent once by push and/or e-mail when published: the cursors and the *SentAt dates
+/// record how far the sending went, so that a sending cut by the function's time limit goes on where it stopped and
+/// nobody gets it twice.
+model Announcement {
+  id          String             @id @default(cuid())
+  kind        AnnouncementKind
+  status      AnnouncementStatus @default(draft)
+  /// Per language: { fr: { title, body }, en: { title, body }, ... }; French is required, the others fall back to it
+  content     Json
+  linkUrl     String?
+  imageUrl    String?
+  /// Events only: when, and where (a place; an online event gives its link in linkUrl)
+  eventAt     DateTime?
+  eventPlace  String?
+  /// First publication (kept when it is unpublished and published again: it keeps its place and its read marks)
+  publishedAt DateTime?
+  authorId    String?
+  author      User?              @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  /// Push asked at publication; the last member id handled (members with a device, by id); devices reached; when done
+  pushRequestedAt DateTime?
+  pushCursor      String?
+  pushSentCount   Int       @default(0)
+  pushSentAt      DateTime?
+
+  /// E-mail asked at publication (members who opted in only); same progress fields, and the e-mails that failed
+  emailRequestedAt DateTime?
+  emailCursor      String?
+  emailSentCount   Int       @default(0)
+  emailFailedCount Int       @default(0)
+  emailSentAt      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, publishedAt])
+  @@map("announcements")
+}
+
+/// What a member read of the announcements: everything published up to readAt (the bell was opened), plus the ones
+/// opened one by one since (readIds, emptied when readAt moves). One row per member, whatever the number of announcements.
+model AnnouncementReadState {
+  userId    String    @id
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt    DateTime?
+  readIds   String[]  @default([])
+  updatedAt DateTime  @updatedAt
+
+  @@map("announcement_read_states")
 }

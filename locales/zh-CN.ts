@@ -3,6 +3,7 @@ import { runningHistoryZhCn } from "@/features/running/i18n/running-history.zh-C
 import { pilatesZhCn } from "@/features/pilates/i18n/pilates.zh-CN";
 import { sitePagesZhCN } from "@/features/page/i18n/site-pages.zh-CN";
 import { oneRepMaxZhCn } from "@/features/one-rep-max/i18n/one-rep-max.zh-CN";
+import { notificationsZhCn } from "@/features/notifications/i18n/notifications.zh-CN";
 import { homeZhCn } from "@/features/home/i18n/home.zh-CN";
 import { hiitZhCn } from "@/features/hiit/i18n/hiit.zh-CN";
 import { heartRateZhCn } from "@/features/heart-rate/i18n/heart-rate.zh-CN";
@@ -1930,6 +1931,7 @@ export default {
   one_rep_max: oneRepMaxZhCn,
   ai_coach: aiCoachZhCn,
   coach_alerts: coachAlertsZhCn,
+  notifications: notificationsZhCn,
   discover: discoverZhCn,
   billing: billingZhCN,
   account: accountZhCN,

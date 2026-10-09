@@ -3,6 +3,7 @@ import { runningHistoryRu } from "@/features/running/i18n/running-history.ru";
 import { pilatesRu } from "@/features/pilates/i18n/pilates.ru";
 import { sitePagesRu } from "@/features/page/i18n/site-pages.ru";
 import { oneRepMaxRu } from "@/features/one-rep-max/i18n/one-rep-max.ru";
+import { notificationsRu } from "@/features/notifications/i18n/notifications.ru";
 import { homeRu } from "@/features/home/i18n/home.ru";
 import { hiitRu } from "@/features/hiit/i18n/hiit.ru";
 import { heartRateRu } from "@/features/heart-rate/i18n/heart-rate.ru";
@@ -1980,6 +1981,7 @@ export default {
   one_rep_max: oneRepMaxRu,
   ai_coach: aiCoachRu,
   coach_alerts: coachAlertsRu,
+  notifications: notificationsRu,
   discover: discoverRu,
   billing: billingRu,
   account: accountRu,

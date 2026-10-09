@@ -4,6 +4,7 @@ import { runningHistoryAr } from "@/features/running/i18n/running-history.ar";
 import { pilatesAr } from "@/features/pilates/i18n/pilates.ar";
 import { sitePagesAr } from "@/features/page/i18n/site-pages.ar";
 import { oneRepMaxAr } from "@/features/one-rep-max/i18n/one-rep-max.ar";
+import { notificationsAr } from "@/features/notifications/i18n/notifications.ar";
 import { homeAr } from "@/features/home/i18n/home.ar";
 import { hiitAr } from "@/features/hiit/i18n/hiit.ar";
 import { heartRateAr } from "@/features/heart-rate/i18n/heart-rate.ar";
@@ -1957,6 +1958,7 @@ export default {
   one_rep_max: oneRepMaxAr,
   ai_coach: aiCoachAr,
   coach_alerts: coachAlertsAr,
+  notifications: notificationsAr,
   discover: discoverAr,
   billing: billingAr,
   account: accountAr,

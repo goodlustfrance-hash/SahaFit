@@ -12,6 +12,7 @@ import { SiteConfig } from "@/shared/config/site-config";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
 import { SlidingWindowLimiter } from "@/features/fridge/server/fridge-rate-limit";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { notifyProgramSent } from "@/features/coach/server/coach-notifications.server";
 import { recordProgramInvitation } from "@/features/coach/model/program-invitations";
 import { OBJECTIONABLE_NAME, OBJECTIONABLE_TEXT } from "@/features/coach/model/objectionable-text-messages";
 import { findObjectionableText } from "@/features/coach/model/objectionable-text";
@@ -41,6 +42,8 @@ const sendsPerAddress = new SlidingWindowLimiter(3);
  *   programs (program-invitations.ts), with an account already or once they sign up with that address. Following a
  *   coach's program lets that coach receive the member's AI coach alerts: that takes the member's yes.
  * - The client already follows this program: they are only reminded of it by e-mail.
+ * - A client who has an account also finds it in their bell (coach-notifications.server.ts): the invitation to answer,
+ *   or the program sent again. A send not read yet is moved up rather than repeated.
  * - The e-mail cannot be delivered (e.g. SMTP not configured locally): the invitation is kept all the same, and for an
  *   address without an account the caller gets the link back so the coach can copy/paste it manually.
  * - A member who blocked the coach (coach-blocks.ts) gets nothing: no invitation, no e-mail. The coach is told the same
@@ -101,6 +104,8 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
     });
     // Kept until the member answers it in their programs, even when the e-mail cannot leave
     if (!enrolled) await recordProgramInvitation(prisma, { email: client.email, programId: program.id, coachId: ctx.user.id });
+    const sender = { id: ctx.user.id, firstName: coach?.firstName, lastName: coach?.lastName, name: coach?.name };
+    await notifyProgramSent(client.id, sender, program, { enrolled: Boolean(enrolled) });
 
     try {
       await sendEmail({

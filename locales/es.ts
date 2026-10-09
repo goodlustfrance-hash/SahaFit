@@ -3,6 +3,7 @@ import { runningHistoryEs } from "@/features/running/i18n/running-history.es";
 import { pilatesEs } from "@/features/pilates/i18n/pilates.es";
 import { sitePagesEs } from "@/features/page/i18n/site-pages.es";
 import { oneRepMaxEs } from "@/features/one-rep-max/i18n/one-rep-max.es";
+import { notificationsEs } from "@/features/notifications/i18n/notifications.es";
 import { homeEs } from "@/features/home/i18n/home.es";
 import { hiitEs } from "@/features/hiit/i18n/hiit.es";
 import { heartRateEs } from "@/features/heart-rate/i18n/heart-rate.es";
@@ -1989,6 +1990,7 @@ export default {
   one_rep_max: oneRepMaxEs,
   ai_coach: aiCoachEs,
   coach_alerts: coachAlertsEs,
+  notifications: notificationsEs,
   discover: discoverEs,
   billing: billingEs,
   account: accountEs,

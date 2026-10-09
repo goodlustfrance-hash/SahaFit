@@ -1,4 +1,7 @@
-/** "account" namespace, Portuguese: deleting one's account (profile card and public page). */
+/**
+ * "account" namespace, Portuguese: deleting one's account (profile card and public page), and the news e-mails
+ * (profile switch, unsubscribe page).
+ */
 export const accountPt = {
   delete: {
     title: "Eliminar a minha conta",
@@ -47,5 +50,24 @@ export const accountPt = {
       "Uma assinatura da App Store não é cancelada com a conta: cancele-a no iPhone em Definições › o seu nome › Subscrições; caso contrário, continua a ser cobrada. Antes de confirmar a eliminação, a app mostra o que acontece à sua assinatura.",
     subscription_android:
       "Uma assinatura da Google Play não é cancelada com a conta: cancele-a na Google Play › Pagamentos e subscrições › Subscrições; caso contrário, continua a ser cobrada. Antes de confirmar a eliminação, a app mostra o que acontece à sua assinatura.",
+  },
+  /** The profile's switch for the announcement e-mails (off by default) */
+  news_email: {
+    label: "Receber as novidades por e-mail",
+    hint: "Novidades, notícias e eventos da SahaFit. Pode cancelar a subscrição a qualquer momento.",
+    error: "Não foi possível guardar a definição. Tente novamente.",
+  },
+  /** The page an e-mail's unsubscribe link opens (no account needed) */
+  unsubscribed_page: {
+    meta_title: "Cancelar a subscrição das novidades",
+    ok_title: "Subscrição cancelada",
+    ok_text: "Deixa de receber as novidades da SahaFit por e-mail. Os e-mails sobre a sua conta continuam a chegar.",
+    ok_reenable: "Mudou de ideias? Pode voltar a ativá-las no seu perfil.",
+    ok_button: "Reativar no meu perfil",
+    invalid_title: "Este link não funciona",
+    invalid_text:
+      "O link para cancelar a subscrição está incompleto ou foi alterado. Pode desativar os e-mails de novidades no seu perfil.",
+    invalid_button: "Abrir o meu perfil",
+    home: "Voltar ao início",
   },
 } as const;

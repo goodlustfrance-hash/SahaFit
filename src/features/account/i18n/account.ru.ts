@@ -1,4 +1,7 @@
-/** "account" namespace, Russian, informal "ты": deleting one's account (profile card and public page). */
+/**
+ * "account" namespace, Russian: deleting one's account (profile card and public page), informal "ты"; and the news
+ * e-mails (profile switch, unsubscribe page), with "вы" like the bell, the e-mails and the announcements themselves.
+ */
 export const accountRu = {
   delete: {
     title: "Удалить аккаунт",
@@ -47,5 +50,23 @@ export const accountRu = {
       "Подписка App Store не отменяется вместе с аккаунтом: отмени её на iPhone в Настройки › твоё имя › Подписки, иначе списания продолжатся. Перед подтверждением удаления приложение покажет, что будет с твоей подпиской.",
     subscription_android:
       "Подписка Google Play не отменяется вместе с аккаунтом: отмени её в Google Play › Платежи и подписки › Подписки, иначе списания продолжатся. Перед подтверждением удаления приложение покажет, что будет с твоей подпиской.",
+  },
+  /** The profile's switch for the announcement e-mails (off by default) */
+  news_email: {
+    label: "Получать новости по e-mail",
+    hint: "Новинки, новости и события SahaFit. Отписаться можно в любой момент.",
+    error: "Не удалось сохранить настройку. Попробуйте ещё раз.",
+  },
+  /** The page an e-mail's unsubscribe link opens (no account needed) */
+  unsubscribed_page: {
+    meta_title: "Отписка от новостей",
+    ok_title: "Подписка отменена",
+    ok_text: "Вы больше не будете получать новости SahaFit по e-mail. Письма о вашем аккаунте по-прежнему будут приходить.",
+    ok_reenable: "Если передумаете, их можно снова включить в профиле.",
+    ok_button: "Включить снова в профиле",
+    invalid_title: "Эта ссылка не работает",
+    invalid_text: "Ссылка для отписки неполная или была изменена. Отключить письма с новостями можно в профиле.",
+    invalid_button: "Открыть профиль",
+    home: "На главную",
   },
 } as const;

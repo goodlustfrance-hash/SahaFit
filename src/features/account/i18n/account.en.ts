@@ -1,4 +1,7 @@
-/** "account" namespace, English: deleting one's account (profile card and public page). */
+/**
+ * "account" namespace, English: deleting one's account (profile card and public page), and the news e-mails
+ * (profile switch, unsubscribe page).
+ */
 export const accountEn = {
   delete: {
     title: "Delete my account",
@@ -49,5 +52,23 @@ export const accountEn = {
       "An App Store subscription is not cancelled with the account: cancel it on your iPhone in Settings › your name › Subscriptions, otherwise it keeps being charged. Before you confirm the deletion, the app shows what happens to your subscription.",
     subscription_android:
       "A Google Play subscription is not cancelled with the account: cancel it in Google Play › Payments and subscriptions › Subscriptions, otherwise it keeps being charged. Before you confirm the deletion, the app shows what happens to your subscription.",
+  },
+  /** The profile's switch for the announcement e-mails (off by default) */
+  news_email: {
+    label: "Get news by e-mail",
+    hint: "SahaFit's new features, news and events. You can unsubscribe at any time.",
+    error: "The setting could not be saved. Try again.",
+  },
+  /** The page an e-mail's unsubscribe link opens (no account needed) */
+  unsubscribed_page: {
+    meta_title: "Unsubscribe from news",
+    ok_title: "You're unsubscribed",
+    ok_text: "You will no longer get SahaFit news by e-mail. E-mails about your account still arrive.",
+    ok_reenable: "Changed your mind? You can turn them back on from your profile.",
+    ok_button: "Turn back on in my profile",
+    invalid_title: "This link does not work",
+    invalid_text: "The unsubscribe link is incomplete or was changed. You can turn off the news e-mails from your profile.",
+    invalid_button: "Open my profile",
+    home: "Back to home",
   },
 } as const;

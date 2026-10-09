@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/shared/lib/prisma";
 import { setupAnalytics } from "@/shared/lib/analytics/server";
 import { LogEvents } from "@/shared/lib/analytics/events";
+import { notifyInvitationAnswered } from "@/features/coach/server/coach-notifications.server";
 import { normalizeEmail } from "@/features/coach/model/program-invitations";
 import { programEnrollGate } from "@/features/billing/server/program-access.server";
 import { auth } from "@/features/auth/lib/better-auth";
@@ -67,9 +68,16 @@ export async function enrollInProgram(programId: string, { acceptCoach = false }
     },
   });
 
-  // An invitation to this program is answered by joining it: it no longer waits in the coach's list
+  // An invitation to this program is answered by joining it: it no longer waits in the coach's list, and the coach is
+  // told it was accepted (only by the request that removed it)
   if (program.ownerId && session.user?.email) {
-    await prisma.programInvitation.deleteMany({ where: { programId, email: normalizeEmail(session.user.email) } });
+    const { count } = await prisma.programInvitation.deleteMany({ where: { programId, email: normalizeEmail(session.user.email) } });
+    if (count > 0) {
+      await notifyInvitationAnswered(session.user, "accepted", {
+        coachId: program.ownerId,
+        program: { id: programId, slug: enrollment.program.slug, title: enrollment.program.title },
+      });
+    }
   }
 
   // Update participant count

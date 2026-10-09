@@ -24,12 +24,14 @@ interface ProfilePageClientProps {
   aiUsage: ReactNode;
   /** Server-rendered account deletion (with what happens to the subscription). */
   deleteAccount: ReactNode;
+  /** Server-rendered "Recevoir les nouveautés par e-mail" switch (the e-mails' unsubscribe page links to it). */
+  newsEmail: ReactNode;
   /** The member signed in when the server rendered the page, null for a visitor. */
   serverUser: { name: string } | null;
 }
 
 export function ProfilePageClient(props: ProfilePageClientProps) {
-  const { coachTools, blockedCoaches, subscription, aiUsage, deleteAccount, serverUser } = props;
+  const { coachTools, blockedCoaches, subscription, aiUsage, deleteAccount, newsEmail, serverUser } = props;
   const router = useRouter();
   const t = useI18n();
   const { data: sessions = [] } = useWorkoutSessions();
@@ -78,11 +80,12 @@ export function ProfilePageClient(props: ProfilePageClientProps) {
             </nav>
           </header>
 
-          {/* 1. The account: plan, AI allowances, blocked coaches */}
+          {/* 1. The account: plan, AI allowances, news e-mails, blocked coaches */}
           <section className="mt-6 scroll-mt-24" id="compte">
             <h2 className={sectionTitle}>{t("profile.section_account")}</h2>
             {subscription}
             {aiUsage}
+            {newsEmail}
             {blockedCoaches}
           </section>
 

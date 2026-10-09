@@ -1,4 +1,7 @@
-/** "account" namespace, Simplified Chinese: deleting one's account (profile card and public page). */
+/**
+ * "account" namespace, Simplified Chinese: deleting one's account (profile card and public page), and the news e-mails
+ * (profile switch, unsubscribe page).
+ */
 export const accountZhCN = {
   delete: {
     title: "删除我的账户",
@@ -41,5 +44,23 @@ export const accountZhCN = {
       "App Store 订阅不会随账户一起取消：请在 iPhone 的 设置 › 你的姓名 › 订阅 中取消，否则会继续扣费。在你确认删除之前，App 会告诉你订阅会如何处理。",
     subscription_android:
       "Google Play 订阅不会随账户一起取消：请在 Google Play › 付款和订阅 › 订阅 中取消，否则会继续扣费。在你确认删除之前，App 会告诉你订阅会如何处理。",
+  },
+  /** The profile's switch for the announcement e-mails (off by default) */
+  news_email: {
+    label: "通过邮件接收新闻",
+    hint: "SahaFit 的新功能、新闻和活动。你可以随时退订。",
+    error: "设置未能保存，请重试。",
+  },
+  /** The page an e-mail's unsubscribe link opens (no account needed) */
+  unsubscribed_page: {
+    meta_title: "退订新闻邮件",
+    ok_title: "已退订",
+    ok_text: "你将不再通过邮件收到 SahaFit 的新闻。与你账户相关的邮件仍会照常发送。",
+    ok_reenable: "改变主意了？你可以在个人资料中重新开启。",
+    ok_button: "在个人资料中重新开启",
+    invalid_title: "此链接无效",
+    invalid_text: "退订链接不完整或已被修改。你可以在个人资料中关闭新闻邮件。",
+    invalid_button: "打开个人资料",
+    home: "返回首页",
   },
 } as const;

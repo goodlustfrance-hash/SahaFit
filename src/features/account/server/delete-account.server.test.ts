@@ -248,6 +248,8 @@ describe("deleteAccount against the foreign keys of the migrations", () => {
       "ai_signals.conversationId",
       // Another member's alert stays, without the coach or admin who handled it
       "ai_signals.handledById",
+      // An announcement is the team's text, sent to every member: it stays, without the admin who wrote it
+      "announcements.authorId",
     ]);
   });
 });

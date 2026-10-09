@@ -94,21 +94,33 @@ export async function pendingInvitationsFor(
   }));
 }
 
-/** The person accepts: they are enrolled in the program (once) and the invitation goes. Only theirs can be answered. */
+/** What the coach is told of an answer (coach-notifications.server.ts): whose invitation it was, for which program. */
+export interface AnsweredInvitation {
+  coachId: string;
+  program: { id: string; slug: string; title: string };
+}
+
+const answeredFields = { id: true, programId: true, coachId: true, program: { select: { slug: true, title: true } } } as const;
+
+/**
+ * The person accepts: they are enrolled in the program (once) and the invitation goes. Only theirs can be answered.
+ * `answered` is null when another request answered the same invitation at the same moment (a double tap): only the
+ * request that removed it tells the coach.
+ */
 export async function acceptProgramInvitation(
   db: Db,
   user: { id: string; email: string },
   invitationId: string,
-): Promise<{ status: "accepted"; programId: string } | { status: "not_found" }> {
+): Promise<{ status: "accepted"; programId: string; answered: AnsweredInvitation | null } | { status: "not_found" }> {
   const invitation = await db.programInvitation.findFirst({
     where: { id: invitationId, email: normalizeEmail(user.email) },
-    select: { id: true, programId: true },
+    select: answeredFields,
   });
   if (!invitation) return { status: "not_found" };
 
   const { programId } = invitation;
   const enrolled = await db.userProgramEnrollment.findUnique({ where: { userId_programId: { userId: user.id, programId } }, select: { id: true } });
-  await db.$transaction([
+  const results = await db.$transaction([
     ...(enrolled
       ? []
       : [
@@ -117,11 +129,27 @@ export async function acceptProgramInvitation(
         ]),
     db.programInvitation.deleteMany({ where: { id: invitation.id } }),
   ]);
-  return { status: "accepted", programId };
+  const removed = (results[results.length - 1] as { count?: number } | undefined)?.count ?? 0;
+  return { status: "accepted", programId, answered: removed > 0 ? answeredFrom(invitation) : null };
 }
 
-/** The person declines: the invitation goes (the coach's seat with it). Only theirs can be answered. */
-export async function declineProgramInvitation(db: Db, user: { id: string; email: string }, invitationId: string): Promise<boolean> {
-  const { count } = await db.programInvitation.deleteMany({ where: { id: invitationId, email: normalizeEmail(user.email) } });
-  return count > 0;
+/**
+ * The person declines: the invitation goes (the coach's seat with it). Only theirs can be answered. Returns what was
+ * declined, or null when there was nothing to decline (not theirs, or already answered).
+ */
+export async function declineProgramInvitation(
+  db: Db,
+  user: { id: string; email: string },
+  invitationId: string,
+): Promise<AnsweredInvitation | null> {
+  const email = normalizeEmail(user.email);
+  const invitation = await db.programInvitation.findFirst({ where: { id: invitationId, email }, select: answeredFields });
+  if (!invitation) return null;
+  const { count } = await db.programInvitation.deleteMany({ where: { id: invitationId, email } });
+  return count > 0 ? answeredFrom(invitation) : null;
+}
+
+function answeredFrom(invitation: { programId: string; coachId: string; program: { slug: string; title: string } }): AnsweredInvitation {
+  const { slug, title } = invitation.program;
+  return { coachId: invitation.coachId, program: { id: invitation.programId, slug, title } };
 }

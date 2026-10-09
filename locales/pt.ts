@@ -4,6 +4,7 @@ import { runningHistoryPt } from "@/features/running/i18n/running-history.pt";
 import { pilatesPt } from "@/features/pilates/i18n/pilates.pt";
 import { sitePagesPt } from "@/features/page/i18n/site-pages.pt";
 import { oneRepMaxPt } from "@/features/one-rep-max/i18n/one-rep-max.pt";
+import { notificationsPt } from "@/features/notifications/i18n/notifications.pt";
 import { homePt } from "@/features/home/i18n/home.pt";
 import { hiitPt } from "@/features/hiit/i18n/hiit.pt";
 import { heartRatePt } from "@/features/heart-rate/i18n/heart-rate.pt";
@@ -1989,6 +1990,7 @@ export default {
   one_rep_max: oneRepMaxPt,
   ai_coach: aiCoachPt,
   coach_alerts: coachAlertsPt,
+  notifications: notificationsPt,
   discover: discoverPt,
   billing: billingPt,
   account: accountPt,

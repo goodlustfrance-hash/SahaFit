@@ -7,7 +7,7 @@ import type { PrismaClient } from "@prisma/client";
  * (send-program.action.ts says nothing to the coach, the invitation just never arrives), their invitations waiting for
  * the member go, and the member leaves the coach's programs, so the coach no longer counts them as a student nor
  * receives their AI coach alerts (ai-coach/server/signals.server.ts). The member can unblock from their profile; the
- * programs left are not given back.
+ * programs left are not given back. A new block is told to every admin in the bell (coach-moderation.action.ts).
  */
 
 type Db = Pick<PrismaClient, "coachBlock" | "programInvitation" | "userProgramEnrollment" | "program" | "user" | "$transaction">;
@@ -16,21 +16,19 @@ export async function blockCoach(
   db: Db,
   member: { id: string; email: string },
   coachId: string,
-): Promise<{ status: "blocked"; leftPrograms: number } | { status: "not_found" }> {
+): Promise<{ status: "blocked"; leftPrograms: number; created: boolean; coach: { id: string; name: string } } | { status: "not_found" }> {
   if (coachId === member.id) return { status: "not_found" };
-  const coach = await db.user.findUnique({ where: { id: coachId }, select: { id: true } });
+  const coach = await db.user.findUnique({ where: { id: coachId }, select: { id: true, firstName: true, lastName: true, name: true } });
   if (!coach) return { status: "not_found" };
 
   const enrollments = await db.userProgramEnrollment.findMany({
     where: { userId: member.id, program: { ownerId: coachId } },
     select: { id: true, programId: true },
   });
-  await db.$transaction([
-    db.coachBlock.upsert({
-      where: { memberId_coachId: { memberId: member.id, coachId } },
-      update: {},
-      create: { memberId: member.id, coachId },
-    }),
+  const [block] = await db.$transaction([
+    // Inserted only when missing (ON CONFLICT DO NOTHING): `created` says whether this request made the block, so that a
+    // second tap or a retry tells the admins nothing twice (coach-notifications.server.ts)
+    db.coachBlock.createMany({ data: [{ memberId: member.id, coachId }], skipDuplicates: true }),
     db.programInvitation.deleteMany({ where: { coachId, email: normalizeEmail(member.email) } }),
     // Their progress in these programs goes with the enrollments (cascade)
     db.userProgramEnrollment.deleteMany({ where: { id: { in: enrollments.map((enrollment) => enrollment.id) } } }),
@@ -41,7 +39,12 @@ export async function blockCoach(
       }),
     ),
   ]);
-  return { status: "blocked", leftPrograms: enrollments.length };
+  return {
+    status: "blocked",
+    leftPrograms: enrollments.length,
+    created: (block as { count?: number } | undefined)?.count === 1,
+    coach: { id: coach.id, name: `${coach.firstName ?? ""} ${coach.lastName ?? ""}`.trim() || coach.name },
+  };
 }
 
 export async function unblockCoach(db: Pick<PrismaClient, "coachBlock">, memberId: string, coachId: string): Promise<boolean> {
