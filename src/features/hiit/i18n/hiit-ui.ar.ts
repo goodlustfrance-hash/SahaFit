@@ -115,6 +115,12 @@ export const hiitUiAr = {
     voice_enhanced: "محسّن",
     voice_ios_hint:
       "على iPhone يمكنك تنزيل صوت أكثر طبيعية: الإعدادات › تسهيلات الاستخدام › المحتوى المنطوق › الأصوات › العربية، ثم صوت «Premium» أو «محسّن». بعد ذلك عُد إلى هنا واختره.",
+    voice_android_hint:
+      "على Android، ثبّت أو حدّث «خدمات الكلام من Google» (Speech Services by Google) من Google Play. ثم: الإعدادات › النظام › اللغات › تحويل النص إلى كلام › المحرك المفضل: Google، وثبّت البيانات الصوتية للغة العربية. بعد ذلك أغلق تطبيق SahaFit تمامًا وأعد فتحه، ثم اختر الصوت هنا.",
+    voice_preview_failed: "لم يقل هذا الصوت شيئًا. اختر صوتًا آخر أو تحقّق من تنزيل بياناته الصوتية.",
+    voice_standard: "{language} – الصوت الافتراضي",
+    voice_numbered: "{language} – الصوت {number}",
+    voice_online: "{name} (عبر الإنترنت)",
     vibration: "الاهتزاز",
     vibration_hint: "على Android. لا يسمح iPhone بالاهتزاز من صفحة ويب.",
   },

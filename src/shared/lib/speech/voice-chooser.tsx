@@ -6,6 +6,7 @@ import { Play } from "lucide-react";
 import { voiceId } from "./voice-ranking";
 import { voiceLabels } from "./voice-label";
 import { useVoiceChoice } from "./use-voice-choice";
+import { hasNativeSpeech } from "./speech";
 import { isAppleMobileBrowser } from "./apple-device";
 
 import { cn } from "@/shared/lib/utils";
@@ -19,10 +20,18 @@ export interface VoiceChooserLabels {
   sample: string;
   /** Where iOS downloads better voices (shown on iPhone and iPad only). */
   iosHint: string;
+  /** How to install Google's voices on Android (shown in the Android app, whose engine they are). */
+  androidHint: string;
+  /** Shown when the sample could not be said ("listen" gave nothing). */
+  previewFailed: string;
   premium: string;
   enhanced: string;
   /** "{name} (recommandée)" for the best voice. */
   recommended(name: string): string;
+  /** The Android app's voices: "{language} – voix {number}", "{language} – voix par défaut", "{name} (en ligne)". */
+  numbered(language: string, number: number): string;
+  standard(language: string): string;
+  online(name: string): string;
 }
 
 interface VoiceChooserProps {
@@ -37,23 +46,44 @@ interface VoiceChooserProps {
 
 const subscribe = () => () => undefined;
 
+const hintClass = "mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400";
+
 /**
  * The voice of the spoken cues: the installed voices of the page language (best first, the first one marked as
  * recommended), a button to hear the selected one, and on iOS where to download a better one. Remembered per device and
- * per language. Nothing at all when the device has no voice for the language (the cues then stay as they were).
+ * per language. In the store apps the list is the phone's own engine's ("Écouter" speaks through it); the Android app
+ * says how to install Google's voices, also when the phone has none for the language yet or no working engine at all
+ * (it cannot list any). Elsewhere nothing at all when the device has no voice for the language (the cues then stay as
+ * they were). A sample that could not be said is reported under the list.
  */
 export function VoiceChooser({ id, language, locale, labels, className }: VoiceChooserProps) {
-  const { voices, selectedId, select, preview } = useVoiceChoice(language);
-  const iosApp = useNativePlatform() === "ios";
+  const { voices, listed, listingFailed, selectedId, select, preview, previewFailed } = useVoiceChoice(language);
+  const platform = useNativePlatform();
+  const iosApp = platform === "ios";
   const iosBrowser = useSyncExternalStore(subscribe, isAppleMobileBrowser, () => false);
+  // The Android app built with the speech plugin (an older build has no speech at all: no chooser, no hint)
+  const androidApp = useSyncExternalStore(subscribe, hasNativeSpeech, () => false) && platform === "android";
+  const { premium, enhanced, numbered, standard, online } = labels;
   const names = useMemo(
-    () => voiceLabels(voices, { language, locale, premium: labels.premium, enhanced: labels.enhanced }),
-    [voices, language, locale, labels.premium, labels.enhanced],
+    () => voiceLabels(voices, { language, locale, premium, enhanced, android: { numbered, standard, online } }),
+    // The label functions are new at each render of the feature: their words follow the locale
+    [voices, language, locale, premium, enhanced],
   );
 
-  if (voices.length === 0) return null;
   const hintId = `${id}-hint`;
-  const showHint = iosApp || iosBrowser;
+  if (voices.length === 0) {
+    // Not while the engine's first answer is awaited
+    if (!androidApp || !(listed || listingFailed)) return null;
+    return (
+      <div className={cn("py-3", className)}>
+        <p className={hintClass} id={hintId}>
+          {labels.androidHint}
+        </p>
+      </div>
+    );
+  }
+  const hint = iosApp || iosBrowser ? labels.iosHint : androidApp ? labels.androidHint : null;
+  const showHint = hint !== null;
 
   return (
     <div className={cn("py-3", className)}>
@@ -91,9 +121,15 @@ export function VoiceChooser({ id, language, locale, labels, className }: VoiceC
           {labels.listen}
         </button>
       </div>
+      {/* Present from the start, so screen readers announce the failure when it appears */}
+      <div role="status">
+        {previewFailed && (
+          <p className="mt-2 text-xs font-medium leading-relaxed text-rose-600 dark:text-rose-400">{labels.previewFailed}</p>
+        )}
+      </div>
       {showHint && (
-        <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400" id={hintId}>
-          {labels.iosHint}
+        <p className={hintClass} id={hintId}>
+          {hint}
         </p>
       )}
     </div>

@@ -114,6 +114,13 @@ export const hiitUiFr = {
     voice_enhanced: "Améliorée",
     voice_ios_hint:
       "Sur iPhone, tu peux télécharger une voix plus naturelle : Réglages › Accessibilité › Lire et énoncer (ou Contenu énoncé) › Voix › Français, puis une voix « Premium » ou « Améliorée ». Reviens ensuite la choisir ici.",
+    voice_android_hint:
+      "Sur Android, installe ou mets à jour « Services vocaux Google » (Speech Services by Google) depuis Google Play. Puis : Paramètres › Système › Langues › Sortie de la synthèse vocale › Moteur préféré : Google, et installe les données vocales du français. Ferme ensuite complètement l'application SahaFit, rouvre-la et choisis la voix ici.",
+    voice_preview_failed:
+      "Cette voix n'a rien dit. Choisis-en une autre, ou vérifie que ses données vocales sont téléchargées.",
+    voice_standard: "{language} – voix par défaut",
+    voice_numbered: "{language} – voix {number}",
+    voice_online: "{name} (en ligne)",
     vibration: "Vibrations",
     vibration_hint: "Sur Android. L'iPhone ne permet pas la vibration dans une page web.",
   },

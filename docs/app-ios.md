@@ -10,6 +10,7 @@ modules natifs :
 | Achats App Store | RevenueCat (`@revenuecat/purchases-capacitor`) | `src/features/billing/ui/use-store-purchases.ts`, `server/store.server.ts` |
 | Se connecter avec Apple | `@capgo/capacitor-social-login` + better-auth | `src/features/auth/ui/apple-sign-in.ts`, `server/apple-tokens.server.ts` |
 | Connexion Google | Safari (`@capacitor/browser`) + retour par `com.software4u.sahafit://auth` | `src/features/auth/lib/app-google-handoff.ts`, `app/api/app/google/*` |
+| Annonces vocales (course, HIIT, sac de frappe) | `@capacitor-community/text-to-speech` (AVSpeechSynthesizer, avec les voix « Premium » et « Améliorée » téléchargées ; une version sans ce module garde la synthèse de la page) | `src/shared/lib/speech/native-engine.ts`, `src/shared/lib/speech/speech.ts` |
 
 - Configuration : `capacitor.config.ts` (racine). Projet Xcode : `mobile/ios/App/App.xcodeproj` (identifiant
   `com.software4u.sahafit`, **définitif** une fois l'application publiée). iPhone seulement (pas de version iPad).

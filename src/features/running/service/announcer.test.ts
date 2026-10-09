@@ -8,8 +8,10 @@ import {
   IOS_VOICES_DOWNLOADED,
   WINDOWS_CHROME_VOICES,
 } from "@/shared/lib/speech/test-utils/voice-lists";
-import { installFakeSpeech } from "@/shared/lib/speech/test-utils/fake-speech";
-import { forgetPageVoiceChoices, rememberVoice } from "@/shared/lib/speech/speech";
+import { ANDROID_NATIVE_VOICES, IOS_NATIVE_VOICES } from "@/shared/lib/speech/test-utils/native-voice-lists";
+import { createFakeTts, flushPromises } from "@/shared/lib/speech/test-utils/fake-tts";
+import { createMemoryStorage, installFakeSpeech } from "@/shared/lib/speech/test-utils/fake-speech";
+import { forgetPageVoiceChoices, rememberVoice, setNativeSpeechEngine } from "@/shared/lib/speech/speech";
 
 const SPOKEN = { voice: true, vibrate: false };
 
@@ -33,6 +35,7 @@ function installFakeAudio() {
 }
 
 afterEach(() => {
+  setNativeSpeechEngine(undefined);
   vi.unstubAllGlobals();
   forgetPageVoiceChoices();
 });
@@ -125,5 +128,74 @@ describe("announcer voice", () => {
     expect(voiceLanguage("fr")).toBe("fr-FR");
     expect(voiceLanguage("zh-CN")).toBe("zh-CN");
     expect(voiceLanguage(undefined)).toBe("fr-FR");
+  });
+});
+
+describe("announcer in the store apps (the phone's own engine)", () => {
+  /** The Android app: no speechSynthesis in its web view, the text-to-speech plugin instead. */
+  function androidApp(voices = ANDROID_NATIVE_VOICES) {
+    vi.stubGlobal("window", { localStorage: createMemoryStorage() });
+    vi.stubGlobal("document", { documentElement: { lang: "fr" } });
+    const tts = createFakeTts(voices);
+    setNativeSpeechEngine({ platform: "android", tts });
+    return tts;
+  }
+
+  it("speaks through the plugin with the device's best voice, listed at the start tap", async () => {
+    const tts = androidApp();
+    const tones = installFakeAudio();
+    const announcer = createAnnouncer();
+    announcer.unlock();
+    await flushPromises();
+    expect(tts.calls).toEqual(["getSupportedVoices"]);
+    announcer.announce("Kilomètre 1", SPOKEN);
+    expect(tts.cues.map((cue) => cue.options.text)).toEqual(["Kilomètre 1"]);
+    expect(tts.cues[0].options.voice).toBe(ANDROID_NATIVE_VOICES.findIndex((voice) => voice.voiceURI === "fr-FR-language"));
+    announcer.cancel();
+    expect(tts.calls.at(-1)).toBe("stop");
+    expect(tones()).toBe(0);
+  });
+
+  it("beeps when the engine fails later (no voice data for the language), without having waited for it", async () => {
+    const tts = androidApp();
+    const tones = installFakeAudio();
+    const announcer = createAnnouncer();
+    announcer.announce("Kilomètre 1", SPOKEN);
+    // announce() returned at once: the cue is with the engine, nothing played yet
+    expect(tts.cues).toHaveLength(1);
+    expect(tones()).toBe(0);
+    tts.cues[0].reject("This language is not supported.");
+    await flushPromises();
+    expect(tones()).toBe(1);
+  });
+
+  it("never beeps when the caller has its own sound for the cue (fallbackBeep: false)", async () => {
+    const tts = androidApp();
+    const tones = installFakeAudio();
+    const announcer = createAnnouncer();
+    announcer.announce("Burpees", { ...SPOKEN, fallbackBeep: false });
+    tts.cues[0].reject("This language is not supported.");
+    await flushPromises();
+    tts.speaking = "throw";
+    announcer.announce("Repos", { ...SPOKEN, fallbackBeep: false });
+    announcer.announce(null, { ...SPOKEN, fallbackBeep: false });
+    expect(tones()).toBe(0);
+  });
+
+  it("beeps at once when the bridge throws, or when the engine has no voice for the language", async () => {
+    const tts = androidApp();
+    const tones = installFakeAudio();
+    tts.speaking = "throw";
+    const announcer = createAnnouncer();
+    announcer.announce("Kilomètre 1", SPOKEN);
+    expect(tones()).toBe(1);
+
+    setNativeSpeechEngine({ platform: "ios", tts: createFakeTts(IOS_NATIVE_VOICES.filter((voice) => !voice.lang.startsWith("ar"))) });
+    vi.stubGlobal("document", { documentElement: { lang: "ar" } });
+    announcer.unlock();
+    await flushPromises();
+    expect(announcer.available()).toBe(false);
+    announcer.announce("لفة 1", SPOKEN);
+    expect(tones()).toBe(2);
   });
 });

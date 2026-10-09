@@ -119,9 +119,14 @@ export function OptionsSection({ settings, onChange }: { settings: HiitSettings;
               listen: t("hiit.cues.voice_listen"),
               sample: t("hiit.cues.voice_sample"),
               iosHint: t("hiit.cues.voice_ios_hint"),
+              androidHint: t("hiit.cues.voice_android_hint"),
+              previewFailed: t("hiit.cues.voice_preview_failed"),
               premium: t("hiit.cues.voice_premium"),
               enhanced: t("hiit.cues.voice_enhanced"),
               recommended: (name) => t("hiit.cues.voice_recommended", { name }),
+              numbered: (language, number) => t("hiit.cues.voice_numbered", { language, number }),
+              standard: (language) => t("hiit.cues.voice_standard", { language }),
+              online: (name) => t("hiit.cues.voice_online", { name }),
             }}
             language={speechLanguage(locale)}
             locale={locale}

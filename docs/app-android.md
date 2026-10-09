@@ -10,6 +10,7 @@ jour. Seules les fonctions qu'une page web ne peut pas faire passent par des mod
 | Achats Google Play | RevenueCat (`@revenuecat/purchases-capacitor`) | `src/features/billing/ui/use-store-purchases.ts`, `server/store.server.ts` |
 | Notifications | `@capacitor/push-notifications` + Firebase Cloud Messaging | `src/features/push/ui/native-push.ts`, `server/fcm.server.ts` |
 | Connexion Google | onglet Chrome (`@capacitor/browser`) + retour par `com.software4u.sahafit://auth` | `src/features/auth/lib/app-google-handoff.ts`, `app/api/app/google/*` |
+| Annonces vocales (course, HIIT, sac de frappe) | `@capacitor-community/text-to-speech` : la synthèse vocale du téléphone (la WebView Android n'en a pas ; une version de l'application sans ce module ne fait que des bips) | `src/shared/lib/speech/native-engine.ts`, `src/shared/lib/speech/speech.ts` |
 
 - Configuration : `capacitor.config.ts` (racine). Projet Android : `mobile/android` (package
   `com.software4u.sahafit`, **définitif** une fois l'application publiée).

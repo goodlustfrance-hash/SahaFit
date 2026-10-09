@@ -97,8 +97,11 @@ export interface HiitAudio {
   outOfSync(nowWallMs: number): boolean;
   /** Speech synthesis with a voice for the page language (or not known yet). */
   canSpeak(): boolean;
-  /** Speaks the text in the page language (a new text replaces one still being spoken). */
-  speak(text: string): void;
+  /**
+   * Speaks the text in the page language (a new text replaces one still being spoken). fallbackBeep: the announcer's
+   * beep when the engine fails to say it (false by default: the session's own tone already marks the cue).
+   */
+  speak(text: string, options?: { fallbackBeep?: boolean }): void;
   cancelSpeech(): void;
   /** Android only (no Vibration API on iOS); ignored by the browser while the page is hidden. */
   vibrate(pattern: number | number[]): void;
@@ -443,11 +446,12 @@ export function createHiitAudio(deps: HiitAudioDeps = {}): HiitAudio {
 
     canSpeak: speaks,
 
-    speak(text) {
+    speak(text, options) {
       if (!text || !speaks()) return;
       try {
-        // Checked above, so the announcer never falls back to its own beep on top of ours
-        announcer.announce(text, { voice: true, vibrate: false });
+        // Checked above; the engine can still fail later (the app's engine without voice data for the language, a
+        // network voice offline): the announcer's beep then only when asked, never on top of the session's own tone
+        announcer.announce(text, { voice: true, vibrate: false, fallbackBeep: options?.fallbackBeep === true });
       } catch {
         // ignore: best effort
       }

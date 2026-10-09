@@ -88,6 +88,12 @@ export const runningZhCn = {
     voice_premium: "高级",
     voice_enhanced: "增强",
     voice_ios_hint: "在 iPhone 上可以下载更自然的声音：设置 › 辅助功能 › 朗读内容 › 声音 › 中文，选择标有“高级”或“增强”的声音，然后回到这里选择它。",
+    voice_android_hint:
+      "在 Android 上，请从 Google Play 安装或更新“Google 语音服务”（Speech Services by Google）。然后：设置 › 系统 › 语言 › 文字转语音 (TTS) 输出 › 首选引擎：Google，并安装中文语音数据。接着彻底关闭 SahaFit 并重新打开，再在这里选择声音。",
+    voice_preview_failed: "这个声音没有发声。请换一个声音，或检查它的语音数据是否已下载。",
+    voice_standard: "{language} – 默认声音",
+    voice_numbered: "{language} – 声音 {number}",
+    voice_online: "{name}（在线）",
     vibrate: "振动",
     vibrate_hint: "每次播报时振动提示。",
     keep_screen_on: "保持屏幕常亮",

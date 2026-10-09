@@ -1,4 +1,5 @@
 import { baseLanguage, foldText, namesVoiceQuality, normalizeLang, regionOf } from "./voice-ranking";
+import { androidVoiceNumbers, isNativeVoice } from "./native-voices";
 
 import type { VoiceLike } from "./voice-ranking";
 
@@ -8,7 +9,20 @@ import type { VoiceLike } from "./voice-ranking";
  * (in the page language), and the iOS voices say which one is
  * the downloaded "Premium" or "Enhanced" version and which region they speak ("Amélie (Améliorée) – Canada" on a French
  * page). Two voices that would read the same are numbered.
+ * The voices of the Android app's engine (native-voices.ts) read "Français (France) – voix 2", "Français (France) –
+ * voix 2 (en ligne)" for the network version of the same speaker, and "Français (France) – voix par défaut" for the
+ * engine's own voice of the locale, when the page gives those words (`android`).
  */
+
+/** Words for the Android app's voices, in the page language. */
+export interface AndroidVoiceTexts {
+  /** "{language} – voix {number}". */
+  numbered(language: string, number: number): string;
+  /** "{language} – voix par défaut": the engine's own voice for the locale ("fr-FR-language"). */
+  standard(language: string): string;
+  /** "{name} (en ligne)": a voice that needs a connection. */
+  online(name: string): string;
+}
 
 export interface VoiceLabelOptions {
   /** Speech language of the page ("fr-FR"): its region is not repeated after the names. */
@@ -18,6 +32,8 @@ export interface VoiceLabelOptions {
   /** Words for the iOS qualities, in the page language ("Premium", "Améliorée"). */
   premium: string;
   enhanced: string;
+  /** Without them the Android app's voices get their language's name, numbered like any two equal labels. */
+  android?: AndroidVoiceTexts;
 }
 
 const MICROSOFT = /^Microsoft\s+(.+?)(?:\s+Online)?(?:\s+\((Natural|Neural)\))?\s+-\s+.+$/i;
@@ -89,9 +105,33 @@ export function voiceLabel(voice: VoiceLike, { language, locale, premium, enhanc
   return regionName ? `${base} – ${regionName}` : base;
 }
 
+/** Regions an engine may give that are not places: CLDR's pseudo-locales ("ar-XA") and "world" ("ar-001"). */
+const NOT_A_PLACE = new Set(["XA", "XB", "XC", "ZZ", "001"]);
+
+/** "Français (France)", or the language alone when the region is not a real one. */
+function languageName(lang: string, locale: string): string {
+  const tag = normalizeLang(lang);
+  const region = regionOf(tag);
+  const shown = region && NOT_A_PLACE.has(region) ? baseLanguage(tag) : tag;
+  return capitalize(displayName(shown, locale, "language") ?? displayName(baseLanguage(tag), locale, "language") ?? tag, locale);
+}
+
+/** The label of a voice of the Android app's engine; number: its rank among the voices of its locale (androidVoiceNumbers). */
+export function androidVoiceLabel(voice: VoiceLike, number: number | undefined, texts: AndroidVoiceTexts, locale: string): string {
+  const language = languageName(voice.lang, locale);
+  const base = number === undefined ? texts.standard(language) : texts.numbered(language, number);
+  return voice.localService ? base : texts.online(base);
+}
+
 /** The labels of a ranked list, in order; equal labels get a number ("Thomas 1", "Thomas 2"). */
 export function voiceLabels(voices: readonly VoiceLike[], options: VoiceLabelOptions): string[] {
-  const labels = voices.map((voice) => voiceLabel(voice, options));
+  const { android } = options;
+  const numbers = android ? androidVoiceNumbers(voices) : null;
+  const labels = voices.map((voice) =>
+    android && numbers && isNativeVoice(voice) && voice.engine === "android"
+      ? androidVoiceLabel(voice, numbers.get(voice), android, options.locale)
+      : voiceLabel(voice, options),
+  );
   const totals = new Map<string, number>();
   for (const label of labels) totals.set(label, (totals.get(label) ?? 0) + 1);
   const seen = new Map<string, number>();

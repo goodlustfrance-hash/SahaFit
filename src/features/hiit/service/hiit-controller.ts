@@ -579,7 +579,8 @@ export function createHiitController(deps: HiitControllerDeps): HiitController {
       }
     }
     if (prefs.vibration && pattern) audio.vibrate(pattern);
-    if (prefs.voice && text) audio.speak(text);
+    // With the beeps off, a cue the engine fails to say still makes a sound (the announcer's beep)
+    if (prefs.voice && text) audio.speak(text, { fallbackBeep: !prefs.sound });
   };
 
   /** Schedules the beeps of the next LOOKAHEAD_MS on the audio clock (each key once). */

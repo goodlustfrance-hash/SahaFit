@@ -1,9 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { T0, createFakeAnnouncer, createFakeAudioContext, createFakeClock, flushMicrotasks } from "./test-utils/fakes";
 import { MIN_LEAD_MS, createHiitAudio } from "./hiit-audio";
 
 import type { FakeAudioContext } from "./test-utils/fakes";
+
+import { ANDROID_NATIVE_VOICES } from "@/shared/lib/speech/test-utils/native-voice-lists";
+import { createFakeTts } from "@/shared/lib/speech/test-utils/fake-tts";
+import { createMemoryStorage } from "@/shared/lib/speech/test-utils/fake-speech";
+import { setNativeSpeechEngine } from "@/shared/lib/speech/speech";
+import { createAnnouncer } from "@/features/running/service/announcer";
 
 function setup(options: { state?: string; noAudio?: boolean } = {}) {
   const clock = createFakeClock();
@@ -160,9 +166,13 @@ describe("voice and vibration", () => {
     const env = setup();
     env.audio.speak("Burpees");
     expect(env.announcer.spoken).toEqual(["Burpees"]);
+    expect(env.announcer.options).toEqual([{ voice: true, vibrate: false, fallbackBeep: false }]);
+    // The session's beeps off: the announcer's beep may mark a cue the engine fails to say
+    env.audio.speak("Repos", { fallbackBeep: true });
+    expect(env.announcer.options[1]).toEqual({ voice: true, vibrate: false, fallbackBeep: true });
     env.announcer.voices = false;
     env.audio.speak("Squats");
-    expect(env.announcer.spoken).toEqual(["Burpees"]);
+    expect(env.announcer.spoken).toEqual(["Burpees", "Repos"]);
     expect(env.audio.canSpeak()).toBe(false);
     expect(env.vibrations).toEqual([]);
   });
@@ -176,5 +186,66 @@ describe("voice and vibration", () => {
       },
     });
     expect(() => audio.vibrate([100])).not.toThrow();
+  });
+});
+
+describe("voice through the app's own speech engine", () => {
+  afterEach(() => {
+    setNativeSpeechEngine(undefined);
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps the beeps on the audio clock when the engine fails, the announcer beeping for the lost cue only when asked", async () => {
+    // The Android app: no speechSynthesis, the plugin speaks; the announcer's own beep has its own audio context
+    let announcerBeeps = 0;
+    class AnnouncerAudioContext {
+      state = "running";
+      currentTime = 0;
+      destination = {};
+      createOscillator() {
+        const param = { setValueAtTime: () => undefined, exponentialRampToValueAtTime: () => undefined };
+        return { type: "sine", frequency: param, connect: () => undefined, start: () => void announcerBeeps++, stop: () => undefined };
+      }
+      createGain() {
+        return { gain: { setValueAtTime: () => undefined, exponentialRampToValueAtTime: () => undefined }, connect: () => undefined };
+      }
+    }
+    vi.stubGlobal("window", { localStorage: createMemoryStorage(), AudioContext: AnnouncerAudioContext });
+    vi.stubGlobal("document", { documentElement: { lang: "fr" } });
+    const tts = createFakeTts(ANDROID_NATIVE_VOICES);
+    setNativeSpeechEngine({ platform: "android", tts });
+    const clock = createFakeClock();
+    let context: FakeAudioContext | null = null;
+    const audio = createHiitAudio({
+      createContext: () => (context = createFakeAudioContext(clock)),
+      announcer: createAnnouncer(),
+      vibrate: () => undefined,
+    });
+    audio.unlock();
+    await flushMicrotasks();
+    expect(audio.canSpeak()).toBe(true);
+    expect(audio.schedule("work-1", "work", at(5), at(0))).toBe(true);
+
+    // The session's own tone marks the cue: no second beep on top of it
+    audio.speak("Burpees");
+    expect(tts.cues.map((cue) => cue.options.text)).toEqual(["Burpees"]);
+    tts.cues[0].reject("This language is not supported.");
+    await flushMicrotasks();
+    expect(announcerBeeps).toBe(0);
+    // The session's beeps off: the lost cue still makes a sound
+    audio.speak("Repos", { fallbackBeep: true });
+    tts.cues[1].reject("Failed to read text.");
+    await flushMicrotasks();
+    expect(announcerBeeps).toBe(1);
+    // The session's own tone is untouched: still at 5 s, in sync with the wall clock
+    expect((context as FakeAudioContext | null)?.audible().map((oscillator) => oscillator.startAt)).toEqual([5]);
+    expect(audio.outOfSync(at(0))).toBe(false);
+
+    tts.speaking = "throw";
+    expect(() => audio.speak("Squats")).not.toThrow();
+    expect(announcerBeeps).toBe(1);
+    expect(audio.play("pip-1", "pip")).toBe(true);
+    expect(() => audio.cancelSpeech()).not.toThrow();
+    expect(tts.calls.at(-1)).toBe("stop");
   });
 });

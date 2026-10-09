@@ -324,6 +324,18 @@ describe("tick", () => {
     expect(eventsOf(env.events, "phase")).toHaveLength(4);
   });
 
+  it("lets the announcer beep for a cue the engine fails to say only when the session's own beeps are off", () => {
+    const env = setup();
+    env.controller.start(SETTINGS, CATALOG);
+    env.clock.advance(11_000);
+    expect(env.announcer.spoken).toEqual(["prepare:0", "work:1"]);
+    expect(env.announcer.options.map((options) => options.fallbackBeep)).toEqual([false, false]);
+    env.controller.setCuePrefs(false, true, true);
+    env.clock.advance(20_000);
+    expect(env.announcer.spoken.at(-1)).toBe("rest:2");
+    expect(env.announcer.options.at(-1)?.fallbackBeep).toBe(true);
+  });
+
   it("vibrates on phase changes only when vibration is on", () => {
     const env = setup();
     env.controller.start(SETTINGS, CATALOG);

@@ -113,6 +113,12 @@ export const hiitUiEn = {
     voice_enhanced: "Enhanced",
     voice_ios_hint:
       "On iPhone, you can download a more natural voice: Settings › Accessibility › Read & Speak (or Spoken Content) › Voices › English, then a “Premium” or “Enhanced” voice. Then come back and choose it here.",
+    voice_android_hint:
+      "On Android, install or update “Speech Services by Google” from Google Play. Then: Settings › System › Languages › Text-to-speech output › Preferred engine: Google, and install the voice data for English. Then close SahaFit completely, reopen it and choose the voice here.",
+    voice_preview_failed: "This voice said nothing. Choose another one, or check that its voice data is downloaded.",
+    voice_standard: "{language} – default voice",
+    voice_numbered: "{language} – voice {number}",
+    voice_online: "{name} (online)",
     vibration: "Vibration",
     vibration_hint: "On Android. iPhone does not allow vibration from a web page.",
   },

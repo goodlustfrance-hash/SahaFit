@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 
 import type { WakeLockController, WakeLockState } from "@/features/running/service/wake-lock";
-import type { Announcer } from "@/features/running/service/announcer";
+import type { AnnounceOptions, Announcer } from "@/features/running/service/announcer";
 import type { KeyValueStorage } from "../hiit-storage";
 import type { HiitRunLock, HiitRunLocks } from "../hiit-run-lock";
 import type { HiitActiveChanges, HiitClock, HiitLifecycle, HiitLifecycleEvent, HiitSessionSink } from "../hiit-controller";
@@ -202,19 +202,22 @@ export function createFakeAudioContext(clock: { now(): number }, options: { stat
   return context;
 }
 
-export type FakeAnnouncer = Announcer & { spoken: string[]; unlocks: number; voices: boolean };
+export type FakeAnnouncer = Announcer & { spoken: string[]; options: AnnounceOptions[]; unlocks: number; voices: boolean };
 
 export function createFakeAnnouncer(): FakeAnnouncer {
   const announcer: FakeAnnouncer = {
     spoken: [],
+    options: [],
     unlocks: 0,
     voices: true,
     unlock: () => {
       announcer.unlocks++;
     },
     available: () => announcer.voices,
-    announce: (text) => {
-      if (text) announcer.spoken.push(text);
+    announce: (text, options) => {
+      if (!text) return;
+      announcer.spoken.push(text);
+      announcer.options.push(options);
     },
     cancel: vi.fn(),
   };

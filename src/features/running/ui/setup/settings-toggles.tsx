@@ -100,9 +100,14 @@ export function SettingsToggles({ mode, value, onChange }: SettingsTogglesProps)
               listen: t("running.settings.voice_listen"),
               sample: t("running.settings.voice_sample"),
               iosHint: t("running.settings.voice_ios_hint"),
+              androidHint: t("running.settings.voice_android_hint"),
+              previewFailed: t("running.settings.voice_preview_failed"),
               premium: t("running.settings.voice_premium"),
               enhanced: t("running.settings.voice_enhanced"),
               recommended: (name) => t("running.settings.voice_recommended", { name }),
+              numbered: (language, number) => t("running.settings.voice_numbered", { language, number }),
+              standard: (language) => t("running.settings.voice_standard", { language }),
+              online: (name) => t("running.settings.voice_online", { name }),
             }}
             language={speechLanguage(locale)}
             locale={locale}

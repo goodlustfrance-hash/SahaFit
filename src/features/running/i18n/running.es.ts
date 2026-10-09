@@ -91,6 +91,12 @@ export const runningEs = {
     voice_enhanced: "Mejorada",
     voice_ios_hint:
       "En el iPhone puedes descargar una voz más natural: Ajustes › Accesibilidad › Lectura y voz (o Contenido leído) › Voces › Español, y luego una voz «Premium» o «Mejorada». Después vuelve aquí para elegirla.",
+    voice_android_hint:
+      "En Android, instala o actualiza «Servicios de voz de Google» (Speech Services by Google) desde Google Play. Luego: Ajustes › Sistema › Idiomas › Salida de texto a voz › Motor preferido: Google, e instala los datos de voz del español. Después cierra la app SahaFit por completo, vuelve a abrirla y elige la voz aquí.",
+    voice_preview_failed: "Esta voz no ha dicho nada. Elige otra o comprueba que sus datos de voz estén descargados.",
+    voice_standard: "{language} – voz predeterminada",
+    voice_numbered: "{language} – voz {number}",
+    voice_online: "{name} (en línea)",
     vibrate: "Vibración",
     vibrate_hint: "Una vibración con cada aviso.",
     keep_screen_on: "Mantener la pantalla encendida",
