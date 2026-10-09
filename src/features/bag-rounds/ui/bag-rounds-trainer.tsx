@@ -26,6 +26,8 @@ import type { WorkoutSession } from "@/shared/lib/workout-session/types/workout-
 
 import { workoutSessionLocal } from "@/shared/lib/workout-session/workout-session.local";
 import { cn } from "@/shared/lib/utils";
+import { VoiceChooser } from "@/shared/lib/speech/voice-chooser";
+import { NATURAL_RATE, cancelSpeech, primeSpeech, speak as speakAloud } from "@/shared/lib/speech/speech";
 import { useAccess } from "@/features/billing/ui/use-access";
 import { PremiumDialog } from "@/features/billing/ui/premium-lock";
 import { useSession } from "@/features/auth/lib/auth-client";
@@ -54,6 +56,13 @@ const DEFAULTS: Settings = {
   voice: true,
 };
 const PREPARE_SECONDS = 10;
+/**
+ * Rate of the combo calls only (the phase cues speak at the natural rate): slightly faster than natural speech, as a
+ * coach calls them. At the advanced level a call comes every 4 s and the longest combos have five techniques
+ * ("one, middle kick, two, three, low kick"): at 1.0 the call takes about 3 s, which leaves too little time to throw it
+ * before the next one replaces it.
+ */
+const COMBO_RATE = 1.1;
 const DRILL_SLUG: Record<Mode, string> = { bag: "sf-heavy-bag-punches", shadow: "sf-shadow-boxing" };
 
 const format = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
@@ -108,14 +117,11 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
 
   const update = <K extends keyof Settings>(key: K, value: Settings[K]) => setSettings((s) => ({ ...s, [key]: value }));
 
+  // The voice chosen on this device (else the best installed one); a new call replaces the one still being spoken
   const speak = useCallback(
-    (text: string) => {
-      if (!settings.voice || typeof speechSynthesis === "undefined") return;
-      speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = SPEECH_LANG[locale];
-      utterance.rate = 1.1;
-      speechSynthesis.speak(utterance);
+    (text: string, rate: number = NATURAL_RATE) => {
+      if (!settings.voice) return;
+      speakAloud(text, SPEECH_LANG[locale], { rate });
     },
     [settings.voice, locale],
   );
@@ -126,6 +132,8 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
       setPaywall(true);
       return;
     }
+    // Still inside the tap, before any await: iOS only speaks after a first utterance made in a user gesture
+    if (settings.voice) primeSpeech();
     audio.current ??= new AudioContext();
     await audio.current.resume();
     try {
@@ -148,7 +156,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
   };
 
   const stop = useCallback(() => {
-    speechSynthesis?.cancel();
+    cancelSpeech();
     wakeLock.current?.release().catch(() => undefined);
     wakeLock.current = null;
     setPhase("done");
@@ -167,7 +175,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
             lastCall.current = Date.now();
             setCombo(pick.code);
             beep(audio.current, 880, 80);
-            speak(comboSpeech(pick.code, locale));
+            speak(comboSpeech(pick.code, locale), COMBO_RATE);
           }
         }
         if (next > 0) return next;
@@ -355,18 +363,38 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
             ))}
           </div>
         </div>
-        <label className={`${section} flex cursor-pointer items-center justify-between`}>
-          <span className="flex items-center gap-2 font-medium">
-            {settings.voice ? <Volume2 className="h-5 w-5 text-amber-500" /> : <VolumeX className="h-5 w-5" />}
-            {t("bag_rounds.voice")}
-          </span>
-          <input
-            checked={settings.voice}
-            className="toggle toggle-warning"
-            onChange={(e) => update("voice", e.target.checked)}
-            type="checkbox"
-          />
-        </label>
+        <div className={section}>
+          <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3">
+            <span className="flex items-center gap-2 font-medium">
+              {settings.voice ? <Volume2 className="h-5 w-5 text-amber-500" /> : <VolumeX className="h-5 w-5" />}
+              {t("bag_rounds.voice")}
+            </span>
+            <input
+              checked={settings.voice}
+              className="toggle toggle-warning"
+              onChange={(e) => update("voice", e.target.checked)}
+              type="checkbox"
+            />
+          </label>
+          {settings.voice && (
+            <VoiceChooser
+              className="mt-2 border-t border-slate-100 dark:border-slate-700/60"
+              id="bag-rounds-voice-choice"
+              labels={{
+                label: t("hiit.cues.voice_choice"),
+                listen: t("hiit.cues.voice_listen"),
+                // What the coach says at the start of a round: the sample sounds like the session
+                sample: `${t("bag_rounds.get_ready")}. ${comboSpeech("1-2-3", locale)}.`,
+                iosHint: t("hiit.cues.voice_ios_hint"),
+                premium: t("hiit.cues.voice_premium"),
+                enhanced: t("hiit.cues.voice_enhanced"),
+                recommended: (name) => t("hiit.cues.voice_recommended", { name }),
+              }}
+              language={SPEECH_LANG[locale]}
+              locale={locale}
+            />
+          )}
+        </div>
         <button
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] px-5 py-4 text-lg font-bold text-amber-950 shadow-md"
           onClick={start}

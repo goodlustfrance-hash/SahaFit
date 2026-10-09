@@ -18,7 +18,8 @@
  *   resume logic is here (the shared file is used by other features and left unchanged).
  * - unlock() must run synchronously inside the user's tap (Start, Resume, "turn sound back on"): browsers only let a page
  *   produce sound after a gesture, and iOS only speaks after a first utterance made inside one.
- * - Voice goes through the running module's announcer (7 locales, voice picked from <html lang>). Nothing here can
+ * - Voice goes through the running module's announcer (7 locales, <html lang>; the voice chosen on this device, else the
+ *   best installed one, at a natural rate: src/shared/lib/speech). Nothing here can
  *   guarantee sound with the screen locked: cues are a comfort, the timer itself is computed from timestamps.
  * Every browser call is wrapped in try/catch: a missing or broken audio stack never breaks the timer.
  */

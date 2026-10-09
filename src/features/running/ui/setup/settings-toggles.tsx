@@ -1,7 +1,7 @@
 "use client";
 
 import { Flag, Footprints, PauseCircle, Smartphone, Vibrate, Volume2 } from "lucide-react";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 
 import { legendClass, sectionClass } from "../styles";
 import { runningTextKey } from "../app-texts";
@@ -11,6 +11,8 @@ import type { LucideIcon } from "lucide-react";
 import type { RunMode, RunSettings } from "../../model/types";
 
 import { cn } from "@/shared/lib/utils";
+import { VoiceChooser } from "@/shared/lib/speech/voice-chooser";
+import { speechLanguage } from "@/shared/lib/speech/speech";
 import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 
 interface SettingsTogglesProps {
@@ -49,10 +51,12 @@ export function ToggleRow({ checked, disabled = false, hint, icon: Icon, label, 
 
 /**
  * Options of the run. Automatic pause and laps need GPS: they are off (and explained) for a treadmill run. The
- * automatic pause is also off (and explained) in an interval session, where it would freeze a standing recovery.
+ * automatic pause is also off (and explained) in an interval session, where it would freeze a standing recovery. With
+ * the announcements on, the voice chooser of this device (nothing when it has no voice for the language).
  */
 export function SettingsToggles({ mode, value, onChange }: SettingsTogglesProps) {
   const t = useI18n();
+  const locale = useCurrentLocale();
   const platform = useNativePlatform();
   const noGps = mode === "treadmill";
   const autoPauseHint = noGps
@@ -88,6 +92,22 @@ export function SettingsToggles({ mode, value, onChange }: SettingsTogglesProps)
           label={t("running.settings.voice")}
           onChange={(checked) => onChange({ voice: checked })}
         />
+        {value.voice && (
+          <VoiceChooser
+            id="running-voice-choice"
+            labels={{
+              label: t("running.settings.voice_choice"),
+              listen: t("running.settings.voice_listen"),
+              sample: t("running.settings.voice_sample"),
+              iosHint: t("running.settings.voice_ios_hint"),
+              premium: t("running.settings.voice_premium"),
+              enhanced: t("running.settings.voice_enhanced"),
+              recommended: (name) => t("running.settings.voice_recommended", { name }),
+            }}
+            language={speechLanguage(locale)}
+            locale={locale}
+          />
+        )}
         <ToggleRow
           checked={value.vibrate}
           hint={t("running.settings.vibrate_hint")}

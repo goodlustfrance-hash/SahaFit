@@ -1,7 +1,7 @@
 "use client";
 
 import { Vibrate, Volume2, Waves } from "lucide-react";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 
 import { ToggleRow } from "./toggle-row";
 import { chipClass, hintClass, legendClass, sectionClass } from "../styles";
@@ -11,6 +11,8 @@ import { COOLDOWN_OPTIONS_S, PREPARE_OPTIONS_S, WARMUP_OPTIONS_S } from "../../m
 import type { HiitSettings } from "../../model/types";
 
 import { cn } from "@/shared/lib/utils";
+import { VoiceChooser } from "@/shared/lib/speech/voice-chooser";
+import { speechLanguage } from "@/shared/lib/speech/speech";
 import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 
 type OptionPatch = Partial<Pick<HiitSettings, "prepareS" | "warmupS" | "cooldownS" | "sound" | "voice" | "vibration">>;
@@ -47,12 +49,14 @@ function ChipRow({
 }
 
 /**
- * Countdown, guided warm-up and cool-down, and the cue toggles (each one remembered with the settings). No vibration
- * toggle in the iPhone app, where it would do nothing (WebKit has no Vibration API); the website keeps it, with its hint
- * for iPhone users.
+ * Countdown, guided warm-up and cool-down, and the cue toggles (each one remembered with the settings). With the voice
+ * on, the voice chooser of this device (nothing when it has no voice for the language). No vibration toggle in the
+ * iPhone app, where it would do nothing (WebKit has no Vibration API); the website keeps it, with its hint for iPhone
+ * users.
  */
 export function OptionsSection({ settings, onChange }: { settings: HiitSettings; onChange(patch: OptionPatch): void }) {
   const t = useI18n();
+  const locale = useCurrentLocale();
   const seconds = useSecondsLabel();
   const iosApp = useNativePlatform() === "ios";
 
@@ -107,6 +111,22 @@ export function OptionsSection({ settings, onChange }: { settings: HiitSettings;
           label={t("hiit.cues.voice")}
           onChange={(voice) => onChange({ voice })}
         />
+        {settings.voice && (
+          <VoiceChooser
+            id="hiit-voice-choice"
+            labels={{
+              label: t("hiit.cues.voice_choice"),
+              listen: t("hiit.cues.voice_listen"),
+              sample: t("hiit.cues.voice_sample"),
+              iosHint: t("hiit.cues.voice_ios_hint"),
+              premium: t("hiit.cues.voice_premium"),
+              enhanced: t("hiit.cues.voice_enhanced"),
+              recommended: (name) => t("hiit.cues.voice_recommended", { name }),
+            }}
+            language={speechLanguage(locale)}
+            locale={locale}
+          />
+        )}
         {!iosApp && (
           <ToggleRow
             checked={settings.vibration}

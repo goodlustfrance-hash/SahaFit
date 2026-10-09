@@ -1,12 +1,23 @@
+import {
+  NATURAL_RATE,
+  SPEECH_LANGUAGES,
+  cancelSpeech,
+  chosenVoice,
+  getSpeechSynthesis,
+  primeSpeech,
+  speak,
+  speechLanguage,
+} from "@/shared/lib/speech/speech";
 import { ensureAudioContext, playTone, vibrate } from "@/shared/lib/audio-feedback";
 
 /**
  * Spoken announcements during a run (laps, goal marks, interval phases, automatic pauses).
  *
  * The texts come from the UI layer (i18n, see tracker.setAnnouncementFormatter); this module only speaks them in the
- * page language (<html lang>), with a vibration and, when speech is not possible, a short beep instead.
- * Nothing guarantees that a web page can speak with the screen locked: announcements are a comfort, never a
- * data source. unlock() must be called from a user gesture (the "Démarrer" button): browsers only let a page play
+ * page language (<html lang>), with a vibration and, when speech is not possible or fails, a short beep instead. The
+ * voice is the one chosen on this device for the language, else the best installed one, at a natural rate
+ * (src/shared/lib/speech). Nothing guarantees that a web page can speak with the screen locked: announcements are a
+ * comfort, never a data source. unlock() must be called from a user gesture (the "Démarrer" button): browsers only let a page play
  * sound after one.
  */
 
@@ -24,45 +35,16 @@ export interface Announcer {
   cancel(): void;
 }
 
-/** App locale → speech language. */
-export const VOICE_LANGUAGES: Readonly<Record<string, string>> = {
-  fr: "fr-FR",
-  en: "en-US",
-  es: "es-ES",
-  pt: "pt-PT",
-  ru: "ru-RU",
-  "zh-CN": "zh-CN",
-  ar: "ar-SA",
-};
+/** App locale → speech language (shared with the bag rounds and the voice chooser). */
+export const VOICE_LANGUAGES = SPEECH_LANGUAGES;
 
 const VIBRATION_PATTERN = [120, 80, 120];
 const BEEP_HZ = 880;
 const BEEP_S = 0.18;
 
-export function voiceLanguage(locale: string | null | undefined): string {
-  if (!locale) return VOICE_LANGUAGES.fr;
-  return VOICE_LANGUAGES[locale] ?? VOICE_LANGUAGES[locale.split("-")[0]] ?? locale;
-}
+export const voiceLanguage = speechLanguage;
 
 const pageLocale = () => (typeof document !== "undefined" ? document.documentElement.lang || null : null);
-
-const speech = (): SpeechSynthesis | null =>
-  typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined"
-    ? window.speechSynthesis
-    : null;
-
-function findVoice(synthesis: SpeechSynthesis, language: string): SpeechSynthesisVoice | null | undefined {
-  const voices = synthesis.getVoices();
-  // Unknown until the browser loaded them: undefined = "cannot tell"
-  if (voices.length === 0) return undefined;
-  const lower = language.toLowerCase();
-  const prefix = lower.split("-")[0];
-  return (
-    voices.find((voice) => voice.lang.toLowerCase() === lower) ??
-    voices.find((voice) => voice.lang.toLowerCase().replace("_", "-").startsWith(`${prefix}-`) || voice.lang.toLowerCase() === prefix) ??
-    null
-  );
-}
 
 export function createAnnouncer(): Announcer {
   const audio: { current: AudioContext | null } = { current: null };
@@ -77,9 +59,9 @@ export function createAnnouncer(): Announcer {
   };
 
   const available = (locale?: string) => {
-    const synthesis = speech();
-    if (!synthesis) return false;
-    return findVoice(synthesis, voiceLanguage(locale ?? pageLocale())) !== null;
+    if (!getSpeechSynthesis()) return false;
+    // undefined (voice list not loaded yet) still speaks, with the browser's default voice for the language
+    return chosenVoice(voiceLanguage(locale ?? pageLocale())) !== null;
   };
 
   return {
@@ -89,16 +71,8 @@ export function createAnnouncer(): Announcer {
       } catch {
         // ignore: announcements fall back to vibration
       }
-      const synthesis = speech();
-      if (!synthesis) return;
-      try {
-        // iOS only lets a page speak after a first utterance made inside a user gesture
-        const primer = new SpeechSynthesisUtterance(" ");
-        primer.volume = 0;
-        synthesis.speak(primer);
-      } catch {
-        // ignore
-      }
+      // iOS only lets a page speak after a first utterance made inside a user gesture
+      primeSpeech();
     },
 
     available,
@@ -106,31 +80,17 @@ export function createAnnouncer(): Announcer {
     announce(text, options) {
       if (options.vibrate) vibrate(VIBRATION_PATTERN);
       if (!options.voice) return;
-      const language = voiceLanguage(pageLocale());
-      const synthesis = speech();
-      if (!text || !synthesis || !available()) {
+      if (!text || !available()) {
         beep();
         return;
       }
-      try {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = language;
-        const voice = findVoice(synthesis, language);
-        if (voice) utterance.voice = voice;
-        // A new announcement replaces an old one still being spoken (never a queue of stale texts)
-        synthesis.cancel();
-        synthesis.speak(utterance);
-      } catch {
-        beep();
-      }
+      // A new announcement replaces an old one still being spoken (never a queue of stale texts). The beep also comes
+      // when the engine fails later (a network voice without a connection, and no voice of the device to say it)
+      if (!speak(text, voiceLanguage(pageLocale()), { rate: NATURAL_RATE, onFailure: beep })) beep();
     },
 
     cancel() {
-      try {
-        speech()?.cancel();
-      } catch {
-        // ignore
-      }
+      cancelSpeech();
     },
   };
 }
