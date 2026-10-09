@@ -11,7 +11,8 @@ Les libellés d'App Store Connect changent parfois un peu : ce guide suit l'inte
 
 Fichiers prêts :
 
-- `docs/app-store/screenshots/fr/` : 8 captures iPhone 6,9 pouces (1290 × 2796), avec leur légende en français.
+- `docs/app-store/screenshots/fr-ecran-moyen/` : les 8 captures iPhone à la taille **obligatoire** (1206 × 2622),
+  avec leur légende en français ; `docs/app-store/screenshots/fr/` : les mêmes en grand écran (1290 × 2796).
 - `docs/app-store/listing/<langue>.md` : nom, sous-titre, texte promotionnel, mots-clés et description, en 7 langues.
 - L'icône est dans l'application (`mobile/ios/App/App/Assets.xcassets/AppIcon.appiconset`) : App Store Connect la lit
   dans la version envoyée, rien à déposer.
@@ -102,9 +103,12 @@ visite s'ajouteraient (Données d'utilisation, finalité Analyses).
 
 ### 4.1 Captures d'écran
 
-Section **iPhone 6,9 pouces** : dépose les 8 fichiers de `docs/app-store/screenshots/fr/` dans cet ordre. Apple les
-réduit tout seul pour les autres tailles d'iPhone. Il n'y a pas de section iPad : l'application est faite pour l'iPhone
-seulement.
+Onglet **Aperçus d'app et captures d'écran** → **iPhone avec Dynamic Island (écran moyen)** : c'est la seule taille
+obligatoire (1179 × 2556 ou 1206 × 2622). Dépose les 8 fichiers de `docs/app-store/screenshots/fr-ecran-moyen/` dans
+cet ordre : Apple les adapte tout seul aux autres iPhone. Les fichiers de `fr/` (1290 × 2796) sont refusés dans cet
+onglet ; ils vont, si tu veux, dans **iPhone avec Dynamic Island (grand écran)**, par « Afficher toutes les tailles
+dans le gestionnaire des visuels ». L'image d'en-tête (5244 × 2950) de l'autre onglet est facultative. Pas d'iPad,
+d'iPhone Duo ni d'Apple Watch : l'application est faite pour l'iPhone seulement.
 
 | Fichier | Légende |
 |---|---|
