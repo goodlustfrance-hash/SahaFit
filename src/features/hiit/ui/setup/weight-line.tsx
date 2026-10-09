@@ -3,6 +3,8 @@
 import { Flame, Loader2 } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
+import { hiitHref } from "../../hiit-paths";
+
 import type { WeightStatus } from "@/features/running/ui/setup/use-setup-data";
 
 import { cn } from "@/shared/lib/utils";
@@ -31,7 +33,8 @@ export function WeightLine({ weight }: { weight: ProfileWeight }) {
   } else if (weight.status === "loading") text = t("hiit.weight.loading");
   else if (weight.status === "guest") {
     text = t("hiit.weight.guest");
-    action = { href: `/${locale}/auth/signin`, label: t("hiit.weight.sign_in") };
+    // Back to the timer once signed in (a visitor may use it without an account)
+    action = { href: `/${locale}/auth/signin?${new URLSearchParams({ redirect: hiitHref(locale) })}`, label: t("hiit.weight.sign_in") };
   } else if (weight.status === "error") text = t("hiit.weight.error");
   else {
     text = t("hiit.weight.missing");

@@ -94,3 +94,33 @@ describe("purchaseErrorDetail", () => {
     expect(purchaseErrorDetail(null)).toBe("UNKNOWN");
   });
 });
+
+describe("introEligibility", () => {
+  it("asks Apple only for the products with a trial, and passes its answer on", async () => {
+    const { introEligibility } = await import("./use-store-purchases");
+    const check = vi.fn().mockResolvedValue({ sahafit_premium_monthly: { status: 2, description: "eligible" } });
+    await expect(introEligibility({ checkTrialOrIntroductoryPriceEligibility: check }, [])).resolves.toEqual({});
+    expect(check).not.toHaveBeenCalled();
+
+    await expect(introEligibility({ checkTrialOrIntroductoryPriceEligibility: check }, ["sahafit_premium_monthly"])).resolves.toEqual({
+      sahafit_premium_monthly: { status: 2, description: "eligible" },
+    });
+    expect(check).toHaveBeenCalledWith({ productIdentifiers: ["sahafit_premium_monthly"] });
+  });
+
+  it("says nothing (no trial promised) when Apple fails or does not answer in time", async () => {
+    const { introEligibility } = await import("./use-store-purchases");
+    const failing = vi.fn().mockRejectedValue(new Error("Unable to check eligibility"));
+    await expect(introEligibility({ checkTrialOrIntroductoryPriceEligibility: failing }, ["sahafit_premium_monthly"])).resolves.toEqual({});
+
+    vi.useFakeTimers();
+    try {
+      const silent = vi.fn().mockReturnValue(new Promise(() => undefined));
+      const answer = introEligibility({ checkTrialOrIntroductoryPriceEligibility: silent }, ["sahafit_premium_monthly"]);
+      await vi.advanceTimersByTimeAsync(5000);
+      await expect(answer).resolves.toEqual({});
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

@@ -54,6 +54,19 @@ describe("AI coach prompts", () => {
     expect(COACH_SYSTEM_PROMPT).toContain("Call someone their coach only when the member context names them");
   });
 
+  it("never talks about prices or buying on the website, and sends plans to My subscription and credits to the profile", () => {
+    // The store apps sell through the App Store and Google Play only: the coach must not point anywhere else
+    expect(COACH_SYSTEM_PROMPT).toContain("Never mention prices, payment methods, Stripe, discounts");
+    expect(COACH_SYSTEM_PROMPT).toContain("never suggest buying anything on the website");
+    expect(COACH_SYSTEM_PROMPT).toContain("point the member to \"My subscription\" in SahaFit");
+    expect(COACH_SYSTEM_PROMPT).toContain("« Mon abonnement » (fr)");
+    // The credit packs are on the profile page (AiUsageCard), not on the subscription screen
+    expect(COACH_SYSTEM_PROMPT).toContain("\"My AI credits\" card of their profile");
+    expect(COACH_SYSTEM_PROMPT).toContain("« Mes crédits IA » (fr)");
+    // The avatar menu is on the left in Arabic (dir="rtl"): no side is given
+    expect(COACH_SYSTEM_PROMPT).not.toMatch(/top (right|left)/);
+  });
+
   it("falls back to French for an unknown language", () => {
     expect(languageName("de")).toBe(languageName("fr"));
   });

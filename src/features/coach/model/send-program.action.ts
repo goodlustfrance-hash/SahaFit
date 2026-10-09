@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { UserRole } from "@prisma/client";
 import { ProgramSentEmail, type ProgramSentStep } from "@emails/ProgramSentEmail";
 
 import { getServerUrl } from "@/shared/lib/server-url";
@@ -12,6 +13,8 @@ import { ActionError, authenticatedActionClient } from "@/shared/api/safe-action
 import { SlidingWindowLimiter } from "@/features/fridge/server/fridge-rate-limit";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { recordProgramInvitation } from "@/features/coach/model/program-invitations";
+import { OBJECTIONABLE_NAME, OBJECTIONABLE_TEXT } from "@/features/coach/model/objectionable-text-messages";
+import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { countStudents, isStudentOf } from "@/features/coach/model/coach-seats";
 import { hasBlocked } from "@/features/coach/model/coach-blocks";
 import { getAccess } from "@/features/billing/server/access.server";
@@ -58,6 +61,12 @@ export const sendProgramToClientAction = authenticatedActionClient.schema(sendPr
   });
   if (parseFitnessProfile(coach?.onboardingPreferences).accountType !== "coach") throw new ActionError("NOT_A_COACH");
   const coachName = [coach?.firstName, coach?.lastName].filter(Boolean).join(" ").trim() || coach?.name || "Ton coach";
+  // The e-mail and the invitation carry the program's title and the coach's name: checked here too, for a program saved
+  // before the word filter and for a name given at sign-up
+  if (ctx.user.role !== UserRole.admin) {
+    if (findObjectionableText(program.title)) throw new ActionError(OBJECTIONABLE_TEXT);
+    if (findObjectionableText(coachName)) throw new ActionError(OBJECTIONABLE_NAME);
+  }
   const programUrl = `${getServerUrl()}/fr/programs/${program.slug}`;
   // The SahaFit logo is in the e-mail's header; the coach's own logo, when they gave one, goes with the e-mail
   const coachLogo = inlineImageFromDataUrl(coach?.coachLogo, "coach-logo");

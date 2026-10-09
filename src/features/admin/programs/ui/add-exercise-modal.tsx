@@ -4,9 +4,9 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { Plus, Trash2, Search } from "lucide-react";
+import { useCurrentLocale } from "locales/client";
 import { WorkoutSetType, WorkoutSetUnit } from "@prisma/client";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 
 import { ExerciseWithAttributes } from "../types/program.types";
 import { addExerciseToSession, getExercises } from "../actions/add-exercise.action";
@@ -14,6 +14,7 @@ import { addExerciseToSession, getExercises } from "../actions/add-exercise.acti
 import { CreateSuggestedSetData, SUGGESTED_SET_TEMPLATES } from "@/features/programs/lib/suggested-sets-helpers";
 import { CoachExerciseBadge, CoachExerciseLock } from "@/features/coach-exercises/ui/coach-exercise-lock";
 import { CoachExerciseForm } from "@/features/coach-exercises/ui/coach-exercise-form";
+import { rejectionMessage } from "@/features/coach/model/objectionable-text-messages";
 
 const exerciseSchema = z.object({
   exerciseId: z.string().min(1, "Sélectionne un exercice"),
@@ -43,6 +44,7 @@ interface AddExerciseModalProps {
 }
 
 export function AddExerciseModal({ open, onOpenChange, sessionId, nextOrder, canCustomize = false }: AddExerciseModalProps) {
+  const locale = useCurrentLocale();
   const [isLoading, setIsLoading] = useState(false);
   const [exercises, setExercises] = useState<ExerciseWithAttributes[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -135,7 +137,7 @@ export function AddExerciseModal({ open, onOpenChange, sessionId, nextOrder, can
   const onSubmit = async (data: ExerciseFormData) => {
     setIsLoading(true);
     try {
-      await addExerciseToSession({
+      const result = await addExerciseToSession({
         sessionId,
         exerciseId: data.exerciseId,
         order: nextOrder,
@@ -143,6 +145,11 @@ export function AddExerciseModal({ open, onOpenChange, sessionId, nextOrder, can
         instructionsEn: data.instructionsEn.trim() || data.instructions,
         suggestedSets: data.suggestedSets,
       });
+      const refusal = rejectionMessage(result, locale);
+      if (refusal) {
+        alert(refusal);
+        return;
+      }
 
       handleClose();
       window.location.reload(); // Refresh to show new exercise

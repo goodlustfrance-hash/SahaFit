@@ -235,6 +235,53 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم SahaFit الميكروفون فقط عندما تصوّر فيديو لإضافته إلى تمرين، لتسجيل صوته."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit uses the microphone only when you film a video to add to an exercise, to record its sound."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit usa el micrófono solo cuando grabas un vídeo para añadirlo a un ejercicio, para grabar su sonido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit utilise le micro uniquement quand tu filmes une vidéo à ajouter à un exercice, pour en enregistrer le son."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O SahaFit utiliza o microfone apenas quando filma um vídeo para adicionar a um exercício, para gravar o som."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit использует микрофон, только когда ты снимаешь видео для упражнения, чтобы записать звук."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅当你拍摄要添加到练习中的视频时，SahaFit 才会使用麦克风录制声音。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

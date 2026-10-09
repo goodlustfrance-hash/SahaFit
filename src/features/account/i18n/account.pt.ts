@@ -9,6 +9,9 @@ export const accountPt = {
     web_subscription: "A sua assinatura feita no site é cancelada de imediato.",
     store_subscription: "A sua assinatura {store} não é cancelada automaticamente: cancele-a na {store}; caso contrário, continua a ser cobrada.",
     store_manage: "Cancelar na {store}",
+    web_subscription_app: "A sua assinatura atual é cancelada de imediato.",
+    store_subscription_other:
+      "A sua assinatura feita noutro telemóvel não é cancelada automaticamente: cancele-a a partir do telemóvel onde a fez; caso contrário, continua a ser cobrada.",
     confirm_label: "Para confirmar, escreva o seu endereço de e-mail: {email}",
     cancel: "Cancelar",
     confirm: "Eliminar definitivamente",
@@ -36,5 +39,13 @@ export const accountPt = {
     subscription_title: "E a sua assinatura?",
     subscription:
       "Uma assinatura feita no site é cancelada automaticamente. Uma assinatura feita na aplicação cancela-se na Google Play ou na App Store.",
+    kept_ios:
+      "As faturas dos pagamentos, que a lei obriga a conservar. As compras feitas na App Store continuam no histórico da sua conta Apple. As cópias de segurança técnicas desaparecem sozinhas no prazo de 30 dias.",
+    kept_android:
+      "As faturas dos pagamentos, que a lei obriga a conservar. As compras feitas na Google Play continuam no histórico da sua conta Google. As cópias de segurança técnicas desaparecem sozinhas no prazo de 30 dias.",
+    subscription_ios:
+      "Uma assinatura da App Store não é cancelada com a conta: cancele-a no iPhone em Definições › o seu nome › Subscrições; caso contrário, continua a ser cobrada. Antes de confirmar a eliminação, a app mostra o que acontece à sua assinatura.",
+    subscription_android:
+      "Uma assinatura da Google Play não é cancelada com a conta: cancele-a na Google Play › Pagamentos e subscrições › Subscrições; caso contrário, continua a ser cobrada. Antes de confirmar a eliminação, a app mostra o que acontece à sua assinatura.",
   },
 } as const;

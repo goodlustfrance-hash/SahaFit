@@ -11,6 +11,7 @@ import { COOLDOWN_OPTIONS_S, PREPARE_OPTIONS_S, WARMUP_OPTIONS_S } from "../../m
 import type { HiitSettings } from "../../model/types";
 
 import { cn } from "@/shared/lib/utils";
+import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 
 type OptionPatch = Partial<Pick<HiitSettings, "prepareS" | "warmupS" | "cooldownS" | "sound" | "voice" | "vibration">>;
 
@@ -45,10 +46,15 @@ function ChipRow({
   );
 }
 
-/** Countdown, guided warm-up and cool-down, and the cue toggles (each one remembered with the settings). */
+/**
+ * Countdown, guided warm-up and cool-down, and the cue toggles (each one remembered with the settings). No vibration
+ * toggle in the iPhone app, where it would do nothing (WebKit has no Vibration API); the website keeps it, with its hint
+ * for iPhone users.
+ */
 export function OptionsSection({ settings, onChange }: { settings: HiitSettings; onChange(patch: OptionPatch): void }) {
   const t = useI18n();
   const seconds = useSecondsLabel();
+  const iosApp = useNativePlatform() === "ios";
 
   return (
     <section aria-labelledby="hiit-options-legend" className={sectionClass}>
@@ -101,13 +107,15 @@ export function OptionsSection({ settings, onChange }: { settings: HiitSettings;
           label={t("hiit.cues.voice")}
           onChange={(voice) => onChange({ voice })}
         />
-        <ToggleRow
-          checked={settings.vibration}
-          hint={t("hiit.cues.vibration_hint")}
-          icon={Vibrate}
-          label={t("hiit.cues.vibration")}
-          onChange={(vibration) => onChange({ vibration })}
-        />
+        {!iosApp && (
+          <ToggleRow
+            checked={settings.vibration}
+            hint={t("hiit.cues.vibration_hint")}
+            icon={Vibrate}
+            label={t("hiit.cues.vibration")}
+            onChange={(vibration) => onChange({ vibration })}
+          />
+        )}
       </div>
     </section>
   );

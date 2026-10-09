@@ -136,6 +136,21 @@ export const runningPt = {
     motion_explain:
       "No iPhone, o Safari pede acesso aos sensores de movimento quando toca em Iniciar, para estimar os seus passos. Se recusar, a corrida funciona sem passos. Para os permitir mais tarde: Definições › Apps › Safari › Acesso a movimento e orientação e, depois, recarregue a página.",
   },
+  app: {
+    permission_next: "Em seguida, o SahaFit vai pedir para usar a sua localização.",
+    location_explain:
+      "O SahaFit usa a sua localização apenas durante a corrida, para medir a distância, o ritmo e o percurso. O telemóvel vai pedir autorização: permita o SahaFit durante a utilização da app.",
+    location_denied_help_ios:
+      "Para voltar a permitir: no iPhone, abra Definições › Privacidade e segurança › Serviços de localização › SahaFit › Durante a utilização da app. Depois, volte aqui e tente novamente.",
+    location_denied_help_android:
+      "Para voltar a permitir: abra as Definições do telemóvel › Aplicações › SahaFit › Autorizações › Localização › Permitir apenas durante a utilização da app. Depois, volte aqui e tente novamente.",
+    keep_screen_on_hint: "Quando o telemóvel o permite. Nunca o impede de bloquear o telemóvel.",
+    screen_waiting: "Ecrã: à espera do telemóvel",
+    screen_denied:
+      "O telemóvel não deixou o SahaFit manter o ecrã ligado (poupança de bateria?). A corrida continua a ser gravada com o ecrã bloqueado.",
+    screen_unsupported:
+      "O SahaFit não consegue manter o ecrã ligado neste telemóvel. A corrida continua a ser gravada com o ecrã bloqueado.",
+  },
   step_length: {
     title: "Comprimento do passo",
     not_calibrated: "Não calibrado: nada é estimado a partir dos seus passos",

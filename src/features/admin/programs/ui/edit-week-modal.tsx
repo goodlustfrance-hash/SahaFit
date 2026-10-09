@@ -3,8 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { useCurrentLocale } from "locales/client";
 
 import { updateWeek } from "../actions/update-week.action";
+
+import { rejectionMessage } from "@/features/coach/model/objectionable-text-messages";
 
 interface EditWeekModalProps {
   week: {
@@ -29,6 +32,7 @@ interface EditWeekModalProps {
 
 export function EditWeekModal({ week, open, onOpenChange }: EditWeekModalProps) {
   const router = useRouter();
+  const locale = useCurrentLocale();
   const [activeTab, setActiveTab] = useState("fr");
   const [formData, setFormData] = useState({
     title: week.title,
@@ -50,7 +54,12 @@ export function EditWeekModal({ week, open, onOpenChange }: EditWeekModalProps) 
     e.preventDefault();
     setIsSaving(true);
     try {
-      await updateWeek(week.id, formData);
+      const result = await updateWeek(week.id, formData);
+      const refusal = rejectionMessage(result, locale);
+      if (refusal) {
+        alert(refusal);
+        return;
+      }
       setActiveTab("fr");
       onOpenChange(false);
       router.refresh();

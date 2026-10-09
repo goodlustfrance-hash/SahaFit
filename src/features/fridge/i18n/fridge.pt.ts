@@ -40,6 +40,7 @@ export const fridgePt = {
     estimates: "As calorias e os macros são estimativas, não um conselho médico nem dietético.",
     accept: "Aceito, vamos cozinhar",
     later: "Agora não",
+    privacy: "Consulte a nossa política de privacidade",
     failed: "Não funcionou. Tente novamente.",
   },
   plate: {

@@ -3,13 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { X, Plus, Trash2 } from "lucide-react";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 import { ProgramLevel, ExerciseAttributeValueEnum } from "@prisma/client";
 
 import { PROGRAM_CATEGORIES } from "../model/program-categories";
 import { updateProgram } from "../actions/update-program.action";
 
 import { allEquipmentValues, getEquipmentTranslation } from "@/shared/lib/workout-session/equipments";
+import {
+  OBJECTIONABLE_TEXT,
+  isObjectionableTextRejection,
+  objectionableMessage,
+} from "@/features/coach/model/objectionable-text-messages";
 
 
 interface EditProgramModalProps {
@@ -50,6 +55,7 @@ interface EditProgramModalProps {
 export function EditProgramModal({ program, open, onOpenChange }: EditProgramModalProps) {
   const router = useRouter();
   const t = useI18n();
+  const locale = useCurrentLocale();
   const [activeTab, setActiveTab] = useState("fr");
   const [formData, setFormData] = useState({
     title: program.title,
@@ -81,6 +87,10 @@ export function EditProgramModal({ program, open, onOpenChange }: EditProgramMod
     setIsSaving(true);
     try {
       const updated = await updateProgram(program.id, formData);
+      if (isObjectionableTextRejection(updated)) {
+        alert(objectionableMessage(OBJECTIONABLE_TEXT, locale));
+        return;
+      }
       setActiveTab("fr");
       onOpenChange(false);
       // A member's or coach's program edited from its own page (/programs/<slug>/edit): a new French title gave it a

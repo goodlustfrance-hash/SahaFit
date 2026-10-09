@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { UserRole } from "@prisma/client";
 
 import { saveGeneratedProgram } from "./save-program";
 import { generatorInputSchema } from "./build-program-plan";
@@ -9,6 +10,8 @@ import { generatorInputSchema } from "./build-program-plan";
 import { prisma } from "@/shared/lib/prisma";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { OBJECTIONABLE_NAME, OBJECTIONABLE_TEXT } from "@/features/coach/model/objectionable-text-messages";
+import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { hasPremium } from "@/features/billing/server/access.server";
 
 /** A user keeps at most this many generated programs, so that nobody fills the database by accident */
@@ -26,6 +29,11 @@ export const generateProgramAction = authenticatedActionClient.schema(generatorI
   });
   const isCoach = parseFitnessProfile(user?.onboardingPreferences).accountType === "coach";
   const coachName = isCoach ? [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.name || null : null;
+  // The title and the coach's name are shown to the members who follow the program (an administrator's are not checked)
+  if (ctx.user.role !== UserRole.admin) {
+    if (findObjectionableText(parsedInput.title)) throw new ActionError(OBJECTIONABLE_TEXT);
+    if (findObjectionableText(coachName)) throw new ActionError(OBJECTIONABLE_NAME);
+  }
 
   const saved = await saveGeneratedProgram(prisma, parsedInput, {
     ownerId: ctx.user.id,

@@ -10,7 +10,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata({ locale, path: "/hiit/videos", title: t("hiit.videos.meta_title"), description: t("hiit.videos.meta_description") });
 }
 
-/** Follow-along weight-loss sessions on YouTube (static list, src/features/hiit/model/video-routines.ts). */
+/**
+ * Follow-along weight-loss sessions on YouTube (static list, src/features/hiit/model/video-routines.ts). Members only
+ * (proxy.ts), and free for every member at every level.
+ */
 export default async function HiitVideosPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return (

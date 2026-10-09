@@ -14,7 +14,8 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
-	<!-- The languages of the site: the web view asks saha-fit.com for the phone's language among them -->
+	<!-- The languages of the site. iOS picks the phone's language among them for the permission texts and for the web
+	     view's Accept-Language, which proxy.ts follows in the app until the member picks a language in the selector -->
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
@@ -53,10 +54,15 @@
 	<!-- The texts of the permission requests; their translations are in InfoPlist.xcstrings -->
 	<key>NSCameraUsageDescription</key>
 	<string>SahaFit uses the camera to photograph your fridge or your dish for the AI Chef, and to measure your pulse with your fingertip on the lens.</string>
+	<!-- Kept although SahaFit only asks for While Using (native-location-provider.ts): the plugin's code still contains
+	     the Always request, and App Store Connect asks for this text whenever an app's code does -->
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>SahaFit keeps recording the run you started while the screen is locked or you use another app, so your route, distance and pace stay complete. Tracking stops when you end the run.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>SahaFit uses your location during a run you start, to draw your route and measure your distance and pace.</string>
+	<!-- The video picker of the admin media upload can film a video with sound: without this text iOS stops the app -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>SahaFit uses the microphone only when you film a video to add to an exercise, to record its sound.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>SahaFit saves to your photos the images you choose to keep, such as the map of your run.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

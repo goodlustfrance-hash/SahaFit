@@ -93,6 +93,10 @@ import type { Announcer } from "./announcer";
  *   current values without speaking. start() and restore() unlock the audio synchronously (call them in the gesture).
  * - Finish: sensors stopped first (no fix after the finish event), last step sample, finish event, flush, then the
  *   upload is queued for a run of an account.
+ * - Store app: its native location service outlives a reload of the web view (language selector, iOS reloading the
+ *   page after a web content crash), and the new page's provider knows nothing of it. A new tracker has no run in its
+ *   page, so it stops those leftover updates at once (LocationProvider.stopLeftover); finishRecovered() and discard()
+ *   of a run from an earlier page stop them too. restore() starts the GPS again.
  * - Ids: crypto.randomUUID(). Treadmill: no GPS at all. Nothing is logged (no coordinates, no weight).
  */
 
@@ -678,6 +682,11 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
 
   const stopLocation = () => {
     if (location.isActive()) location.stop();
+  };
+
+  /** Location updates left running by an earlier page (store app, see above); this page's own watch is kept. */
+  const stopLeftoverLocation = () => {
+    if (!location.isActive()) location.stopLeftover?.();
   };
 
   function onLocationError(error: LocationError) {
@@ -1402,6 +1411,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       return guardOperation(async () => {
         const lock = await deps.locks.acquire(sessionId);
         if (!lock) throw new RunTrackerError("run_active_elsewhere");
+        // A run of an earlier page: its GPS may still be on (reload during the run)
+        stopLeftoverLocation();
         try {
           const header = await repository.getSession(sessionId);
           if (!header) throw new RunTrackerError("not_found");
@@ -1466,6 +1477,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
         } else {
           lock = await deps.locks.acquire(sessionId);
           if (!lock) throw new RunTrackerError("run_active_elsewhere");
+          // A run of an earlier page: its GPS may still be on (reload during the run)
+          stopLeftoverLocation();
         }
         try {
           const header = await repository.getSession(sessionId);
@@ -1543,6 +1556,9 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       listeners.clear();
     },
   };
+
+  // No run is recording or getting ready in this page yet: GPS updates still running were left by an earlier page
+  stopLeftoverLocation();
 
   return tracker;
 }

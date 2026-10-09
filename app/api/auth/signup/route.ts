@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { locales } from "locales/types";
 import { UserRole } from "@prisma/client";
 
+import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { takeSignUp } from "@/features/auth/server/signup-limit";
 import { auth } from "@/features/auth/lib/better-auth";
 
@@ -31,6 +32,8 @@ export async function POST(req: NextRequest) {
     const { email, password, firstName, lastName } = parsed.data;
     if (!takeSignUp(req.headers, email)) return NextResponse.json({ error: "TOO_MANY_SIGNUPS" }, { status: 429 });
     const name = parsed.data.name || `${firstName} ${lastName}`;
+    // Same word filter as signUpAction: a coach's name is shown to their students
+    if (findObjectionableText(firstName, lastName, name)) return NextResponse.json({ error: "OBJECTIONABLE_NAME" }, { status: 400 });
 
     // Utiliser l'API serveur de Better Auth pour créer l'utilisateur
     const result = await auth.api.signUpEmail({

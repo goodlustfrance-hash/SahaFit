@@ -2,7 +2,7 @@
 export const billingEn = {
   meta_title: "SahaFit subscriptions: Premium and coach plans",
   meta_description:
-    "SahaFit Premium: every program and video, GPS running, guided rounds, AI tools. Coach plans from 5 students to unlimited. Free trial, no commitment.",
+    "SahaFit Premium: every program at every level, GPS running, guided rounds, camera pulse, AI Coach and AI Chef each month. Coach plans from 5 students to unlimited. Free trial, no commitment.",
   page_title: "Choose your plan",
   page_subtitle: "Train without limits, or grow your coaching business under your own brand.",
   tab_athlete: "Athlete",
@@ -19,7 +19,7 @@ export const billingEn = {
   popular: "Most popular",
   plans: {
     free: { name: "Free", tagline: "To discover SahaFit" },
-    premium: { name: "Premium", tagline: "All of SahaFit unlocked" },
+    premium: { name: "Premium", tagline: "Go further, at every level" },
     coach_starter: { name: "Coach Starter", tagline: "To launch your business", students: "Up to 5 students" },
     coach_pro: { name: "Coach Pro", tagline: "For gym coaches", students: "Up to 30 students" },
     coach_elite: { name: "Coach Elite", tagline: "Clubs, gyms and influencers", students: "Unlimited students" },
@@ -30,9 +30,10 @@ export const billingEn = {
     free_workout: "Custom workout and set tracking",
     free_timers: "Tabata, HIIT and round timers",
     free_calculators: "Calculators: BMI, calories, 1RM, heart rate zones",
-    free_beginner: "Beginner programs and videos",
+    free_beginner: "Beginner programs: fitness, Pilates and combat",
+    free_videos: "Follow-along video sessions, all levels",
     free_ai: "2 AI photo analyses and 20 AI coach messages, free",
-    premium_levels: "Every program and video, all levels: fitness, Pilates, boxing, MMA, Muay Thai, grappling",
+    premium_levels: "Every program, all levels: fitness, Pilates, boxing, MMA, Muay Thai, grappling",
     premium_gps: "GPS running: route, pace, steps and calories",
     premium_rounds: "Guided bag and shadow rounds, all levels",
     premium_fridge: "AI Chef: 30 photo analyses or menus a month (recipes and macros)",
@@ -87,8 +88,16 @@ export const billingEn = {
   faq: {
     cancel_q: "Can I cancel whenever I want?",
     cancel_a: "Yes, in a few clicks from “Manage my subscription”. You keep your access until the end of the paid period.",
+    cancel_a_ios:
+      "Yes, at any time: tap “{manage}” in “{section}”, or open your Apple Account settings, then Subscriptions. Cancel at least 24 hours before the renewal. You keep your access until the end of the paid period.",
+    cancel_a_android:
+      "Yes, at any time: tap “{manage}” in “{section}”, or open Google Play, then Payments and subscriptions, then Subscriptions. You keep your access until the end of the paid period.",
     trial_q: "How does the free trial work?",
     trial_a: "You pay nothing during the trial. Cancel before it ends and nothing is charged. One trial per account.",
+    trial_a_ios:
+      "When a free trial is shown under the button, you pay nothing during it. Cancel at least 24 hours before it ends and nothing is charged. One trial per Apple Account.",
+    trial_a_android:
+      "When a free trial is shown under the button, you pay nothing during it. Cancel before it ends and nothing is charged. One trial per Google account.",
     coach_q: "What happens when I reach the student limit?",
     coach_a: "Your current students keep their programs. To add more, move to the next plan in one click.",
     student_q: "I am a coach's student, do I get a discount?",
@@ -101,7 +110,7 @@ export const billingEn = {
     close: "Close",
     gps: {
       title: "GPS running is a Premium feature",
-      text: "Route on the map, pace, steps, calories and full history: try Premium for free.",
+      text: "Route on the map, pace, steps, calories and full history come with Premium.",
     },
     heart_live: {
       title: "Camera measurement is a Premium feature",
@@ -110,10 +119,6 @@ export const billingEn = {
     bag_levels: {
       title: "Intermediate and advanced levels: Premium",
       text: "The beginner level is free. Premium unlocks every guided bag and shadow combination.",
-    },
-    videos: {
-      title: "This video is a Premium feature",
-      text: "Beginner workouts are free. Premium unlocks every workout, all levels.",
     },
     programs: {
       title: "This program is a Premium feature",
@@ -135,7 +140,7 @@ export const billingEn = {
   },
   terms: {
     title: "Terms of sale",
-    updated: "Last updated: 5 October 2026",
+    updated: "Last updated: 9 October 2026",
     seller: "SahaFit subscriptions are sold by Software4u LLC, publisher of SahaFit (saha-fit.com). Contact: through the contact form of the app.",
     offers:
       "Offers: SahaFit Premium (monthly or yearly) and the Coach Starter, Pro and Elite plans (monthly). What each offer includes is described on the subscriptions page. Prices include taxes.",
@@ -161,6 +166,37 @@ export const billingEn = {
       "Price changes: a new price never applies to a running subscription before being announced by e-mail at least 30 days in advance, with the option to cancel.",
     law: "Governing law: these terms are subject to French law for consumers living in France. In case of dispute, you can use a consumer mediator free of charge.",
   },
+  /** Terms of sale in the store app: purchases through its store only ({store}), nothing about the website's payment. */
+  terms_store: {
+    /** The store's name inside a sentence (with its article where the language needs one) */
+    store_ios: "the App Store",
+    store_android: "Google Play",
+    seller:
+      "In the app, SahaFit subscriptions and AI credits are offered by Software4u LLC, publisher of SahaFit, and sold through {store}, which takes the payment. Contact: through the contact form of the app.",
+    offers:
+      "Offers: SahaFit Premium (monthly or yearly), the Coach Starter, Pro and Elite plans (monthly) and packs of AI credits. What each offer includes, its price and its period are shown in the app before purchase. Prices are set by {store} in the currency of your country.",
+    payment:
+      "Payment: every purchase in the app is an in-app purchase. It is charged by {store} to the payment method of your account when you confirm the purchase, or at the end of the free trial. SahaFit never sees your payment details.",
+    account:
+      "Your SahaFit account: purchases belong to the SahaFit account signed in when you buy, on every phone where you sign in to it. The “{restore}” button of the subscriptions page brings them back after a reinstall or on a new phone.",
+    renewal_ios:
+      "Term and renewal: the subscription renews automatically at the end of each period (month or year) unless it is cancelled at least 24 hours before the end of the period. The renewal is charged within the 24 hours before the end of the period.",
+    renewal_android:
+      "Term and renewal: the subscription renews automatically at the end of each period (month or year) unless it is cancelled before the end of the period.",
+    trial_ios:
+      "Free trial: when your Apple Account can get a free trial, the app shows its length and the price charged after it, before purchase. Apple grants it once per Apple Account. Without cancellation at least 24 hours before the trial ends, the first period is charged.",
+    trial_android:
+      "Free trial: when your Google account can get a free trial, the app shows its length and the price charged after it, before purchase. Google Play grants it once per Google account. Without cancellation before the trial ends, the first period is charged.",
+    cancel_ios:
+      "Cancellation: at any time in your Apple Account settings (Subscriptions), or with “{manage}” on the subscriptions page. Access stays open until the end of the period already paid.",
+    cancel_android:
+      "Cancellation: at any time in Google Play (Payments and subscriptions, then Subscriptions), or with “{manage}” on the subscriptions page. Access stays open until the end of the period already paid.",
+    refunds: "Refunds and right of withdrawal: in-app purchases follow the terms of {store}, where refunds are requested.",
+    credits:
+      "AI credits: packs of 100, 300 or 1,000 credits are bought in the app as a one-time in-app purchase, with no subscription. They are used once the messages and uses offered with the account (or the monthly allowances with Premium) are spent: 1 credit per AI Coach message, 5 credits per AI Chef photo analysis or menu. A credit taken for a request that fails is given back automatically. Credits never expire, cannot be exchanged for money and are deleted with the account.",
+    changes:
+      "Price changes: before a new price applies to a running subscription, {store} tells you and, when its rules require it, asks for your consent.",
+  },
   /** Store app (Google Play, App Store): purchases through the store, {store} is its name. */
   store: {
     loading: "Loading the {store} offers…",
@@ -173,11 +209,15 @@ export const billingEn = {
     nothing_to_restore: "No SahaFit subscription found on this {store} account.",
     manage: "Manage in {store}",
     managed_in_store: "Managed in {store}",
-    managed_on_web: "This subscription was taken on saha-fit.com: it is managed from the website.",
+    /** In the store app, a subscription taken on the website or in the other platform's store: neither is named */
+    managed_elsewhere: "This subscription was not taken in this app: it is managed where you took it.",
     secure: "Secure payment by {store}. Cancel anytime in {store}.",
     terms: "By subscribing, you accept the {link}.",
-    renewal: "The subscription renews automatically at the end of each period unless you cancel it in {store} before the renewal date.",
-    /** App Store: Apple asks for the 24-hour notice */
-    renewal_ios: "The subscription renews automatically at the end of each period unless you cancel it in {store} at least 24 hours before.",
+    /** Under each purchase button: the trial (when the store account can get it), then the price and its period */
+    price_after_trial: "{trial}, then {price} {period}",
+    price: "{price} {period}",
+    /** App Store: Apple asks for the 24-hour notice and where to cancel */
+    renewal_ios: "Renews automatically unless cancelled at least 24 hours before the end of the period, in your Apple Account settings.",
+    renewal_android: "Renews automatically unless cancelled before the end of the period, in your Google Play subscriptions.",
   },
 } as const;

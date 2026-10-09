@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { Copy } from "lucide-react";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 
 import { sendProgramToClientAction } from "../model/send-program.action";
 
+import { objectionableCodeOf, objectionableMessage, type ObjectionableCode } from "@/features/coach/model/objectionable-text-messages";
 import { PremiumLockCard } from "@/features/billing/ui/premium-lock";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -21,11 +22,13 @@ type Result =
   | { status: "pending"; name: string }
   | { status: "invited"; email: string }
   | { status: "no_account"; url: string }
-  | { status: "locked"; reason: "coach_plan" | "coach_full"; max: number };
+  | { status: "locked"; reason: "coach_plan" | "coach_full"; max: number }
+  | { status: "refused"; code: ObjectionableCode };
 
 /** Card on the program detail page letting a coach send that program to a client by e-mail. */
 export function SendProgramForm({ programId, programSlug }: SendProgramFormProps) {
   const t = useI18n();
+  const locale = useCurrentLocale();
   const [email, setEmail] = useState("");
   const [result, setResult] = useState<Result>({ status: "idle" });
 
@@ -41,7 +44,9 @@ export function SendProgramForm({ programId, programSlug }: SendProgramFormProps
     const data = response?.data;
 
     if (!data) {
-      setResult({ status: "error" });
+      // The word filter refused the program's title or the coach's name
+      const refusal = objectionableCodeOf(response?.serverError);
+      setResult(refusal ? { status: "refused", code: refusal } : { status: "error" });
       return;
     }
     if (data.status === "locked") {
@@ -101,6 +106,11 @@ export function SendProgramForm({ programId, programSlug }: SendProgramFormProps
         </div>
       )}
       {result.status === "error" && <p className="mt-2 text-sm text-red-600">{t("coach_tools.send_error")}</p>}
+      {result.status === "refused" && (
+        <p className="mt-2 text-sm text-red-600" role="alert">
+          {objectionableMessage(result.code, locale)}
+        </p>
+      )}
       {result.status === "locked" && (
         <PremiumLockCard
           className="mt-3"

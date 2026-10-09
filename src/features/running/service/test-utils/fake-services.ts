@@ -62,6 +62,19 @@ export function createFakeClock(start = T0): FakeClock {
   };
 }
 
+/**
+ * The store app's location service (@capgo/background-geolocation): it belongs to the app, so it outlives a reload of
+ * the page. Share one between the trackers of two "pages" to simulate a reload of the web view.
+ */
+export interface FakeNativeGps {
+  /** Location updates are on (the blue indicator on iOS, the notification on Android). */
+  running: boolean;
+  /** Stops asked for updates left by an earlier page (stopLeftover). */
+  leftoverStops: number;
+}
+
+export const createFakeNativeGps = (): FakeNativeGps => ({ running: false, leftoverStops: 0 });
+
 export interface FakeLocation extends LocationProvider {
   /** Watches created (a start while already active does not create one). */
   watchesCreated: number;
@@ -69,13 +82,17 @@ export interface FakeLocation extends LocationProvider {
   lastListener: LocationListener | null;
   emit(fix: RawFix): void;
   fail(code: LocationError["code"]): void;
+  /** The page goes away (reload of the web view): its calls no longer reach the native service, which keeps running. */
+  unload(): void;
 }
 
-export function createFakeLocation(kind: LocationProvider["kind"] = "web"): FakeLocation {
+/** `nativeGps`: the GPS of the store app (kind "native", with stopLeftover), shared across the pages of a test. */
+export function createFakeLocation(kind: LocationProvider["kind"] = "web", nativeGps?: FakeNativeGps): FakeLocation {
   let active = false;
   let listener: LocationListener | null = null;
+  let loaded = true;
   const fake: FakeLocation = {
-    kind,
+    kind: nativeGps ? "native" : kind,
     watchesCreated: 0,
     lastListener: null,
     support: () => ({ supported: true, reason: null }),
@@ -86,11 +103,13 @@ export function createFakeLocation(kind: LocationProvider["kind"] = "web"): Fake
       if (!active) {
         active = true;
         fake.watchesCreated++;
+        if (nativeGps && loaded) nativeGps.running = true;
       }
     },
     stop() {
       active = false;
       listener = null;
+      if (nativeGps && loaded) nativeGps.running = false;
     },
     isActive: () => active,
     emit(fix) {
@@ -99,7 +118,17 @@ export function createFakeLocation(kind: LocationProvider["kind"] = "web"): Fake
     fail(code) {
       listener?.onError({ code });
     },
+    unload() {
+      loaded = false;
+    },
   };
+  if (nativeGps) {
+    fake.stopLeftover = () => {
+      if (active || !loaded) return;
+      nativeGps.leftoverStops++;
+      nativeGps.running = false;
+    };
+  }
   return fake;
 }
 
@@ -300,6 +329,8 @@ export interface TrackerEnvOptions {
   currentOwner?: () => string | null | undefined;
   /** "native": the GPS of the store app, which keeps recording in the background. */
   locationKind?: LocationProvider["kind"];
+  /** The store app's location service, shared with the other pages of the test (a reload keeps it running). */
+  nativeGps?: FakeNativeGps;
 }
 
 export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
@@ -307,7 +338,7 @@ export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
   const inner = createRunRepository(factory);
   const repository = options.repository ? options.repository(inner) : inner;
   const clock = options.clock ?? createFakeClock();
-  const location = createFakeLocation(options.locationKind);
+  const location = createFakeLocation(options.locationKind, options.nativeGps);
   const steps = createFakeSteps();
   const wakeLock = createFakeWakeLock();
   const announcer = createFakeAnnouncer();

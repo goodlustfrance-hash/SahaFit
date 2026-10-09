@@ -45,6 +45,11 @@ export interface LocationProvider {
   start(listener: LocationListener): void;
   stop(): void;
   isActive(): boolean;
+  /**
+   * Stops the location updates an earlier page left running, never this page's own watch. Native only: the store app's
+   * location service outlives a reload of the web view, a browser's watch ends with its page.
+   */
+  stopLeftover?(): void;
 }
 
 export const WATCH_OPTIONS: PositionOptions = { enableHighAccuracy: true, maximumAge: 0, timeout: 15_000 };

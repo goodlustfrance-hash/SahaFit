@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 /**
  * Cardio HIIT / Tabata: setup, recovery of an interrupted session, live timer and summary (client side, one controller).
+ * Open to visitors (PUBLIC_PAGES, access.ts): their sessions stay on the device until they sign in.
  * A failing exercise query must not break the page: the timer works without it. The screens then say the library could
  * not be reached (never that a move is missing from it) and read it again from the browser. The data-hiit-media marker
  * lets the service worker tell such a render from a complete one.

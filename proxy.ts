@@ -3,7 +3,7 @@ import { createI18nMiddleware } from "next-international/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
-import { LOCALE_CHOICE_COOKIE, preferredLocale } from "@/shared/constants/locale-preference";
+import { LOCALE_CHOICE_COOKIE, preferredLocale, storeAppLocale } from "@/shared/constants/locale-preference";
 import { isLinkPreviewOfProgram, isMembersOnlyPath, membersSignUpHref, splitLocalePath } from "@/shared/constants/access";
 
 /** The language of the last address that had one, for a visitor who picked none in the selector. */
@@ -13,7 +13,7 @@ const I18nMiddleware = createI18nMiddleware({
   locales: ["en", "fr", "es", "zh-CN", "ru", "pt", "ar"],
   defaultLocale: "fr",
   urlMappingStrategy: "rewrite",
-  // Never the browser's language: French unless the visitor picked another one (see below)
+  // Never the browser's language here: proxy() always sets the request's Next-Locale cookie first (see below)
   resolveLocaleFromRequest: () => "fr",
 });
 
@@ -24,9 +24,16 @@ export async function proxy(request: NextRequest) {
   // visits may have filled with the browser's language: it is overridden here so that guess no longer counts.
   // An address without a language keeps the one of the last address that had one (a link to /auth/signup from an
   // English page stays in English), in a cookie of its own: older visits filled Next-Locale with the browser's guess.
+  // The store apps open in the phone's language instead (the owner's decision; the website stays French): it comes
+  // before that cookie, which every app opened before this rule filled with "fr".
   const choice = request.cookies.get(LOCALE_CHOICE_COOKIE)?.value;
   const pathLocale = splitLocalePath(pathname).locale;
-  const locale = preferredLocale(choice || pathLocale || request.cookies.get(URL_LOCALE_COOKIE)?.value);
+  const locale = preferredLocale(
+    choice ||
+      pathLocale ||
+      storeAppLocale(request.headers.get("user-agent"), request.headers.get("accept-language")) ||
+      request.cookies.get(URL_LOCALE_COOKIE)?.value,
+  );
   const rememberUrlLocale = (response: NextResponse) => {
     if (!choice && pathLocale && request.cookies.get(URL_LOCALE_COOKIE)?.value !== pathLocale) {
       response.cookies.set(URL_LOCALE_COOKIE, pathLocale, { path: "/", sameSite: "lax" });

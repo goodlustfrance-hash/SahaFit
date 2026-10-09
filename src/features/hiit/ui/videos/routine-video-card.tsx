@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { Captions, ExternalLink, Play } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
@@ -12,16 +12,15 @@ import type { VideoRoutine } from "../../model/video-routines";
 
 import { cn } from "@/shared/lib/utils";
 import { useYouTubeCaptions } from "@/shared/lib/use-youtube-captions";
-import { useAccess } from "@/features/billing/ui/use-access";
-import { PremiumBadge, PremiumDialog } from "@/features/billing/ui/premium-lock";
 
 const badgeClass = "rounded-full px-2.5 py-0.5 text-xs font-semibold";
 
 /**
  * One follow-along session: its YouTube thumbnail with a play button, then the player after the tap. Nothing is loaded
  * from YouTube but the thumbnail before the tap (the player itself uses the privacy-enhanced domain). Starting another
- * session stops this one (ActiveVideoProvider); the keyboard focus follows the tap into the player. The beginner
- * sessions are free, the others are Premium: a tap on a locked one shows the offer instead of the player.
+ * session stops this one (ActiveVideoProvider); the keyboard focus follows the tap into the player. Every session is
+ * free for members, whatever its level: YouTube's terms forbid charging for access to its embedded videos (the page
+ * itself needs an account, proxy.ts).
  */
 export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
   const t = useI18n();
@@ -32,9 +31,6 @@ export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const src = routineEmbedUrl(routine.videoId, captions ? locale : undefined);
   useYouTubeCaptions(frame, { src: playing ? src : null, locale: captions ? locale : null });
-  const { premium } = useAccess();
-  const locked = !premium && routine.level !== "beginner";
-  const [paywall, setPaywall] = useState(false);
 
   useEffect(() => {
     if (playing) frame.current?.focus();
@@ -64,7 +60,7 @@ export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
           <button
             aria-label={t("hiit.videos.play", { title: routine.title })}
             className="group absolute inset-0 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-amber-500"
-            onClick={locked ? () => setPaywall(true) : play}
+            onClick={play}
             type="button"
           >
             <Image alt="" className="object-cover" fill sizes="(max-width: 640px) 100vw, 336px" src={routineThumbnailUrl(routine.videoId)} />
@@ -76,7 +72,6 @@ export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
             <span className="absolute bottom-2 end-2 rounded-full bg-black/75 px-2 py-0.5 text-xs font-bold text-white">
               {t("hiit.units.minutes", { n: routine.minutes })}
             </span>
-            {locked && <PremiumBadge className="absolute start-2 top-2" />}
           </button>
         )}
       </div>
@@ -102,19 +97,16 @@ export function RoutineVideoCard({ routine }: { routine: VideoRoutine }) {
             </li>
           )}
         </ul>
-        {!locked && (
-          <a
-            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-amber-700 !no-underline hover:text-amber-600 dark:text-amber-300"
-            href={routineWatchUrl(routine.videoId)}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {t("hiit.videos.open_youtube")}
-            <ExternalLink aria-hidden className="h-4 w-4" />
-          </a>
-        )}
+        <a
+          className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-amber-700 !no-underline hover:text-amber-600 dark:text-amber-300"
+          href={routineWatchUrl(routine.videoId)}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {t("hiit.videos.open_youtube")}
+          <ExternalLink aria-hidden className="h-4 w-4" />
+        </a>
       </div>
-      <PremiumDialog feature="videos" onOpenChange={setPaywall} open={paywall} />
     </article>
   );
 }

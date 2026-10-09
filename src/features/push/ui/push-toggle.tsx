@@ -10,7 +10,8 @@ import { disableNativePush, enableNativePush, nativePushState } from "./native-p
 import { cn } from "@/shared/lib/utils";
 import { hasNativePush, isNativeApp } from "@/shared/lib/native/native-app";
 
-type PushState = "checking" | "unsupported" | "ios_install" | "not_configured" | "denied" | "off" | "on";
+/** "hidden": the store app without native push (the iOS 1.0 app): no card at all, never a "not available yet". */
+type PushState = "checking" | "hidden" | "unsupported" | "ios_install" | "not_configured" | "denied" | "off" | "on";
 
 const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
@@ -33,7 +34,8 @@ const saveOnServer = (subscription: PushSubscription) =>
 /**
  * Notifications of this device (Web Push): turn on, send a test, turn off. On iPhone they only exist in the app added
  * to the Home Screen (iOS 16.4+), which the card explains instead of a button that cannot work. In the store app they
- * are the phone's own notifications (Firebase Cloud Messaging, native-push.ts).
+ * are the phone's own notifications (Firebase Cloud Messaging, native-push.ts); a store app built without them shows
+ * nothing, as an unfinished feature would be (App Store guideline 2.1).
  */
 export function PushToggle({ className }: { className?: string }) {
   const t = useI18n();
@@ -43,7 +45,7 @@ export function PushToggle({ className }: { className?: string }) {
 
   const check = useCallback(async () => {
     if (isNativeApp()) {
-      if (!hasNativePush() || !(await pushConfig().catch(() => null))?.native) return setState("not_configured");
+      if (!hasNativePush() || !(await pushConfig().catch(() => null))?.native) return setState("hidden");
       setState(await nativePushState());
       return;
     }
@@ -64,7 +66,8 @@ export function PushToggle({ className }: { className?: string }) {
   }, []);
 
   useEffect(() => {
-    void check().catch(() => setState("unsupported"));
+    // "This browser cannot receive notifications" is a website text: the store app shows nothing instead
+    void check().catch(() => setState(isNativeApp() ? "hidden" : "unsupported"));
   }, [check]);
 
   const enable = async () => {
@@ -134,7 +137,7 @@ export function PushToggle({ className }: { className?: string }) {
     }
   };
 
-  if (state === "checking") return null;
+  if (state === "checking" || state === "hidden") return null;
 
   const note =
     state === "unsupported"

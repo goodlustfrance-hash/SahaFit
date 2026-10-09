@@ -5,9 +5,10 @@ import { revalidatePath } from "next/cache";
 import { WorkoutSetType, WorkoutSetUnit } from "@prisma/client";
 
 import { ExerciseWithAttributes } from "../types/program.types";
-import { assertCanEditProgramBySessionId } from "../lib/program-permissions";
+import { assertCanEditProgramBySessionId, rejectsOwnerText } from "../lib/program-permissions";
 
 import { prisma } from "@/shared/lib/prisma";
+import { OBJECTIONABLE_TEXT_REJECTION } from "@/features/coach/model/objectionable-text-messages";
 import { auth } from "@/features/auth/lib/better-auth";
 
 
@@ -29,7 +30,9 @@ interface AddExerciseData {
 }
 
 export async function addExerciseToSession(data: AddExerciseData) {
-  await assertCanEditProgramBySessionId(data.sessionId);
+  const user = await assertCanEditProgramBySessionId(data.sessionId);
+  // The notes the members read under the exercise
+  if (rejectsOwnerText(user, [data.instructions, data.instructionsEn])) return OBJECTIONABLE_TEXT_REJECTION;
 
   // Check if exercise already exists in this session at this order
   const existingExercise = await prisma.programSessionExercise.findUnique({

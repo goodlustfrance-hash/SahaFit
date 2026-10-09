@@ -4,12 +4,14 @@ import { Flag, Footprints, PauseCircle, Smartphone, Vibrate, Volume2 } from "luc
 import { useI18n } from "locales/client";
 
 import { legendClass, sectionClass } from "../styles";
+import { runningTextKey } from "../app-texts";
 import { autoPauseAvailable } from "../../model/auto-pause";
 
 import type { LucideIcon } from "lucide-react";
 import type { RunMode, RunSettings } from "../../model/types";
 
 import { cn } from "@/shared/lib/utils";
+import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 
 interface SettingsTogglesProps {
   mode: RunMode;
@@ -51,6 +53,7 @@ export function ToggleRow({ checked, disabled = false, hint, icon: Icon, label, 
  */
 export function SettingsToggles({ mode, value, onChange }: SettingsTogglesProps) {
   const t = useI18n();
+  const platform = useNativePlatform();
   const noGps = mode === "treadmill";
   const autoPauseHint = noGps
     ? t("running.settings.needs_gps")
@@ -94,7 +97,7 @@ export function SettingsToggles({ mode, value, onChange }: SettingsTogglesProps)
         />
         <ToggleRow
           checked={value.keepScreenOn}
-          hint={t("running.settings.keep_screen_on_hint")}
+          hint={t(runningTextKey("running.settings.keep_screen_on_hint", platform))}
           icon={Smartphone}
           label={t("running.settings.keep_screen_on")}
           onChange={(checked) => onChange({ keepScreenOn: checked })}

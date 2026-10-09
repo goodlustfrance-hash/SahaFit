@@ -34,7 +34,8 @@ vi.mock("@/features/billing/server/access.server", () => ({ getAccess: mocks.get
 
 import { sendProgramToClientAction } from "./send-program.action";
 
-type Handler = (args: { parsedInput: { programId: string; email: string }; ctx: { user: { id: string } } }) => Promise<{ status: string }>;
+type Context = { user: { id: string; role?: string } };
+type Handler = (args: { parsedInput: { programId: string; email: string }; ctx: Context }) => Promise<{ status: string }>;
 const send = (email: string) => (sendProgramToClientAction as unknown as Handler)({ parsedInput: { programId: "p1", email }, ctx: { user: { id: "coach" } } });
 
 describe("a coach sends a program", () => {
@@ -90,6 +91,22 @@ describe("a coach sends a program", () => {
     await expect(send("amina@example.com")).resolves.toMatchObject({ status: "locked", reason: "coach_plan" });
     expect(mocks.recordProgramInvitation).not.toHaveBeenCalled();
     expect(mocks.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when the program's title or the coach's name has an objectionable word", async () => {
+    mocks.userFindFirst.mockResolvedValue(null);
+    mocks.programFindFirst.mockResolvedValue({ id: "p1", slug: "force", title: "Force pour les salopes" });
+    await expect(send("new@example.com")).rejects.toThrow("OBJECTIONABLE_TEXT");
+
+    mocks.programFindFirst.mockResolvedValue({ id: "p1", slug: "force", title: "Force" });
+    mocks.userFindUnique.mockResolvedValue({ firstName: "Coach", lastName: "Connard", name: "k", coachLogo: null, onboardingPreferences: { accountType: "coach" } });
+    await expect(send("new@example.com")).rejects.toThrow("OBJECTIONABLE_NAME");
+    expect(mocks.recordProgramInvitation).not.toHaveBeenCalled();
+    expect(mocks.sendEmail).not.toHaveBeenCalled();
+
+    // The SahaFit team is not checked
+    const asAdmin = { parsedInput: { programId: "p1", email: "new@example.com" }, ctx: { user: { id: "admin", role: "admin" } } };
+    await expect((sendProgramToClientAction as unknown as Handler)(asAdmin)).resolves.toEqual({ status: "invited" });
   });
 
   it("stops sending the same address again and again", async () => {

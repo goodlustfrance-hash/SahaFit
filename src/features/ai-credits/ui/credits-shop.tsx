@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, LoaderCircle, ShieldCheck, Sparkles, X } from "lucide-react";
@@ -13,7 +13,7 @@ import type { StoreContext } from "@/features/billing/ui/use-store-purchases";
 import type { AiCreditPackId } from "../model/credits";
 
 import { cn } from "@/shared/lib/utils";
-import { useIsNativeApp } from "@/shared/lib/native/use-native-app";
+import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 import { storeName } from "@/features/billing/ui/use-store-purchases";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -38,15 +38,15 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
   const [confirming, setConfirming] = useState<AiCreditPackId | null>(null);
   const [busy, setBusy] = useState<AiCreditPackId | null>(null);
   const [error, setError] = useState<string | null>(null);
-  /** The store's reason for a failed purchase, under the message */
-  const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const money = useMemo(() => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }), [locale]);
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const inStore = store !== null;
+  const nativePlatform = useNativePlatform();
+  const platform = store?.platform ?? nativePlatform;
   // The store app sells through its store only: never the website's payment, even if the page missed the app
-  const nativeWithoutStore = useIsNativeApp() && !inStore;
-  const storeLabel = store ? storeName(store.platform) : "";
+  const nativeWithoutStore = platform !== null && !inStore;
+  const storeLabel = platform ? storeName(platform) : "";
 
   /** The store's own price in the app (its currency and taxes), the site's price in euros elsewhere. */
   const priceOf = (pack: AiCreditPackId) =>
@@ -77,7 +77,6 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
   const buyInStore = async (pack: AiCreditPackId) => {
     setBusy(pack);
     setError(null);
-    setErrorDetail(null);
     setNotice(null);
     const outcome = await storeCredits.buy(pack);
     setBusy(null);
@@ -87,13 +86,17 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
     } else if (outcome.status === "pending") setNotice(t("ai_credits.store_pending", { store: storeLabel }));
     else if (outcome.status === "error") {
       setError(t("ai_credits.error"));
-      setErrorDetail(outcome.detail);
+      // The store's reason is for whoever sets the store up (Safari or Chrome inspector), not for the member
+      console.warn("[ai-credits] store purchase failed:", outcome.detail);
     }
   };
 
   const available = inStore ? storeCredits.status === "ready" : payments && !nativeWithoutStore;
-  /** Why packs are greyed in the app, for whoever sets the store up */
+  /** Why packs are greyed in the app: codes for whoever sets the store up, in the console only (members see a sentence) */
   const unavailableDetail = inStore ? storeCredits.detail : nativeWithoutStore ? "NO_STORE_CONTEXT" : null;
+  useEffect(() => {
+    if (unavailableDetail) console.warn("[ai-credits] store packs unavailable:", unavailableDetail);
+  }, [unavailableDetail]);
 
   return (
     <div className="mt-4">
@@ -159,21 +162,17 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
         {inStore
           ? storeCredits.status === "unavailable"
-            ? t("ai_credits.store_unavailable")
+            ? t("ai_credits.store_unavailable", { store: storeLabel })
             : t("ai_credits.store_secure", { store: storeLabel })
           : nativeWithoutStore
-            ? t("ai_credits.store_unavailable")
+            ? t("ai_credits.store_unavailable", { store: storeLabel })
             : payments
               ? t("ai_credits.secure")
               : t("billing.payments_off")}
-        {unavailableDetail && (
-          <span className="mt-1 block break-words font-mono">{t("ai_credits.error_detail", { detail: unavailableDetail })}</span>
-        )}
       </p>
       {error && (
         <p className="mt-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200" role="alert">
           {error}
-          {errorDetail && <span className="mt-1 block break-words font-mono text-xs opacity-80">{t("ai_credits.error_detail", { detail: errorDetail })}</span>}
         </p>
       )}
 

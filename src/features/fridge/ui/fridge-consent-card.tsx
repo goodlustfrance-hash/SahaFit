@@ -9,15 +9,16 @@ import type { LucideIcon } from "lucide-react";
 
 /**
  * Shown once, before anything is sent: what the Chef IA reads, that the photos, ingredients and choices go to the AI
- * provider (an outside service), that SahaFit keeps no photo, and that the numbers are estimates. Accepting is recorded server
- * side (the API sends nothing without it), and a failure shows the server's code; "Not now" goes back to the tools.
+ * provider (an outside service, named in the privacy policy linked next to it), that SahaFit keeps no photo, and that the
+ * numbers are estimates. Accepting is recorded server side (the API sends nothing without it), and a failure shows the
+ * server's code; "Not now" goes back to the tools.
  */
 export function FridgeConsentCard({ onAccept, pending, failed }: { onAccept(): void; pending: boolean; failed: string | null }) {
   const t = useI18n();
   const locale = useCurrentLocale();
-  const points: Array<{ icon: LucideIcon; text: string }> = [
+  const points: Array<{ icon: LucideIcon; text: string; privacyLink?: boolean }> = [
     { icon: Camera, text: t("fridge.consent.what") },
-    { icon: Send, text: t("fridge.consent.provider") },
+    { icon: Send, text: t("fridge.consent.provider"), privacyLink: true },
     { icon: ShieldCheck, text: t("fridge.consent.photos") },
     { icon: Stethoscope, text: t("fridge.consent.estimates") },
   ];
@@ -35,12 +36,22 @@ export function FridgeConsentCard({ onAccept, pending, failed }: { onAccept(): v
       </div>
       <div className="space-y-4 p-5">
         <ul className="space-y-3">
-          {points.map(({ icon: Icon, text }) => (
+          {points.map(({ icon: Icon, text, privacyLink }) => (
             <li className="flex items-start gap-3" key={text}>
               <span className="flex h-8 w-8 flex-none items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                 <Icon aria-hidden className="h-4 w-4" />
               </span>
-              <p className="min-w-0 pt-1 text-sm leading-relaxed text-slate-700 dark:text-slate-200">{text}</p>
+              <p className="min-w-0 pt-1 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                {text}
+                {privacyLink && (
+                  <>
+                    {" "}
+                    <Link className="font-semibold text-emerald-700 underline dark:text-emerald-300" href={`/${locale}/legal/privacy`}>
+                      {t("fridge.consent.privacy")}
+                    </Link>
+                  </>
+                )}
+              </p>
             </li>
           ))}
         </ul>

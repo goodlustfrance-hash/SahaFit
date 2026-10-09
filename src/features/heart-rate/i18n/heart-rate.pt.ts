@@ -92,6 +92,15 @@ export const heartRatePt = {
     unsupported: "Este navegador não permite usar a câmara. Experimente o Chrome ou o Safari atualizados, ou toque ao ritmo do pulso.",
     generic: "Não foi possível iniciar a câmara. Tente de novo ou toque ao ritmo do pulso.",
   },
+  app: {
+    torch_off:
+      "O SahaFit não consegue ligar o flash deste telemóvel: coloque-se sob uma luz forte com o dedo na câmara, ou toque ao ritmo do pulso.",
+    denied_ios:
+      "Acesso à câmara recusado. Autorize-o no iPhone em Definições › Privacidade e segurança › Câmara › SahaFit, ou toque ao ritmo do pulso.",
+    denied_android:
+      "Acesso à câmara recusado. Autorize-o nas Definições do telemóvel › Aplicações › SahaFit › Autorizações › Câmara, ou toque ao ritmo do pulso.",
+    unsupported: "O SahaFit não consegue usar a câmara deste telemóvel. Toque ao ritmo do pulso.",
+  },
   zone_percent_max: "{low}–{high} % da sua FC máx.",
   zone_percent_reserve: "{low}–{high} % da sua reserva cardíaca",
   profile: {

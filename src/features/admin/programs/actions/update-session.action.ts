@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 import { ExerciseAttributeValueEnum } from "@prisma/client";
 
 import { uniqueSessionSlugs } from "../lib/session-slugs";
-import { assertCanEditProgramBySessionId } from "../lib/program-permissions";
+import { assertCanEditProgramBySessionId, inEveryLanguage, rejectsOwnerText } from "../lib/program-permissions";
 
 import { prisma } from "@/shared/lib/prisma";
+import { OBJECTIONABLE_TEXT_REJECTION } from "@/features/coach/model/objectionable-text-messages";
 
 interface UpdateSessionData {
   sessionId: string;
@@ -34,7 +35,9 @@ interface UpdateSessionData {
 }
 
 export async function updateSession(data: UpdateSessionData) {
-  await assertCanEditProgramBySessionId(data.sessionId);
+  const user = await assertCanEditProgramBySessionId(data.sessionId);
+  // The slugs too: they are the session's address
+  if (rejectsOwnerText(user, inEveryLanguage(data, "title", "description", "slug"))) return OBJECTIONABLE_TEXT_REJECTION;
 
   // Slugs unique in the whole program (not only in the week): the session page is found by program and session slug
   const currentSession = await prisma.programSession.findUnique({

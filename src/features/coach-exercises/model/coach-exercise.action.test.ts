@@ -67,6 +67,18 @@ describe("createCoachExerciseAction", () => {
     expect(mocks.prisma.exercise.create).not.toHaveBeenCalled();
   });
 
+  it("refuses an insult in the name or the instructions, except from an administrator", async () => {
+    await expect(create({ parsedInput: { name: "Pompes de connard", description: "", video: "", imageUrl: "" }, ctx: { user: coach } })).rejects.toThrow(
+      "OBJECTIONABLE_TEXT",
+    );
+    await expect(create({ parsedInput: { name: "Pompes", description: "Allez salope", video: "", imageUrl: "" }, ctx: { user: coach } })).rejects.toThrow(
+      "OBJECTIONABLE_TEXT",
+    );
+    expect(mocks.prisma.exercise.create).not.toHaveBeenCalled();
+    await create({ parsedInput: { name: "Pompes de connard", description: "", video: "", imageUrl: "" }, ctx: { user: { id: "admin-1", role: "admin" } } });
+    expect(mocks.prisma.exercise.create).toHaveBeenCalledTimes(1);
+  });
+
   it("refuses a video of another site and a photo that is not an image", async () => {
     await expect(
       create({ parsedInput: { name: "Pompes", description: "", video: "https://example.com/v", imageUrl: "" }, ctx: { user: coach } }),

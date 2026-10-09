@@ -4,10 +4,12 @@ import { randomBytes } from "crypto";
 
 import { z } from "zod";
 import slugify from "slugify";
-import { ExerciseAttributeValueEnum, Prisma, ProgramLevel, ProgramVisibility } from "@prisma/client";
+import { ExerciseAttributeValueEnum, Prisma, ProgramLevel, ProgramVisibility, UserRole } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
+import { OBJECTIONABLE_TEXT } from "@/features/coach/model/objectionable-text-messages";
+import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 
 /** A user keeps at most this many owned programs, so that nobody fills the database by accident */
 const MAX_OWNED_PROGRAMS = 20;
@@ -41,6 +43,8 @@ const createBlankProgramSchema = z.object({
 export const createBlankProgramAction = authenticatedActionClient.schema(createBlankProgramSchema).action(async ({ parsedInput, ctx }) => {
   const owned = await prisma.program.count({ where: { ownerId: ctx.user.id } });
   if (owned >= MAX_OWNED_PROGRAMS) throw new ActionError("TOO_MANY_PROGRAMS");
+  // The title is shown to the members who follow the program (an administrator's is not checked)
+  if (ctx.user.role !== UserRole.admin && findObjectionableText(parsedInput.title)) throw new ActionError(OBJECTIONABLE_TEXT);
 
   const programSlug = `${slug(parsedInput.title).slice(0, 60)}-${randomBytes(4).toString("hex")}`;
 

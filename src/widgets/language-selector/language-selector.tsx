@@ -18,7 +18,8 @@ export function LanguageSelector() {
   const handleLanguageChange = async (newLocale: string) => {
     if (newLocale === currentLocale) return;
     const year = 60 * 60 * 24 * 365;
-    // Our cookie records the choice (without it the site is in French); next-international's renders the next page
+    // Our cookie records the choice (without it the website is in French, a store app in the phone's language);
+    // next-international's renders the next page
     document.cookie = `${LOCALE_CHOICE_COOKIE}=${newLocale}; max-age=${year}; path=/; samesite=lax`;
     document.cookie = `Next-Locale=${newLocale}; max-age=${year}; path=/; samesite=lax`;
 

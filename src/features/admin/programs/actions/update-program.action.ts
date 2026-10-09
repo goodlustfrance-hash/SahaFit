@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { ProgramLevel, ExerciseAttributeValueEnum } from "@prisma/client";
 
-import { assertCanEditProgram } from "../lib/program-permissions";
+import { assertCanEditProgram, inEveryLanguage, rejectsOwnerText } from "../lib/program-permissions";
 
 import { generateSlug } from "@/shared/lib/slug";
 import { prisma } from "@/shared/lib/prisma";
+import { OBJECTIONABLE_TEXT_REJECTION } from "@/features/coach/model/objectionable-text-messages";
 import { isPremiumProgram } from "@/features/billing/model/program-premium";
 
 interface UpdateProgramData {
@@ -41,7 +42,10 @@ interface UpdateProgramData {
 }
 
 export async function updateProgram(programId: string, data: UpdateProgramData) {
-  await assertCanEditProgram(programId);
+  const user = await assertCanEditProgram(programId);
+  // The coaches' names are shown on the program too
+  const texts = [...inEveryLanguage(data, "title", "description"), ...data.coaches.map((coach) => coach.name)];
+  if (rejectsOwnerText(user, texts)) return OBJECTIONABLE_TEXT_REJECTION;
 
   try {
     // Addresses stay stable: links already sent (to a client, in a chat) keep working. A catalogue program keeps its

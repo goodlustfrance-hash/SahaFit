@@ -38,6 +38,8 @@ export const aiCoachEn = {
       "Important signals (pain, injury, discouragement, a bug in the app) are summarised for your coach and the SahaFit team, so they can help you.",
     history: "You can clear your history at any time.",
     accept: "Got it, let's go",
+    later: "Not now",
+    privacy: "Read our privacy policy",
     failed: "That didn't work. Please try again.",
   },
   empty: {

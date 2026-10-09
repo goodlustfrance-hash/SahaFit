@@ -63,6 +63,32 @@ export function storeOffersFrom<P extends StorePackageLike>(packages: readonly P
   return offers;
 }
 
+/** RevenueCat's INTRO_ELIGIBILITY_STATUS_ELIGIBLE: the Apple Account can still get the product's introductory offer. */
+const INTRO_ELIGIBLE = 2;
+
+/** What RevenueCat's checkTrialOrIntroductoryPriceEligibility answers, by store product id. */
+export type IntroEligibility = Readonly<Record<string, { status: number } | undefined>>;
+
+/**
+ * App Store offers with the free trial kept only where Apple says this Apple Account can still get it. Apple grants a
+ * trial once per subscription group, and the product carries it whatever the account: an unknown, refused or missing
+ * answer shows the regular price, so the screen never promises a trial the purchase would not give (guideline 3.1.2).
+ * Google Play needs none of this: it only returns the offers the Google account is eligible for.
+ */
+export function withTrialEligibility<P extends StorePackageLike>(offers: StoreOffers<P>, eligibility: IntroEligibility): StoreOffers<P> {
+  const checked: StoreOffers<P> = {};
+  for (const offer of Object.values(offers)) {
+    if (!offer) continue;
+    const eligible = eligibility[offer.pkg.product.identifier]?.status === INTRO_ELIGIBLE;
+    checked[offer.plan] = eligible ? offer : { ...offer, trialDays: 0 };
+  }
+  return checked;
+}
+
+/** The store products whose eligibility is worth asking for: the ones that carry a free trial. */
+export const productsWithTrial = (offers: StoreOffers): string[] =>
+  Object.values(offers).flatMap((offer) => (offer && offer.trialDays > 0 ? [offer.pkg.product.identifier] : []));
+
 /** "-17 %" of the yearly Premium against twelve months, from the store prices (0 when unknown or not cheaper). */
 export function storeYearlySavingPercent(offers: StoreOffers): number {
   const monthly = offers.premium_monthly?.price;

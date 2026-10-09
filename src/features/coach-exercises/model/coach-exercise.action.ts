@@ -9,6 +9,8 @@ import { UserRole } from "@prisma/client";
 import { normalizeVideoInput } from "@/shared/lib/video-embed";
 import { prisma } from "@/shared/lib/prisma";
 import { ActionError, authenticatedActionClient } from "@/shared/api/safe-actions";
+import { OBJECTIONABLE_TEXT } from "@/features/coach/model/objectionable-text-messages";
+import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { getAccess } from "@/features/billing/server/access.server";
 
 /**
@@ -53,6 +55,10 @@ const createSchema = z.object({
 
 export const createCoachExerciseAction = authenticatedActionClient.schema(createSchema).action(async ({ parsedInput, ctx }) => {
   await assertCanCustomize(ctx.user);
+  // The coach's students read the name and instructions in the programs (an administrator's are not checked)
+  if (ctx.user.role !== UserRole.admin && findObjectionableText(parsedInput.name, parsedInput.description)) {
+    throw new ActionError(OBJECTIONABLE_TEXT);
+  }
   const fullVideoUrl = videoOf(parsedInput.video);
   const fullVideoImageUrl = imageOf(parsedInput.imageUrl);
   const exercise = await prisma.exercise.create({

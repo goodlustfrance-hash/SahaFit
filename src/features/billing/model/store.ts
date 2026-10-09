@@ -1,5 +1,6 @@
 import { isPlanKey } from "./plans";
 
+import type { NativePlatform } from "@/shared/lib/native/store-app";
 import type { PlanKey } from "./plans";
 
 /**
@@ -16,6 +17,24 @@ export const STORE_PRODUCT_PREFIX = "sahafit_";
 /** RevenueCat's stores that sell SahaFit subscriptions (its own Stripe integration is not used: Stripe is direct). */
 export const STORES = ["play_store", "app_store"] as const;
 export type Store = (typeof STORES)[number];
+
+/** The store of the app on this platform, as members know it. Here and not in the client hook: server pages name it too. */
+export const storeName = (platform: NativePlatform) => (platform === "ios" ? "App Store" : "Google Play");
+
+/**
+ * Seen in the store app (`platform`), a subscription bought on the website or in the other platform's store: the app
+ * neither changes it nor names or links where it was bought (App Store guidelines 2.3.10 and 3.1.1). False on the
+ * website (`platform` null). A store subscription of unknown store counts as the app's own.
+ */
+export function boughtOutsideApp(
+  subscription: { provider: "stripe" | "store"; store: string | null },
+  platform: NativePlatform | null,
+): boolean {
+  if (!platform) return false;
+  if (subscription.provider !== "store") return true;
+  const own: Store = platform === "ios" ? "app_store" : "play_store";
+  return subscription.store !== null && subscription.store !== own;
+}
 
 /** "sahafit_premium_monthly" or "sahafit_premium_monthly:monthly" → "premium_monthly"; null for anything else. */
 export function planOfStoreProduct(productId: string): PlanKey | null {

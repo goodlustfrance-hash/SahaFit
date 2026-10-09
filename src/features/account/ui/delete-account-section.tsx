@@ -6,30 +6,25 @@ import { useCurrentLocale, useI18n } from "locales/client";
 
 import { deleteMyAccountAction } from "../actions/delete-my-account.action";
 
+import type { SubscriptionNotice } from "../model/subscription-notice";
 import type { DeleteAccountError } from "../actions/delete-my-account.action";
 
-import { SAHAFIT_APP_ID } from "@/shared/lib/native/store-app";
 import { authClient } from "@/features/auth/lib/auth-client";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
-const STORE_MANAGEMENT: Record<string, string> = {
-  "Google Play": `https://play.google.com/store/account/subscriptions?package=${SAHAFIT_APP_ID}`,
-  "App Store": "https://apps.apple.com/account/subscriptions",
-};
-
 interface DeleteAccountSectionProps {
   email: string;
-  /** A subscription bought on the website is in force: it is cancelled with the account. */
-  webSubscription: boolean;
-  /** A subscription bought in the store app is in force: the store's name (the member cancels it there). */
-  storeSubscription: string | null;
+  /** The subscription in force and where it is cancelled (subscriptionNotice), null without one. */
+  subscription: SubscriptionNotice | null;
+  /** Shown in the store app: the website is not named there (App Store guideline 3.1.1). */
+  inApp: boolean;
 }
 
 /**
  * "Supprimer mon compte" at the bottom of the profile (required by Google Play and the App Store): the member confirms
  * by typing their email address, then everything linked to the account is deleted and they are signed out.
  */
-export function DeleteAccountSection({ email, webSubscription, storeSubscription }: DeleteAccountSectionProps) {
+export function DeleteAccountSection({ email, subscription, inApp }: DeleteAccountSectionProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const [open, setOpen] = useState(false);
@@ -95,15 +90,22 @@ export function DeleteAccountSection({ email, webSubscription, storeSubscription
             </button>
           </div>
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">{t("account.delete.what")}</p>
-          {webSubscription && <p className="text-sm text-slate-700 dark:text-slate-200">{t("account.delete.web_subscription")}</p>}
-          {storeSubscription && (
+          {subscription?.kind === "web" && (
+            <p className="text-sm text-slate-700 dark:text-slate-200">
+              {t(inApp ? "account.delete.web_subscription_app" : "account.delete.web_subscription")}
+            </p>
+          )}
+          {subscription?.kind === "store" && (
             <p className="rounded-2xl bg-amber-50 p-3 text-sm font-semibold text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">
-              {t("account.delete.store_subscription", { store: storeSubscription })}{" "}
-              {STORE_MANAGEMENT[storeSubscription] && (
-                <a className="underline" href={STORE_MANAGEMENT[storeSubscription]} rel="noopener noreferrer" target="_blank">
-                  {t("account.delete.store_manage", { store: storeSubscription })}
-                </a>
-              )}
+              {t("account.delete.store_subscription", { store: subscription.store })}{" "}
+              <a className="underline" href={subscription.manageUrl} rel="noopener noreferrer" target="_blank">
+                {t("account.delete.store_manage", { store: subscription.store })}
+              </a>
+            </p>
+          )}
+          {subscription?.kind === "other_store" && (
+            <p className="rounded-2xl bg-amber-50 p-3 text-sm font-semibold text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">
+              {t("account.delete.store_subscription_other")}
             </p>
           )}
           <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">

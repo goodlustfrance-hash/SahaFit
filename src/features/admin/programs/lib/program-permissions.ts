@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { UserRole } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
+import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { auth } from "@/features/auth/lib/better-auth";
 
 async function getSessionUser() {
@@ -83,4 +84,23 @@ export async function assertCanEditProgramByExerciseId(programSessionExerciseId:
   assertOwnerOrAdmin(user, exercise?.session.week.program ?? null);
 
   return user;
+}
+
+const COLUMN_SUFFIXES = ["", "En", "Es", "Pt", "Ru", "ZhCn"];
+
+/** The values of these fields in every language column of a program model (title, titleEn, titleEs...). */
+export function inEveryLanguage(data: object, ...fields: string[]): string[] {
+  const values = data as Record<string, unknown>;
+  return fields
+    .flatMap((field) => COLUMN_SUFFIXES.map((suffix) => values[`${field}${suffix}`]))
+    .filter((value): value is string => typeof value === "string");
+}
+
+/**
+ * The texts the owner of a program (a member or a coach) writes are read by the members who follow it: they go through
+ * the word filter, and the save is refused when one has an objectionable word. An administrator's (the SahaFit
+ * catalogue) are not checked.
+ */
+export function rejectsOwnerText(user: { role?: string | null }, texts: Array<string | null | undefined>): boolean {
+  return user.role !== UserRole.admin && findObjectionableText(...texts) !== null;
 }

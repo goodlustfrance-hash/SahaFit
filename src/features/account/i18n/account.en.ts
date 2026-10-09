@@ -9,6 +9,10 @@ export const accountEn = {
     web_subscription: "Your subscription taken on the website is cancelled right away.",
     store_subscription: "Your {store} subscription is not cancelled automatically: cancel it in {store}, otherwise it keeps being charged.",
     store_manage: "Cancel in {store}",
+    // In the store app: neither the website nor the other platform's store is named
+    web_subscription_app: "Your current subscription is cancelled right away.",
+    store_subscription_other:
+      "Your subscription bought on another phone is not cancelled automatically: cancel it from the phone you bought it on, otherwise it keeps being charged.",
     confirm_label: "To confirm, type your email address: {email}",
     cancel: "Cancel",
     confirm: "Delete permanently",
@@ -36,5 +40,14 @@ export const accountEn = {
     subscription_title: "What about your subscription?",
     subscription:
       "A subscription taken on the website is cancelled automatically. A subscription taken in the app is cancelled in Google Play or the App Store.",
+    // The store app names only its own store (see the delete-account page)
+    kept_ios:
+      "Payment invoices, which the law requires us to keep. Purchases made in the App Store stay in your Apple Account history. Technical backups disappear on their own within 30 days.",
+    kept_android:
+      "Payment invoices, which the law requires us to keep. Purchases made in Google Play stay in your Google Account history. Technical backups disappear on their own within 30 days.",
+    subscription_ios:
+      "An App Store subscription is not cancelled with the account: cancel it on your iPhone in Settings › your name › Subscriptions, otherwise it keeps being charged. Before you confirm the deletion, the app shows what happens to your subscription.",
+    subscription_android:
+      "A Google Play subscription is not cancelled with the account: cancel it in Google Play › Payments and subscriptions › Subscriptions, otherwise it keeps being charged. Before you confirm the deletion, the app shows what happens to your subscription.",
   },
 } as const;

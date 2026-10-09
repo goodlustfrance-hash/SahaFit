@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Film } from "lucide-react";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 
 import { updateProgramExerciseMediaAction } from "../model/coach-exercise.action";
 import { CoachMediaFields } from "./coach-media-fields";
@@ -18,6 +18,7 @@ interface ProgramExerciseMediaButtonProps {
 /** "Ma vidéo" on an exercise of the program editor: the owner's video and photo shown to their students instead of ours. */
 export function ProgramExerciseMediaButton({ programSessionExerciseId, videoUrl, imageUrl }: ProgramExerciseMediaButtonProps) {
   const t = useI18n();
+  const locale = useCurrentLocale();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [video, setVideo] = useState(videoUrl ?? "");
@@ -37,7 +38,7 @@ export function ProgramExerciseMediaButton({ programSessionExerciseId, videoUrl,
       setOpen(false);
       router.refresh();
     } else {
-      setError(coachExerciseError(t, result?.serverError));
+      setError(coachExerciseError(t, locale, result?.serverError));
     }
   };
 

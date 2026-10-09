@@ -10,6 +10,9 @@ export const accountFr = {
     store_subscription:
       "Ton abonnement {store} n'est pas résilié automatiquement : résilie-le dans {store}, sinon il continue d'être facturé.",
     store_manage: "Résilier dans {store}",
+    web_subscription_app: "Ton abonnement en cours est résilié tout de suite.",
+    store_subscription_other:
+      "Ton abonnement pris sur un autre téléphone n'est pas résilié automatiquement : résilie-le depuis le téléphone où tu l'as pris, sinon il continue d'être facturé.",
     confirm_label: "Pour confirmer, tape ton adresse e-mail : {email}",
     cancel: "Annuler",
     confirm: "Supprimer définitivement",
@@ -37,5 +40,13 @@ export const accountFr = {
     subscription_title: "Et ton abonnement ?",
     subscription:
       "Un abonnement pris sur le site est résilié automatiquement. Un abonnement pris dans l'application se résilie dans Google Play ou l'App Store.",
+    kept_ios:
+      "Les factures des paiements, que la loi impose de garder. Les achats faits dans l'App Store restent dans l'historique de ton compte Apple. Les sauvegardes techniques disparaissent d'elles-mêmes sous 30 jours.",
+    kept_android:
+      "Les factures des paiements, que la loi impose de garder. Les achats faits dans Google Play restent dans l'historique de ton compte Google. Les sauvegardes techniques disparaissent d'elles-mêmes sous 30 jours.",
+    subscription_ios:
+      "Un abonnement App Store n'est pas résilié avec le compte : résilie-le sur ton iPhone dans Réglages › ton nom › Abonnements, sinon il continue d'être facturé. Avant que tu confirmes la suppression, l'app t'indique ce que devient ton abonnement.",
+    subscription_android:
+      "Un abonnement Google Play n'est pas résilié avec le compte : résilie-le dans Google Play › Paiements et abonnements › Abonnements, sinon il continue d'être facturé. Avant que tu confirmes la suppression, l'app t'indique ce que devient ton abonnement.",
   },
 } as const;

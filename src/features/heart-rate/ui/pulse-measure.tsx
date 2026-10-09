@@ -8,10 +8,12 @@ import { bpmFromTaps, TAP_PULSE } from "../model/tap-pulse";
 import { pulseWave } from "../model/pulse-signal";
 import { createPulseMeasurement, EFFORT_MEASUREMENT, PULSE_MEASUREMENT } from "../model/pulse-measurement";
 import { PulseCameraError, startPulseCamera } from "../lib/pulse-camera";
+import { cameraErrorKey, torchOffKey } from "./pulse-texts";
 
 import type { PulseProgress } from "../model/pulse-measurement";
 import type { PulseCameraErrorCode } from "../lib/pulse-camera";
 
+import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 import { useAccess } from "@/features/billing/ui/use-access";
 import { PremiumBadge, PremiumDialog } from "@/features/billing/ui/premium-lock";
 
@@ -54,6 +56,7 @@ export function PulseMeasure({
 }) {
   const t = useI18n();
   const { premium } = useAccess();
+  const platform = useNativePlatform();
   const [paywall, setPaywall] = useState(false);
   const [mode, setMode] = useState<Mode>("idle");
   const [attempt, setAttempt] = useState(0);
@@ -198,7 +201,7 @@ export function PulseMeasure({
     notice === null
       ? null
       : notice.kind === "error"
-        ? t(`heart_rate.error.${notice.code}`)
+        ? t(cameraErrorKey(notice.code, platform))
         : notice.kind === "failed"
           ? t("heart_rate.failed")
           : t(`heart_rate.${notice.kind}`);
@@ -246,7 +249,7 @@ export function PulseMeasure({
           {cameraReady && !torch && (
             <p className="mt-3 flex items-start gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">
               <Flashlight aria-hidden className="mt-0.5 h-4 w-4 flex-none" />
-              {t("heart_rate.torch_off")}
+              {t(torchOffKey(platform))}
             </p>
           )}
 

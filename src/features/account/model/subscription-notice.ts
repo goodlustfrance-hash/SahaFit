@@ -1,0 +1,37 @@
+import type { NativePlatform } from "@/shared/lib/native/store-app";
+import type { SubscriptionState } from "@/features/billing/model/access";
+
+import { SAHAFIT_APP_ID } from "@/shared/lib/native/store-app";
+
+export type StoreName = "App Store" | "Google Play";
+
+/** What the deletion dialog says about the subscription in force. */
+export type SubscriptionNotice =
+  /** Bought on the website: cancelled with the account. */
+  | { kind: "web" }
+  /** Bought in a store: the member cancels it there. */
+  | { kind: "store"; store: StoreName; manageUrl: string }
+  /** Bought in the store of the other platform, seen in the store app: that store is not named there. */
+  | { kind: "other_store" };
+
+const STORE_OF_APP: Record<NativePlatform, StoreName> = { ios: "App Store", android: "Google Play" };
+
+const MANAGE_URL: Record<StoreName, string> = {
+  "Google Play": `https://play.google.com/store/account/subscriptions?package=${SAHAFIT_APP_ID}`,
+  "App Store": "https://apps.apple.com/account/subscriptions",
+};
+
+/**
+ * `app`: the store app showing the dialog (storeAppFromUserAgent), null on the website. The iPhone app never names
+ * Google Play (App Store guideline 2.3.10: no other mobile platform), nor the Android app the App Store.
+ */
+export function subscriptionNotice(
+  subscription: Pick<SubscriptionState, "provider" | "store"> | null,
+  app: NativePlatform | null,
+): SubscriptionNotice | null {
+  if (!subscription) return null;
+  if (subscription.provider !== "store") return { kind: "web" };
+  const store: StoreName = subscription.store === "app_store" ? "App Store" : "Google Play";
+  if (app && STORE_OF_APP[app] !== store) return { kind: "other_store" };
+  return { kind: "store", store, manageUrl: MANAGE_URL[store] };
+}

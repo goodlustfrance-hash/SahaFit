@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/shared/lib/prisma";
+import { ActionError } from "@/shared/api/safe-actions";
 import { mobileAuthenticatedActionClient } from "@/shared/api/mobile-safe-actions";
+import { OBJECTIONABLE_NAME } from "@/features/coach/model/objectionable-text-messages";
+import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { updateUserSchema } from "@/entities/user/schemas/update-user.schema";
 
 export const updateUserAction = mobileAuthenticatedActionClient.schema(updateUserSchema).action(async ({ parsedInput, ctx }) => {
@@ -14,6 +17,8 @@ export const updateUserAction = mobileAuthenticatedActionClient.schema(updateUse
   }
 
   const { locale, firstName, lastName, image, revalidatePath: path } = parsedInput;
+  // Same word filter as the sign-up: a coach's name is shown to their students
+  if (findObjectionableText(firstName, lastName)) throw new ActionError(OBJECTIONABLE_NAME);
 
   // Build update object with only provided fields
   const updateData: Record<string, any> = {};

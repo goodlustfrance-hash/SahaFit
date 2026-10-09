@@ -7,6 +7,7 @@ import { Check, CheckCircle2, Crown, LoaderCircle, RotateCcw, ShieldCheck, Spark
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { storeYearlySavingPercent } from "../model/store-offers";
+import { boughtOutsideApp } from "../model/store";
 import { COACH_PLAN_ORDER, discountedCents, monthlyEquivalentCents, PLANS, STUDENT_DISCOUNT_PERCENT, yearlySavingPercent } from "../model/plans";
 import { storeName, useStorePurchases } from "./use-store-purchases";
 import { useResetAccess, useResetAccessOnMount } from "./use-access";
@@ -99,9 +100,12 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
     return props.trialEligible ? props.offers[plan].trialDays : 0;
   };
   const hasTrial = (plan: PlanKey) => trialDaysOf(plan) > 0;
+  const periodOf = (plan: PlanKey) => (PLANS[plan].interval === "year" ? t("billing.per_year") : t("billing.per_month"));
   /** Where a store subscription is managed, from its store (the app's store when unknown). */
   const storeOf = (subscription: SubscriptionView) =>
     subscription.store === "app_store" ? "App Store" : subscription.store === "play_store" ? "Google Play" : store || "Google Play";
+  /** In the app, a subscription of the website or of the other platform's store: not changed, named or linked here. */
+  const outsideApp = (subscription: SubscriptionView) => boughtOutsideApp(subscription, props.store?.platform ?? null);
 
   const live = props.subscription && LIVE.includes(props.subscription.status) ? props.subscription : null;
   const manageClass =
@@ -163,6 +167,36 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
   const checkout = (plan: PlanKey) =>
     redirectTo("/api/billing/checkout", { plan, locale, acceptTerms: true, waiveWithdrawal: true }, { kind: "checkout", plan });
 
+  /**
+   * Under a button that leads to the store's purchase sheet (App Store guideline 3.1.2): the free trial when this store
+   * account can get it, the price after it with its period, and how the renewal is stopped in this store. Not under the
+   * current plan, nor while a subscription bought outside the app is in force (it is changed where it was bought).
+   */
+  const storeTerms = (plan: PlanKey, dark: boolean) => {
+    const offer = storeApp.offers[plan];
+    if (!props.store || !offer || live?.plan === plan || (live && outsideApp(live))) return null;
+    const price = { price: offer.priceString, period: periodOf(plan) };
+    return (
+      <div className={cn("mt-2 space-y-0.5 text-center text-xs leading-snug", dark ? "text-white/70" : "text-slate-500 dark:text-slate-400")}>
+        <p className={cn("font-bold", dark ? "text-white/90" : "text-slate-700 dark:text-slate-200")}>
+          {hasTrial(plan)
+            ? t("billing.store.price_after_trial", { trial: trialLabel(trialDaysOf(plan)), ...price })
+            : t("billing.store.price", price)}
+        </p>
+        <p>{props.store.platform === "ios" ? t("billing.store.renewal_ios") : t("billing.store.renewal_android")}</p>
+      </div>
+    );
+  };
+
+  /** The FAQ answer, told for the store of the app (its account, its settings, its button) when in the app. */
+  const faqAnswer = (key: "cancel" | "trial" | "coach" | "student") => {
+    if (!props.store || (key !== "cancel" && key !== "trial")) return t(`billing.faq.${key}_a`);
+    const ios = props.store.platform === "ios";
+    if (key === "trial") return ios ? t("billing.faq.trial_a_ios") : t("billing.faq.trial_a_android");
+    const where = { manage: t("billing.store.manage", { store }), section: t("billing.current.title") };
+    return ios ? t("billing.faq.cancel_a_ios", where) : t("billing.faq.cancel_a_android", where);
+  };
+
   /** The button of a paid plan, from the member's situation. */
   const planAction = (plan: PlanKey, highlight: boolean) => {
     const base = cn(
@@ -188,8 +222,9 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
       );
     }
     if (inStore) {
-      // A subscription taken on the website is changed there; a store one is replaced in the store
-      if (live && live.provider !== "store") {
+      // A subscription taken on the website or in the other platform's store is changed there; one of this store is
+      // replaced in the store
+      if (live && outsideApp(live)) {
         return (
           <button className={base} disabled type="button">
             {t("billing.cta_change")}
@@ -307,7 +342,9 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
               </p>
             )}
           </div>
-          {props.subscription?.provider === "store" ? (
+          {props.subscription && outsideApp(props.subscription) ? (
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{t("billing.store.managed_elsewhere")}</p>
+          ) : props.subscription?.provider === "store" ? (
             <div className="mt-4">
               {inStore && storeApp.managementUrl ? (
                 <a className={manageClass} href={storeApp.managementUrl} rel="noopener noreferrer" target="_blank">
@@ -319,8 +356,6 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                 </p>
               )}
             </div>
-          ) : props.subscription && inStore ? (
-            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{t("billing.store.managed_on_web")}</p>
           ) : (
             props.subscription &&
             props.payments && (
@@ -431,6 +466,7 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                   t("billing.features.free_timers"),
                   t("billing.features.free_calculators"),
                   t("billing.features.free_beginner"),
+                  t("billing.features.free_videos"),
                   t("billing.features.free_ai"),
                 ]}
               />
@@ -461,16 +497,13 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                 )}
               </div>
               {inStore ? (
-                <StorePrice
-                  suffix={premium.interval === "year" ? t("billing.per_year") : t("billing.per_month")}
-                  text={storeApp.offers[premiumPlan]?.priceString ?? null}
-                />
+                <StorePrice suffix={periodOf(premiumPlan)} text={storeApp.offers[premiumPlan]?.priceString ?? null} />
               ) : (
                 <Price
                   amount={premium.amountCents}
                   discounted={studentDiscount ? discountedCents(premium.amountCents) : null}
                   euros={euros}
-                  suffix={premium.interval === "year" ? t("billing.per_year") : t("billing.per_month")}
+                  suffix={periodOf(premiumPlan)}
                 />
               )}
               {!inStore && premium.interval === "year" && (
@@ -492,6 +525,7 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                 ]}
               />
               <div className="mt-5">{planAction(premiumPlan, true)}</div>
+              {storeTerms(premiumPlan, true)}
               <p className="mt-2 text-center text-xs text-white/60">{t("billing.no_commitment")}</p>
             </article>
           </div>
@@ -539,8 +573,10 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
                   ]}
                 />
                 <div className="mt-5">{planAction(plan, highlight)}</div>
+                {storeTerms(plan, highlight)}
                 <p className={cn("mt-2 text-center text-xs", highlight ? "text-white/60" : "text-slate-500 dark:text-slate-400")}>
-                  {hasTrial(plan) ? `${trialLabel(trialDaysOf(plan))} · ` : ""}
+                  {/* In the app, the trial is told under the button with the price after it */}
+                  {hasTrial(plan) && !inStore ? `${trialLabel(trialDaysOf(plan))} · ` : ""}
                   {t("billing.no_commitment")}
                 </p>
               </article>
@@ -553,10 +589,9 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
         <ShieldCheck aria-hidden className="h-4 w-4 flex-none text-emerald-500" />
         {inStore ? t("billing.store.secure", { store }) : t("billing.secure")}
       </p>
-      {/* The stores ask for the renewal terms and working links to the terms of use and the privacy policy */}
+      {/* The stores ask for working links to the terms of use and the privacy policy (the renewal terms are under each button) */}
       {inStore && (
         <div className="space-y-1 text-center text-xs text-slate-500 dark:text-slate-400">
-          <p>{props.store?.platform === "ios" ? t("billing.store.renewal_ios", { store }) : t("billing.store.renewal", { store })}</p>
           <p>
             {t("billing.store.terms", {
               link: (
@@ -584,7 +619,7 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
           {(inStore ? (["cancel", "trial", "coach"] as const) : (["cancel", "trial", "coach", "student"] as const)).map((key) => (
             <details className="group py-3" key={key}>
               <summary className="cursor-pointer list-none font-bold text-slate-800 dark:text-slate-100">{t(`billing.faq.${key}_q`)}</summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{t(`billing.faq.${key}_a`)}</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{faqAnswer(key)}</p>
             </details>
           ))}
         </div>

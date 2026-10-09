@@ -12,11 +12,21 @@ describe("members-only access", () => {
   });
 
   it("reserves the training sections, not the home page, the custom workout, sign-up or legal pages", () => {
-    for (const path of ["/fr/hiit", "/en/hiit/videos", "/running/history", "/ar/combat", "/fr/pilates", "/pilates", "/es/pilates", "/fr/programs/abc", "/fr/tools/chef-ia", "/tools/chef-ia", "/fr/tools/bag-rounds", "/statistics", "/fr/leaderboard", "/fr/profile", "/fr/ai-coach", "/coach/alerts"]) {
+    for (const path of ["/en/hiit/videos", "/hiit/videos", "/running", "/running/history", "/fr/programs", "/fr/programs/abc", "/fr/programs/generate", "/fr/tools/chef-ia", "/tools/chef-ia", "/statistics", "/fr/leaderboard", "/fr/profile", "/fr/ai-coach", "/coach/alerts"]) {
       expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: true });
     }
     for (const path of ["/", "/fr", "/fr/seance", "/seance", "/fr/auth/signup", "/fr/auth/signin", "/fr/legal/terms", "/fr/about", "/fr/share", "/fr/hiit-like-page", "/fr/pilates-studio", "/fr/decouvrir", "/decouvrir"]) {
       expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: false });
+    }
+  });
+
+  it("opens what needs no account: the HIIT timer, the Pilates and combat pages, the guided bag rounds", () => {
+    for (const path of ["/fr/hiit", "/hiit", "/en/hiit/", "/ar/combat", "/combat", "/fr/pilates", "/pilates", "/es/pilates", "/fr/tools/bag-rounds", "/tools/bag-rounds"]) {
+      expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: false });
+    }
+    // Only their own page: what is under them stays for members
+    for (const path of ["/fr/hiit/videos", "/fr/pilates/history", "/fr/combat/stats"]) {
+      expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: true });
     }
   });
 

@@ -90,6 +90,13 @@ export const heartRateEn = {
     unsupported: "This browser can't use the camera. Try an up-to-date Chrome or Safari, or tap your pulse.",
     generic: "The camera couldn't start. Try again or tap your pulse.",
   },
+  /** The store app's version of the texts that speak of the browser on the website (see ui/pulse-texts.ts). */
+  app: {
+    torch_off: "SahaFit can't turn on this phone's flash: stand in bright light with your finger on the camera, or tap your pulse.",
+    denied_ios: "Camera access denied. Allow it on your iPhone in Settings › Privacy & Security › Camera › SahaFit, or tap your pulse.",
+    denied_android: "Camera access denied. Allow it in your phone's Settings › Apps › SahaFit › Permissions › Camera, or tap your pulse.",
+    unsupported: "SahaFit can't use the camera on this phone. Tap your pulse instead.",
+  },
   zone_percent_max: "{low}–{high}% of your max HR",
   zone_percent_reserve: "{low}–{high}% of your heart rate reserve",
   profile: {

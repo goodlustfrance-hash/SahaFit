@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { LoaderCircle, Send, Sparkles, Stethoscope, Trash2, UserRound, UsersRound } from "lucide-react";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 
 import { CoachAvatar } from "./coach-avatar";
 
@@ -10,16 +11,18 @@ import type { LucideIcon } from "lucide-react";
 /**
  * Shown once, before the first message (and once more to members who accepted an earlier version): what
  * the coach is (an AI, not a doctor), what it reads to personalise its answers, that the messages and this summary go to
- * SahaFit's AI provider (an outside service), and that important signals reach the member's coach and the SahaFit team. Accepting is
- * recorded server side.
+ * SahaFit's AI provider (an outside service, named in the privacy policy linked next to it), and that important signals
+ * reach the member's coach and the SahaFit team. Accepting is recorded server side (the API sends nothing without it);
+ * "Not now" sends nothing and goes back home.
  */
 export function ConsentCard({ onAccept, pending, failed }: { onAccept(): void; pending: boolean; failed: boolean }) {
   const t = useI18n();
-  const points: Array<{ icon: LucideIcon; text: string }> = [
+  const locale = useCurrentLocale();
+  const points: Array<{ icon: LucideIcon; text: string; privacyLink?: boolean }> = [
     { icon: Sparkles, text: t("ai_coach.consent.what") },
     { icon: Stethoscope, text: t("ai_coach.consent.not_doctor") },
     { icon: UserRound, text: t("ai_coach.consent.data") },
-    { icon: Send, text: t("ai_coach.consent.provider") },
+    { icon: Send, text: t("ai_coach.consent.provider"), privacyLink: true },
     { icon: UsersRound, text: t("ai_coach.consent.signals") },
     { icon: Trash2, text: t("ai_coach.consent.history") },
   ];
@@ -38,12 +41,22 @@ export function ConsentCard({ onAccept, pending, failed }: { onAccept(): void; p
       </div>
       <div className="space-y-4 p-5">
         <ul className="space-y-3">
-          {points.map(({ icon: Icon, text }) => (
+          {points.map(({ icon: Icon, text, privacyLink }) => (
             <li className="flex items-start gap-3" key={text}>
               <span className="flex h-8 w-8 flex-none items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
                 <Icon aria-hidden className="h-4 w-4" />
               </span>
-              <p className="min-w-0 pt-1 text-sm leading-relaxed text-slate-700 dark:text-slate-200">{text}</p>
+              <p className="min-w-0 pt-1 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                {text}
+                {privacyLink && (
+                  <>
+                    {" "}
+                    <Link className="font-semibold text-amber-700 underline dark:text-amber-300" href={`/${locale}/legal/privacy`}>
+                      {t("ai_coach.consent.privacy")}
+                    </Link>
+                  </>
+                )}
+              </p>
             </li>
           ))}
         </ul>
@@ -61,6 +74,12 @@ export function ConsentCard({ onAccept, pending, failed }: { onAccept(): void; p
           {pending && <LoaderCircle aria-hidden className="h-5 w-5 animate-spin" />}
           {t("ai_coach.consent.accept")}
         </button>
+        <Link
+          className="flex min-h-11 items-center justify-center text-sm font-semibold text-slate-600 !no-underline hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+          href={`/${locale}`}
+        >
+          {t("ai_coach.consent.later")}
+        </Link>
       </div>
     </section>
   );

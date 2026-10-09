@@ -3,12 +3,14 @@
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
+import { useCurrentLocale } from "locales/client";
 import { ExerciseAttributeValueEnum } from "@prisma/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { addSessionToWeek } from "../actions/add-session.action";
 
 import { generateSlugsForAllLanguages } from "@/shared/lib/slug";
+import { rejectionMessage } from "@/features/coach/model/objectionable-text-messages";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -56,6 +58,7 @@ const EQUIPMENT_OPTIONS = [
 ];
 
 export function AddSessionModal({ open, onOpenChange, weekId, nextSessionNumber }: AddSessionModalProps) {
+  const locale = useCurrentLocale();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("fr");
   const [selectedEquipment, setSelectedEquipment] = useState<ExerciseAttributeValueEnum[]>([]);
@@ -109,12 +112,17 @@ export function AddSessionModal({ open, onOpenChange, weekId, nextSessionNumber 
         titleZhCn: data.titleZhCn,
       });
 
-      await addSessionToWeek({
+      const result = await addSessionToWeek({
         weekId,
         sessionNumber: nextSessionNumber,
         ...data,
         ...slugs,
       });
+      const refusal = rejectionMessage(result, locale);
+      if (refusal) {
+        alert(refusal);
+        return;
+      }
 
       reset();
       setSelectedEquipment([]);

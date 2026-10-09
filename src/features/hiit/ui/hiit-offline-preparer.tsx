@@ -13,7 +13,8 @@ const PREPARE_DELAY_MS = 8000;
 /**
  * Makes the HIIT / Tabata timer of the member's language ready offline before its first visit (public/sw.js,
  * "prepare-offline": the worker fetches the page only when its kept copy is missing or older than 12 hours, with the
- * build files it needs). Members only (the timer is a members' page), online, never with the data saver on. Mounted
+ * build files it needs). Members only, online, never with the data saver on: the timer is open to visitors too, but
+ * their copy is only kept once they open it (useOfflineShell), not fetched on every first visit to the site. Mounted
  * once in the root layout; renders nothing.
  */
 export function HiitOfflinePreparer() {

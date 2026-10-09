@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Sparkles } from "lucide-react";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 
 import { EQUIPMENT_TIERS } from "../model/generator-templates";
 import { generateProgramAction } from "../model/generate-program.action";
@@ -20,6 +20,7 @@ import {
 } from "../model/build-program-plan";
 
 import { cn } from "@/shared/lib/utils";
+import { objectionableCodeOf, objectionableMessage, type ObjectionableCode } from "@/features/coach/model/objectionable-text-messages";
 import { PremiumBadge, PremiumDialog } from "@/features/billing/ui/premium-lock";
 import { Button } from "@/components/ui/button";
 
@@ -32,9 +33,12 @@ interface ProgramGeneratorFormProps {
 
 export function ProgramGeneratorForm({ initial, isCoach, premium }: ProgramGeneratorFormProps) {
   const t = useI18n();
+  const locale = useCurrentLocale();
   const router = useRouter();
   const [input, setInput] = useState<GeneratorInput>(initial);
-  const [status, setStatus] = useState<"ready" | "saving" | "error" | "limit">("ready");
+  // A refusal of the word filter is shown with its own sentence (the title or the coach's name)
+  const [status, setStatus] = useState<"ready" | "saving" | "error" | "limit" | ObjectionableCode>("ready");
+  const refusal = objectionableCodeOf(status);
   const [paywall, setPaywall] = useState(false);
 
   const update = <K extends keyof GeneratorInput>(key: K, value: GeneratorInput[K]) => {
@@ -66,7 +70,7 @@ export function ProgramGeneratorForm({ initial, isCoach, premium }: ProgramGener
       setPaywall(true);
       return;
     }
-    setStatus(result?.serverError === "TOO_MANY_PROGRAMS" ? "limit" : "error");
+    setStatus(objectionableCodeOf(result?.serverError) ?? (result?.serverError === "TOO_MANY_PROGRAMS" ? "limit" : "error"));
   };
 
   const disciplineLabels = {
@@ -284,6 +288,11 @@ export function ProgramGeneratorForm({ initial, isCoach, premium }: ProgramGener
         </Button>
         {status === "error" && <p className="text-sm font-medium text-red-600 dark:text-red-400">{t("program_generator.error")}</p>}
         {status === "limit" && <p className="text-sm font-medium text-red-600 dark:text-red-400">{t("program_generator.limit")}</p>}
+        {refusal && (
+          <p className="text-center text-sm font-medium text-red-600 dark:text-red-400" role="alert">
+            {objectionableMessage(refusal, locale)}
+          </p>
+        )}
       </div>
       <PremiumDialog feature="programs" onOpenChange={setPaywall} open={paywall} />
     </form>

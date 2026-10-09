@@ -9,6 +9,9 @@ export const accountEs = {
     web_subscription: "Tu suscripción contratada en la web se cancela de inmediato.",
     store_subscription: "Tu suscripción de {store} no se cancela automáticamente: cancélala en {store}; si no, se seguirá cobrando.",
     store_manage: "Cancelar en {store}",
+    web_subscription_app: "Tu suscripción actual se cancela de inmediato.",
+    store_subscription_other:
+      "Tu suscripción contratada en otro teléfono no se cancela automáticamente: cancélala desde el teléfono donde la contrataste; si no, se seguirá cobrando.",
     confirm_label: "Para confirmar, escribe tu correo electrónico: {email}",
     cancel: "Cancelar",
     confirm: "Eliminar definitivamente",
@@ -36,5 +39,13 @@ export const accountEs = {
     subscription_title: "¿Y tu suscripción?",
     subscription:
       "Una suscripción contratada en la web se cancela automáticamente. Una suscripción contratada en la aplicación se cancela en Google Play o en la App Store.",
+    kept_ios:
+      "Las facturas de los pagos, que la ley obliga a conservar. Las compras hechas en la App Store siguen en el historial de tu cuenta de Apple. Las copias de seguridad técnicas desaparecen solas en un plazo de 30 días.",
+    kept_android:
+      "Las facturas de los pagos, que la ley obliga a conservar. Las compras hechas en Google Play siguen en el historial de tu cuenta de Google. Las copias de seguridad técnicas desaparecen solas en un plazo de 30 días.",
+    subscription_ios:
+      "Una suscripción de la App Store no se cancela con la cuenta: cancélala en tu iPhone en Ajustes › tu nombre › Suscripciones; si no, se seguirá cobrando. Antes de que confirmes la eliminación, la app te muestra qué pasa con tu suscripción.",
+    subscription_android:
+      "Una suscripción de Google Play no se cancela con la cuenta: cancélala en Google Play › Pagos y suscripciones › Suscripciones; si no, se seguirá cobrando. Antes de que confirmes la eliminación, la app te muestra qué pasa con tu suscripción.",
   },
 } as const;

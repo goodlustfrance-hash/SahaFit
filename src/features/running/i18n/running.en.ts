@@ -134,6 +134,20 @@ export const runningEn = {
     motion_explain:
       "On iPhone, Safari asks for the motion sensors when you tap Start, to estimate your steps. If you refuse, the run works without steps. To allow them later: Settings › Apps › Safari › Motion & Orientation Access, then reload the page.",
   },
+  /** The store app's version of texts that speak of the browser on the website (see ui/app-texts.ts). */
+  app: {
+    permission_next: "SahaFit will then ask to use your location.",
+    location_explain:
+      "SahaFit uses your location only during the run, to measure distance, pace and route. Your phone will ask for permission: allow SahaFit while using the app.",
+    location_denied_help_ios:
+      "To allow it again: on your iPhone, open Settings › Privacy & Security › Location Services › SahaFit › While Using the App. Then come back and try again.",
+    location_denied_help_android:
+      "To allow it again: open your phone's Settings › Apps › SahaFit › Permissions › Location › Allow only while using the app. Then come back and try again.",
+    keep_screen_on_hint: "When the phone allows it. It never prevents locking the phone yourself.",
+    screen_waiting: "Screen: waiting for the phone",
+    screen_denied: "The phone did not let SahaFit keep the screen on (battery saver?). The run keeps recording with the screen locked.",
+    screen_unsupported: "SahaFit cannot keep the screen on with this phone. The run keeps recording with the screen locked.",
+  },
   step_length: {
     title: "Step length",
     not_calibrated: "Not calibrated: nothing is estimated from your steps",

@@ -3,8 +3,11 @@
 import { z } from "zod";
 import { useState } from "react";
 import { X } from "lucide-react";
+import { useCurrentLocale } from "locales/client";
 
 import { addWeekToProgram } from "../actions/add-week.action";
+
+import { rejectionMessage } from "@/features/coach/model/objectionable-text-messages";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const weekSchema = z.object({
@@ -32,6 +35,7 @@ interface AddWeekModalProps {
 }
 
 export function AddWeekModal({ open, onOpenChange, programId, nextWeekNumber }: AddWeekModalProps) {
+  const locale = useCurrentLocale();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("fr");
   const [formData, setFormData] = useState<WeekFormData>({
@@ -53,11 +57,16 @@ export function AddWeekModal({ open, onOpenChange, programId, nextWeekNumber }: 
     e.preventDefault();
     setIsLoading(true);
     try {
-      await addWeekToProgram({
+      const result = await addWeekToProgram({
         programId,
         weekNumber: nextWeekNumber,
         ...formData,
       });
+      const refusal = rejectionMessage(result, locale);
+      if (refusal) {
+        alert(refusal);
+        return;
+      }
 
       onOpenChange(false);
       window.location.reload(); // Refresh to show new week

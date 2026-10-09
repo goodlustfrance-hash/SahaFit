@@ -39,6 +39,7 @@ export const fridgeEs = {
     estimates: "Las calorías y los macros son estimaciones, no un consejo médico ni dietético.",
     accept: "Acepto, a cocinar",
     later: "Ahora no",
+    privacy: "Lee nuestra política de privacidad",
     failed: "No ha funcionado. Inténtalo de nuevo.",
   },
   plate: {

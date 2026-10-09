@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { storeOffersFrom } from "../model/store-offers";
+import { productsWithTrial, storeOffersFrom, withTrialEligibility } from "../model/store-offers";
 
 import type { PurchasesPackage } from "@revenuecat/purchases-capacitor";
-import type { StoreOffers } from "../model/store-offers";
+import type { IntroEligibility, StoreOffers } from "../model/store-offers";
 import type { PlanKey } from "../model/plans";
 
 import { SAHAFIT_APP_ID } from "@/shared/lib/native/store-app";
@@ -28,7 +28,7 @@ export interface StoreContext {
 
 export type StoreOutcome = "done" | "cancelled" | "pending" | "nothing" | "error";
 
-export const storeName = (platform: StorePlatform) => (platform === "ios" ? "App Store" : "Google Play");
+export { storeName } from "../model/store";
 
 /** Where a store subscription is managed when RevenueCat gives no address. */
 const fallbackManagementUrl = (platform: StorePlatform) =>
@@ -90,6 +90,25 @@ export function purchaseFailure(error: unknown): "cancelled" | "pending" | "erro
   return "error";
 }
 
+type PurchasesPlugin = Awaited<ReturnType<typeof purchasesFor>>["Purchases"];
+
+/** StoreKit answers at once; past this, the eligibility is unknown and no trial is promised. */
+const ELIGIBILITY_TIMEOUT_MS = 5000;
+
+/**
+ * Apple's answer on the free trials of these App Store products for the phone's Apple Account. Empty when there is
+ * nothing to ask, or when Apple does not answer in time or fails: an unknown eligibility promises no trial.
+ */
+export async function introEligibility(
+  Purchases: Pick<PurchasesPlugin, "checkTrialOrIntroductoryPriceEligibility">,
+  productIdentifiers: string[],
+): Promise<IntroEligibility> {
+  if (productIdentifiers.length === 0) return {};
+  const timeout = new Promise<IntroEligibility>((resolve) => setTimeout(() => resolve({}), ELIGIBILITY_TIMEOUT_MS));
+  const answer = Purchases.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers }).catch((): IntroEligibility => ({}));
+  return Promise.race([answer, timeout]);
+}
+
 /** The server reads the member's store subscriptions again (and so their access). */
 async function syncServer(): Promise<boolean> {
   const response = await fetch("/api/billing/store/sync", { method: "POST", credentials: "same-origin" }).catch(() => null);
@@ -105,6 +124,7 @@ interface State {
 export function useStorePurchases(store: StoreContext | null) {
   const apiKey = store?.apiKey ?? null;
   const userId = store?.userId ?? null;
+  const platform = store?.platform ?? null;
   const [state, setState] = useState<State>({ status: store && apiKey ? "loading" : "unavailable", offers: {}, managementUrl: null });
 
   const load = useCallback(async () => {
@@ -112,13 +132,15 @@ export function useStorePurchases(store: StoreContext | null) {
     // A visitor sees the prices too (nothing is bought before sign-up)
     const { Purchases } = await purchasesFor(apiKey, userId);
     const [offerings, info] = await Promise.all([Purchases.getOfferings(), userId ? Purchases.getCustomerInfo() : null]);
-    const offers = storeOffersFrom(offerings.current?.availablePackages ?? []);
+    const listed = storeOffersFrom(offerings.current?.availablePackages ?? []);
+    // An App Store product shows its trial to every Apple Account: Apple says whether this one can still get it
+    const offers = platform === "ios" ? withTrialEligibility(listed, await introEligibility(Purchases, productsWithTrial(listed))) : listed;
     setState({
       status: Object.keys(offers).length > 0 ? "ready" : "unavailable",
       offers,
       managementUrl: info?.customerInfo.managementURL ?? null,
     });
-  }, [apiKey, userId]);
+  }, [apiKey, userId, platform]);
 
   useEffect(() => {
     if (!store || !apiKey) return;

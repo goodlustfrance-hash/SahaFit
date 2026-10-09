@@ -19,10 +19,12 @@ import { useTrackerErrorText } from "../use-tracker-error-text";
 import { primaryButtonClass } from "../styles";
 import { runningHistoryHref } from "../running-paths";
 import { startWithMotionPermission } from "../motion-permission";
+import { runningTextKey } from "../app-texts";
 
 import type { SessionOwner } from "./use-setup-data";
 import type { SetupError } from "./setup-model";
 
+import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 import { useAccess } from "@/features/billing/ui/use-access";
 import { PremiumBadge, PremiumDialog } from "@/features/billing/ui/premium-lock";
 import { Link } from "@/components/ui/link";
@@ -39,6 +41,7 @@ export function RunSetup({ owner }: { owner: SessionOwner }) {
   const weight = useProfileWeight(owner);
   const location = useLocationStatus();
   const stepSupport = useStepSupport();
+  const platform = useNativePlatform();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Recording a run is a Premium feature; the history of the runs already recorded stays open to everyone
@@ -192,7 +195,7 @@ export function RunSetup({ owner }: { owner: SessionOwner }) {
         </button>
         <PremiumDialog feature="gps" onOpenChange={setPaywall} open={paywall} />
         {!treadmill && location.support.supported && location.permission !== "granted" && location.permission !== "denied" && (
-          <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t("running.setup.permission_next")}</p>
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t(runningTextKey("running.setup.permission_next", platform))}</p>
         )}
       </div>
     </div>

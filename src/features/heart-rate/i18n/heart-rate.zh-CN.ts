@@ -89,6 +89,12 @@ export const heartRateZhCn = {
     unsupported: "此浏览器不支持使用摄像头。请尝试最新版 Chrome 或 Safari，或跟着脉搏点按。",
     generic: "摄像头无法启动。请重试或跟着脉搏点按。",
   },
+  app: {
+    torch_off: "SahaFit 无法打开这部手机的闪光灯：请在强光下将手指放在摄像头上，或跟着脉搏点按。",
+    denied_ios: "摄像头访问被拒绝。请在 iPhone 的 设置 › 隐私与安全性 › 相机 › SahaFit 中允许，或跟着脉搏点按。",
+    denied_android: "摄像头访问被拒绝。请在手机的 设置 › 应用 › SahaFit › 权限 › 相机 中允许，或跟着脉搏点按。",
+    unsupported: "SahaFit 无法使用这部手机的摄像头。请改为跟着脉搏点按。",
+  },
   zone_percent_max: "最大心率的 {low}–{high}%",
   zone_percent_reserve: "心率储备的 {low}–{high}%",
   profile: {

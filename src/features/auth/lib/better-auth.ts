@@ -15,6 +15,8 @@ import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { paths } from "@/shared/constants/paths";
 import { SiteConfig } from "@/shared/config/site-config";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
+import { OBJECTIONABLE_NAME } from "@/features/coach/model/objectionable-text-messages";
+import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { resolveAccess } from "@/features/billing/model/access";
 import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
 import { createPasswordHasher, upgradeLegacyPasswordOnSignIn } from "@/features/auth/lib/password-hash";
@@ -187,7 +189,16 @@ export const auth = betterAuth({
         },
       },
       update: {
-        before: async (user) => ("locale" in user ? { data: { ...user, locale: siteLocale(user.locale) } } : { data: user }),      },
+        before: async (user) => {
+          // A name changed after sign-up (update-user, the Apple sign-in) goes through the sign-up's word filter: a
+          // coach's name is shown to their students
+          const { name, firstName, lastName } = user as { name?: unknown; firstName?: unknown; lastName?: unknown };
+          if (findObjectionableText(...[name, firstName, lastName].filter((value): value is string => typeof value === "string"))) {
+            throw new APIError("BAD_REQUEST", { message: OBJECTIONABLE_NAME });
+          }
+          return "locale" in user ? { data: { ...user, locale: siteLocale(user.locale) } } : { data: user };
+        },
+      },
     },
   },
   session: {

@@ -28,4 +28,20 @@ describe("access namespace", () => {
   it("tells a visitor how many exercises the custom workout keeps", () => {
     expect(placeholders(accessEn.guest_lock_text)).toEqual(["limit"]);
   });
+
+  it("never promises running with a free account: recording a run is Premium", () => {
+    const running = /running|course|corrida|бег|跑步|جري/i;
+    for (const [locale, messages] of Object.entries({ en: accessEn, ...OTHERS })) {
+      for (const text of [messages.members_text, messages.guest_lock_text]) {
+        expect({ locale, text, running: running.test(text) }).toEqual({ locale, text, running: false });
+      }
+    }
+  });
+
+  it("offers a free account, not a subscription: the lock's button creates an account", () => {
+    const subscribe = /subscr|abonn|suscr|подпиш|订阅|اشترك/i;
+    for (const [locale, messages] of Object.entries({ en: accessEn, ...OTHERS })) {
+      expect({ locale, title: subscribe.test(messages.guest_lock_title) }).toEqual({ locale, title: false });
+    }
+  });
 });

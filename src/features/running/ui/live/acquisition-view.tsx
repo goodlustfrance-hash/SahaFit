@@ -14,10 +14,12 @@ import { formatAccuracy } from "../format-ui";
 import { ACQUISITION_HIDDEN_MAX_MS, ACQUISITION_MAX_MS, getRunTracker } from "../../service/run-tracker";
 import { DEFAULT_ENGINE_CONFIG } from "../../model/config";
 import { wholeMinutes } from "./acquisition-limit";
+import { locationDeniedHelpKey } from "../app-texts";
 
 import type { RunTrackerSnapshot } from "../../service/run-tracker";
 
 import { cn } from "@/shared/lib/utils";
+import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 
 const EMPTY_POINTS: ReadonlyArray<{ lat: number; lon: number; segment: number }> = [];
 
@@ -31,6 +33,7 @@ export function AcquisitionView({ snapshot }: { snapshot: RunTrackerSnapshot }) 
   const locale = useCurrentLocale();
   const signalLabel = useSignalLabel();
   const errorText = useTrackerErrorText();
+  const platform = useNativePlatform();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const config = snapshot.config;
@@ -131,7 +134,7 @@ export function AcquisitionView({ snapshot }: { snapshot: RunTrackerSnapshot }) 
       {snapshot.error === "gps_denied" && (
         <div className="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-100" role="alert">
           <p className="font-bold">{t("running.live.gps_denied_title")}</p>
-          <p className="mt-1 leading-relaxed">{t("running.permissions.location_denied_help")}</p>
+          <p className="mt-1 leading-relaxed">{t(locationDeniedHelpKey(platform))}</p>
           <button className={cn(secondaryButtonClass, "mt-3 w-full border-rose-300 dark:border-rose-500/40")} onClick={retry} type="button">
             {t("running.acquisition.retry")}
           </button>

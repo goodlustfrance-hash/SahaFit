@@ -35,6 +35,8 @@ export const aiCoachEs = {
       "Las señales importantes (dolor, lesión, desánimo, un fallo de la app) se resumen para tu coach y el equipo de SahaFit, para que puedan ayudarte.",
     history: "Puedes borrar tu historial en cualquier momento.",
     accept: "Entendido, empecemos",
+    later: "Ahora no",
+    privacy: "Lee nuestra política de privacidad",
     failed: "No ha funcionado. Inténtalo de nuevo.",
   },
   empty: {

@@ -92,6 +92,14 @@ export const heartRateEs = {
     unsupported: "Este navegador no permite usar la cámara. Prueba Chrome o Safari actualizados, o marca tu pulso.",
     generic: "No se pudo iniciar la cámara. Vuelve a intentarlo o marca tu pulso.",
   },
+  app: {
+    torch_off: "SahaFit no puede encender el flash de este móvil: ponte bajo una luz fuerte con el dedo sobre la cámara, o marca tu pulso.",
+    denied_ios:
+      "Acceso a la cámara denegado. Permítelo en tu iPhone en Ajustes › Privacidad y seguridad › Cámara › SahaFit, o marca tu pulso.",
+    denied_android:
+      "Acceso a la cámara denegado. Permítelo en los Ajustes del móvil › Aplicaciones › SahaFit › Permisos › Cámara, o marca tu pulso.",
+    unsupported: "SahaFit no puede usar la cámara de este móvil. Marca tu pulso en su lugar.",
+  },
   zone_percent_max: "{low}–{high} % de tu FC máx.",
   zone_percent_reserve: "{low}–{high} % de tu reserva cardíaca",
   profile: {

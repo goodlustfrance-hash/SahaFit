@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { planOfStoreProduct, storeSubscriptionRows, webhookUserIds } from "./store";
+import { boughtOutsideApp, planOfStoreProduct, storeSubscriptionRows, webhookUserIds } from "./store";
 
 const NOW = new Date("2026-10-01T12:00:00Z");
 
 describe("store subscriptions (RevenueCat)", () => {
+  it("tells the store app which subscriptions it must neither change nor name", () => {
+    const web = { provider: "stripe" as const, store: null };
+    const apple = { provider: "store" as const, store: "app_store" };
+    const google = { provider: "store" as const, store: "play_store" };
+    expect([web, apple, google].map((subscription) => boughtOutsideApp(subscription, "ios"))).toEqual([true, false, true]);
+    expect([web, apple, google].map((subscription) => boughtOutsideApp(subscription, "android"))).toEqual([true, true, false]);
+    expect([web, apple, google].map((subscription) => boughtOutsideApp(subscription, null))).toEqual([false, false, false]);
+    expect(boughtOutsideApp({ provider: "store", store: null }, "ios")).toBe(false);
+  });
+
   it("reads the plan from the store product id, with or without the Google Play base plan", () => {
     expect(planOfStoreProduct("sahafit_premium_monthly")).toBe("premium_monthly");
     expect(planOfStoreProduct("sahafit_premium_yearly:yearly")).toBe("premium_yearly");

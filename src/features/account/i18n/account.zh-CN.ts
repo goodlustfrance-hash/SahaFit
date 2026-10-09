@@ -9,6 +9,8 @@ export const accountZhCN = {
     web_subscription: "你在网站上开通的订阅会立即取消。",
     store_subscription: "你的 {store} 订阅不会自动取消：请在 {store} 中取消，否则会继续扣费。",
     store_manage: "在 {store} 中取消",
+    web_subscription_app: "你当前的订阅会立即取消。",
+    store_subscription_other: "你在另一部手机上开通的订阅不会自动取消：请在开通它的那部手机上取消，否则会继续扣费。",
     confirm_label: "请输入你的电子邮箱以确认：{email}",
     cancel: "取消",
     confirm: "永久删除",
@@ -33,5 +35,11 @@ export const accountZhCN = {
     kept: "法律要求保留的付款发票，由我们的支付服务商保存。在 Google Play 或 App Store 中的购买记录保留在你的 Google 或 Apple 账户历史中。技术备份会在 30 天内自动消失。",
     subscription_title: "你的订阅怎么办？",
     subscription: "在网站上开通的订阅会自动取消。在应用中开通的订阅需要在 Google Play 或 App Store 中取消。",
+    kept_ios: "法律要求保留的付款发票。在 App Store 中的购买记录保留在你的 Apple 账户历史中。技术备份会在 30 天内自动消失。",
+    kept_android: "法律要求保留的付款发票。在 Google Play 中的购买记录保留在你的 Google 账户历史中。技术备份会在 30 天内自动消失。",
+    subscription_ios:
+      "App Store 订阅不会随账户一起取消：请在 iPhone 的 设置 › 你的姓名 › 订阅 中取消，否则会继续扣费。在你确认删除之前，App 会告诉你订阅会如何处理。",
+    subscription_android:
+      "Google Play 订阅不会随账户一起取消：请在 Google Play › 付款和订阅 › 订阅 中取消，否则会继续扣费。在你确认删除之前，App 会告诉你订阅会如何处理。",
   },
 } as const;

@@ -7,6 +7,7 @@ import { useCurrentLocale, useI18n } from "locales/client";
 
 import { legendClass, secondaryButtonClass, sectionClass } from "../styles";
 import { formatNumber } from "../format-ui";
+import { locationDeniedHelpKey, runningTextKey } from "../app-texts";
 import { getStepProvider } from "../../service/step-provider";
 import { getLocationProvider } from "../../service/location-provider";
 
@@ -18,6 +19,7 @@ import type { RunMode } from "../../model/types";
 import type { LocalStorageStatus, WeightStatus } from "./use-setup-data";
 
 import { cn } from "@/shared/lib/utils";
+import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 
 type Tone = "ok" | "info" | "warn" | "error" | "muted";
 
@@ -124,6 +126,7 @@ interface StatusPanelProps {
 export function StatusPanel({ mode, countSteps, location, stepSupport, storage, weight }: StatusPanelProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
+  const platform = useNativePlatform();
 
   let gps: { tone: Tone; value: string; detail: ReactNode };
   if (mode === "treadmill") gps = { tone: "muted", value: t("running.status.gps_not_used"), detail: null };
@@ -134,15 +137,16 @@ export function StatusPanel({ mode, countSteps, location, stepSupport, storage, 
       detail: location.support.reason === "insecure" ? t("running.status.gps_insecure") : t("running.status.gps_no_api"),
     };
   } else if (location.permission === "granted") gps = { tone: "ok", value: t("running.status.gps_granted"), detail: null };
-  else if (location.permission === "denied") gps = { tone: "error", value: t("running.status.gps_denied"), detail: t("running.permissions.location_denied_help") };
+  else if (location.permission === "denied") gps = { tone: "error", value: t("running.status.gps_denied"), detail: t(locationDeniedHelpKey(platform)) };
   else if (location.permission === "checking") gps = { tone: "muted", value: t("running.status.checking"), detail: null };
-  else gps = { tone: "info", value: t("running.status.gps_prompt"), detail: t("running.permissions.location_explain") };
+  else gps = { tone: "info", value: t("running.status.gps_prompt"), detail: t(runningTextKey("running.permissions.location_explain", platform)) };
 
   let steps: { tone: Tone; value: string; detail: ReactNode };
   if (!countSteps) steps = { tone: "muted", value: t("running.status.steps_off"), detail: null };
   else if (stepSupport === "checking") steps = { tone: "muted", value: t("running.status.checking"), detail: null };
   else if (!stepSupport || !stepSupport.supported) steps = { tone: "muted", value: t("running.status.steps_unsupported"), detail: t("running.status.steps_unsupported_hint") };
-  else if (stepSupport.needsPermission) steps = { tone: "info", value: t("running.status.steps_permission"), detail: t("running.permissions.motion_explain") };
+  // The app's web view grants the motion sensors without asking (Capacitor): no Safari prompt to explain there
+  else if (stepSupport.needsPermission && !platform) steps = { tone: "info", value: t("running.status.steps_permission"), detail: t("running.permissions.motion_explain") };
   else steps = { tone: "ok", value: t("running.status.steps_available"), detail: t("running.status.steps_available_hint") };
 
   const save: { tone: Tone; value: string; detail: ReactNode } =

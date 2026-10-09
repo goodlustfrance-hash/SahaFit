@@ -7,7 +7,8 @@ import { useCurrentLocale, useI18n } from "locales/client";
 import { cn } from "@/shared/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
-export type PremiumFeature = "gps" | "heart_live" | "bag_levels" | "videos" | "programs" | "fridge" | "coach";
+/** The follow-along video sessions are free for every member: they have no lock. */
+export type PremiumFeature = "gps" | "heart_live" | "bag_levels" | "programs" | "fridge" | "coach";
 
 /** Link to the offers page, telling it which lock the member came from (the coach tab opens for "coach"). */
 export const offersHref = (locale: string, feature: PremiumFeature) => `/${locale}/abonnement?from=${feature}${feature === "coach" ? "&tab=coach" : ""}`;

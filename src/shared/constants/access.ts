@@ -1,9 +1,10 @@
 import { locales } from "locales/types";
 
 /**
- * What needs an account. A visitor without one keeps the home page, the sign-up, sign-in and legal pages, the tools page
- * with its calculators, and the custom workout with its first GUEST_EXERCISE_LIMIT exercises; the other sections send
- * them to sign-up (proxy.ts).
+ * What needs an account. A visitor without one keeps the home page, the sign-up, sign-in and legal pages, the custom
+ * workout with its first GUEST_EXERCISE_LIMIT exercises, and the pages of PUBLIC_PAGES; the rest of the members' sections
+ * sends them to sign-up (proxy.ts). Apple guideline 5.1.1: what does not depend on an account (a timer, a technique to
+ * read, a calculator) works without one; what saves personal data or is account-based stays for members.
  */
 export const GUEST_EXERCISE_LIMIT = 3;
 
@@ -22,8 +23,18 @@ export const MEMBERS_ONLY_SECTIONS: readonly string[] = [
   "coach",
 ];
 
-/** Pages of "tools" open to everyone (found by search engines): the tools page itself and these calculators. */
-export const PUBLIC_TOOLS: readonly string[] = ["bmi-calculator", "calorie-calculator", "heart-rate-zones", "one-rep-max"];
+/**
+ * Pages of the members' sections open to everyone (found by search engines), by section; null is the section's own page.
+ * The HIIT / Tabata timer (setup, run and the summary kept on the device), the Pilates and combat pages with their
+ * techniques (read-only), the guided bag rounds (the beginner level is free, the others Premium) and the calculators of
+ * the tools page. Their sub-pages are not: the video sessions (/hiit/videos), the AI Chef and the other tools.
+ */
+export const PUBLIC_PAGES: Readonly<Record<string, readonly (string | null)[]>> = {
+  hiit: [null],
+  pilates: [null],
+  combat: [null],
+  tools: [null, "bmi-calculator", "calorie-calculator", "heart-rate-zones", "one-rep-max", "bag-rounds"],
+};
 
 /**
  * "/fr/hiit/videos" → { locale: "fr", section: "hiit", page: "videos" }; "/hiit" (locale kept in a cookie) →
@@ -37,8 +48,8 @@ export function splitLocalePath(pathname: string): { locale: string | null; sect
 
 export function isMembersOnlyPath(pathname: string): boolean {
   const { section, page } = splitLocalePath(pathname);
-  if (section === "tools" && (page === null || PUBLIC_TOOLS.includes(page))) return false;
-  return section !== null && MEMBERS_ONLY_SECTIONS.includes(section);
+  if (section === null || !MEMBERS_ONLY_SECTIONS.includes(section)) return false;
+  return !(PUBLIC_PAGES[section] ?? []).includes(page);
 }
 
 /** Sign-up page that brings the visitor back to `path` once their account exists ("from=members" shows why). */

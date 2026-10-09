@@ -8,6 +8,7 @@ import { prisma } from "@/shared/lib/prisma";
 import { setupAnalytics } from "@/shared/lib/analytics/server";
 import { LogEvents } from "@/shared/lib/analytics/events";
 import { ActionError, actionClient } from "@/shared/api/safe-actions";
+import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { signUpSchema } from "@/features/auth/signup/schema/signup.schema";
 import { takeSignUp } from "@/features/auth/server/signup-limit";
 import { auth } from "@/features/auth/lib/better-auth";
@@ -17,6 +18,8 @@ import { env } from "@/env";
 export const signUpAction = actionClient.schema(signUpSchema).action(async ({ parsedInput }) => {
   const t = await getI18n();
   if (!takeSignUp(await headers(), parsedInput.email)) throw new ActionError(t("error.too_many_signups"));
+  // A coach's name is shown to their students next to their programs (word filter of the stores' user content rules)
+  if (findObjectionableText(parsedInput.firstName, parsedInput.lastName)) throw new ActionError(t("error.objectionable_name"));
 
   try {
     const user = await auth.api.signUpEmail({

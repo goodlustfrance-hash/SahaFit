@@ -28,6 +28,8 @@ import { workoutSessionLocal } from "@/shared/lib/workout-session/workout-sessio
 import { cn } from "@/shared/lib/utils";
 import { useAccess } from "@/features/billing/ui/use-access";
 import { PremiumDialog } from "@/features/billing/ui/premium-lock";
+import { useSession } from "@/features/auth/lib/auth-client";
+import { GuestSavePrompt } from "@/features/access/ui/guest-save-prompt";
 
 type Mode = "bag" | "shadow";
 type Phase = "setup" | "prepare" | "round" | "rest" | "done";
@@ -80,6 +82,10 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
   const locale = useCurrentLocale();
   const { premium } = useAccess();
   const [paywall, setPaywall] = useState(false);
+  // The rounds work without an account (guideline 5.1.1), saving them to the history is for members: a visitor is
+  // offered the free account instead. While the auth session is unknown (loading, unreachable) the button stays
+  const auth = useSession();
+  const guest = !auth.isPending && !auth.error && !auth.data?.user;
 
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
   const [phase, setPhase] = useState<Phase>("setup");
@@ -384,7 +390,8 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
           {t("bag_rounds.done_summary", { rounds: roundsDone, minutes: Math.round((roundsDone * settings.roundSeconds) / 60) })}
         </p>
         <div className="mt-6 flex flex-col gap-3">
-          {roundsDone > 0 && saved !== "saved" && (
+          {roundsDone > 0 && guest && <GuestSavePrompt back={`/${locale}/tools/bag-rounds`} />}
+          {roundsDone > 0 && !guest && saved !== "saved" && (
             <button
               className="rounded-xl bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] px-5 py-3 font-bold text-amber-950 disabled:opacity-60"
               disabled={saved === "saving"}

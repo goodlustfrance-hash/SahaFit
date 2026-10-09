@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 
-import { assertCanEditProgramByWeekId } from "../lib/program-permissions";
+import { assertCanEditProgramByWeekId, inEveryLanguage, rejectsOwnerText } from "../lib/program-permissions";
 
 import { prisma } from "@/shared/lib/prisma";
+import { OBJECTIONABLE_TEXT_REJECTION } from "@/features/coach/model/objectionable-text-messages";
 
 interface UpdateWeekData {
   title: string;
@@ -22,7 +23,8 @@ interface UpdateWeekData {
 }
 
 export async function updateWeek(weekId: string, data: UpdateWeekData) {
-  await assertCanEditProgramByWeekId(weekId);
+  const user = await assertCanEditProgramByWeekId(weekId);
+  if (rejectsOwnerText(user, inEveryLanguage(data, "title", "description"))) return OBJECTIONABLE_TEXT_REJECTION;
 
   try {
     const updatedWeek = await prisma.programWeek.update({

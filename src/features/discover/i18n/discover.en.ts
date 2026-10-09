@@ -83,7 +83,7 @@ export const discoverEn = {
   faq_a2: "Yes. You set your level and goals, the workouts adapt, and you'll find gentle sessions like brisk walking or no-jump cardio.",
   faq_q3: "Can I try before signing up?",
   faq_a3:
-    "Yes: create a 3-exercise trial workout on saha-fit.com, without an account. Your free account then opens up much more, and Premium goes even further.",
+    "Yes: without an account, you can use the HIIT and Tabata timer, beginner bag rounds, the Pilates and combat techniques, the calculators and a 3-exercise trial workout. Your free account adds the video workouts, your history and much more, and Premium goes even further.",
   faq_q4: "What about my data?",
   faq_a4:
     "Your runs and their GPS routes are saved to your account: you can delete one or all of them, and your route map is only shared if you choose to. Your height, weight and sex are only saved with your consent, which you can withdraw at any time.",

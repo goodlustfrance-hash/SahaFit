@@ -83,7 +83,7 @@ export const discoverFr = {
     "Oui. Tu indiques ton niveau et tes objectifs, les séances s'adaptent, et tu trouves des séances douces comme de la marche active ou du cardio sans sauts.",
   faq_q3: "Je peux essayer avant de m'inscrire ?",
   faq_a3:
-    "Oui : crée une séance découverte de 3 exercices sur saha-fit.com, sans compte. Ton compte gratuit t'ouvre ensuite bien plus, et Premium va encore plus loin.",
+    "Oui : sans compte, tu profites du minuteur HIIT et Tabata, des rounds guidés niveau débutant, des techniques de Pilates et de combat, des calculateurs et d'une séance découverte de 3 exercices. Ton compte gratuit ajoute les séances vidéo, ton historique et bien plus, et Premium va encore plus loin.",
   faq_q4: "Et mes données ?",
   faq_a4:
     "Tes courses et leur parcours GPS sont enregistrés dans ton compte : tu peux en supprimer une ou toutes, et la carte de ton parcours n'est partagée que si tu le choisis. Ta taille, ton poids et ton sexe ne sont enregistrés qu'avec ton accord, et tu peux le retirer quand tu veux.",

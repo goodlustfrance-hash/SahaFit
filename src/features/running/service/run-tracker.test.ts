@@ -7,6 +7,7 @@ import {
   createFailingRepository,
   createFakeClock,
   createFakeLocks,
+  createFakeNativeGps,
   createRunner,
   createTrackerEnv,
   fixAt,
@@ -300,6 +301,86 @@ describe("run tracker: restore after a reload", () => {
     await second.tracker.discard(id);
     expect(await second.repository.getSession(id)).toBeNull();
     expect(await second.repository.getRecords(id)).toEqual([]);
+  });
+});
+
+describe("run tracker: GPS of the store app after a reload of the web view", () => {
+  /** A page of the app that records a run, then reloads (language selector, web content crash): the GPS stays on. */
+  async function reloadDuringRun() {
+    const factory = new IDBFactory();
+    const clock = createFakeClock();
+    const locks = createFakeLocks();
+    const gps = createFakeNativeGps();
+    const first = newEnv({ factory, clock, locks, nativeGps: gps });
+    const id = await startRun(first);
+    await createRunner(clock, first.location).move(20, 3);
+    await first.tracker.flush();
+    first.location.unload();
+    first.tracker.dispose();
+    expect(gps.running).toBe(true);
+    return { factory, clock, locks, gps, id };
+  }
+
+  it("stops at load the GPS of a run left by the earlier page, and Resume turns it on again", async () => {
+    const { gps, id, ...shared } = await reloadDuringRun();
+    const before = gps.leftoverStops;
+    const second = newEnv({ ...shared, nativeGps: gps });
+    expect(gps).toEqual({ running: false, leftoverStops: before + 1 });
+    expect(second.tracker.getSnapshot().phase).toBe("idle");
+
+    await second.tracker.restore(id);
+    expect(gps.running).toBe(true);
+    expect(second.location.isActive()).toBe(true);
+    await second.tracker.finish();
+    expect(gps.running).toBe(false);
+  });
+
+  it("stops it again when the recovered run is finished or deleted from the recovery card", async () => {
+    const finished = await reloadDuringRun();
+    const second = newEnv({ factory: finished.factory, clock: finished.clock, locks: finished.locks, nativeGps: finished.gps });
+    // As if the stop at load had not gone through
+    finished.gps.running = true;
+    await second.tracker.finishRecovered(finished.id);
+    expect(finished.gps.running).toBe(false);
+    expect((await second.repository.getSession(finished.id))?.status).toBe("finished");
+
+    const deleted = await reloadDuringRun();
+    const third = newEnv({ factory: deleted.factory, clock: deleted.clock, locks: deleted.locks, nativeGps: deleted.gps });
+    deleted.gps.running = true;
+    await third.tracker.discard(deleted.id);
+    expect(deleted.gps.running).toBe(false);
+    expect(await third.repository.getSession(deleted.id)).toBeNull();
+  });
+
+  it("stops the GPS of a warm-up interrupted by a reload (no run to recover)", async () => {
+    const clock = createFakeClock();
+    const locks = createFakeLocks();
+    const factory = new IDBFactory();
+    const gps = createFakeNativeGps();
+    const first = newEnv({ factory, clock, locks, nativeGps: gps });
+    await first.tracker.prepare(runConfig(), USER);
+    expect(first.tracker.getSnapshot().phase).toBe("acquiring");
+    expect(gps.running).toBe(true);
+    first.location.unload();
+    first.tracker.dispose();
+
+    const second = newEnv({ factory, clock, locks, nativeGps: gps });
+    expect(gps.running).toBe(false);
+    expect(await second.repository.findUnfinished(USER)).toEqual([]);
+  });
+
+  it("never stops the GPS this page is using when an older run is finished or deleted", async () => {
+    const { gps, id, ...shared } = await reloadDuringRun();
+    const second = newEnv({ ...shared, nativeGps: gps });
+    // A new run gets ready while the old one waits on the recovery card
+    await second.tracker.prepare(runConfig(), USER);
+    expect(gps.running).toBe(true);
+    const before = gps.leftoverStops;
+    await second.tracker.finishRecovered(id);
+    expect(gps).toEqual({ running: true, leftoverStops: before });
+    expect(second.tracker.getSnapshot().phase).toBe("acquiring");
+    second.tracker.cancelPreparation();
+    expect(gps.running).toBe(false);
   });
 });
 

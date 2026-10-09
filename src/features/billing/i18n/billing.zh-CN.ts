@@ -1,8 +1,7 @@
 /** "billing" namespace, Simplified Chinese (informal "你"): offers page, locks on the Premium features, "My subscription". */
 export const billingZhCN = {
   meta_title: "SahaFit 订阅：Premium 与教练方案",
-  meta_description:
-    "SahaFit Premium：全部训练计划和视频、GPS 跑步、引导式回合训练、AI 工具。教练方案从 5 名学员到不限人数。免费试用，无需绑定。",
+  meta_description: "SahaFit Premium：所有级别的全部训练计划、GPS 跑步、引导式回合训练、摄像头测脉搏，以及每月的 AI 教练和 AI 大厨次数。教练方案从 5 名学员到不限人数。免费试用，无需绑定。",
   page_title: "选择你的方案",
   page_subtitle: "不受限制地训练，或以你自己的品牌发展教练事业。",
   tab_athlete: "个人",
@@ -19,7 +18,7 @@ export const billingZhCN = {
   popular: "最受欢迎",
   plans: {
     free: { name: "免费版", tagline: "先来认识 SahaFit" },
-    premium: { name: "Premium", tagline: "畅享 SahaFit 全部功能" },
+    premium: { name: "Premium", tagline: "所有级别，更进一步" },
     coach_starter: { name: "Coach Starter", tagline: "开启你的教练事业", students: "最多 5 名学员" },
     coach_pro: { name: "Coach Pro", tagline: "适合健身房教练", students: "最多 30 名学员" },
     coach_elite: { name: "Coach Elite", tagline: "俱乐部、健身房和网红达人", students: "学员人数不限" },
@@ -30,9 +29,10 @@ export const billingZhCN = {
     free_workout: "定制训练和组数记录",
     free_timers: "Tabata、HIIT 和回合计时器",
     free_calculators: "计算器：BMI、热量、1RM、心率区间",
-    free_beginner: "新手级训练计划和视频",
+    free_beginner: "新手级训练计划：健身、普拉提和格斗",
+    free_videos: "跟练视频课程，所有级别",
     free_ai: "赠送 2 次 AI 照片分析和 20 条 AI 教练消息",
-    premium_levels: "所有级别的全部训练计划和视频：健身、普拉提、拳击、MMA、泰拳、缠斗",
+    premium_levels: "所有级别的全部训练计划：健身、普拉提、拳击、MMA、泰拳、缠斗",
     premium_gps: "GPS 跑步：路线、配速、步数和热量",
     premium_rounds: "引导式沙袋和空击回合，所有级别",
     premium_fridge: "“AI 大厨”：每月 30 次照片识别或菜单（菜谱和三大营养素）",
@@ -87,8 +87,12 @@ export const billingZhCN = {
   faq: {
     cancel_q: "我可以随时取消吗？",
     cancel_a: "可以，在“管理我的订阅”中几步即可完成。在已付费周期结束前，你仍可继续使用。",
+    cancel_a_ios: "可以，随时都行：在“{section}”中点按“{manage}”，或打开 Apple 账户设置中的“订阅”。请至少在续订前 24 小时取消。在已付费周期结束前，你仍可继续使用。",
+    cancel_a_android: "可以，随时都行：在“{section}”中点按“{manage}”，或打开 Google Play 的“付款和订阅”，再进入“订阅”。在已付费周期结束前，你仍可继续使用。",
     trial_q: "免费试用是怎么运作的？",
     trial_a: "试用期间你无需支付任何费用。在试用结束前取消，就不会扣费。每个账户仅限试用一次。",
+    trial_a_ios: "按钮下方显示免费试用时，试用期间你无需支付任何费用。至少在试用结束前 24 小时取消，就不会扣费。每个 Apple 账户仅限试用一次。",
+    trial_a_android: "按钮下方显示免费试用时，试用期间你无需支付任何费用。在试用结束前取消，就不会扣费。每个 Google 账号仅限试用一次。",
     coach_q: "学员人数达到上限会怎样？",
     coach_a: "现有学员会保留他们的训练计划。如需添加更多学员，一键升级到更高一级的方案即可。",
     student_q: "我是教练的学员，可以享受折扣吗？",
@@ -101,7 +105,7 @@ export const billingZhCN = {
     close: "关闭",
     gps: {
       title: "GPS 跑步为 Premium 专享功能",
-      text: "地图路线、配速、步数、热量和完整记录：免费试用 Premium。",
+      text: "地图路线、配速、步数、热量和完整记录，均包含在 Premium 中。",
     },
     heart_live: {
       title: "摄像头测量为 Premium 专享功能",
@@ -110,10 +114,6 @@ export const billingZhCN = {
     bag_levels: {
       title: "中级和高级：Premium 专享",
       text: "新手级免费。Premium 解锁全部引导式沙袋和空击组合。",
-    },
-    videos: {
-      title: "此视频为 Premium 专享",
-      text: "新手级训练免费。Premium 解锁所有级别的全部训练。",
     },
     programs: {
       title: "此训练计划为 Premium 专享",
@@ -135,7 +135,7 @@ export const billingZhCN = {
   },
   terms: {
     title: "销售条款",
-    updated: "最后更新：2026 年 10 月 5 日",
+    updated: "最后更新：2026 年 10 月 9 日",
     seller: "SahaFit 订阅由 SahaFit（saha-fit.com）的发行方 Software4u LLC 销售。联系方式：通过应用内的联系表单。",
     offers:
       "服务内容：SahaFit Premium（按月或按年）以及 Coach Starter、Pro 和 Elite 教练方案（按月）。各项服务包含的内容详见订阅页面。价格均含税。",
@@ -158,6 +158,26 @@ export const billingZhCN = {
     changes: "价格调整：新价格在通过邮件至少提前 30 天通知之前，绝不会适用于正在生效的订阅，且你可以选择取消订阅。",
     law: "适用法律：对于居住在法国的消费者，本条款受法国法律管辖。如发生争议，你可以免费寻求消费者调解员的帮助。",
   },
+  /** Terms of sale in the store app: purchases through its store only ({store}), nothing about the website's payment. */
+  terms_store: {
+    /** The store's name inside a sentence (with its article where the language needs one) */
+    store_ios: "App Store",
+    store_android: "Google Play",
+    seller: "在应用中，SahaFit 订阅和 AI 额度由 SahaFit 的发行方 Software4u LLC 提供，并通过 {store} 销售，由 {store} 收取款项。联系方式：通过应用内的联系表单。",
+    offers: "服务内容：SahaFit Premium（按月或按年）、Coach Starter、Pro 和 Elite 教练方案（按月）以及 AI 额度套餐。每项服务包含的内容、价格和周期会在购买前显示在应用中。价格由 {store} 以你所在国家/地区的货币设定。",
+    payment: "付款：应用内的每笔购买都是应用内购买。{store} 会在你确认购买时，或在免费试用结束时，从你账户的付款方式中扣款。SahaFit 绝不会看到你的付款信息。",
+    account: "你的 SahaFit 账户：购买内容属于购买时已登录的 SahaFit 账户，在你登录该账户的每部手机上均可使用。重新安装应用或换新手机后，订阅页面上的“{restore}”按钮可找回购买内容。",
+    renewal_ios: "期限与续订：订阅会在每个周期（月或年）结束时自动续订，除非在周期结束前至少 24 小时取消。续订费用会在周期结束前的 24 小时内扣除。",
+    renewal_android: "期限与续订：订阅会在每个周期（月或年）结束时自动续订，除非在周期结束前取消。",
+    trial_ios: "免费试用：如果你的 Apple 账户可以享受免费试用，应用会在购买前显示试用时长以及试用结束后收取的价格。Apple 为每个 Apple 账户仅提供一次。如未在试用结束前至少 24 小时取消，将收取第一个周期的费用。",
+    trial_android: "免费试用：如果你的 Google 账号可以享受免费试用，应用会在购买前显示试用时长以及试用结束后收取的价格。Google Play 为每个 Google 账号仅提供一次。如未在试用结束前取消，将收取第一个周期的费用。",
+    cancel_ios: "取消：可随时在 Apple 账户设置的“订阅”中取消，或在订阅页面点按“{manage}”。访问权限保留至已付费周期结束。",
+    cancel_android: "取消：可随时在 Google Play 的“付款和订阅”>“订阅”中取消，或在订阅页面点按“{manage}”。访问权限保留至已付费周期结束。",
+    refunds: "退款与撤回权：应用内购买适用 {store} 的条款，退款需向 {store} 申请。",
+    credits:
+      "AI 额度：可在应用内以一次性应用内购买的方式购买 100、300 或 1000 个额度的套餐，无需订阅。额度在账户赠送的消息和次数（Premium 为当月额度）用完后才会使用：向 AI 教练发送一条消息消耗 1 个额度，AI 大厨的一次照片分析或一份菜单消耗 5 个额度。请求失败时扣除的额度会自动退回。额度永不过期，不可兑换现金，删除账户时一并删除。",
+    changes: "价格调整：在新价格适用于正在生效的订阅之前，{store} 会通知你；如其规则要求，还会征求你的同意。",
+  },
   /** Store app (Google Play, App Store): purchases through the store, {store} is its name. */
   store: {
     loading: "正在加载 {store} 方案…",
@@ -170,11 +190,14 @@ export const billingZhCN = {
     nothing_to_restore: "此 {store} 账户中没有 SahaFit 订阅。",
     manage: "在 {store} 中管理",
     managed_in_store: "在 {store} 中管理",
-    managed_on_web: "此订阅是在 saha-fit.com 上开通的：请在网站上管理。",
+    managed_elsewhere: "此订阅不是在本应用中开通的：请在开通的地方管理。",
     secure: "由 {store} 安全支付，可随时在 {store} 中取消。",
     terms: "订阅即表示你接受{link}。",
-    renewal: "订阅会在每个周期结束时自动续订，除非你在续订日期之前在 {store} 中取消。",
-    /** App Store: Apple asks for the 24-hour notice */
-    renewal_ios: "订阅会在每个周期结束时自动续订，除非你至少提前 24 小时在 {store} 中取消。",
+    /** Under each purchase button: the trial (when the store account can get it), then the price and its period */
+    price_after_trial: "{trial}，之后 {price} {period}",
+    price: "{price} {period}",
+    /** App Store: Apple asks for the 24-hour notice and where to cancel */
+    renewal_ios: "除非你在周期结束前至少 24 小时在 Apple 账户设置中取消，否则将自动续订。",
+    renewal_android: "除非你在周期结束前在 Google Play 订阅中取消，否则将自动续订。",
   },
 } as const;

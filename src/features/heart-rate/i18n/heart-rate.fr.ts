@@ -91,6 +91,15 @@ export const heartRateFr = {
     unsupported: "Ce navigateur ne permet pas d'utiliser la caméra. Essaie Chrome ou Safari à jour, ou tape ton pouls.",
     generic: "La caméra n'a pas pu démarrer. Réessaie ou tape ton pouls.",
   },
+  app: {
+    torch_off:
+      "SahaFit ne peut pas allumer le flash de ce téléphone : place-toi sous une lumière forte, le doigt sur la caméra, ou tape ton pouls.",
+    denied_ios:
+      "Accès à la caméra refusé. Autorise-le sur ton iPhone dans Réglages › Confidentialité et sécurité › Appareil photo › SahaFit, ou tape ton pouls.",
+    denied_android:
+      "Accès à la caméra refusé. Autorise-le dans les Paramètres du téléphone › Applications › SahaFit › Autorisations › Appareil photo, ou tape ton pouls.",
+    unsupported: "SahaFit ne peut pas utiliser la caméra de ce téléphone. Tape ton pouls à la place.",
+  },
   zone_percent_max: "{low}–{high} % de ta FC max",
   zone_percent_reserve: "{low}–{high} % de ta réserve cardiaque",
   profile: {

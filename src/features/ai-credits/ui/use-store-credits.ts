@@ -18,13 +18,13 @@ import { purchaseErrorDetail, purchaseFailure, purchasesFor } from "@/features/b
 export type StoreCreditsOutcome =
   | { status: "done"; credits: number | null }
   | { status: "cancelled" | "pending" }
-  /** detail: RevenueCat's code and the store's reason, shown so the cause can be found */
+  /** detail: RevenueCat's code and the store's reason, logged so the cause can be found */
   | { status: "error"; detail: string };
 
 interface State {
   status: "loading" | "ready" | "unavailable";
   products: Partial<Record<AiCreditPackId, PurchasesStoreProduct>>;
-  /** Why some packs are missing (no RevenueCat key, products the store did not return, its error), shown under them */
+  /** Why some packs are missing (no RevenueCat key, products the store did not return, its error), logged for the setup */
   detail: string | null;
 }
 

@@ -133,6 +133,16 @@ export const runningZhCn = {
     motion_explain:
       "在 iPhone 上，点按“开始”时 Safari 会请求使用运动传感器，以估算你的步数。如果拒绝，跑步仍可正常记录，只是没有步数。之后如需允许：设置 › App › Safari浏览器 › 运动与方向访问，然后重新加载页面。",
   },
+  app: {
+    permission_next: "接下来，SahaFit 会请求使用你的位置。",
+    location_explain: "SahaFit 仅在跑步期间使用你的位置，用于测量距离、配速和路线。手机会请求授权：请允许 SahaFit 在使用 App 期间访问。",
+    location_denied_help_ios: "如需重新允许：在 iPhone 上打开 设置 › 隐私与安全性 › 定位服务 › SahaFit › 使用App期间。然后返回此页并重试。",
+    location_denied_help_android: "如需重新允许：打开手机的 设置 › 应用 › SahaFit › 权限 › 位置信息 › 仅在使用该应用时允许。然后返回此页并重试。",
+    keep_screen_on_hint: "在手机允许时生效。不会阻止你自行锁定手机。",
+    screen_waiting: "屏幕：等待手机响应",
+    screen_denied: "手机不允许 SahaFit 保持屏幕常亮（省电模式？）。锁屏后跑步仍会继续记录。",
+    screen_unsupported: "SahaFit 无法在这部手机上保持屏幕常亮。锁屏后跑步仍会继续记录。",
+  },
   step_length: {
     title: "步长",
     not_calibrated: "未校准：不会根据你的步数估算任何数据",

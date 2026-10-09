@@ -40,6 +40,7 @@ export const fridgeEn = {
     estimates: "Calories and macros are estimates, not medical or dietary advice.",
     accept: "I agree, let's cook",
     later: "Not now",
+    privacy: "Read our privacy policy",
     failed: "That didn't work. Please try again.",
   },
   plate: {

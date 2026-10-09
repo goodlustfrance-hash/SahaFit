@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 
 import { createBlankProgramAction } from "../model/create-blank-program.action";
 
+import { objectionableCodeOf, objectionableMessage, type ObjectionableCode } from "@/features/coach/model/objectionable-text-messages";
 import { SimpleSelect } from "@/components/ui/simple-select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -16,11 +17,13 @@ const SESSION_OPTIONS = Array.from({ length: 7 }, (_, i) => String(i + 1));
 
 export function BlankProgramForm() {
   const t = useI18n();
+  const locale = useCurrentLocale();
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [weeks, setWeeks] = useState("4");
   const [sessionsPerWeek, setSessionsPerWeek] = useState("3");
-  const [status, setStatus] = useState<"ready" | "saving" | "error" | "limit">("ready");
+  const [status, setStatus] = useState<"ready" | "saving" | "error" | "limit" | ObjectionableCode>("ready");
+  const refusal = objectionableCodeOf(status);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -38,7 +41,7 @@ export function BlankProgramForm() {
       router.push(`/programs/${result.data.slug}/edit`);
       return;
     }
-    setStatus(result?.serverError === "TOO_MANY_PROGRAMS" ? "limit" : "error");
+    setStatus(objectionableCodeOf(result?.serverError) ?? (result?.serverError === "TOO_MANY_PROGRAMS" ? "limit" : "error"));
   };
 
   return (
@@ -73,6 +76,11 @@ export function BlankProgramForm() {
       </Button>
       {status === "error" && <p className="text-sm font-medium text-red-600 dark:text-red-400">{t("program_generator.error")}</p>}
       {status === "limit" && <p className="text-sm font-medium text-red-600 dark:text-red-400">{t("program_generator.limit")}</p>}
+      {refusal && (
+        <p className="text-sm font-medium text-red-600 dark:text-red-400" role="alert">
+          {objectionableMessage(refusal, locale)}
+        </p>
+      )}
     </form>
   );
 }

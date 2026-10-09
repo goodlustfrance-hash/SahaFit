@@ -136,6 +136,20 @@ export const runningFr = {
     motion_explain:
       "Sur iPhone, Safari demande l'accès aux capteurs de mouvement quand tu touches Démarrer, pour estimer tes pas. Si tu refuses, la course fonctionne sans les pas. Pour les autoriser plus tard : Réglages › Apps › Safari › Mouvement et orientation, puis recharge la page.",
   },
+  app: {
+    permission_next: "SahaFit va ensuite te demander l'accès à ta position.",
+    location_explain:
+      "SahaFit utilise ta position uniquement pendant la course, pour mesurer la distance, l'allure et le parcours. Ton téléphone va te demander l'autorisation : autorise SahaFit pendant l'utilisation de l'app.",
+    location_denied_help_ios:
+      "Pour la réactiver : sur ton iPhone, ouvre Réglages › Confidentialité et sécurité › Service de localisation › SahaFit › Lorsque l'app est active. Reviens ensuite et réessaie.",
+    location_denied_help_android:
+      "Pour la réactiver : ouvre les Paramètres du téléphone › Applications › SahaFit › Autorisations › Position › Autoriser seulement si l'appli est en cours d'utilisation. Reviens ensuite et réessaie.",
+    keep_screen_on_hint: "Quand le téléphone le permet. N'empêche jamais de verrouiller toi-même le téléphone.",
+    screen_waiting: "Écran : en attente du téléphone",
+    screen_denied:
+      "Le téléphone n'a pas laissé SahaFit garder l'écran allumé (économie d'énergie ?). La course continue de s'enregistrer écran verrouillé.",
+    screen_unsupported: "SahaFit ne peut pas garder l'écran allumé sur ce téléphone. La course continue de s'enregistrer écran verrouillé.",
+  },
   step_length: {
     title: "Longueur de pas",
     not_calibrated: "Non calibrée : rien n'est estimé à partir de tes pas",

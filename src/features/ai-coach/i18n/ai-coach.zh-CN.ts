@@ -31,6 +31,8 @@ export const aiCoachZhCn = {
     signals: "重要信号（疼痛、受伤、情绪低落、应用故障）会被整理成摘要，发给你的教练和 SahaFit 团队，以便他们帮助你。",
     history: "你可以随时清除你的记录。",
     accept: "明白了，开始吧",
+    later: "以后再说",
+    privacy: "查看我们的隐私政策",
     failed: "没有成功，请重试。",
   },
   empty: {

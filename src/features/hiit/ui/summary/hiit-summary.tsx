@@ -17,7 +17,7 @@ import { getHiitController, useHiitStore } from "../../service/hiit-controller";
 import { isStartable, sanitizeSettings } from "../../model/settings";
 import { isHiitMoveKey } from "../../model/hiit-moves";
 import { formatClock, NO_VALUE } from "../../model/format";
-import { hiitHref, hiitRepeatHref, showOnHiitPage } from "../../hiit-paths";
+import { hiitHref, hiitRepeatHref, hiitSessionHref, showOnHiitPage } from "../../hiit-paths";
 
 import type { ReactNode } from "react";
 import type { RunTrackerPhase } from "@/features/running/service/run-tracker";
@@ -256,7 +256,10 @@ export function HiitSummary({ entry, isNew, weight, signedIn, ownerKnown, reques
         </p>
         {notSaved.length > 0 && <p className={hintClass}>{t(`hiit.summary.${notSavedKey}`)}</p>}
         {ownerKnown && !signedIn && entry.saveStatus === "saved" && (
-          <Link className="inline-flex min-h-12 items-center text-sm font-bold text-amber-700 !no-underline dark:text-amber-400" href={`/${locale}/auth/signin`}>
+          <Link
+            className="inline-flex min-h-12 items-center text-sm font-bold text-amber-700 !no-underline dark:text-amber-400"
+            href={`/${locale}/auth/signin?${new URLSearchParams({ redirect: hiitSessionHref(locale, entry.id) })}`}
+          >
             {t("hiit.weight.sign_in")}
           </Link>
         )}

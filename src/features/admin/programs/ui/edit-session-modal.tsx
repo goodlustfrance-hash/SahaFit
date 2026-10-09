@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
+import { useCurrentLocale } from "locales/client";
 import { ExerciseAttributeValueEnum } from "@prisma/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -10,6 +11,7 @@ import { SessionWithExercises } from "../types/program.types";
 import { updateSession } from "../actions/update-session.action";
 
 import { generateSlugsForAllLanguages } from "@/shared/lib/slug";
+import { rejectionMessage } from "@/features/coach/model/objectionable-text-messages";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -56,6 +58,7 @@ const EQUIPMENT_OPTIONS = [
 ];
 
 export function EditSessionModal({ open, onOpenChange, session }: EditSessionModalProps) {
+  const locale = useCurrentLocale();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("fr");
   const [selectedEquipment, setSelectedEquipment] = useState<ExerciseAttributeValueEnum[]>(session.equipment);
@@ -109,11 +112,16 @@ export function EditSessionModal({ open, onOpenChange, session }: EditSessionMod
         titleZhCn: data.titleZhCn,
       });
 
-      await updateSession({
+      const result = await updateSession({
         sessionId: session.id,
         ...data,
         ...slugs,
       });
+      const refusal = rejectionMessage(result, locale);
+      if (refusal) {
+        alert(refusal);
+        return;
+      }
 
       onOpenChange(false);
       window.location.reload(); // Refresh to show updated session

@@ -38,6 +38,8 @@ export const aiCoachPt = {
       "Os sinais importantes (dor, lesão, desânimo, um erro na app) são resumidos para o seu coach e para a equipa SahaFit, para que o possam ajudar.",
     history: "Pode apagar o seu histórico a qualquer momento.",
     accept: "Percebi, vamos começar",
+    later: "Agora não",
+    privacy: "Consulte a nossa política de privacidade",
     failed: "Não funcionou. Tente novamente.",
   },
   empty: {

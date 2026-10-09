@@ -39,6 +39,7 @@ export const fridgeZhCn = {
     estimates: "热量和三大营养素都是估算，不构成医疗或营养建议。",
     accept: "我同意，开始做饭",
     later: "以后再说",
+    privacy: "查看我们的隐私政策",
     failed: "没有成功，请重试。",
   },
   plate: {

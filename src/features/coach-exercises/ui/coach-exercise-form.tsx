@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 
 import { createCoachExerciseAction } from "../model/coach-exercise.action";
 import { CoachMediaFields } from "./coach-media-fields";
@@ -16,6 +16,7 @@ import type { ExerciseWithAttributes } from "@/features/admin/programs/types/pro
  */
 export function CoachExerciseForm({ onCreated }: { onCreated(exercise: ExerciseWithAttributes): void }) {
   const t = useI18n();
+  const locale = useCurrentLocale();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -43,7 +44,7 @@ export function CoachExerciseForm({ onCreated }: { onCreated(exercise: ExerciseW
     const result = await createCoachExerciseAction({ name, description, video, imageUrl: image }).catch(() => null);
     setSaving(false);
     if (result?.data) onCreated(result.data as ExerciseWithAttributes);
-    else setError(coachExerciseError(t, result?.serverError));
+    else setError(coachExerciseError(t, locale, result?.serverError));
   };
 
   return (

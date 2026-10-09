@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 
-import { assertCanEditProgram } from "../lib/program-permissions";
+import { assertCanEditProgram, inEveryLanguage, rejectsOwnerText } from "../lib/program-permissions";
 
 import { prisma } from "@/shared/lib/prisma";
+import { OBJECTIONABLE_TEXT_REJECTION } from "@/features/coach/model/objectionable-text-messages";
 
 interface AddWeekData {
   programId: string;
@@ -24,7 +25,8 @@ interface AddWeekData {
 }
 
 export async function addWeekToProgram(data: AddWeekData) {
-  await assertCanEditProgram(data.programId);
+  const user = await assertCanEditProgram(data.programId);
+  if (rejectsOwnerText(user, inEveryLanguage(data, "title", "description"))) return OBJECTIONABLE_TEXT_REJECTION;
 
   // Check if week number already exists
   const existingWeek = await prisma.programWeek.findUnique({

@@ -3,11 +3,14 @@
 import { AlertTriangle, MapPinOff, Save, Sun, SunDim } from "lucide-react";
 import { useI18n } from "locales/client";
 
+import { locationDeniedHelpKey, runningTextKey } from "../app-texts";
+
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import type { RunTrackerSnapshot } from "../../service/run-tracker";
 
 import { cn } from "@/shared/lib/utils";
+import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 
 function Notice({ icon: Icon, tone, title, children }: { icon: LucideIcon; tone: "error" | "warn" | "info"; title: string; children?: ReactNode }) {
   return (
@@ -32,13 +35,14 @@ function Notice({ icon: Icon, tone, title, children }: { icon: LucideIcon; tone:
 /** Errors and states that matter for the data: GPS refused or lost, local save failing, screen kept on or not. */
 export function LiveNotices({ snapshot }: { snapshot: RunTrackerSnapshot }) {
   const t = useI18n();
+  const platform = useNativePlatform();
   const treadmill = snapshot.config?.mode === "treadmill";
   const notices: ReactNode[] = [];
 
   if (snapshot.error === "gps_denied") {
     notices.push(
       <Notice icon={MapPinOff} key="gps_denied" title={t("running.live.gps_denied_title")} tone="error">
-        {t("running.permissions.location_denied_help")}
+        {t(locationDeniedHelpKey(platform))}
       </Notice>,
     );
   } else if (snapshot.error === "gps_unsupported") {
@@ -73,7 +77,7 @@ export function LiveNotices({ snapshot }: { snapshot: RunTrackerSnapshot }) {
     if (snapshot.wakeLock === "unsupported" || snapshot.wakeLock === "denied") {
       notices.push(
         <Notice icon={SunDim} key="wake" title={t("running.live.screen_not_kept")} tone="warn">
-          {snapshot.wakeLock === "denied" ? t("running.live.screen_denied") : t("running.live.screen_unsupported")}
+          {t(runningTextKey(snapshot.wakeLock === "denied" ? "running.live.screen_denied" : "running.live.screen_unsupported", platform))}
         </Notice>,
       );
     }
@@ -94,12 +98,13 @@ export function LiveNotices({ snapshot }: { snapshot: RunTrackerSnapshot }) {
 /** Discreet line under the controls: is the screen kept on, and the reminder of the web limits. */
 export function ScreenState({ snapshot }: { snapshot: RunTrackerSnapshot }) {
   const t = useI18n();
+  const platform = useNativePlatform();
   const keepScreenOn = snapshot.config?.settings.keepScreenOn ?? false;
   const active = snapshot.wakeLock === "active";
   return (
     <p className="flex items-center justify-center gap-2 text-center text-xs text-slate-500 dark:text-slate-400">
       {active ? <Sun aria-hidden className="h-4 w-4 text-amber-500" /> : <SunDim aria-hidden className="h-4 w-4" />}
-      {active ? t("running.live.screen_on") : keepScreenOn ? t("running.live.screen_waiting") : t("running.live.screen_off")}
+      {active ? t("running.live.screen_on") : keepScreenOn ? t(runningTextKey("running.live.screen_waiting", platform)) : t("running.live.screen_off")}
     </p>
   );
 }
