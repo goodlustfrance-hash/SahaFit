@@ -15,8 +15,13 @@ modules natifs :
   `com.software4u.sahafit`, **définitif** une fois l'application publiée). iPhone seulement (pas de version iPad).
 - Le site reconnaît l'application à son user agent (`SahaFitApp/ios`) : la page des abonnements montre les offres App
   Store, et le paiement Stripe est refusé (règle 3.1.1 d'Apple).
-- Textes des autorisations (appareil photo, photos, position) : `mobile/ios/App/App/Info.plist` en anglais, traductions
-  dans `InfoPlist.xcstrings` (7 langues).
+- Textes des autorisations (appareil photo, photos, position, micro) : `mobile/ios/App/App/Info.plist` en anglais,
+  traductions dans `InfoPlist.xcstrings` (7 langues). La position n'est demandée que « Lorsque l'app est active »
+  (`native-location-provider.ts`).
+- Langue : au premier lancement, l'application s'ouvre dans la langue du téléphone (français, anglais, espagnol,
+  portugais, russe, chinois simplifié ou arabe ; sinon le français). Dès que le membre choisit une langue dans le
+  sélecteur (FR / ENG en haut à droite), c'est elle qui compte. Le site, lui, reste en français par défaut
+  (`proxy.ts`, `src/shared/constants/locale-preference.ts`).
 - **Pas de notifications natives dans la 1.0** : voir « Notifications (plus tard) » en bas.
 - **Pas besoin de Mac** : GitHub compile l'application sur ses Mac. Attention, sur un dépôt privé une minute de Mac compte
   pour dix minutes de ton quota GitHub Actions. Une compilation prend 10 à 20 minutes.
@@ -109,18 +114,20 @@ de SahaFit arrivent bien chez Gmail).
    Pour chacun :
    - **Prix de l'abonnement** → France, le prix ci-dessus. Apple calcule les autres pays (tu peux les ajuster).
    - **Localisation de l'App Store** → français : nom affiché (par exemple « Premium mensuel ») et description courte
-     (« Tout SahaFit débloqué, résiliable à tout moment »).
+     (55 caractères max) : « Programmes tous niveaux, course GPS, pouls, IA » pour Premium, « Premium et outils
+     coach, jusqu'à 5 élèves » pour Coach Starter (30 élèves pour Pro, « élèves illimités » pour Elite).
    - **Offre de lancement** (*Introductory Offer*) → **Gratuite**, **3 jours** (le plus court qu'Apple propose), tous
      les pays, sans date de fin. Même essai partout : 3 jours sur Google Play et sur le site (Administration →
      Paiements). L'application l'affiche toute seule.
-   - **Informations pour la vérification** : une capture de l'écran Abonnement de l'application (prise sur iPhone en
-     TestFlight) et la note « Unlocks all SahaFit features (Premium) » ou « Coach tools for up to N clients ».
+   - **Informations pour la vérification** : la capture et la note de chaque abonnement sont dans le § 4.4 de
+     [app-store.md](app-store.md).
 3. **Niveaux** du groupe (ordre de valeur, le 1 en haut) : Coach Elite, Coach Pro, Coach Starter, puis Premium annuel et
    Premium mensuel au même niveau. Un membre n'a qu'un abonnement du groupe à la fois : passer de l'un à l'autre est un
    changement de formule, comme sur Google Play.
 
 Les 3 packs de crédits IA (achats intégrés **consommables** `sahafit_credits_100`, `_300`, `_1000`) se créent dans
-**Monétisation → Achats intégrés** : voir [credits-ia.md](credits-ia.md).
+**Monétisation → Achats intégrés** : voir [credits-ia.md](credits-ia.md). Ils partent avec la version 1.0, en même
+temps que les 5 abonnements ([app-store.md](app-store.md), § 4.4).
 
 ### 6. RevenueCat (achats)
 
@@ -132,8 +139,8 @@ Les 3 packs de crédits IA (achats intégrés **consommables** `sahafit_credits_
 3. **App Store Server Notifications** : RevenueCat affiche une adresse dans la configuration de l'app Apple. Copie-la
    dans App Store Connect → SahaFit → **Informations sur l'app** → **Notifications du serveur App Store** (production et
    sandbox, version 2).
-4. **Products** : importe les 5 abonnements iOS. **Offerings** → `default` : dans chaque package (un par formule),
-   ajoute le produit iOS à côté du produit Google Play.
+4. **Products** : importe les 5 abonnements iOS (les 3 packs de crédits : [credits-ia.md](credits-ia.md), § 4).
+   **Offerings** → `default` : dans chaque package (un par formule), ajoute le produit iOS à côté du produit Google Play.
 5. **API keys** : la clé publique Apple (`appl_…`) → Vercel `REVENUECAT_IOS_API_KEY`. La clé secrète et le webhook sont
    déjà en place pour Android.
 
@@ -198,6 +205,24 @@ Il faut un iPhone pour tester : le tien ou celui d'un proche, ajouté comme test
 l'application n'est nécessaire que pour ce qui est natif (modules, icône, autorisations, `capacitor.config.ts`) : le
 reste arrive avec le site.
 
+### Build 1.0.0 (2), à envoyer avant la vérification
+
+Le build déjà dans TestFlight n'a pas le texte du micro (`NSMicrophoneUsageDescription`, dans `Info.plist` et ses 7
+traductions). Sans lui, iOS ferme l'application dès qu'un admin filme une vidéo depuis l'administration des médias. Ce
+texte est natif : il n'arrive pas avec le site, il faut un nouveau build. La demande de position « Lorsque l'app est
+active » seulement vient du site (`native-location-provider.ts`) : elle marche aussi avec l'ancien build, mais
+vérifie-la sur celui-ci (étape 3).
+
+1. **Sur ton PC**, une fois ces changements sur `main` : GitHub → **Actions** → **ios-release** → **Run workflow** →
+   branche `main`, version `1.0.0` → **Run workflow**. Le numéro de build est le numéro de l'exécution du workflow :
+   `1.0.0 (2)` pour la 2e, plus haut si une exécution a échoué entre-temps.
+2. **Sur ton PC**, App Store Connect → SahaFit → **TestFlight** : attends que le nouveau build soit traité, puis
+   coche-le pour le groupe `Équipe`.
+3. **Sur l'iPhone** : supprime l'application, puis installe ce build depuis **TestFlight**. La réinstallation efface
+   les réponses déjà données aux autorisations et le choix de langue : iOS repose ses questions, et tu testes le
+   premier lancement. Refais toute la liste ci-dessous sur ce build, en particulier « Course » et « Langue ».
+4. C'est ce build que tu choisis au § 4.3 de [app-store.md](app-store.md).
+
 ## À vérifier sur l'iPhone avant d'envoyer à Apple
 
 - **Connexion** : « Se connecter avec Apple » (nouveau compte, puis un compte qui existe déjà avec la même adresse),
@@ -206,13 +231,21 @@ reste arrive avec le site.
 - **Achat en sandbox** : App Store Connect → Utilisateurs et accès → **Sandbox** → crée un compte de test. Sur
   l'iPhone : Réglages → App Store → **Compte sandbox**. Teste l'essai, l'achat, le changement de formule,
   « Restaurer mes achats », l'accès Premium immédiat, puis la résiliation.
-- **Course** : 30 minutes écran verrouillé sur un parcours connu. iOS demande d'abord la position « Lorsque l'app est
-  active » : c'est suffisant, la pastille bleue en haut de l'écran montre que le suivi continue. Vérifie que la
-  distance et le tracé sont complets.
+- **Course** (iPhone) : onglet **Course** → « Course libre » → **Préparer le GPS**. iOS demande la position : touche
+  « Autoriser lorsque l'app est active », c'est suffisant. Puis **Démarrer**, verrouille l'écran 30 minutes sur un
+  parcours connu, déverrouille, maintiens **Terminer** 1,2 seconde → « Course enregistrée ». La pastille bleue en haut
+  de l'écran montre que le suivi continue. Vérifie que la distance et le tracé sont complets. À la 2e course, iOS ne
+  doit jamais proposer « Changer pour Toujours autoriser ». Enfin, touche **Préparer le GPS** puis change de langue (FR
+  en haut à droite) : la page se recharge et la pastille bleue doit disparaître.
 - **Appareil photo** : Chef IA (photo et galerie), mesure du pouls (si le flash ne s'allume pas, la page le dit et
   propose la mesure au toucher).
 - **Écran** : rien caché sous l'encoche ou la Dynamic Island, ni sous la barre du bas ; clavier ouvert dans le Coach IA.
-- **Langue** : iPhone en anglais → le site s'ouvre en anglais.
+- **Langue** (iPhone) : Réglages → Général → Langue et région → anglais en premier, puis ouvre l'application
+  réinstallée : elle s'ouvre en anglais (le sélecteur en haut à droite affiche ENG). Même chose avec une des 7 langues
+  de SahaFit. Avec une langue que SahaFit n'a pas (l'allemand seul, par exemple), elle doit s'ouvrir en français ; si
+  elle s'ouvre en anglais, signale-le (iOS aurait remplacé l'allemand par l'anglais, la langue de base de
+  l'application). Le sélecteur garde le dernier mot : choisis **Français**, ferme l'application et rouvre-la, elle reste en français alors que l'iPhone est en
+  anglais.
 - **Suppression du compte** (Profil) : le compte disparaît, et avec la clé de l'étape 3 l'accès Apple est révoqué
   (Réglages iPhone → ton nom → Se connecter avec Apple : SahaFit n'y est plus).
 

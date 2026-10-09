@@ -19,7 +19,7 @@ CASI 1000 EJERCICIOS
 Una biblioteca de ejercicios con los músculos trabajados, las instrucciones paso a paso y cientos de demostraciones en vídeo.
 
 HIIT Y TABATA GUIADOS
-Temporizador Tabata 20/10 o HIIT a medida, con pitidos, indicaciones por voz y la demostración de cada movimiento. Y sesiones en vídeo para seguir y perder peso, del nivel principiante al intermedio.
+Temporizador Tabata 20/10 o HIIT a medida, con pitidos, indicaciones por voz y la demostración de cada movimiento. Y sesiones en vídeo para seguir y perder peso, del nivel principiante al intermedio, gratis para todos los miembros.
 
 DEPORTES DE COMBATE
 Boxeo, muay thai, MMA y grappling: técnicas explicadas paso a paso, asaltos guiados en el saco o de sombra con las combinaciones anunciadas en voz alta, y programas por disciplina.
@@ -27,7 +27,7 @@ Boxeo, muay thai, MMA y grappling: técnicas explicadas paso a paso, asaltos gui
 PILATES
 36 ejercicios de Pilates en esterilla explicados con imágenes, los ejercicios clave en vídeo y programas de principiante a avanzado para fortalecer tu core, tu postura y tu flexibilidad.
 
-CARRERA
+CARRERA (PREMIUM)
 Distancia, ritmo, recorrido GPS, pasos y calorías, incluso con la pantalla bloqueada. Tus carreras se guardan en tu historial, y tú eliges lo que compartes.
 
 PROGRAMAS COMPLETOS
@@ -40,7 +40,7 @@ CHEF IA
 Haz una foto de tus ingredientes o añádelos tú mismo a mano: el Chef IA te propone platos y crea un menú del día adaptado a tu objetivo, con las calorías y los macros. O haz una foto de tu plato: estima sus calorías y sus macros.
 
 HERRAMIENTAS
-Calculadoras de IMC, calorías, 1RM y zonas de frecuencia cardíaca, y medición del pulso con la cámara del móvil.
+Calculadoras de IMC, calorías, 1RM y zonas de frecuencia cardíaca, y medición del pulso con la cámara del móvil (Premium).
 
 TU PROGRESO
 Estadísticas, regularidad, récords y reto del día para mantener el ritmo.
@@ -49,8 +49,9 @@ PARA ENTRENADORES
 Con un plan Coach, envía tus programas a tus clientes con tu logo. Aceptan tu invitación y encuentran el programa en su aplicación.
 
 GRATIS O PREMIUM
-Empieza gratis: sesión a medida con seguimiento de series, temporizadores HIIT y Tabata, calculadoras, programas y sesiones en vídeo de nivel principiante, Chef IA y Coach IA con un límite de uso.
-Premium lo desbloquea todo: todos los programas y sesiones en vídeo, la carrera con GPS, los asaltos de combate en todos los niveles, Chef IA (30 análisis o menús al mes), la medición del pulso y 100 mensajes al mes al Coach IA. Suscripción mensual o anual a través de Google Play, cancelable en cualquier momento desde Google Play.
+Sin cuenta: temporizadores HIIT y Tabata, técnicas de Pilates y de combate, asaltos de principiante y calculadoras. Con una cuenta gratuita: sesión a medida, programas de principiante, todas las sesiones en vídeo, Chef IA y Coach IA con un límite de uso.
+Premium incluye los programas por encima del nivel principiante (fitness, Pilates y combate), la carrera con GPS, los asaltos de combate en todos los niveles, la medición del pulso, 30 análisis o menús del Chef IA y 100 mensajes al Coach IA al mes. Suscripción mensual o anual a través de Google Play, renovada automáticamente y cancelable en cualquier momento desde Google Play.
+Los planes Coach (Starter, Pro, Elite) son suscripciones mensuales de renovación automática, con Premium incluido. Los packs de créditos IA (compras opcionales en la aplicación) añaden usos del Coach IA y del Chef IA.
 
 TUS DATOS
 Sin publicidad. Tu altura, tu peso, tu sexo y tu año de nacimiento solo se guardan con tu consentimiento, y puedes eliminar tu cuenta desde tu perfil.

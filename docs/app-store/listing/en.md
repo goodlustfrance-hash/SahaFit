@@ -10,7 +10,7 @@ Custom workouts and AI coach
 
 ## Promotional text (170 characters max, can change without a new version)
 
-Your custom workout in 3 steps, guided HIIT, boxing, GPS runs with the screen locked and an AI coach who knows you. Sign in with Apple in one tap.
+Your custom workout in 3 steps, guided HIIT, boxing, an AI coach who knows you and GPS runs with the screen locked (Premium). Sign in with Apple in one tap.
 
 ## Keywords (100 characters max, comma-separated, no spaces)
 
@@ -27,7 +27,7 @@ NEARLY 1,000 EXERCISES
 An exercise library with the muscles worked, step-by-step instructions and hundreds of video demos.
 
 GUIDED HIIT AND TABATA
-20/10 Tabata timer or custom HIIT, with beeps, voice cues and a demo of every move. Plus follow-along video workouts to lose weight, from beginner to intermediate level.
+20/10 Tabata timer or custom HIIT, with beeps, voice cues and a demo of every move. Plus follow-along video workouts to lose weight, from beginner to intermediate level, free for every member.
 
 COMBAT SPORTS
 Boxing, Muay Thai, MMA and grappling: techniques explained step by step, guided rounds on the bag or shadowboxing with combinations called out loud, and programs for each discipline.
@@ -35,7 +35,7 @@ Boxing, Muay Thai, MMA and grappling: techniques explained step by step, guided 
 PILATES
 36 mat Pilates moves explained with pictures, the key moves on video, and programs from beginner to advanced to strengthen your core, posture and flexibility.
 
-RUNNING
+RUNNING (PREMIUM)
 Distance, pace, GPS route, steps and calories, even with the screen locked. Your runs are saved in your history, and you choose what you share.
 
 COMPLETE PROGRAMS
@@ -48,7 +48,7 @@ AI CHEF
 Take a photo of your ingredients or add them yourself by hand: the AI Chef suggests dishes and puts together a day menu that fits your goal, with the calories and macros. Or take a photo of your plate: it estimates its calories and macros.
 
 TOOLS
-BMI, calorie, 1RM and heart rate zone calculators, plus pulse measurement with your phone's camera.
+BMI, calorie, 1RM and heart rate zone calculators, plus pulse measurement with your phone's camera (Premium).
 
 YOUR PROGRESS
 Stats, consistency, personal records and a challenge of the day to keep up the pace.
@@ -57,8 +57,9 @@ FOR COACHES
 With a Coach plan, send your programs to your clients with your logo. They accept your invitation and find the program in their app.
 
 FREE OR PREMIUM
-Start for free: custom workout with set tracking, HIIT and Tabata timers, calculators, beginner-level programs and video workouts, AI Chef and AI Coach within a usage limit.
-Premium unlocks everything: all programs and video workouts, GPS running, combat rounds at every level, the AI Chef (30 analyses or menus a month), pulse measurement and 100 AI Coach messages a month. Monthly or yearly subscription charged to your Apple Account, renewed automatically and cancellable at any time in your Apple Account settings.
+Without an account: HIIT and Tabata timers, Pilates and combat techniques, beginner rounds and calculators. With a free account: custom workout, beginner programs, every video workout, AI Chef and AI Coach within a usage limit.
+Premium includes the programs above beginner level (fitness, Pilates and combat), GPS running, combat rounds at every level, pulse measurement, 30 AI Chef analyses or menus and 100 AI Coach messages a month. Monthly or yearly subscription charged to your Apple Account, renewed automatically and cancellable at any time in your Apple Account settings.
+Coach plans (Starter, Pro, Elite) are monthly auto-renewable subscriptions, with Premium included. Optional AI credit packs (in-app purchases) add more AI Coach and AI Chef uses.
 
 YOUR DATA
 No ads. Your height, weight, sex and year of birth are only saved with your consent, and you can delete your account from your profile.

@@ -2,9 +2,10 @@
 
 Les crédits servent quand les utilisations gratuites sont épuisées :
 
-- **Coach IA** : 1 crédit par message, une fois les messages du jour utilisés ;
+- **Coach IA** : 1 crédit par message, une fois les messages offerts utilisés (20 avec le compte gratuit, une seule
+  fois ; 100 par mois avec Premium) ;
 - **Chef IA** : 5 crédits par analyse photo (frigo ou assiette) ou par menu, une fois les utilisations offertes
-  utilisées.
+  utilisées (2 analyses et 2 menus avec le compte gratuit ; 30 par mois avec Premium).
 
 Un crédit pris pour une demande qui échoue est rendu tout seul. Les crédits n'expirent pas. Le solde se voit sur la
 page **Profil → Mes crédits IA**, avec les 3 packs à acheter.
@@ -63,11 +64,12 @@ Une seule chose à vérifier : dans Stripe → **Développeurs → Webhooks** �
 2. Pour chacun :
    - **Localisation de l'App Store** → français : nom affiché (« 100 crédits IA ») et description (« 100 messages au
      Coach IA ou 20 analyses du Chef IA »).
-   - **Informations pour la vérification** : une capture de la carte « Mes crédits IA » du profil (prise sur iPhone en
-     TestFlight) et la note « Consumable credits for the AI Coach (1 per message) and the AI Chef (5 per photo
-     analysis or menu), used after the free daily allowance. Profile → My AI credits. »
-3. À la prochaine version envoyée à Apple, coche les trois achats intégrés dans la section **Achats intégrés et
-   abonnements** de la version, pour qu'ils soient vérifiés avec elle.
+   - **Informations pour la vérification** : la capture `credits-ia` (carte « My AI credits » du profil, prise sur
+     l'iPhone en TestFlight) et la note de chaque pack, dans le § 4.4 de [app-store.md](app-store.md).
+3. Les trois packs partent avec la **version 1.0**, en même temps que les 5 abonnements : dans la section **Achats
+   intégrés et abonnements** de la version 1.0, coche les 8 produits ([app-store.md](app-store.md), § 4.4), pour qu'ils
+   soient vérifiés avec elle. Sans eux, l'équipe d'Apple voit la carte « Mes crédits IA » avec des packs qu'elle ne peut
+   pas acheter, et refuse la version.
 
 ## 4. RevenueCat
 

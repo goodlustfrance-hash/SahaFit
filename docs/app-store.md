@@ -53,7 +53,7 @@ simplifié et arabe, puis colle le contenu de `listing/<langue>.md` dans chacune
 
 ## 2. Prix et disponibilité
 
-- Prix : **Gratuit** (0 €), avec les abonnements intégrés.
+- Prix : **Gratuit** (0 €), avec des achats intégrés : 5 abonnements et 3 packs de crédits IA (§ 4.4).
 - Disponibilité : tous les pays ou régions **sauf la Chine continentale** : Apple y demande un numéro d'enregistrement
   ICP (*ICP Filing Number*), délivré par les autorités chinoises, que SahaFit n'a pas. Hong Kong, Macao et Taïwan
   restent possibles. En Russie, l'application se télécharge mais les achats App Store y sont suspendus.
@@ -140,35 +140,82 @@ envoie-les, je les mets dans la même mise en page.
 
 ### 4.3 Build
 
-Section **Build** → **+** → choisis le build envoyé par GitHub (ios-release) et testé en TestFlight. La question sur le
-chiffrement ne s'affiche pas : l'application déclare déjà qu'elle n'utilise que le chiffrement standard
-(`ITSAppUsesNonExemptEncryption`).
+Section **Build** → **+** → choisis le build `1.0.0 (2)` (ou un plus récent) envoyé par GitHub (ios-release) et testé
+en TestFlight : voir « Build 1.0.0 (2) » dans [app-ios.md](app-ios.md). La question sur le chiffrement ne s'affiche
+pas : l'application déclare déjà qu'elle n'utilise que le chiffrement standard (`ITSAppUsesNonExemptEncryption`).
 
 ### 4.4 Achats intégrés et abonnements
 
-Section **Achats intégrés et abonnements** de la version → **+** → coche les 5 abonnements. Les premiers abonnements
-d'une application sont vérifiés avec sa première version : sans cette étape, ils restent « Prêts à être soumis ».
+Les premiers achats intégrés d'une application sont vérifiés avec sa première version. La 1.0 part donc avec les
+**8 produits** : les 5 abonnements et les 3 packs de crédits IA. Un produit oublié reste « Prêt à être soumis », et
+Apple refuse une version qui montre un achat qu'il ne peut pas tester (règle 2.1).
+
+**1. Les 3 captures, sur l'iPhone** (l'application installée par TestFlight, connectée au compte de test du § 4.5).
+Passe l'application en anglais, comme les notes : en haut à droite, touche **FR** → **English**. Nomme les images comme
+dans la 1re colonne.
+
+| Capture | Où, dans l'application |
+|---|---|
+| `abonnement-sportif` | avatar (en haut à droite) → **My subscription** → écran « Choose your plan », onglet **Athlete** |
+| `abonnement-coach` | le même écran, onglet **Coach** |
+| `credits-ia` | avatar → **Profile** → carte **My AI credits**, descendue jusqu'aux 3 packs de **Buy credits** |
+
+Les prix doivent s'afficher. S'il reste un trait « — » à la place, les produits ne sont pas encore prêts côté App
+Store ou RevenueCat : voir [app-ios.md](app-ios.md) (§ 5 et 6) et [credits-ia.md](credits-ia.md) (§ 3 et 4). Capture :
+bouton latéral + volume haut ; envoie-toi les images par e-mail ou par iCloud Photos pour les avoir sur le PC.
+
+**2. Chaque produit, sur ton PC** : App Store Connect → SahaFit → **Monétisation** → **Abonnements** (groupe
+`SahaFit`) pour les 5 abonnements, **Achats intégrés** pour les 3 packs. Ouvre le produit → section **Informations pour
+la vérification** → **Capture d'écran** : celle du tableau ; **Notes de vérification** : colle la note → **Enregistrer**.
+Le produit passe à « Prêt à être soumis ».
+
+| Produit | Identifiant | Type | Capture | Note de vérification (à coller telle quelle) |
+|---|---|---|---|---|
+| Premium mensuel | `sahafit_premium_monthly` | abonnement auto-renouvelable, 1 mois | `abonnement-sportif` | Premium, 1 month, auto-renewable, 3-day free trial. Includes programs above beginner level (fitness, Pilates, combat), GPS running, guided bag and shadow rounds at every level, camera pulse measurement, 30 AI Chef uses and 100 AI Coach messages a month (during the free trial: 10 AI Chef uses and 30 AI Coach messages). Follow-along videos are free for every member, not part of Premium. In the app: avatar (top right) > My subscription > Athlete > Monthly. |
+| Premium annuel | `sahafit_premium_yearly` | abonnement auto-renouvelable, 1 an | `abonnement-sportif` | Premium, 1 year, auto-renewable, 3-day free trial. Same content as Premium monthly: programs above beginner level (fitness, Pilates, combat), GPS running, guided bag and shadow rounds at every level, camera pulse measurement, 30 AI Chef uses and 100 AI Coach messages a month (during the free trial: 10 AI Chef uses and 30 AI Coach messages). In the app: avatar (top right) > My subscription > Athlete > Yearly. |
+| Coach Starter | `sahafit_coach_starter` | abonnement auto-renouvelable, 1 mois | `abonnement-coach` | Coach Starter, 1 month, auto-renewable, 3-day free trial. Premium included, plus the coach tools for up to 5 students: programs sent to students, the coach's logo on programs and e-mails, AI Coach alerts about students. In the app: avatar (top right) > My subscription > Coach. |
+| Coach Pro | `sahafit_coach_pro` | abonnement auto-renouvelable, 1 mois | `abonnement-coach` | Coach Pro, 1 month, auto-renewable, 3-day free trial. Premium included, plus the coach tools for up to 30 students: programs sent to students, the coach's logo on programs and e-mails, AI Coach alerts about students. In the app: avatar (top right) > My subscription > Coach. |
+| Coach Elite | `sahafit_coach_elite` | abonnement auto-renouvelable, 1 mois | `abonnement-coach` | Coach Elite, 1 month, auto-renewable, 3-day free trial. Premium included, plus the coach tools for unlimited students: programs sent to students, the coach's logo on programs and e-mails, AI Coach alerts about students. In the app: avatar (top right) > My subscription > Coach. |
+| 100 crédits IA | `sahafit_credits_100` | consommable | `credits-ia` | Consumable, one-time purchase of 100 AI credits (no subscription, credits never expire). 1 credit per AI Coach message, 5 per AI Chef photo analysis or menu, used only once the free or monthly allowance is used. In the app: avatar (top right) > Profile > My AI credits > Buy credits > 100 credits. |
+| 300 crédits IA | `sahafit_credits_300` | consommable | `credits-ia` | Consumable, one-time purchase of 300 AI credits (no subscription, credits never expire). 1 credit per AI Coach message, 5 per AI Chef photo analysis or menu, used only once the free or monthly allowance is used. In the app: avatar (top right) > Profile > My AI credits > Buy credits > 300 credits. |
+| 1000 crédits IA | `sahafit_credits_1000` | consommable | `credits-ia` | Consumable, one-time purchase of 1,000 AI credits (no subscription, credits never expire). 1 credit per AI Coach message, 5 per AI Chef photo analysis or menu, used only once the free or monthly allowance is used. In the app: avatar (top right) > Profile > My AI credits > Buy credits > 1,000 credits. |
+
+**3. La version, sur ton PC** : App Store → **Version iOS 1.0** → section **Achats intégrés et abonnements** → **+** (ou
+« Sélectionner des achats intégrés ou des abonnements ») → coche les **8** produits → valide. Ils apparaissent dans la
+section ; un produit qui manque n'est pas encore « Prêt à être soumis » (étape 2).
 
 ### 4.5 Informations pour la vérification de l'app
 
-Apple demande un compte qui ouvre tout. Utilise le même compte de test que pour Google (Premium à vie et une formule
-Coach, voir [play-store.md](play-store.md), § 3.2).
+Apple demande un compte qui ouvre tout. Prépare-le **sur ton PC**, sur saha-fit.com, avant l'envoi :
+
+1. **Le compte de test** : le même que pour Google, préparé comme au § 3.2 de [play-store.md](play-store.md) (adresse
+   vérifiée, Premium à vie, formule Coach Elite, **Type de compte** : Coach). Laisse son **Rôle** sur membre : un
+   administrateur n'a pas la carte « Mes crédits IA » et ne peut pas supprimer son compte.
+2. **Un 2e compte coach qui lui envoie un programme.** « Signaler ce programme » et « Bloquer <coach> » n'apparaissent
+   que sur le programme d'un autre compte, et les programmes des coachs ne sont jamais dans le catalogue : sans ce 2e
+   compte, Apple ne les trouve nulle part (règle 1.2).
+   - Crée le compte (par exemple `coach-demo@saha-fit.com`). Avec ton compte admin : Admin → Utilisateurs → ce compte →
+     vérifie l'adresse e-mail, « Formule Coach offerte » → **Coach Starter**, **Type de compte** → **Coach**.
+   - Connecté avec ce compte : **Programmes** → **Générer mon programme** → génère un programme → ouvre-le → onglet
+     **Présentation** → « Envoyer ce programme à un client » → « E-mail du client » : l'adresse du compte de test →
+     **Envoyer**.
+   - Connecté au compte de test (sur le PC ou sur l'iPhone) : **Programmes** → carte « Invitations de coach » →
+     **Accepter**. Le programme passe dans « Programmes de mon coach ».
+
+Puis, sur ton PC, dans App Store Connect (version 1.0 → **Informations pour la vérification de l'app**) :
 
 - **Connexion requise** : coché. Nom d'utilisateur : l'adresse du compte. Mot de passe : tape-le toi-même dans App Store
   Connect (ne le colle jamais dans une conversation).
 - Coordonnées : ton nom, ton téléphone, `contact@saha-fit.com`.
-- **Remarques** (en anglais) :
-
-  > Sign in with email and password. The account has Premium and a Coach plan given by our admin, so every feature
-  > can be reviewed without buying: workouts, HIIT, combat drills, programs, GPS running (Course tab), pulse measure
-  > (Outils → heart rate zones), AI Coach and AI Chef (Outils; accept the terms card first) and coach tools (Profil).
-  > Subscriptions are sold only through In-App Purchase (Profil → Mon abonnement), which a sandbox account can test.
-  > Background location is used only during a run the user starts in the Course tab, so that distance, pace and route
-  > stay complete with the screen locked; it stops when the run ends. Sign in with Apple and account deletion
-  > (Profil → Supprimer mon compte) are available. Language selector in the header.
+- **Remarques** (en anglais) : colle tout le contenu de [app-store/review-notes-en.txt](app-store/review-notes-en.txt),
+  tel quel (moins de 4 000 caractères, la limite d'Apple). Les notes parlent du 2e compte coach : fais l'étape 2
+  ci-dessus avant l'envoi, ou retire la dernière phrase de « COACH PROGRAMS ».
 
 - Pièce jointe : facultative. Si Apple demande comment la position est utilisée en arrière-plan, envoie une vidéo de
-  l'iPhone (Course → démarrer → verrouiller l'écran → déverrouiller → arrêter), comme pour Google.
+  l'iPhone, comme pour Google. Filme-le avec un autre appareil (l'enregistrement de l'écran d'iOS s'arrête au
+  verrouillage), l'application en anglais : **Run** → **Get GPS ready** → **Start** → verrouille l'écran et marche
+  2 minutes → déverrouille (la pastille bleue est en haut de l'écran, la distance a augmenté) → maintiens **Finish**
+  1,2 seconde. En français : Course → Préparer le GPS → Démarrer → … → maintenir Terminer.
 
 ### 4.6 Publication
 
@@ -181,12 +228,18 @@ Apple répond en général sous 24 à 48 heures.
 | Règle | État |
 |---|---|
 | 4.2 Fonctionnalité minimale (une application ne doit pas être qu'un site web) | GPS écran verrouillé, achats App Store, connexion avec Apple, appareil photo : ce sont des fonctions natives. Si Apple refuse quand même, réponds en les listant. |
+| 2.5.4 Position en arrière-plan | Le mode d'arrière-plan « location » ne sert qu'à une course lancée par le membre : de **Préparer le GPS** jusqu'à **Terminer** ou **Annuler**, avec la pastille bleue en haut de l'écran. Sans départ, le GPS s'éteint tout seul. iOS ne demande que « Lorsque l'app est active », jamais « Toujours ». |
 | 4.8 Connexion avec Apple quand Google est proposé | Fait (au-dessus du bouton Google, sur iPhone seulement). |
-| 3.1.1 Achats intégrés | Dans l'application, seuls les abonnements App Store sont proposés ; le paiement Stripe et le portail Stripe sont refusés côté serveur. |
+| 2.1 Achats intégrés envoyés avec la version | Les 8 produits (5 abonnements, 3 packs de crédits IA) sont cochés dans la version, chacun avec sa capture et sa note (§ 4.4). |
+| 3.1.1 Achats intégrés | Dans l'application, seuls les achats App Store sont proposés (abonnements et packs de crédits IA) ; le paiement Stripe, le portail Stripe et l'achat de crédits par Stripe sont refusés côté serveur. |
 | 3.1.2 Abonnements : renouvellement, liens | L'écran Abonnement affiche le renouvellement automatique (résiliation au moins 24 h avant), le lien vers les conditions de vente, les conditions d'utilisation et la confidentialité ; la description aussi. |
+| 5.1.1 Pas d'inscription pour ce qui n'en a pas besoin | Sans compte : le minuteur HIIT/Tabata, les pages Pilates et Combat avec leurs techniques, les rounds au sac ou en shadow de niveau débutant, la séance sur mesure (3 premiers exercices) et les 4 calculateurs (IMC, calories, zones cardiaques, 1RM). Ce qui garde des données personnelles ou suit le compte (historique, courses, programmes, invitations de coach, Coach IA, Chef IA, achats) demande un compte, créé en un geste avec « Se connecter avec Apple ». |
 | 5.1.1(v) Suppression du compte dans l'application | Profil → Supprimer mon compte ; avec la clé Sign in with Apple, les jetons Apple sont révoqués. |
-| 5.1.2(i) Données envoyées à une IA tierce | Le Coach IA et le Chef IA demandent chacun l'accord du membre avant le premier envoi à notre fournisseur d'IA, un service tiers (une carte qui dit ce qui est envoyé, avec « J'accepte » et « Pas maintenant ») ; le serveur n'envoie rien sans cet accord. |
+| 5.1.2(i) Données envoyées à une IA tierce | Le Coach IA et le Chef IA demandent chacun l'accord du membre avant le premier envoi à notre fournisseur d'IA, un service tiers. Une carte dit ce qui est envoyé, avec un lien vers la politique de confidentialité et deux boutons : « J'ai compris, on commence » ou « Pas maintenant » pour le Coach IA, « J'accepte, on cuisine » ou « Pas maintenant » pour le Chef IA. « Pas maintenant » n'envoie rien, et le serveur n'envoie rien sans cet accord. |
+| 5.2.2 / 5.2.3 Contenu de tiers (vidéos YouTube) | Les vidéos YouTube (démonstrations d'exercices et séances vidéo à suivre) sont lues dans le lecteur officiel intégré de YouTube. Elles sont gratuites pour tous les membres et ne font pas partie de Premium : SahaFit ne fait rien payer pour les voir. |
+| 1.2 Contenu des utilisateurs (programmes des coachs) | Un programme de coach n'est vu que par les membres qu'il invite (invitation acceptée ou lien du coach), jamais dans le catalogue. Un filtre de mots refuse les insultes, en 7 langues, dans les textes des coachs (titres et descriptions des programmes, des semaines et des séances, notes des exercices, nom et consignes des exercices perso, nom du coach à l'inscription par e-mail, à chaque changement et à l'envoi d'un programme). Sur le programme : « Signaler ce programme » (e-mail à `contact@saha-fit.com`, l'admin peut bannir le coach) et « Bloquer <coach> » ; Profil → Coachs bloqués → Débloquer. Contact : `contact@saha-fit.com`, aussi sur la page À propos. Le 2e compte coach du § 4.5 permet à Apple de le voir. |
 | 1.4.1 Mesures de santé | La mesure du pouls est présentée comme une estimation pour le sport, « pas un appareil médical ». |
+| 2.3 Fiche exacte | La description dit ce que comprend Premium, marque « (Premium) » la course et la mesure du pouls, présente les packs de crédits IA comme des achats intégrés facultatifs et les formules Coach comme des abonnements mensuels renouvelés automatiquement. |
 | 2.3.10 Pas d'autre plateforme dans la fiche | Description et captures sans Android ni Google Play. |
 
 ## 6. Après la sortie

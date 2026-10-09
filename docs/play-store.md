@@ -74,8 +74,11 @@ URL : `https://saha-fit.com/fr/legal/privacy`
 
 ### 3.2 Accès à l'application (« Informations de connexion » dans la console)
 
-Réponse : **« Tout ou partie des fonctionnalités de mon application sont limitées »**. La plupart des écrans demandent
-un compte, et la course GPS, la mesure du pouls et une partie des programmes demandent Premium.
+Réponse : **« Tout ou partie des fonctionnalités de mon application sont limitées »**. Sans compte, on garde le
+minuteur HIIT/Tabata, les pages Pilates et Combat avec leurs techniques, les rounds au sac ou en shadow de niveau
+débutant, la séance sur mesure (3 premiers exercices) et les 4 calculateurs (IMC, calories, zones cardiaques, 1RM). Le
+reste demande un compte gratuit, et la course GPS, la mesure du pouls et les programmes au-delà du niveau débutant
+demandent Premium.
 
 Prépare un compte pour les testeurs de Google. Google demande qu'il ouvre **tout**, contenu payant compris (la case
 « … donnent un accès complet à toutes les fonctionnalités … » est obligatoire) : il lui faut donc Premium **et** une
@@ -94,13 +97,16 @@ Dans la console, ajoute des instructions (en anglais) :
 
 - Nom : `SahaFit reviewer account`
 - Identifiant : l'adresse du compte. Mot de passe : celui du compte.
-- Autres informations (500 caractères au plus ; celui-ci en fait 480) :
+- Autres informations (500 caractères au plus ; celui-ci en fait 471) :
 
   > Sign in with email and password (not "Continue with Google"). The account has Premium and a Coach plan, so
-  > everything is open: workouts, HIIT, combat drills, programs, GPS running (Course tab; tracking goes on with the
-  > screen locked, with a notification), pulse measure (Outils → Zones de fréquence cardiaque), AI Coach and AI Chef
-  > (Outils; accept the terms card first), coach tools (Profil; a program the account creates can be sent to a
-  > client). Language selector in the header.
+  > everything is open. Without an account: HIIT timer, Pilates and Combat pages, beginner bag rounds, calculators. GPS
+  > run: Run > Get GPS ready > Start (goes on with the screen locked, with a notification). Pulse: Tools > Heart Rate
+  > Zones. AI Coach and AI Chef: Tools, accept the consent card first. Coach tools: Profile > Coach area. Language
+  > selector in the header.
+
+  L'application s'ouvre dans la langue du téléphone (en anglais pour un testeur de Google en anglais) : les noms entre
+  « > » sont ceux de l'application en anglais.
 
 - Coche la case « Les informations de connexion fournies … donnent un accès complet … » : c'est vrai une fois l'étape 2
   faite.
