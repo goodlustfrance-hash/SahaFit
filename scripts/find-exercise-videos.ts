@@ -22,6 +22,11 @@
  * out of it either, or its candidates are refused at review, its skip reason ends with "(en)" and it is not searched
  * again.
  *
+ * Third pass, short demos: an exercise that the English pass did not solve either (skip reason with "(en)") gets one
+ * last search for short videos (under 4 minutes, Shorts included) with a simplified English name. Workout or routine
+ * titles are accepted there, but the title must name the movement. Its candidates are marked "pass": "alt"; when they
+ * are refused too, the skip reason gets "(alt)" and the exercise is never searched again.
+ *
  * Quota: one search costs 100 units and the free quota is 10 000 units per day, so about 95 exercises
  * are searched per run. The script stops cleanly when the quota is reached (it resets at 09:00 Paris time).
  */
@@ -52,6 +57,10 @@ interface Target {
   query: string;
   /** Search in English, for the second pass */
   queryEn: string;
+  /** Short demos in English, for the third pass */
+  queryAlt: string;
+  /** Words the title must contain one of in the third pass */
+  keywords: string[];
 }
 
 interface SearchItem {
@@ -78,6 +87,15 @@ const normalize = (text: string) =>
 // The part in brackets is an explanation, not the movement: "Jab (direct du bras avant)" -> "Jab"
 const shortName = (name: string) => normalize(name.replace(/\s*\([^)]*\)/g, "").split(":")[0]);
 
+// Words that say nothing about the movement: a title only has to match one of the others
+const FILLER = new Set(["the", "a", "an", "and", "with", "on", "of", "to", "for", "in", "at", "from", "your", "one", "two", "single", "alternating", "alternate", "variation", "version", "exercise", "position", "grip", "wide", "close", "narrow", "low", "high", "seated", "standing", "lying", "kneeling", "barbell", "dumbbell", "dumbbells", "cable", "machine", "band", "bands", "kettlebell", "kettlebells", "smith", "ez", "bar", "body", "weight", "bodyweight", "pilates", "tutoriel", "tutorial", "how", "do"]);
+// "Barbell Ab Rollout - On Knees" -> "barbell ab rollout on knees"; brackets and "Version 2"-like tails go
+const simpleEnglish = (name: string) => normalize(name.replace(/\s*\([^)]*\)/g, "").replace(/\bv(ersion)? ?\d+\b/gi, ""));
+const movementWords = (...names: string[]) => [
+  ...new Set(names.flatMap((name) => normalize(name).split(" ")).filter((word) => word.length > 2 && !FILLER.has(word))),
+];
+// Third pass: workout and routine titles are fine for a short demo, but never vlogs, challenges or whole sessions
+const NOT_A_SHORT_DEMO = /(\d{2,} ?min\b|\d{2,} ?minutes|full body|vlog|challenge|comment j'ai|day in the life|what i eat)/i;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const readJson = <T>(file: string, fallback: T): T => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : fallback);
 const writeJson = (file: string, value: unknown) => fs.writeFileSync(file, JSON.stringify(value, null, 2) + "\n");
@@ -107,6 +125,8 @@ async function main() {
         name: d.name,
         query: `pilates ${nameEn} ${shortName(d.name)} tutoriel`,
         queryEn: `pilates ${nameEn} tutorial how to`,
+        queryAlt: `pilates ${simpleEnglish(nameEn)} short demo`,
+        keywords: movementWords(nameEn, d.name),
       };
     }),
     // English and French names together keep the search in the right sport ("cross" alone means many things)
@@ -115,6 +135,8 @@ async function main() {
       name: d.name,
       query: `${d.nameEn} ${shortName(d.name)} tutoriel`,
       queryEn: `${d.nameEn} tutorial how to`,
+      queryAlt: `${simpleEnglish(d.nameEn)} technique demo`,
+      keywords: movementWords(d.nameEn, d.name),
     })),
     ...[...translations]
       .sort((a, b) => Number(programRefs.has(b.id)) - Number(programRefs.has(a.id)))
@@ -123,11 +145,13 @@ async function main() {
         name: t.name_fr,
         query: `${t.name_fr} exercice musculation exécution`,
         queryEn: `${englishNames.get(t.id) ?? t.name_fr} exercise how to`,
+        queryAlt: `${simpleEnglish(englishNames.get(t.id) ?? t.name_fr)} exercise form`,
+        keywords: movementWords(englishNames.get(t.id) ?? "", t.name_fr),
       })),
   ];
 
   const videos = readJson<Record<string, string>>(VIDEOS_PATH, {});
-  const candidates = readJson<Record<string, { name: string; language?: "en"; candidates: Candidate[] }>>(CANDIDATES_PATH, {});
+  const candidates = readJson<Record<string, { name: string; language?: "en"; pass?: "alt"; candidates: Candidate[] }>>(CANDIDATES_PATH, {});
   const skipped = readJson<Record<string, string>>(SKIPPED_PATH, {});
   const refused = new Set([...Object.values(videos), ...Object.keys(readJson<Record<string, string>>(REJECTED_PATH, {}))]);
   // Once per exercise: the Pilates moves are also in ALL_DRILLS, the first search (with "pilates") is the one kept
@@ -135,14 +159,20 @@ async function main() {
     (t, index) => !videos[t.id] && !candidates[t.id] && targets.findIndex((other) => other.id === t.id) === index,
   );
   // Every exercise gets its French search first, then the skipped ones get one search in English
+  // ...and the ones the English pass did not solve get one last search for short demos
   const todo = [
-    ...open.filter((t) => !skipped[t.id]).map((t) => ({ ...t, english: false })),
-    ...open.filter((t) => skipped[t.id] && !skipped[t.id].endsWith("(en)")).map((t) => ({ ...t, english: true })),
+    ...open.filter((t) => !skipped[t.id]).map((t) => ({ ...t, english: false, alt: false })),
+    ...open.filter((t) => skipped[t.id] && !skipped[t.id].includes("(en)")).map((t) => ({ ...t, english: true, alt: false })),
+    ...open
+      .filter((t) => skipped[t.id]?.includes("(en)") && !skipped[t.id].includes("(alt)"))
+      .map((t) => ({ ...t, english: true, alt: true })),
   ];
   const [withVideo, waiting, skippedCount] = [videos, candidates, skipped].map((file) => Object.keys(file).length);
-  const englishCount = todo.filter((t) => t.english).length;
+  const altCount = todo.filter((t) => t.alt).length;
+  const englishCount = todo.filter((t) => t.english).length - altCount;
   console.log(`${withVideo} with a video, ${waiting} awaiting review, ${skippedCount} skipped.`);
-  console.log(`${todo.length - englishCount} remaining in French, then ${englishCount} to retry in English.`);
+  const frenchCount = todo.length - englishCount - altCount;
+  console.log(`${frenchCount} remaining in French, then ${englishCount} to retry in English, then ${altCount} for short demos.`);
 
   let searches = 0;
   for (const t of todo) {
@@ -155,11 +185,13 @@ async function main() {
       videoEmbeddable: "true",
       safeSearch: "strict",
       relevanceLanguage: t.english ? "en" : "fr",
-      // France in both passes: the video must be playable there
+      // France in every pass: the video must be playable there
       regionCode: "FR",
-      q: t.english ? t.queryEn : t.query,
+      q: t.alt ? t.queryAlt : t.english ? t.queryEn : t.query,
       key,
     });
+    // Under 4 minutes, Shorts included: a demonstration of one movement, not a session
+    if (t.alt) params.set("videoDuration", "short");
     // Google throttles bursts (429): space the calls out and retry a few times with a growing pause
     let response = await fetch(`https://www.googleapis.com/youtube/v3/search?${params}`);
     // Google also answers 429 when the daily quota is gone: no point in retrying then
@@ -189,22 +221,32 @@ async function main() {
 
     const json = (await response.json()) as { items?: SearchItem[] };
     const found = (json.items ?? [])
-      .filter((item) => !refused.has(item.id.videoId) && !NOT_A_DEMO.test(item.snippet.title))
+      .filter((item) => !refused.has(item.id.videoId))
+      .filter((item) =>
+        t.alt
+          ? !NOT_A_SHORT_DEMO.test(item.snippet.title) &&
+            (t.keywords.length === 0 || normalize(item.snippet.title).split(" ").some((word) => t.keywords.includes(word)))
+          : !NOT_A_DEMO.test(item.snippet.title),
+      )
       .slice(0, 5)
       .map((item) => ({ videoId: item.id.videoId, title: item.snippet.title, channel: item.snippet.channelTitle }));
 
     if (found.length > 0) {
-      candidates[t.id] = t.english ? { name: t.name, language: "en", candidates: found } : { name: t.name, candidates: found };
+      candidates[t.id] = t.alt
+        ? { name: t.name, language: "en", pass: "alt", candidates: found }
+        : t.english
+          ? { name: t.name, language: "en", candidates: found }
+          : { name: t.name, candidates: found };
       writeJson(CANDIDATES_PATH, candidates);
       if (t.english) {
         delete skipped[t.id];
         writeJson(SKIPPED_PATH, skipped);
       }
-      console.log(`TO REVIEW  ${t.name}${t.english ? " (en)" : ""}: ${found.length} candidates`);
+      console.log(`TO REVIEW  ${t.name}${t.alt ? " (alt)" : t.english ? " (en)" : ""}: ${found.length} candidates`);
     } else {
-      skipped[t.id] = t.english ? "no usable video found (en)" : "no usable video found";
+      skipped[t.id] = t.alt ? "no usable video found (en) (alt)" : t.english ? "no usable video found (en)" : "no usable video found";
       writeJson(SKIPPED_PATH, skipped);
-      console.log(`SKIP       ${t.name}${t.english ? " (en)" : ""}`);
+      console.log(`SKIP       ${t.name}${t.alt ? " (alt)" : t.english ? " (en)" : ""}`);
     }
   }
 
