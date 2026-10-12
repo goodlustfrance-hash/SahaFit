@@ -6,7 +6,9 @@ export const runningPt = {
   meta_description: "Registe as suas corridas com GPS: distância, ritmo, voltas, calorias estimadas e percurso.",
   loading: "A carregar…",
   web_notice:
-    "Para um acompanhamento fiável nesta versão web, mantenha o SahaFit visível e o ecrã ligado. O bloqueio do telemóvel ou a mudança para outra aplicação pode interromper a gravação do percurso.",
+    "Para um acompanhamento fiável no navegador, mantenha o SahaFit visível e o ecrã ligado. O bloqueio do telemóvel ou a mudança para outra aplicação pode interromper a gravação do percurso.",
+  web_notice_android:
+    "No Chrome, o GPS para assim que o ecrã se desliga ou muda para outra aplicação. Mantenha o SahaFit no ecrã durante toda a corrida: o ecrã preto mantém-no ligado e bloqueia os toques no bolso.",
   nav: {
     tab: "Corrida",
     tab_tooltip: "Corrida com GPS: distância, ritmo, percurso",
@@ -268,8 +270,10 @@ export const runningPt = {
     screen_waiting: "Ecrã: à espera do navegador",
     screen_off: "Ecrã não mantido ligado",
     screen_not_kept: "O ecrã pode desligar-se",
-    screen_denied: "O navegador recusou manter o ecrã ligado (poupança de bateria?). Mantenha-o ligado manualmente.",
-    screen_unsupported: "Este navegador não consegue manter o ecrã ligado. Mantenha-o ligado manualmente.",
+    screen_denied:
+      "O navegador recusou manter o ecrã ligado (poupança de bateria?). Toque no ecrã para tentar novamente, ou mantenha-o ligado manualmente: com o ecrã desligado, o GPS pode parar.",
+    screen_unsupported:
+      "Este navegador não consegue manter o ecrã ligado. Mantenha-o ligado manualmente: com o ecrã desligado, o GPS pode parar.",
     weak_title: "Sinal GPS fraco",
     weak_help: "Os pontos demasiado imprecisos não são contabilizados: a distância pode ser um pouco inferior à real.",
     finish_failed: "O fim da corrida ainda não foi guardado",
@@ -283,6 +287,49 @@ export const runningPt = {
     finish: "Terminar",
     hold: "Manter premido",
     finish_hold: "Terminar a corrida (manter premido durante 1,2 segundos)",
+  },
+  black_screen: {
+    enter: "Ecrã preto",
+    enter_hint: "Bloqueia os toques no bolso, o registo continua",
+    title: "Ecrã preto, corrida em curso",
+    entered: "Ecrã preto ativado: os toques estão bloqueados. Mantenha premido o botão Desbloquear para voltar.",
+    unlock: "Desbloquear",
+    unlock_hold: "Desbloquear o ecrã (manter premido durante 1,5 segundos)",
+    hint: "Mantenha premido para desbloquear",
+    interrupted: "Registo interrompido: {duration}",
+  },
+  interruption: {
+    notification_title: "A sua corrida já não está a ser registada: volte ao SahaFit",
+    notification_body: "O navegador já não recebe a sua posição. Mantenha o SahaFit no ecrã até ao fim da corrida.",
+    title: "Registo interrompido durante {duration}",
+    distance: "Distância não contabilizada: {distance} em linha reta.",
+    measuring: "Distância não contabilizada: a aguardar uma posição GPS…",
+    no_distance: "A distância percorrida durante esse tempo não é contabilizada.",
+    help:
+      "O navegador para o GPS quando o ecrã se desliga ou muda de aplicação. Mantenha o SahaFit no ecrã: o ecrã preto mantém-no ligado.",
+    help_android:
+      "No Chrome, o GPS para quando o ecrã se desliga ou muda de aplicação. Use o ecrã preto, ou instale a app SahaFit para Android: o GPS dela continua com o ecrã desligado.",
+    dismiss: "Fechar esta mensagem",
+  },
+  android_web: {
+    title: "Para uma corrida bem registada no Chrome",
+    intro: "O Chrome só acompanha a sua posição enquanto o SahaFit está no ecrã.",
+    screen: "Mantenha o SahaFit no ecrã: durante a corrida, use o ecrã preto e nunca prima o botão de bloqueio.",
+    music: "Inicie a música antes de partir e controle-a com os auscultadores, sem abrir outra aplicação.",
+    battery: "Desative a poupança de bateria: pode cortar o GPS ou deixar o ecrã desligar-se.",
+    brightness: "Baixe o brilho: o ecrã fica ligado durante toda a corrida.",
+    app: "Para um GPS que continua com o ecrã desligado: instale a app SahaFit para Android.",
+    app_link: "Transferir a app Android",
+    ack: "Compreendi",
+    reopen: "Conselhos para correr com o Chrome",
+    notify: "Avisar-me se o registo parar",
+    notify_granted: "Alerta ativado: receberá uma notificação se o registo parar.",
+    notify_denied: "Notificações bloqueadas para o SahaFit: permita-as nas definições do site no Chrome para receber o alerta.",
+  },
+  notification_held: {
+    text: "Nova notificação: a sua corrida continua aqui.",
+    open: "Abrir",
+    dismiss: "Fechar",
   },
   gps: {
     idle: "GPS desligado",
@@ -381,5 +428,7 @@ export const runningPt = {
     intervals_done: "Treino intervalado concluído.",
     auto_pause: "Pausa automática.",
     auto_resume: "Corrida retomada.",
+    interrupted: "Registo interrompido durante {duration}. Essa distância não é contabilizada.",
+    screen_lost: "Atenção: o ecrã pode desligar-se. Toque nele para o manter ligado.",
   },
 } as const;

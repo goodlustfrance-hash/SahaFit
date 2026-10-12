@@ -14,12 +14,14 @@ import { SettingsToggles } from "./settings-toggles";
 import { ModePicker } from "./mode-picker";
 import { IntervalEditor } from "./interval-editor";
 import { GoalEditor } from "./goal-editor";
+import { AndroidWebChecklist } from "./android-web-checklist";
 import { WebNotice } from "../web-notice";
 import { useTrackerErrorText } from "../use-tracker-error-text";
 import { primaryButtonClass } from "../styles";
 import { runningHistoryHref } from "../running-paths";
 import { startWithMotionPermission } from "../motion-permission";
 import { runningTextKey } from "../app-texts";
+import { useAndroidWeb } from "../android-web";
 
 import type { SessionOwner } from "./use-setup-data";
 import type { SetupError } from "./setup-model";
@@ -42,6 +44,7 @@ export function RunSetup({ owner }: { owner: SessionOwner }) {
   const location = useLocationStatus();
   const stepSupport = useStepSupport();
   const platform = useNativePlatform();
+  const androidWeb = useAndroidWeb();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Recording a run is a Premium feature; the history of the runs already recorded stays open to everyone
@@ -169,7 +172,8 @@ export function RunSetup({ owner }: { owner: SessionOwner }) {
 
       <StepLengthCard onSave={saveStepLength} ownerId={owner.ownerId} ownerKnown={owner.known} value={stepLength} />
 
-      {!treadmill && <WebNotice />}
+      {/* Chrome on Android: what keeps the run tracked, before the GPS starts (it holds the Android web notice) */}
+      {!treadmill && (androidWeb ? <AndroidWebChecklist /> : <WebNotice />)}
 
       <div className="space-y-2 pb-2">
         {blocker && (

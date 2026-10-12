@@ -3,6 +3,8 @@ import { readFileSync } from "fs";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { NOTIFICATION_NAVIGATE_MESSAGE } from "@/features/push/model/notification-navigation";
+
 /** public/sw.js run against in-memory caches and a fake network (node environment). */
 
 type Handler = (event: unknown) => void;
@@ -70,6 +72,11 @@ function loadServiceWorker({ hostname = "saha-fit.com" }: { hostname?: string } 
     pushKey: "BAAQ" as string | null,
   };
   const subscribed: Array<{ applicationServerKey: unknown }> = [];
+  /** Notifications shown by the worker (push). */
+  const shown: Array<{ title: string; options: { data?: { url?: string } } }> = [];
+  /** Open windows of the browser (clients.matchAll) and the URLs opened by the worker. */
+  const windows: FakeWindow[] = [];
+  const opened: string[] = [];
   const handlers: Record<string, Handler> = {};
   const stores = new Map<string, FakeCache>();
   const store = (name: string) => {
@@ -107,8 +114,18 @@ function loadServiceWorker({ hostname = "saha-fit.com" }: { hostname?: string } 
       handlers[type] = handler;
     },
     skipWaiting: () => undefined,
-    clients: { claim: async () => undefined },
+    clients: {
+      claim: async () => undefined,
+      matchAll: async () => windows,
+      openWindow: async (url: string) => {
+        opened.push(url);
+        return null;
+      },
+    },
     registration: {
+      showNotification: async (title: string, options: { data?: { url?: string } }) => {
+        shown.push({ title, options });
+      },
       pushManager: {
         async subscribe(options: { applicationServerKey: unknown }) {
           subscribed.push(options);
@@ -154,8 +171,44 @@ function loadServiceWorker({ hostname = "saha-fit.com" }: { hostname?: string } 
   /** A message from a page (postMessage to the worker). */
   const message = (data: unknown) => fire("message", { data });
   const install = () => fire("install");
-  return { network, dispatch, message, install, fire, store, subscribed };
+  /** A tap on a notification carrying `data`. */
+  const clickNotification = (data: unknown) => fire("notificationclick", { notification: { data, close: () => undefined } });
+  /** A Web Push message whose JSON payload is `payload`. */
+  const push = (payload: unknown) => fire("push", { data: { json: () => payload, text: () => JSON.stringify(payload) } });
+  return { network, dispatch, message, install, fire, store, subscribed, windows, opened, clickNotification, push, shown };
 }
+
+interface FakeWindow {
+  url: string;
+  focus: ReturnType<typeof vi.fn>;
+  navigate: ReturnType<typeof vi.fn>;
+  postMessage: ReturnType<typeof vi.fn>;
+}
+
+const fakeWindow = (url: string): FakeWindow => {
+  const client: FakeWindow = {
+    url,
+    focus: vi.fn(async () => client),
+    navigate: vi.fn(async (next: string) => {
+      client.url = next;
+      return client;
+    }),
+    postMessage: vi.fn(),
+  };
+  return client;
+};
+
+/** Addresses that look like a path of the site but resolve to another one (a backslash is read as "/"), or are no page. */
+const FOREIGN_URLS = [
+  "/\\evil.example",
+  "\\\\evil.example/fr",
+  "/\\/evil.example",
+  "//evil.example/fr",
+  "https://evil.example/fr/coach/alerts",
+  "javascript:alert(1)",
+  42,
+  null,
+];
 
 describe("service worker: static cache keeps the files still in use (LRU)", () => {
   it("never evicts a file used at every load, however many newer builds were cached", async () => {
@@ -451,5 +504,82 @@ describe("service worker: notifications", () => {
     await unconfigured.fire("pushsubscriptionchange", {});
     expect(unconfigured.subscribed).toEqual([]);
     expect(unconfigured.network.posts).toEqual([]);
+  });
+
+  it("brings back the page of an interrupted run without reloading it (focusOnly), and opens it when none is left", async () => {
+    const sw = loadServiceWorker();
+    const other = fakeWindow(`${ORIGIN}/fr/hiit`);
+    const running = fakeWindow(`${ORIGIN}/fr/running`);
+    sw.windows.push(other, running);
+    await sw.clickNotification({ url: "/fr/running", focusOnly: true });
+    expect(running.focus).toHaveBeenCalledTimes(1);
+    expect(running.navigate).not.toHaveBeenCalled();
+    expect(other.focus).not.toHaveBeenCalled();
+
+    // The run was left on another page of the site (mini bar): that window is focused as it is
+    sw.windows.splice(1, 1);
+    await sw.clickNotification({ url: "/fr/running", focusOnly: true });
+    expect(other.focus).toHaveBeenCalledTimes(1);
+    expect(other.navigate).not.toHaveBeenCalled();
+
+    sw.windows.splice(0);
+    await sw.clickNotification({ url: "/fr/running", focusOnly: true });
+    expect(sw.opened).toEqual([`${ORIGIN}/fr/running`]);
+  });
+
+  it("asks an open window to go to the page of a push notification itself: focused, never navigated (a run may live in it)", async () => {
+    const sw = loadServiceWorker();
+    const open = fakeWindow(`${ORIGIN}/fr/running`);
+    sw.windows.push(open);
+    await sw.clickNotification({ url: "/fr/coach/alerts?student=7#latest" });
+    expect(open.navigate).not.toHaveBeenCalled();
+    expect(open.focus).toHaveBeenCalledTimes(1);
+    expect(open.postMessage).toHaveBeenCalledWith({ type: NOTIFICATION_NAVIGATE_MESSAGE, path: "/fr/coach/alerts?student=7#latest" });
+    // In front first, then asked
+    expect(open.focus.mock.invocationCallOrder[0]).toBeLessThan(open.postMessage.mock.invocationCallOrder[0]);
+    expect(sw.opened).toEqual([]);
+
+    // A window already on that page is the one asked
+    const alerts = fakeWindow(`${ORIGIN}/fr/coach/alerts`);
+    sw.windows.push(alerts);
+    await sw.clickNotification({ url: "/fr/coach/alerts" });
+    expect(alerts.postMessage).toHaveBeenCalledWith({ type: NOTIFICATION_NAVIGATE_MESSAGE, path: "/fr/coach/alerts" });
+    expect(open.postMessage).toHaveBeenCalledTimes(1);
+
+    // A window that refuses the focus is still asked
+    const refusing = fakeWindow(`${ORIGIN}/fr`);
+    refusing.focus.mockRejectedValueOnce(new Error("InvalidAccessError"));
+    sw.windows.splice(0, 2, refusing);
+    await sw.clickNotification({ url: "/fr/profile" });
+    expect(refusing.postMessage).toHaveBeenCalledWith({ type: NOTIFICATION_NAVIGATE_MESSAGE, path: "/fr/profile" });
+
+    // No window of the site left (another site's window does not count): a new one is opened on the page
+    sw.windows.splice(0, 1, fakeWindow("https://other.example/fr/profile"));
+    await sw.clickNotification({ url: "/fr/coach/alerts" });
+    expect(sw.opened).toEqual([`${ORIGIN}/fr/coach/alerts`]);
+  });
+
+  it("never opens nor asks for another site, backslashes included: the site's root instead", async () => {
+    const sw = loadServiceWorker();
+    for (const url of FOREIGN_URLS) await sw.clickNotification({ url });
+    expect(sw.opened).toEqual(FOREIGN_URLS.map(() => `${ORIGIN}/`));
+
+    const open = fakeWindow(`${ORIGIN}/fr`);
+    sw.windows.push(open);
+    for (const url of FOREIGN_URLS) await sw.clickNotification({ url, focusOnly: true });
+    for (const url of FOREIGN_URLS) await sw.clickNotification({ url });
+    expect(open.navigate).not.toHaveBeenCalled();
+    expect(open.postMessage.mock.calls.map(([message]) => message.path)).toEqual(FOREIGN_URLS.map(() => "/"));
+    // A full address of the site itself is a page of the site
+    await sw.clickNotification({ url: `${ORIGIN}/fr/coach/alerts` });
+    expect(open.postMessage).toHaveBeenLastCalledWith({ type: NOTIFICATION_NAVIGATE_MESSAGE, path: "/fr/coach/alerts" });
+  });
+
+  it("shows a push with a page of the site only, resolved like the browser resolves it", async () => {
+    const sw = loadServiceWorker();
+    await sw.push({ title: "Alerte", body: "Un élève a besoin de toi", url: "/fr/coach/alerts?student=7", tag: "alert-7" });
+    expect(sw.shown[0]).toMatchObject({ title: "Alerte", options: { tag: "alert-7", renotify: true, data: { url: "/fr/coach/alerts?student=7" } } });
+    for (const url of FOREIGN_URLS) await sw.push({ title: "Alerte", url });
+    expect(sw.shown.slice(1).map(({ options }) => options.data?.url)).toEqual(FOREIGN_URLS.map(() => "/"));
   });
 });

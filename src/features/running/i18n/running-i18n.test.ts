@@ -33,11 +33,29 @@ describe("running i18n namespace", () => {
     for (const [key, text] of [...flatEntries(runningEn), ...flatEntries(runningFr)]) expect({ key, empty: text.trim() === "" }).toEqual({ key, empty: false });
   });
 
-  it("keeps the exact wording of the French web notice", () => {
+  it("keeps the exact wording of the French web notice, which speaks of the browser and never of an app the member lacks", () => {
     expect(runningFr.web_notice).toBe(
-      "Pour un suivi fiable dans cette version web, garde SahaFit visible et l'écran allumé. " +
+      "Pour un suivi fiable dans le navigateur, garde SahaFit visible et l'écran allumé. " +
         "Le verrouillage du téléphone ou le passage à une autre application peut interrompre l'enregistrement du parcours.",
     );
+    expect(runningFr.web_notice).not.toMatch(/version web/i);
     expect(runningFr.live.steps_motion).toBe("Pas estimés par les mouvements du téléphone");
+  });
+
+  it("gives the black screen, the interruption and the Chrome checklist the validated French wording (tu)", () => {
+    expect(runningFr.interruption.notification_title).toBe("Ta course n'est plus suivie : reviens dans SahaFit");
+    expect(runningFr.black_screen.hint).toBe("Maintiens pour déverrouiller");
+    expect(runningFr.android_web.title).toBe("Pour une course bien suivie dans Chrome");
+    expect(runningFr.android_web.ack).toBe("J'ai compris");
+    expect(runningFr.android_web.app).toBe("Pour un GPS qui continue écran éteint : installe l'app SahaFit pour Android.");
+    expect(runningFr.android_web.notify).toBe("Me prévenir si le suivi s'arrête");
+    const added = [
+      runningFr.web_notice_android,
+      ...Object.values(runningFr.black_screen),
+      ...Object.values(runningFr.interruption),
+      ...Object.values(runningFr.android_web),
+      ...Object.values(runningFr.notification_held),
+    ];
+    for (const text of added) expect({ text, vous: /\bvous\b|\bvotre\b|\bvos\b/i.test(text) }).toEqual({ text, vous: false });
   });
 });

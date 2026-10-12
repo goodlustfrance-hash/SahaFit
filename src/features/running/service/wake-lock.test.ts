@@ -7,6 +7,7 @@ import type { WakeLockEnvironment } from "./wake-lock";
 function fakeEnvironment(options: { supported?: boolean; refuse?: string | null } = {}) {
   let visible = true;
   const visibilityListeners = new Set<() => void>();
+  const gestureListeners = new Set<() => void>();
   const sentinels: Array<{ released: boolean; release: ReturnType<typeof vi.fn>; fire(): void }> = [];
   const state = { refuse: options.refuse ?? null };
   const request = vi.fn(async () => {
@@ -34,6 +35,10 @@ function fakeEnvironment(options: { supported?: boolean; refuse?: string | null 
       visibilityListeners.add(listener);
       return () => visibilityListeners.delete(listener);
     },
+    onUserGesture(listener) {
+      gestureListeners.add(listener);
+      return () => gestureListeners.delete(listener);
+    },
   };
   return {
     environment: () => environment,
@@ -45,6 +50,11 @@ function fakeEnvironment(options: { supported?: boolean; refuse?: string | null 
       for (const listener of [...visibilityListeners]) listener();
     },
     visibilityListenerCount: () => visibilityListeners.size,
+    /** A touch or a key press anywhere in the page. */
+    tap() {
+      for (const listener of [...gestureListeners]) listener();
+    },
+    gestureListenerCount: () => gestureListeners.size,
   };
 }
 
@@ -89,5 +99,52 @@ describe("wake lock", () => {
     fake.setVisible(true);
     await settle();
     expect(fake.request).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes the lock back at once when the browser releases it on a visible page, and reads denied when it cannot", async () => {
+    const fake = fakeEnvironment();
+    const lock = createWakeLock(fake.environment);
+    const states: string[] = [];
+    lock.subscribe((state) => states.push(state));
+    await lock.enable();
+    // Released while visible (power saving, the system): requested again without waiting for a visibility change
+    fake.sentinels[0].fire();
+    await settle();
+    expect(fake.request).toHaveBeenCalledTimes(2);
+    expect(lock.state()).toBe("active");
+
+    // Released and refused again: "active" straight to "denied" (the run tracker warns the runner on it)
+    fake.state.refuse = "NotAllowedError";
+    fake.sentinels[1].fire();
+    await settle();
+    expect(lock.state()).toBe("denied");
+    expect(states).toEqual(["active", "denied"]);
+  });
+
+  it("asks again at the next touch after a refusal on a visible page, until it is held or disabled", async () => {
+    const fake = fakeEnvironment({ refuse: "NotAllowedError" });
+    const lock = createWakeLock(fake.environment);
+    expect(await lock.enable()).toBe("denied");
+    expect(fake.gestureListenerCount()).toBe(1);
+    fake.tap();
+    await settle();
+    expect(fake.request).toHaveBeenCalledTimes(2);
+    expect(lock.state()).toBe("denied");
+
+    // Power saving switched off: the next touch gets it, and the touches are no longer followed
+    fake.state.refuse = null;
+    fake.tap();
+    await settle();
+    expect(lock.state()).toBe("active");
+    expect(fake.gestureListenerCount()).toBe(0);
+
+    const refused = fakeEnvironment({ refuse: "NotAllowedError" });
+    const other = createWakeLock(refused.environment);
+    await other.enable();
+    await other.disable();
+    expect(refused.gestureListenerCount()).toBe(0);
+    refused.tap();
+    await settle();
+    expect(refused.request).toHaveBeenCalledTimes(1);
   });
 });

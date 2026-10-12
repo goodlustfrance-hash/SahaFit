@@ -1,20 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { PauseCircle, Volume2, VolumeX } from "lucide-react";
+import { Lock, Moon, PauseCircle, Volume2, VolumeX } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { getRunTracker } from "../../service/run-tracker";
 import { autoPauseAvailable } from "../../model/auto-pause";
 import { useRunAnnouncements } from "./use-run-announcements";
+import { useBlackScreen } from "./use-black-screen";
 import { RunControls } from "./run-controls";
 import { GoalCard, IntervalCard } from "./progress-cards";
 import { LiveNotices, ScreenState } from "./live-notices";
 import { LiveSecondaryMetrics, LiveMetrics } from "./live-metrics";
 import { LiveMapPanel } from "./live-map-panel";
 import { useLiveTimes } from "./live-clock";
+import { InterruptionBanner } from "./interruption-banner";
+import { BlackScreen } from "./black-screen";
 import { AcquisitionView } from "./acquisition-view";
 import { useTrackerErrorText } from "../use-tracker-error-text";
+import { useAndroidWeb, webNoticeKey } from "../android-web";
 
 import type { RunTrackerSnapshot } from "../../service/run-tracker";
 
@@ -50,9 +54,32 @@ function QuickToggle({ active, disabled, icon: Icon, label, onClick }: QuickTogg
   );
 }
 
+/** Entry of the black running screen (website): big, right under the numbers, black and gold like the screen it opens. */
+function BlackScreenButton({ onClick }: { onClick(): void }) {
+  const t = useI18n();
+  return (
+    <button
+      className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-black px-4 py-3 text-start text-white shadow-lg ring-1 ring-amber-500/40 transition active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+      onClick={onClick}
+      type="button"
+    >
+      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-amber-500/15 text-amber-300">
+        <Moon aria-hidden className="h-5 w-5" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-base font-black">{t("running.black_screen.enter")}</span>
+        <span className="text-xs leading-snug text-white/65">{t("running.black_screen.enter_hint")}</span>
+      </span>
+      <Lock aria-hidden className="h-5 w-5 flex-none text-amber-300/80" />
+    </button>
+  );
+}
+
 /**
  * The run in progress: GPS acquisition before the start, then the live metrics, progress, controls and map.
  * Once the finish is stored the tracker phase becomes "finished" and RunningScreen opens the summary.
+ * On the website, a browser stops the GPS with the screen: the black screen keeps it on safely (entered from its
+ * button, or by itself after a while without a touch on a phone), and a banner tells what an interruption cost.
  */
 export function LiveRunScreen({ snapshot }: { snapshot: RunTrackerSnapshot }) {
   const t = useI18n();
@@ -64,6 +91,8 @@ export function LiveRunScreen({ snapshot }: { snapshot: RunTrackerSnapshot }) {
   const { isWorkoutActive } = useWorkoutSession();
   useRunAnnouncements();
   const times = useLiveTimes(snapshot.summary);
+  const androidWeb = useAndroidWeb();
+  const blackScreen = useBlackScreen(snapshot.phase, inApp);
 
   if (snapshot.phase === "acquiring" || snapshot.phase === "preparing") return <AcquisitionView snapshot={snapshot} />;
 
@@ -85,7 +114,13 @@ export function LiveRunScreen({ snapshot }: { snapshot: RunTrackerSnapshot }) {
 
   return (
     <div className="space-y-4">
+      {snapshot.interruption && (
+        <InterruptionBanner androidWeb={androidWeb} interruption={snapshot.interruption} onDismiss={() => tracker.dismissInterruption()} />
+      )}
+
       <LiveMetrics snapshot={snapshot} summary={summary} times={times} />
+
+      {blackScreen.available && <BlackScreenButton onClick={blackScreen.enter} />}
 
       {config.goal && snapshot.goal && <GoalCard config={config} goal={snapshot.goal} />}
       {config.intervals && snapshot.intervals && (
@@ -129,7 +164,7 @@ export function LiveRunScreen({ snapshot }: { snapshot: RunTrackerSnapshot }) {
 
       <ScreenState snapshot={snapshot} />
       {!treadmill && !inApp && (
-        <p className="px-2 text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("running.web_notice")}</p>
+        <p className="px-2 text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t(webNoticeKey(androidWeb))}</p>
       )}
 
       {/* Last in the flow and sticky: always visible above the bottom navigation, whatever the scroll */}
@@ -142,6 +177,10 @@ export function LiveRunScreen({ snapshot }: { snapshot: RunTrackerSnapshot }) {
         phase={snapshot.phase}
         raised={isWorkoutActive}
       />
+
+      {blackScreen.locked && (
+        <BlackScreen onTouch={blackScreen.touched} onUnlock={blackScreen.unlock} snapshot={snapshot} summary={summary} times={times} />
+      )}
     </div>
   );
 }

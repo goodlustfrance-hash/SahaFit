@@ -14,11 +14,12 @@ import { RUNNING_QUERY_KEY } from "./run-history-service";
 import { notifyRunDataChanged, subscribeOtherTabsRunsChanged, subscribeRunDataChanged } from "./run-events";
 import { scrubLocalWeightIfConsentWithdrawn } from "./local-weight-scrub";
 
+import { NotificationNavigation } from "@/features/push/ui/notification-navigation";
 import { getFitnessProfileAction } from "@/features/fitness-profile/model/fitness-profile.action";
 import { useSession } from "@/features/auth/lib/auth-client";
 
 /**
- * Background services of the running module, mounted ONCE in the root layout (renders nothing):
+ * Background services of the running module, mounted ONCE in the root layout (renders nothing of its own):
  * - uploads finished runs: at mount, when the signed-in user changes, when the network comes back, when the page
  *   becomes visible, after a finish (tracker) and when the next op is due (timer in run-sync-service). Only for an
  *   account the session request confirmed (a failed or pending session never changes the sync account);
@@ -30,7 +31,9 @@ import { useSession } from "@/features/auth/lib/auth-client";
  *   the recovery banner: at mount, when the owner changes, when local runs change here or in another tab, when the
  *   page becomes visible, and every HELD_ELSEWHERE_POLL_MS while another tab records;
  * - health-data consent withdrawn: removes the weight kept in this device's runs (local-weight-scrub.ts);
- * - refreshes the running queries when local runs change (finish, recovery, sync results).
+ * - refreshes the running queries when local runs change (finish, recovery, sync results);
+ * - mounts NotificationNavigation (push): a tapped notification moves an open window with the router, never by
+ *   loading the page again, and leaves a run recording here on its screen (a link instead).
  * It never starts a sensor: recording is only started by the runner.
  */
 
@@ -168,7 +171,7 @@ export function RunBackgroundServices() {
     };
   }, [queryClient]);
 
-  return null;
+  return <NotificationNavigation />;
 }
 
 function refreshRecovery(ownerId: string | null | undefined) {

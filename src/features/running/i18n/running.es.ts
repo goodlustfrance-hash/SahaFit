@@ -6,7 +6,9 @@ export const runningEs = {
   meta_description: "Registra tus carreras con GPS: distancia, ritmo, vueltas, calorías estimadas y recorrido.",
   loading: "Cargando…",
   web_notice:
-    "Para un seguimiento fiable en esta versión web, mantén SahaFit visible y la pantalla encendida. Bloquear el teléfono o cambiar a otra aplicación puede interrumpir la grabación del recorrido.",
+    "Para un seguimiento fiable en el navegador, mantén SahaFit visible y la pantalla encendida. Bloquear el teléfono o cambiar a otra aplicación puede interrumpir la grabación del recorrido.",
+  web_notice_android:
+    "En Chrome, el GPS se detiene en cuanto se apaga la pantalla o cambias a otra aplicación. Mantén SahaFit en pantalla durante toda la carrera: la pantalla negra la mantiene encendida y bloquea los toques en el bolsillo.",
   nav: {
     tab: "Correr",
     tab_tooltip: "Carrera con GPS: distancia, ritmo, recorrido",
@@ -267,8 +269,10 @@ export const runningEs = {
     screen_waiting: "Pantalla: esperando al navegador",
     screen_off: "La pantalla no se mantiene encendida",
     screen_not_kept: "La pantalla puede apagarse",
-    screen_denied: "El navegador no ha permitido mantener la pantalla encendida (¿ahorro de batería?). Mantenla encendida manualmente.",
-    screen_unsupported: "Este navegador no puede mantener la pantalla encendida. Mantenla encendida manualmente.",
+    screen_denied:
+      "El navegador no ha permitido mantener la pantalla encendida (¿ahorro de batería?). Toca la pantalla para volver a intentarlo, o mantenla encendida manualmente: con la pantalla apagada, el GPS puede detenerse.",
+    screen_unsupported:
+      "Este navegador no puede mantener la pantalla encendida. Mantenla encendida manualmente: con la pantalla apagada, el GPS puede detenerse.",
     weak_title: "Señal GPS débil",
     weak_help: "Los puntos demasiado imprecisos no se cuentan: la distancia puede ser algo inferior a la real.",
     finish_failed: "El final de la carrera aún no se ha guardado",
@@ -282,6 +286,49 @@ export const runningEs = {
     finish: "Terminar",
     hold: "Mantén pulsado",
     finish_hold: "Terminar la carrera (mantén pulsado 1,2 segundos)",
+  },
+  black_screen: {
+    enter: "Pantalla negra",
+    enter_hint: "Bloquea los toques en el bolsillo, el seguimiento continúa",
+    title: "Pantalla negra, carrera en curso",
+    entered: "Pantalla negra activada: los toques están bloqueados. Mantén pulsado el botón Desbloquear para volver.",
+    unlock: "Desbloquear",
+    unlock_hold: "Desbloquear la pantalla (mantén pulsado 1,5 segundos)",
+    hint: "Mantén pulsado para desbloquear",
+    interrupted: "Seguimiento interrumpido: {duration}",
+  },
+  interruption: {
+    notification_title: "Tu carrera ya no se registra: vuelve a SahaFit",
+    notification_body: "El navegador ya no recibe tu posición. Mantén SahaFit en pantalla hasta el final de la carrera.",
+    title: "Seguimiento interrumpido durante {duration}",
+    distance: "Distancia no contada: {distance} en línea recta.",
+    measuring: "Distancia no contada: esperando una posición GPS…",
+    no_distance: "La distancia recorrida durante ese tiempo no se cuenta.",
+    help:
+      "El navegador detiene el GPS cuando se apaga la pantalla o cambias de aplicación. Mantén SahaFit en pantalla: la pantalla negra la mantiene encendida.",
+    help_android:
+      "En Chrome, el GPS se detiene cuando se apaga la pantalla o cambias de aplicación. Usa la pantalla negra, o instala la app SahaFit para Android: su GPS sigue funcionando con la pantalla apagada.",
+    dismiss: "Cerrar este mensaje",
+  },
+  android_web: {
+    title: "Para una carrera bien registrada en Chrome",
+    intro: "Chrome solo sigue tu posición mientras SahaFit está en pantalla.",
+    screen: "Mantén SahaFit en pantalla: durante la carrera, usa la pantalla negra y no pulses nunca el botón de bloqueo.",
+    music: "Pon tu música antes de salir y contrólala con los auriculares, sin abrir otra aplicación.",
+    battery: "Desactiva el ahorro de batería: puede cortar el GPS o dejar que la pantalla se apague.",
+    brightness: "Baja el brillo: la pantalla se queda encendida toda la carrera.",
+    app: "Para un GPS que siga funcionando con la pantalla apagada: instala la app SahaFit para Android.",
+    app_link: "Descargar la app Android",
+    ack: "Entendido",
+    reopen: "Consejos para correr con Chrome",
+    notify: "Avisarme si el seguimiento se detiene",
+    notify_granted: "Aviso activado: una notificación te avisa si el seguimiento se detiene.",
+    notify_denied: "Notificaciones bloqueadas para SahaFit: permítelas en la configuración del sitio en Chrome para recibir el aviso.",
+  },
+  notification_held: {
+    text: "Nueva notificación: tu carrera sigue aquí.",
+    open: "Abrir",
+    dismiss: "Cerrar",
   },
   gps: {
     idle: "GPS apagado",
@@ -380,5 +427,7 @@ export const runningEs = {
     intervals_done: "Intervalos terminados.",
     auto_pause: "Pausa automática.",
     auto_resume: "Reanudando.",
+    interrupted: "Seguimiento interrumpido durante {duration}. Esa distancia no se cuenta.",
+    screen_lost: "Atención: la pantalla puede apagarse. Tócala para mantenerla encendida.",
   },
 } as const;

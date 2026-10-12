@@ -14,6 +14,7 @@ import { getRunRepository } from "./run-storage";
 import { getRunSessionLocks, partitionUnfinished } from "./run-session-lock";
 import { broadcastRunsChanged, notifyRunDataChanged } from "./run-events";
 import { getLocationProvider } from "./location-provider";
+import { createBrowserInterruptionNotice } from "./interruption-notice";
 import { createAnnouncer } from "./announcer";
 
 import type { RunRepository } from "../storage/run-repository";
@@ -97,6 +98,19 @@ import type { Announcer } from "./announcer";
  *   page after a web content crash), and the new page's provider knows nothing of it. A new tracker has no run in its
  *   page, so it stops those leftover updates at once (LocationProvider.stopLeftover); finishRecovered() and discard()
  *   of a run from an earlier page stop them too. restore() starts the GPS again.
+ * - Screen: with settings.keepScreenOn the wake lock is held from prepare() (a phone that sleeps during the GPS
+ *   acquisition stops it) to the finish. holdScreen(true) (the black screen is locked) holds it too whatever the setting
+ *   says, without changing it, until holdScreen(false) or the end of the run. A lock lost on a visible page while
+ *   recording ("active" → "denied", see wake-lock.ts) is announced at once (vibration, and the voice or a beep): the
+ *   screen is about to go off.
+ * - Browser limits (location.kind "web", GPS run): a hidden page receives no position. When it is hidden while
+ *   recording (or automatically paused), backgroundNotice.hidden() shows a system notification; when it is visible
+ *   again, backgroundNotice.visible() removes it (also at start(), restore(), finishRecovered() and discard(), clicks
+ *   in a visible page: a notification left by an earlier page of a discarded tab would otherwise stay in the tray
+ *   about a run that is going on here, finished or deleted). If no position came for longer than gapMs,
+ *   snapshot.interruption describes what was not counted, from the gap the engine records at the first position after
+ *   the return (its straight line is shown, never counted), with a short spoken cue and a vibration.
+ *   dismissInterruption() hides it.
  * - Ids: crypto.randomUUID(). Treadmill: no GPS at all. Nothing is logged (no coordinates, no weight).
  */
 
@@ -111,10 +125,27 @@ export type AnnouncementEvent =
   | { kind: "phase"; phase: IntervalPhase; phaseIndex: number }
   | { kind: "intervals_done" }
   | { kind: "auto_pause" }
-  | { kind: "auto_resume" };
+  | { kind: "auto_resume" }
+  /** Back in a browser page after positions stopped for durationMs (page hidden): that distance is not counted. */
+  | { kind: "interrupted"; durationMs: number }
+  /** The screen wake lock was lost on a visible page and could not be taken back: the screen may go off. */
+  | { kind: "screen_lost" };
 
 /** Localized text of an announcement (null: vibration / beep only). Goal marks are 25, 50 and 75; 100 % is "goal_reached". */
 export type AnnouncementFormatter = (event: AnnouncementEvent) => string | null;
+
+/**
+ * A browser page hidden while recording a GPS run, then visible again: no position came meanwhile. gapMs and
+ * straightLineM come from the gap(s) the engine recorded at the first accepted position after the return (measured);
+ * until then they are null and the duration is returnedAt − hiddenAt. The straight line is never counted.
+ */
+export interface LiveInterruption {
+  hiddenAt: number;
+  returnedAt: number;
+  measured: boolean;
+  gapMs: number | null;
+  straightLineM: number | null;
+}
 
 export type RunTrackerPhase = "idle" | RunStatus;
 
@@ -145,6 +176,8 @@ export interface RunTrackerSnapshot {
   cadenceSpm: number | null;
   /** gps_denied / gps_unsupported first, then storage, then gps_unavailable. GPS errors never apply to a treadmill run. */
   error: "gps_denied" | "gps_unavailable" | "gps_unsupported" | "storage" | null;
+  /** The last background interruption of a web GPS run, until the runner dismisses it (null otherwise). */
+  interruption: LiveInterruption | null;
 }
 
 export interface RunTracker {
@@ -186,6 +219,14 @@ export interface RunTracker {
   /** voice / vibrate / keepScreenOn / autoPause during a run; every setting before the start. */
   updateSettings(patch: Partial<RunSettings>): void;
   setAnnouncementFormatter(formatter: AnnouncementFormatter | null): void;
+  /** Hides snapshot.interruption (the banner was closed). */
+  dismissInterruption(): void;
+  /**
+   * The black running screen is locked (true) or unlocked (false): while it is locked, the screen wake lock is held
+   * whatever settings.keepScreenOn says (a browser's GPS stops with the screen), and the setting is left as it is.
+   * Call it in the gesture that locks it: a request made in a gesture has the best chance. Ignored without an open run.
+   */
+  holdScreen(on: boolean): void;
   /** Writes the buffered records now (the tracker also does it on its own). Resolves false when the write failed. */
   flush(): Promise<boolean>;
 }
@@ -227,12 +268,20 @@ export interface TrackerLifecycle {
   subscribe(listener: (event: LifecycleEvent) => void): () => void;
 }
 
+/** Web GPS runs: the system notification of a page hidden while recording (interruption-notice.ts). */
+export interface BackgroundNotice {
+  hidden(): void;
+  /** The page of the run is visible: no notice may stay in the tray, not even one left by an earlier page. */
+  visible(): void;
+}
+
 export interface RunTrackerDeps {
   repository: RunRepository;
   location: LocationProvider;
   steps: StepProvider | null;
   wakeLock: WakeLockController;
   announcer: Announcer;
+  backgroundNotice?: BackgroundNotice;
   locks: RunSessionLocks;
   clock: TrackerClock;
   lifecycle: TrackerLifecycle;
@@ -274,6 +323,7 @@ export const IDLE_SNAPSHOT: RunTrackerSnapshot = Object.freeze({
   goal: null,
   cadenceSpm: null,
   error: null,
+  interruption: null,
 }) as RunTrackerSnapshot;
 
 /** Delays between retries of a failed write; the last one repeats. */
@@ -317,6 +367,10 @@ interface ActiveRun {
   phases: IntervalPhase[];
   forced: ForcedPhaseChange[];
   hidden: boolean;
+  /** Web GPS run hidden while recording: when (see LiveInterruption). */
+  hiddenAt: number | null;
+  /** When the last position arrived (some browsers keep the GPS of a hidden page: then nothing was interrupted). */
+  lastFixAt: number | null;
   autoPause: AutoPauseDetector;
   deviceClock: ReturnType<typeof createClockOffsetEstimator>;
   // Steps
@@ -390,7 +444,26 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
   let stopStepTimer: (() => void) | null = null;
   let stopLifecycle: (() => void) | null = null;
 
-  const stopWakeLockListener = deps.wakeLock.subscribe(() => refresh());
+  let interruption: LiveInterruption | null = null;
+  /**
+   * The interruption being measured: the engine's gaps from this index on (those recorded after the return) that end
+   * after the last position seen before the return.
+   */
+  let interruptionGapsFrom = 0;
+  let interruptionSilenceFrom = 0;
+  /** The black screen is locked (holdScreen): the wake lock is held whatever settings.keepScreenOn says. */
+  let screenHeld = false;
+  /** The wake lock is wanted during the run: the setting, or the locked black screen. */
+  const screenWanted = (settings: RunSettings) => settings.keepScreenOn || screenHeld;
+
+  let wakeLockState = deps.wakeLock.state();
+  const stopWakeLockListener = deps.wakeLock.subscribe((state) => {
+    const previous = wakeLockState;
+    wakeLockState = state;
+    // Lost on a visible page and refused again (wake-lock.ts): the screen will go off, and with it a browser's GPS
+    if (previous === "active" && state === "denied") onScreenLost();
+    refresh();
+  });
 
   // -------------------------------------------------------------------------------------------------------------
   // Snapshot
@@ -451,6 +524,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       }
       steps = { state: run.stepsState, source: run.stepsRunning && run.stepsState === "active" && provider ? provider.source : "none" };
       if (options.announce && isOpen(phase)) checkAnnouncements(run, summary, goal, intervals);
+      if (interruption && !interruption.measured) measureInterruption(interruption, summary);
     }
 
     const engine = signalEngine();
@@ -472,6 +546,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       goal,
       cadenceSpm,
       error: currentError(config),
+      interruption,
     };
     // The summary is a new object at every computation: compare everything else by value, the summary by content
     const key = JSON.stringify(next);
@@ -701,6 +776,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     const target = run;
     if (target && isOpen(phase) && !target.finishRequested) {
       if (target.config.mode === "treadmill") return;
+      target.lastFixAt = clock.now();
       const record = push(target, { kind: "fix", ...fix }) as RunFixRecord;
       if (preview && target.engine.lastFix()) preview = null;
       if (target.config.settings.autoPause && autoPauseAvailable(target.config.mode)) handleAutoPause(target, record);
@@ -877,6 +953,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
   const stopSensors = (target: ActiveRun) => {
     stopLocation();
     stopSteps(target);
+    screenHeld = false;
     void deps.wakeLock.disable();
   };
 
@@ -901,6 +978,63 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     } catch {
       // ignore
     }
+  }
+
+  /**
+   * A warning about the tracking itself, not an announcement: it always vibrates (the phone may be in a pocket). With
+   * the voice on, the text is said (a beep when it cannot be); with `beepWithoutVoice`, a beep replaces it when the
+   * voice is off (a text-less announcement is a beep).
+   */
+  function warn(target: ActiveRun, event: AnnouncementEvent, options: { beepWithoutVoice: boolean }) {
+    let text: string | null = null;
+    try {
+      text = formatter?.(event)?.trim() || null;
+    } catch {
+      // A formatter error must never break the run
+    }
+    const { voice } = target.config.settings;
+    try {
+      if (voice) announcer.announce(text, { voice: true, vibrate: true });
+      else announcer.announce(null, { voice: options.beepWithoutVoice, vibrate: true });
+    } catch {
+      // ignore
+    }
+  }
+
+  /** The wake lock is gone on a visible page while recording (see the subscription above). */
+  function onScreenLost() {
+    const target = run;
+    if (!target || phase !== "recording" || target.hidden || target.finishRequested || !screenWanted(target.config.settings)) return;
+    warn(target, { kind: "screen_lost" }, { beepWithoutVoice: true });
+  }
+
+  /** The page is visible again after a hide while recording: what the browser did not observe (see LiveInterruption). */
+  function noteReturn(target: ActiveRun, now: number) {
+    const hiddenAt = target.hiddenAt;
+    target.hiddenAt = null;
+    if (hiddenAt === null || phase !== "recording") return;
+    const lastSeen = Math.max(hiddenAt, target.lastFixAt ?? hiddenAt);
+    // Positions kept coming, or too short a silence to open a gap: everything is counted
+    if (now - lastSeen <= engineConfig.gapMs) return;
+    interruption = { hiddenAt, returnedAt: now, measured: false, gapMs: null, straightLineM: null };
+    // The gap of this silence is recorded at the first accepted position after the return: a gap already there was
+    // made while the browser still sent positions to the hidden page (a short hole, then the real one)
+    interruptionGapsFrom = target.engine.summary(now).gaps.length;
+    interruptionSilenceFrom = lastSeen;
+    warn(target, { kind: "interrupted", durationMs: now - lastSeen }, { beepWithoutVoice: false });
+  }
+
+  /** The engine recorded the gap(s) of the interruption at the first accepted position after the return. */
+  function measureInterruption(current: LiveInterruption, summary: RunSummary) {
+    const gaps = summary.gaps.slice(interruptionGapsFrom).filter((gap) => gap.to > interruptionSilenceFrom);
+    if (gaps.length === 0) return;
+    const lines = gaps.map((gap) => gap.straightLineM).filter((value): value is number => value !== null && Number.isFinite(value));
+    interruption = {
+      ...current,
+      measured: true,
+      gapMs: gaps.reduce((total, gap) => total + Math.max(0, gap.to - gap.from), 0),
+      straightLineM: lines.length > 0 ? lines.reduce((total, value) => total + value, 0) : null,
+    };
   }
 
   function checkAnnouncements(
@@ -965,10 +1099,15 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       return;
     }
     const now = clock.now();
+    const browserGps = location.kind === "web" && target.config.mode !== "treadmill";
     if (event === "visible") {
       if (!target.hidden) return;
       target.hidden = false;
       if (location.kind === "web") pushEvent(target, "visible", now);
+      if (browserGps) {
+        deps.backgroundNotice?.visible();
+        noteReturn(target, now);
+      }
       // Some browsers end the watch in the background: start() is idempotent and restarts it if needed
       startLocation(target.config);
       refresh({ announce: false });
@@ -980,6 +1119,14 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       sampleSteps(target);
       // The store app records the GPS in a foreground service: in the background the run goes on, nothing to note
       if (location.kind === "web") pushEvent(target, "hidden", now);
+      if (browserGps) {
+        const status = target.engine.status();
+        if (status === "recording") {
+          target.hiddenAt = now;
+        }
+        // An automatic pause cannot end without positions either: the runner who left would not be recorded
+        if (status === "recording" || target.engine.pauseKind() === "auto") deps.backgroundNotice?.hidden();
+      }
     }
     void flush();
   }
@@ -1060,6 +1207,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     phases: header.config.mode === "intervals" && header.config.intervals ? expandPlan(header.config.intervals) : [],
     forced: [],
     hidden: false,
+    hiddenAt: null,
+    lastFixAt: null,
     autoPause: createAutoPauseDetector(engineConfig),
     deviceClock: createClockOffsetEstimator(),
     stepsRunning: false,
@@ -1101,9 +1250,11 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     storageState = code === "quota" ? "quota" : "error";
   };
 
-  /** Back to idle from a preparation (GPS off, nothing stored). */
+  /** Back to idle from a preparation (GPS off, screen free, nothing stored). */
   function resetPreparation() {
     stopLocation();
+    screenHeld = false;
+    void deps.wakeLock.disable();
     stopAllTimers();
     clearAcquisitionTimers();
     prepared = null;
@@ -1182,8 +1333,12 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       prepared = { config: next, ownerId };
       run = null;
       lastSummary = null;
+      interruption = null;
+      screenHeld = false;
       storageState = "ok";
       preStartSteps = preStartStepsState(next);
+      // From the acquisition on: a phone that goes to sleep while waiting for the signal stops a browser's GPS
+      void (next.settings.keepScreenOn ? deps.wakeLock.enable() : deps.wakeLock.disable());
       if (next.mode === "treadmill") {
         stopLocation();
         clearAcquisitionTimers();
@@ -1261,6 +1416,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
         const target = newActiveRun(header, createRunEngine(config, { engineConfig }), false, 0);
         target.lock = lock;
         run = target;
+        interruption = null;
         clearAcquisitionTimers();
         storageState = "ok";
         writeFailures = 0;
@@ -1268,7 +1424,9 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
         syncPhase(target);
         startLocation(config);
         startSteps(target, options.motionPermission);
-        if (config.settings.keepScreenOn) void deps.wakeLock.enable();
+        if (screenWanted(config.settings)) void deps.wakeLock.enable();
+        // Started in a visible page (a click): a notice left by an earlier page has nothing to say any more
+        if (location.kind === "web") deps.backgroundNotice?.visible();
         startRunTimers();
         refresh();
         if (!persistenceRequested) {
@@ -1384,6 +1542,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
           target.lock = lock;
           adopted = true;
           run = target;
+          interruption = null;
           prepared = { config: header.config, ownerId: header.ownerId };
           preview = null;
           lastSummary = null;
@@ -1395,7 +1554,9 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
           syncPhase(target);
           startLocation(header.config);
           startSteps(target, options.motionPermission);
-          if (header.config.settings.keepScreenOn) void deps.wakeLock.enable();
+          if (screenWanted(header.config.settings)) void deps.wakeLock.enable();
+          // Restored in a visible page (a click): the notice of the page that lost the run (tab discarded) is closed
+          if (location.kind === "web") deps.backgroundNotice?.visible();
           startRunTimers();
           refresh();
           await flush();
@@ -1413,6 +1574,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
         if (!lock) throw new RunTrackerError("run_active_elsewhere");
         // A run of an earlier page: its GPS may still be on (reload during the run)
         stopLeftoverLocation();
+        // Ended from a visible page (a click): the notice of the page that lost the run (tab discarded) is closed
+        if (location.kind === "web") deps.backgroundNotice?.visible();
         try {
           const header = await repository.getSession(sessionId);
           if (!header) throw new RunTrackerError("not_found");
@@ -1471,6 +1634,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
           run = null;
           prepared = null;
           lastSummary = null;
+          interruption = null;
           storageState = "ok";
           phase = "idle";
           refresh();
@@ -1480,6 +1644,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
           // A run of an earlier page: its GPS may still be on (reload during the run)
           stopLeftoverLocation();
         }
+        // Deleted from a visible page (a click): a notice about this run, of this page or an earlier one, is closed
+        if (location.kind === "web") deps.backgroundNotice?.visible();
         try {
           const header = await repository.getSession(sessionId);
           if (header?.status === "finished") throw new RunTrackerError("already_finished");
@@ -1518,7 +1684,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
         target.config = { ...target.config, settings };
         target.headerDirty = true;
         if (previous.keepScreenOn !== settings.keepScreenOn && !target.finishRequested) {
-          void (settings.keepScreenOn ? deps.wakeLock.enable() : deps.wakeLock.disable());
+          void (screenWanted(settings) ? deps.wakeLock.enable() : deps.wakeLock.disable());
         }
         if (previous.autoPause !== settings.autoPause) target.autoPause.reset();
         if (!settings.voice) announcer.cancel();
@@ -1526,16 +1692,41 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
         return;
       }
       if (!prepared) return;
+      const previousScreen = prepared.config.settings.keepScreenOn;
       const settings = { ...prepared.config.settings, ...patch };
       const config = { ...prepared.config, settings };
       if (!runConfigSchema.safeParse(config).success) return;
       prepared = { ...prepared, config };
       preStartSteps = preStartStepsState(config);
+      if ((phase === "acquiring" || phase === "preparing") && previousScreen !== settings.keepScreenOn) {
+        void (settings.keepScreenOn ? deps.wakeLock.enable() : deps.wakeLock.disable());
+      }
       refresh();
     },
 
     setAnnouncementFormatter(next) {
       formatter = next;
+    },
+
+    dismissInterruption() {
+      if (!interruption) return;
+      interruption = null;
+      refresh();
+    },
+
+    holdScreen(on) {
+      const target = run && isOpen(phase) && !run.finishRequested ? run : null;
+      if (!target) {
+        screenHeld = false;
+        return;
+      }
+      if (!on && !screenHeld) return;
+      screenHeld = on;
+      // Locked: asked even when already wanted (a lock refused earlier may be granted in this gesture). Unlocked: the
+      // setting decides again
+      if (on) void deps.wakeLock.enable();
+      else if (!target.config.settings.keepScreenOn) void deps.wakeLock.disable();
+      refresh();
     },
 
     flush,
@@ -1625,6 +1816,7 @@ export function getRunTracker(): RunTracker {
       steps: getStepProvider(),
       wakeLock: createWakeLock(),
       announcer: createAnnouncer(),
+      backgroundNotice: createBrowserInterruptionNotice(),
       locks: getRunSessionLocks(),
       clock: browserClock,
       lifecycle: documentLifecycle,

@@ -331,7 +331,29 @@ self.addEventListener("activate", (event) => {
 });
 
 // Notifications (Web Push): the student alerts of coaches and admins, sent by the server with the site's VAPID key
-// (src/features/push). The payload is {title, body, url, tag}; only a path of this site is ever opened.
+// (src/features/push). The payload is {title, body, url, tag}; only a page of this site is ever opened.
+
+/** Message to a window of the site: go to `path` yourself (src/features/push/model/notification-navigation.ts). */
+const NOTIFICATION_NAVIGATE = "notification-navigate";
+
+/**
+ * The page of this site a notification points to, resolved against the origin as a browser would: "/\evil.com" or
+ * "//evil.com" lead to another site, so the origin is compared after resolving. Anything else is the site's root.
+ */
+function notificationTarget(value) {
+  if (typeof value === "string") {
+    try {
+      const url = new URL(value, self.location.origin);
+      if (url.origin === self.location.origin) return url;
+    } catch {
+      // not a URL: the root
+    }
+  }
+  return new URL("/", self.location.origin);
+}
+
+const pathOf = (url) => url.pathname + url.search + url.hash;
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -339,7 +361,7 @@ self.addEventListener("push", (event) => {
   } catch {
     data = { body: event.data ? event.data.text() : "" };
   }
-  const url = typeof data.url === "string" && data.url.startsWith("/") && !data.url.startsWith("//") ? data.url : "/";
+  const url = pathOf(notificationTarget(data.url));
   const tag = typeof data.tag === "string" && data.tag ? data.tag : undefined;
   event.waitUntil(
     self.registration.showNotification(typeof data.title === "string" && data.title ? data.title : "SahaFit", {
@@ -354,21 +376,31 @@ self.addEventListener("push", (event) => {
   );
 });
 
-// Tapping a notification brings SahaFit to the front on the page it points to (or opens it)
+// Tapping a notification brings SahaFit to the front on the page it points to, and opens it when no window of the site
+// is left. A window is never navigated by the worker: navigate() loads the page again, and a run recording in it would
+// stop (src/features/running). With data.focusOnly (a run interrupted in the background,
+// src/features/running/service/interruption-notice.ts) the window already on that page (else any window of the site) is
+// only focused, as it is. Otherwise the window is focused and asked to go to the page itself
+// (src/features/push/ui/notification-navigation.tsx: the Next router, or a link while a run is recording).
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const path = (event.notification.data && event.notification.data.url) || "/";
-  const target = new URL(path, self.location.origin).href;
+  const data = event.notification.data || {};
+  const target = notificationTarget(data.url);
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
-      if (open) {
-        return open
-          .navigate(target)
-          .then((client) => (client || open).focus())
-          .catch(() => open.focus());
+      const own = windows.filter((client) => new URL(client.url).origin === self.location.origin);
+      const onPage = own.find((client) => new URL(client.url).pathname === target.pathname);
+      if (data.focusOnly) {
+        const page = onPage || own[0];
+        return page ? page.focus() : self.clients.openWindow(target.href);
       }
-      return self.clients.openWindow(target);
+      const open = onPage || own.find((client) => client.focused) || own[0];
+      if (!open) return self.clients.openWindow(target.href);
+      // Focus first, while the tap still allows it; the page moves (or not) once it is in front
+      return Promise.resolve()
+        .then(() => open.focus())
+        .catch(() => undefined)
+        .then(() => open.postMessage({ type: NOTIFICATION_NAVIGATE, path: pathOf(target) }));
     }),
   );
 });

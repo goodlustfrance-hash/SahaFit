@@ -79,4 +79,11 @@ describe("announcement texts", () => {
     expect(fr({ kind: "auto_pause" })).toBe("Pause automatique.");
     expect(en({ kind: "auto_resume" })).toBe("Resuming.");
   });
+
+  it("says a background interruption in whole minutes (seconds below one), and the screen warning", () => {
+    expect(fr({ kind: "interrupted", durationMs: 192_000 })).toBe("Suivi interrompu pendant 3 minutes. Cette distance n'est pas comptée.");
+    expect(fr({ kind: "interrupted", durationMs: 45_400 })).toBe("Suivi interrompu pendant 45 secondes. Cette distance n'est pas comptée.");
+    expect(en({ kind: "interrupted", durationMs: 60_000 })).toBe("Tracking interrupted for 1 minute. That distance is not counted.");
+    expect(fr({ kind: "screen_lost" })).toBe("Attention : l'écran peut s'éteindre. Touche-le pour le garder allumé.");
+  });
 });

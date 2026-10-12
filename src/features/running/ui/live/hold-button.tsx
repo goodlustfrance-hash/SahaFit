@@ -16,6 +16,10 @@ interface HoldButtonProps {
   /** Accessible name, which must say that the button has to be held. */
   label: string;
   onConfirm(): void;
+  /** Press duration (HOLD_TO_CONFIRM_MS by default). */
+  holdMs?: number;
+  /** Colour of the progress fill, visible on the button's own background. */
+  fillClassName?: string;
 }
 
 /**
@@ -23,7 +27,15 @@ interface HoldButtonProps {
  * before the end cancels. A vibration marks the confirmation. The content is centred on both axes whatever the height
  * the caller gives (the fill is absolutely positioned and takes no room).
  */
-export function HoldButton({ children, className, disabled = false, label, onConfirm }: HoldButtonProps) {
+export function HoldButton({
+  children,
+  className,
+  disabled = false,
+  label,
+  onConfirm,
+  holdMs = HOLD_TO_CONFIRM_MS,
+  fillClassName = "bg-black/25",
+}: HoldButtonProps) {
   const [holding, setHolding] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const confirmRef = useRef(onConfirm);
@@ -47,7 +59,7 @@ export function HoldButton({ children, className, disabled = false, label, onCon
         // no vibration
       }
       confirmRef.current();
-    }, HOLD_TO_CONFIRM_MS);
+    }, holdMs);
   };
 
   useEffect(() => cancel, []);
@@ -80,8 +92,8 @@ export function HoldButton({ children, className, disabled = false, label, onCon
     >
       <span
         aria-hidden
-        className="absolute inset-y-0 start-0 bg-black/25 ease-linear"
-        style={{ width: holding ? "100%" : "0%", transitionDuration: holding ? `${HOLD_TO_CONFIRM_MS}ms` : "150ms", transitionProperty: "width" }}
+        className={cn("absolute inset-y-0 start-0 ease-linear", fillClassName)}
+        style={{ width: holding ? "100%" : "0%", transitionDuration: holding ? `${holdMs}ms` : "150ms", transitionProperty: "width" }}
       />
       <span className="relative flex items-center justify-center gap-2">{children}</span>
     </button>

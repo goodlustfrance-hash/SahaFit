@@ -5,7 +5,8 @@ import type { AnnouncementEvent, AnnouncementFormatter } from "../../service/run
 import type { IntervalPhase } from "../../model/intervals";
 
 /**
- * Spoken texts of the run (laps, goal marks, interval phases, automatic pauses), in the language of the page.
+ * Spoken texts of the run (laps, goal marks, interval phases, automatic pauses, and the warnings of a browser page:
+ * tracking interrupted, screen about to go off), in the language of the page.
  * Numbers are written for speech ("5 minutes 12", "1,5 kilomètre"), never as "5:12" that a voice would read as a time.
  */
 
@@ -21,6 +22,9 @@ function spokenDuration(t: TFunction, ms: number): string | null {
   if (seconds > 0 || parts.length === 0) parts.push(t("running.announce.seconds", { count: seconds }));
   return parts.join(" ");
 }
+
+/** An interruption is said in whole minutes from one minute on ("3 minutes", not "3 minutes 12 seconds"): a short cue. */
+const roundedForSpeech = (ms: number) => (ms >= 60_000 ? Math.round(ms / 60_000) * 60_000 : ms);
 
 /** "5 minutes 12" per km; null when the pace is unknown. */
 function spokenPace(t: TFunction, secPerKm: number | null): string | null {
@@ -84,6 +88,12 @@ export function createAnnouncementFormatter(t: TFunction, locale: string, interv
         return t("running.announce.auto_pause");
       case "auto_resume":
         return t("running.announce.auto_resume");
+      case "interrupted": {
+        const duration = spokenDuration(t, roundedForSpeech(event.durationMs));
+        return duration ? t("running.announce.interrupted", { duration }) : null;
+      }
+      case "screen_lost":
+        return t("running.announce.screen_lost");
       default:
         return null;
     }

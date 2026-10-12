@@ -8,7 +8,7 @@ import { DEFAULT_RUN_SETTINGS } from "../../model/config";
 
 import type { WakeLockController, WakeLockState } from "../wake-lock";
 import type { StepProvider } from "../step-provider";
-import type { LifecycleEvent, RunTrackerInstance, TrackerClock, TrackerLifecycle } from "../run-tracker";
+import type { BackgroundNotice, LifecycleEvent, RunTrackerInstance, TrackerClock, TrackerLifecycle } from "../run-tracker";
 import type { RunSessionLocks } from "../run-session-lock";
 import type { LocationError, LocationListener, LocationProvider } from "../location-provider";
 import type { Announcer } from "../announcer";
@@ -183,20 +183,38 @@ export function createFakeSteps(options: { needsPermission?: boolean } = {}): Fa
   return fake;
 }
 
+/** `set(state)` simulates the browser: the lock released and refused again ("denied"), or taken back. */
 export function createFakeWakeLock() {
   let current: WakeLockState = "inactive";
+  const listeners = new Set<(state: WakeLockState) => void>();
+  const set = (next: WakeLockState) => {
+    if (next === current) return;
+    current = next;
+    for (const listener of [...listeners]) listener(next);
+  };
   const controller = {
     enable: vi.fn(async () => {
-      current = "active";
+      set("active");
       return current;
     }),
     disable: vi.fn(async () => {
-      current = "inactive";
+      set("inactive");
     }),
     state: () => current,
-    subscribe: () => () => undefined,
-  } satisfies WakeLockController;
+    subscribe: (listener: (state: WakeLockState) => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    set,
+  } satisfies WakeLockController & { set(state: WakeLockState): void };
   return controller;
+}
+
+/** The system notification of a hidden web run (BackgroundNotice). */
+export function createFakeBackgroundNotice() {
+  return { hidden: vi.fn(), visible: vi.fn() } satisfies BackgroundNotice;
 }
 
 export function createFakeLocks(): RunSessionLocks & { heldIds: Set<string> } {
@@ -313,6 +331,7 @@ export interface TrackerEnv {
   steps: FakeSteps;
   wakeLock: ReturnType<typeof createFakeWakeLock>;
   announcer: ReturnType<typeof createFakeAnnouncer>;
+  backgroundNotice: ReturnType<typeof createFakeBackgroundNotice>;
   locks: ReturnType<typeof createFakeLocks>;
   lifecycle: ReturnType<typeof createFakeLifecycle>;
   onFinished: ReturnType<typeof vi.fn>;
@@ -342,6 +361,7 @@ export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
   const steps = createFakeSteps();
   const wakeLock = createFakeWakeLock();
   const announcer = createFakeAnnouncer();
+  const backgroundNotice = createFakeBackgroundNotice();
   const locks = options.locks ?? createFakeLocks();
   const lifecycle = createFakeLifecycle();
   const onFinished = vi.fn();
@@ -351,6 +371,7 @@ export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
     steps,
     wakeLock,
     announcer,
+    backgroundNotice,
     locks,
     clock,
     lifecycle,
@@ -358,5 +379,5 @@ export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
     onFinished,
     ...(options.currentOwner ? { currentOwner: options.currentOwner } : {}),
   });
-  return { tracker, repository, factory, clock, location, steps, wakeLock, announcer, locks, lifecycle, onFinished };
+  return { tracker, repository, factory, clock, location, steps, wakeLock, announcer, backgroundNotice, locks, lifecycle, onFinished };
 }

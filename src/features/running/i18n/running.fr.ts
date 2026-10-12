@@ -6,7 +6,9 @@ export const runningFr = {
   meta_description: "Suis tes courses au GPS : distance, allure, tours, calories estimées et parcours.",
   loading: "Chargement…",
   web_notice:
-    "Pour un suivi fiable dans cette version web, garde SahaFit visible et l'écran allumé. Le verrouillage du téléphone ou le passage à une autre application peut interrompre l'enregistrement du parcours.",
+    "Pour un suivi fiable dans le navigateur, garde SahaFit visible et l'écran allumé. Le verrouillage du téléphone ou le passage à une autre application peut interrompre l'enregistrement du parcours.",
+  web_notice_android:
+    "Dans Chrome, le GPS s'arrête dès que l'écran s'éteint ou que tu passes à une autre application. Garde SahaFit à l'écran pendant toute la course : l'écran noir le garde allumé et bloque les touches en poche.",
   nav: {
     tab: "Course",
     tab_tooltip: "Course à pied au GPS : distance, allure, parcours",
@@ -267,8 +269,9 @@ export const runningFr = {
     screen_waiting: "Écran : en attente du navigateur",
     screen_off: "Écran non maintenu allumé",
     screen_not_kept: "L'écran peut s'éteindre",
-    screen_denied: "Le navigateur a refusé de garder l'écran allumé (économie d'énergie ?). Garde-le allumé toi-même.",
-    screen_unsupported: "Ce navigateur ne peut pas garder l'écran allumé. Garde-le allumé toi-même.",
+    screen_denied:
+      "Le navigateur a refusé de garder l'écran allumé (économie d'énergie ?). Touche l'écran pour réessayer, ou garde-le allumé toi-même : écran éteint, le GPS peut s'arrêter.",
+    screen_unsupported: "Ce navigateur ne peut pas garder l'écran allumé. Garde-le allumé toi-même : écran éteint, le GPS peut s'arrêter.",
     weak_title: "Signal GPS faible",
     weak_help: "Les points trop imprécis ne sont pas comptés : la distance peut être un peu inférieure à la réalité.",
     finish_failed: "La fin de la course n'est pas encore enregistrée",
@@ -282,6 +285,49 @@ export const runningFr = {
     finish: "Terminer",
     hold: "Maintenir",
     finish_hold: "Terminer la course (maintenir 1,2 seconde)",
+  },
+  black_screen: {
+    enter: "Écran noir",
+    enter_hint: "Bloque les touches en poche, le suivi continue",
+    title: "Écran noir, course en cours",
+    entered: "Écran noir activé : les touches sont bloquées. Maintiens le bouton Déverrouiller pour revenir.",
+    unlock: "Déverrouiller",
+    unlock_hold: "Déverrouiller l'écran (maintenir 1,5 seconde)",
+    hint: "Maintiens pour déverrouiller",
+    interrupted: "Suivi interrompu : {duration}",
+  },
+  interruption: {
+    notification_title: "Ta course n'est plus suivie : reviens dans SahaFit",
+    notification_body: "Le navigateur ne reçoit plus ta position. Garde SahaFit à l'écran jusqu'à la fin de la course.",
+    title: "Suivi interrompu pendant {duration}",
+    distance: "Distance non comptée : {distance} à vol d'oiseau.",
+    measuring: "Distance non comptée : en attente d'une position GPS…",
+    no_distance: "La distance parcourue pendant ce temps n'est pas comptée.",
+    help:
+      "Le navigateur arrête le GPS quand l'écran s'éteint ou que tu changes d'application. Garde SahaFit à l'écran : l'écran noir le garde allumé.",
+    help_android:
+      "Dans Chrome, le GPS s'arrête quand l'écran s'éteint ou que tu changes d'application. Utilise l'écran noir, ou installe l'app SahaFit pour Android : son GPS continue écran éteint.",
+    dismiss: "Fermer ce message",
+  },
+  android_web: {
+    title: "Pour une course bien suivie dans Chrome",
+    intro: "Chrome ne suit ta position que lorsque SahaFit est à l'écran.",
+    screen: "Garde SahaFit à l'écran : pendant la course, utilise l'écran noir et n'appuie jamais sur le bouton de verrouillage.",
+    music: "Lance ta musique avant de partir et contrôle-la avec tes écouteurs, sans ouvrir une autre application.",
+    battery: "Désactive l'économie d'énergie : elle peut couper le GPS ou laisser l'écran s'éteindre.",
+    brightness: "Baisse la luminosité : l'écran reste allumé toute la course.",
+    app: "Pour un GPS qui continue écran éteint : installe l'app SahaFit pour Android.",
+    app_link: "Télécharger l'app Android",
+    ack: "J'ai compris",
+    reopen: "Conseils pour courir avec Chrome",
+    notify: "Me prévenir si le suivi s'arrête",
+    notify_granted: "Alerte activée : une notification te prévient si le suivi s'arrête.",
+    notify_denied: "Notifications bloquées pour SahaFit : autorise-les dans les paramètres du site de Chrome pour recevoir l'alerte.",
+  },
+  notification_held: {
+    text: "Nouvelle notification : ta course continue ici.",
+    open: "Ouvrir",
+    dismiss: "Fermer",
   },
   gps: {
     idle: "GPS éteint",
@@ -380,5 +426,7 @@ export const runningFr = {
     intervals_done: "Fractionné terminé.",
     auto_pause: "Pause automatique.",
     auto_resume: "Reprise.",
+    interrupted: "Suivi interrompu pendant {duration}. Cette distance n'est pas comptée.",
+    screen_lost: "Attention : l'écran peut s'éteindre. Touche-le pour le garder allumé.",
   },
 } as const;

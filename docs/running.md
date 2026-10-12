@@ -1,8 +1,9 @@
 # Module Course (Running)
 
-Suivi GPS d'une course dans la version web (PWA) de SahaFit. Ce document décrit le fonctionnement, les limites et
-la recette sur téléphone réel. Le code est dans `src/features/running/`. Les routes sont `app/[locale]/(app)/running/`
-et `app/api/running/`.
+Suivi GPS d'une course sur le site SahaFit (onglet du navigateur ou PWA installée) et dans les applications SahaFit,
+qui ouvrent le même site : Android (APK téléchargé sur saha-fit.com/android, il n'y a plus de fiche Google Play) et
+iPhone (App Store). Ce document décrit le fonctionnement, les limites et la recette sur téléphone réel. Le code est dans
+`src/features/running/`. Les routes sont `app/[locale]/(app)/running/` et `app/api/running/`.
 
 ## Ce que fait le module
 
@@ -13,6 +14,8 @@ et `app/api/running/`.
   - Mesures : distance, durée et allure, puis calories actives estimées, pas, cadence, progression et carte.
   - Commandes : Pause et Reprendre, Tour, et Terminer (appui maintenu 1,2 s).
   - Options : pause automatique (sauf en fractionné), annonces vocales, écran maintenu allumé.
+  - Sur le site seulement : l'**écran noir** (touches bloquées, écran allumé) et les alertes d'interruption, voir
+    « Course dans un navigateur ».
 - **Après la course** :
   - Récapitulatif : mesures avec leur provenance (mesuré, estimé, partiel, indisponible), tours, interruptions,
     qualité des données, titre, note et ressenti.
@@ -32,7 +35,7 @@ et `app/api/running/`.
 | Stockage local | `storage/` | IndexedDB : en-têtes de séance, journal d'enregistrements, file d'envoi |
 | Synchronisation | `sync/` | Contenu envoyé au serveur, validation zod, envois idempotents avec attente croissante entre essais |
 | Serveur | `server/`, `app/api/running/` | Tables `run_sessions`, `run_session_events`, `run_track_chunks`, contrôle du propriétaire, marqueurs de suppression |
-| Service | `service/` | Fournisseurs de position et de pas, orchestrateur de séance, écran allumé, annonces |
+| Service | `service/` | Fournisseurs de position (navigateur, application) et de pas, orchestrateur de séance, écran allumé, annonces, notification d'interruption |
 | Interface | `ui/` | Préparation, écran de course, récapitulatif, historique, carte |
 
 Une séance est un **journal d'enregistrements** (événements, positions GPS, relevés de pas) numérotés par un même
@@ -111,20 +114,96 @@ de 0 m n'est jamais crue).
 11. **Export GPX** : l'heure de chaque point est celle du moteur (décalage d'horloge et recul corrigés), jamais avant
     le départ ni en arrière.
 
-## Ce que la version web ne peut pas garantir
+## Ce que le navigateur ne peut pas garantir
 
-- **Suivi en arrière-plan.** Le navigateur peut suspendre le GPS dès que l'écran est verrouillé ou que l'on passe à une
-  autre application. Le module le signale avant chaque course, enregistre ces moments comme des interruptions et
-  ne comble jamais le trou. Ni le service worker, ni une notification, ni un son, ni l'écran allumé ne garantissent le
-  GPS en arrière-plan.
-- **Écran allumé.** La fonction Wake Lock garde l'écran allumé dans certaines conditions seulement, jamais après un
-  verrouillage manuel.
+- **Suivi en arrière-plan.** Dans un navigateur, la page ne reçoit plus aucune position dès que l'écran s'éteint ou
+  qu'une autre application passe devant. Sur Android, Chrome (onglet ou PWA installée) le fait à chaque fois, et aucun
+  code web ne peut l'empêcher : ni le service worker, ni une notification, ni un son, ni l'écran allumé. Le module rend
+  donc la course **sûre écran allumé** (voir ci-dessous), enregistre ces moments comme des interruptions et ne comble
+  jamais le trou.
+- **Écran allumé.** La fonction Wake Lock garde l'écran allumé dans certaines conditions seulement (page visible, pas
+  d'économie d'énergie selon les navigateurs), jamais après un verrouillage manuel.
 - **Annonces vocales.** Elles ne sont pas garanties écran verrouillé.
+- **Notification d'interruption.** Elle n'apparaît que si le site a la permission des notifications. La course ne la
+  demande jamais d'elle-même : sur Android, la liste pour Chrome propose « Me prévenir si le suivi s'arrête », qui la
+  demande au toucher (voir plus bas).
 - **Stockage.** Le stockage persistant est demandé au navigateur, mais un stockage navigateur peut être effacé (espace
   disque, navigation privée, nettoyage). « Non synchronisée » ne veut pas dire « non sauvegardée ».
-- **Version native.** Une version native (Core Location sur iOS, service de localisation au premier plan sur Android)
-  permettrait le suivi écran verrouillé. L'interface `LocationProvider` est prête pour un tel adaptateur, mais aucun
-  n'existe aujourd'hui et l'application n'en affiche aucun.
+- **Applications.** Les applications SahaFit enregistrent le GPS écran verrouillé : `service/native-location-provider.ts`
+  (`@capgo/background-geolocation`, service au premier plan avec une notification sur Android, mode « location » en
+  arrière-plan sur iOS), choisi par `getLocationProvider()` dans l'application. Ni l'écran noir, ni la notification
+  d'interruption, ni la liste pour Chrome n'y apparaissent : on y verrouille simplement le téléphone. L'application
+  iPhone ne mentionne jamais l'application Android.
+
+## Course dans un navigateur (site ou PWA)
+
+- **Écran allumé dès la préparation.** Avec l'option « Garder l'écran allumé » (activée par défaut), le Wake Lock est
+  demandé dès « Préparer le GPS » (un téléphone qui se met en veille pendant la recherche du signal arrête le GPS),
+  gardé au départ, et rendu si la préparation est annulée ou s'arrête d'elle-même. Libéré par le navigateur alors que
+  la page reste visible (économie d'énergie activée en route), il est redemandé aussitôt ; refusé, il est redemandé au
+  prochain toucher de l'écran. Perdu pendant l'enregistrement, page visible, sans pouvoir être repris : vibration, puis
+  la voix (ou un bip si les annonces vocales sont coupées), et l'avis « L'écran peut s'éteindre »
+  (`service/wake-lock.ts`, `service/run-tracker.ts`). L'écran noir verrouillé garde aussi le Wake Lock, même option
+  coupée (voir ci-dessous).
+- **Écran noir** (`ui/live/black-screen.tsx`, `ui/live/use-black-screen.ts`) :
+  - Un calque noir pur (#000) au-dessus de tout, barre de navigation comprise. Il ne montre que le temps, la distance
+    et l'allure du moment, en grands chiffres atténués : un écran OLED ne dépense presque rien pour le noir. Les
+    chiffres se décalent de quelques pixels chaque minute contre le marquage de l'écran (sans animation avec « réduire
+    les animations »).
+  - Toutes les touches arrivent sur le calque et ne font rien : rien en poche ne met en pause, ne marque un tour ou ne
+    coupe la voix. Le premier toucher affiche « Maintiens pour déverrouiller ». Pour sortir : maintenir 1,5 s le bouton
+    Déverrouiller (plus long que Terminer, 1,2 s).
+  - On y entre par le grand bouton « Écran noir » de l'écran de course. Il s'active seul après 20 s sans toucher pendant
+    l'enregistrement, sur un écran tactile (`pointer: coarse`) et sur le site seulement ; ce délai ne court pas page
+    cachée (écran éteint, autre application) et repart de zéro au retour : on retrouve l'écran de course et son
+    bandeau d'interruption, jamais un écran noir à déverrouiller d'abord (`createAutoEnterTimer`,
+    `ui/live/black-screen-model.ts`). Le plein écran est demandé quand le navigateur le permet, et quitté au
+    déverrouillage.
+  - Tant qu'il est verrouillé, le Wake Lock est tenu quelle que soit l'option « Garder l'écran allumé »
+    (`tracker.holdScreen(true)`, demandé dans le toucher du bouton, ce qui lui donne le plus de chances après un refus),
+    sans changer l'option enregistrée ; au déverrouillage, l'option décide de nouveau. Perdu pendant ce temps : la même
+    alerte que ci-dessus. C'est ce qui rend vrai « l'écran noir le garde allumé » des textes (quand le navigateur le
+    permet ; sinon l'écran noir affiche « L'écran peut s'éteindre »).
+  - La page reste visible : le GPS, le Wake Lock et les annonces vocales continuent. Pour les lecteurs d'écran, c'est
+    une boîte de dialogue modale : le reste de la page est inerte, le focus reste sur le bouton, l'entrée est annoncée.
+- **Interruption en direct** :
+  - Page cachée pendant l'enregistrement (ou pendant une pause automatique, qui ne peut pas finir sans position) :
+    notification système « Ta course n'est plus suivie : reviens dans SahaFit », avec vibration, par le service worker,
+    si la permission est accordée (`service/interruption-notice.ts`). Une seule à la fois (tag), retirée au retour, et
+    aussi quand une course est démarrée, reprise, terminée avec les données disponibles ou supprimée dans une page
+    visible : un onglet supprimé en arrière-plan puis rechargé laisserait sinon dans la barre de notifications celle de
+    la page disparue, à propos d'une course déjà terminée ou supprimée (elle est fermée par son tag, quelle que soit la
+    page qui l'a montrée). La toucher ramène la page de la course sans la recharger (`public/sw.js`,
+    `data.focusOnly` : la course vit dans cette page, un rechargement l'arrêterait).
+  - Une autre notification touchée pendant la course (alertes coach, Web Push) ne recharge pas non plus la page : le
+    service worker met une fenêtre du site au premier plan et lui demande la page (`notification-navigate`), que la page
+    ouvre avec le routeur Next (`src/features/push/ui/notification-navigation.tsx`, monté par `RunBackgroundServices`).
+    Pendant une course en cours ou en pause, le coureur reste sur son écran et un petit avis « Nouvelle notification :
+    ta course continue ici » propose la page (sous l'écran noir, qui couvre tout). L'avis appartient à cette course : il
+    disparaît quand elle est terminée ou supprimée (`src/features/push/model/held-notification.ts`), il ne reste ni sur
+    le récapitulatif ni sur les pages suivantes, et une course suivante ne le fait pas revenir. Sans fenêtre du site, une nouvelle
+    est ouverte comme avant. Seule une page du site est ouverte : l'adresse est résolue puis son origine comparée
+    (`/\evil.com` mène à un autre site, c'est la racine du site qui s'ouvre).
+  - Au retour, si aucune position n'est arrivée pendant plus de 12 s : un bandeau en haut de l'écran de course donne
+    la durée de l'interruption et la distance à vol d'oiseau non comptée, prises dans l'interruption (`signal_lost`) que
+    le moteur enregistre à la première position après le retour : seules comptent celles enregistrées après le retour,
+    jamais un trou plus court survenu pendant que le navigateur envoyait encore des positions à la page cachée. Avant
+    cette position, il affiche la durée passée hors de la page et « en attente d'une position GPS ». Une courte annonce (selon le réglage des annonces vocales)
+    et une vibration l'accompagnent. Sur Android, le bandeau propose l'application Android.
+  - Rien ne change dans les données : la ligne droite n'est jamais comptée, l'algorithme, `RUN_ALGORITHM_VERSION` et
+    le contenu envoyé au serveur sont les mêmes ; le récapitulatif liste la même interruption.
+- **Avant de partir, sur Android** (`ui/setup/android-web-checklist.tsx`, site seulement, quand le user agent contient
+  « Android ») : une carte « Pour une course bien suivie dans Chrome » avant « Préparer le GPS » : garder SahaFit à
+  l'écran (écran noir, jamais le bouton de verrouillage), lancer la musique avant de partir et la piloter avec les
+  écouteurs, désactiver l'économie d'énergie, baisser la luminosité, et pour un GPS qui continue écran éteint le lien
+  vers `/{langue}/android` (l'APK). Le bouton « Me prévenir si le suivi s'arrête » demande, dans le toucher, la
+  permission des notifications dont l'alerte d'interruption a besoin (`ui/setup/notification-permission.ts`) : affiché
+  seulement si l'API Notification existe et que la permission n'est pas encore décidée, il laisse ensuite un court
+  état (alerte activée, ou notifications bloquées à autoriser dans les paramètres du site). Il n'abonne à rien : les
+  notifications Web Push et leur réglage restent à part. « J'ai compris » la replie sur cet appareil (localStorage) ; un
+  lien la rouvre.
+  L'avis web y prend sa version Android ; les autres navigateurs gardent l'avis général, qui parle du navigateur et non
+  d'une « version web » sous-entendant une application que le membre n'a pas.
 
 ## Fonctionnement sans réseau et sur plusieurs onglets
 
@@ -173,8 +252,10 @@ de 0 m n'est jamais crue).
 - sauts, doublons, désordre, interruptions ;
 - rejouer le journal donne les mêmes chiffres que le suivi en direct.
 
-Il lance aussi les tests du stockage (fake-indexeddb), de la synchronisation (fetch simulé) et des décisions du
-serveur. Au 23 septembre 2026 : 68 fichiers, 631 tests, tous verts.
+Il lance aussi les tests du stockage (fake-indexeddb), de la synchronisation (fetch simulé), des décisions du serveur,
+du service worker, et des limites du navigateur (`service/run-tracker-browser.test.ts` : écran allumé dès la
+préparation, alerte quand il est perdu, notification et bandeau d'interruption, rien de tel dans l'application ni sur
+tapis). Au 12 octobre 2026, `npx vitest run src/features/running` : 70 fichiers, 653 tests, tous verts.
 
 ## Tests de bout en bout SIMULÉS (23 septembre 2026)
 
@@ -233,7 +314,11 @@ Les essais ci-dessous sont physiques. Une simulation dans un navigateur ne les r
    - verrouiller l'écran 30 s ;
    - activer l'économie d'énergie.
 
-   Vérifier que l'interruption apparaît dans le récapitulatif et qu'aucune distance n'est inventée.
+   Vérifier que l'interruption apparaît dans le récapitulatif et qu'aucune distance n'est inventée. Dans Chrome sur
+   Android, avec la permission des notifications : la notification « Ta course n'est plus suivie » arrive (avec
+   vibration) dès l'écran éteint, la toucher ramène la course sans la recharger, et au retour le bandeau donne la durée
+   et la distance à vol d'oiseau, avec une annonce et une vibration. Toucher pendant la course une alerte coach (Web
+   Push) : la course n'est ni rechargée ni quittée, un avis propose la page.
 7. **Fermeture.** Fermer l'application pendant une course, la rouvrir, puis choisir « Reprendre ». L'identifiant doit
    être conservé, sans doublon, avec une interruption visible. Refaire le test avec « Terminer avec les données
    disponibles ».
@@ -241,3 +326,10 @@ Les essais ci-dessous sont physiques. Une simulation dans un navigateur ne les r
    « Synchronisée » après le retour du réseau, sans doublon.
 9. **Autorisations.** Refuser la localisation, puis la réactiver dans les réglages. Refuser les capteurs de mouvement
    sur iOS : la course doit fonctionner sans les pas.
+10. **Écran noir (Chrome sur Android).** Courir 10 min téléphone en poche, écran noir activé (à la main, puis seul après
+    20 s sans toucher) : aucune pause, aucun tour ni changement de réglage dû aux touches de la poche, les annonces
+    vocales continuent, le parcours n'a pas d'interruption. Refaire le test avec « Garder l'écran allumé » coupé :
+    l'écran reste allumé tant que l'écran noir est verrouillé. Le déverrouillage demande bien 1,5 s d'appui. Vérifier que
+    les chiffres se décalent chaque minute et que TalkBack annonce l'écran noir.
+11. **Économie d'énergie (Chrome sur Android).** L'activer pendant une course : l'alerte « l'écran peut s'éteindre »
+    (vibration, voix ou bip) doit arriver si le navigateur rend l'écran, et toucher l'écran doit le redemander.

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CheckCircle2, Gauge, Loader2, MapPinOff, Play, Satellite, X } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
+import { ScreenState } from "./live-notices";
 import { GpsChip, useSignalLabel } from "./gps-chip";
 import { WebNotice } from "../web-notice";
 import { useTrackerErrorText } from "../use-tracker-error-text";
@@ -11,10 +12,10 @@ import { primaryButtonClass, secondaryButtonClass } from "../styles";
 import { RunMap } from "../run-map";
 import { startWithMotionPermission } from "../motion-permission";
 import { formatAccuracy } from "../format-ui";
+import { locationDeniedHelpKey } from "../app-texts";
 import { ACQUISITION_HIDDEN_MAX_MS, ACQUISITION_MAX_MS, getRunTracker } from "../../service/run-tracker";
 import { DEFAULT_ENGINE_CONFIG } from "../../model/config";
 import { wholeMinutes } from "./acquisition-limit";
-import { locationDeniedHelpKey } from "../app-texts";
 
 import type { RunTrackerSnapshot } from "../../service/run-tracker";
 
@@ -151,6 +152,8 @@ export function AcquisitionView({ snapshot }: { snapshot: RunTrackerSnapshot }) 
       )}
 
       {!treadmill && <WebNotice compact />}
+      {/* The screen is already kept on while the GPS looks for the signal (a phone that sleeps stops a browser's GPS) */}
+      {!treadmill && <ScreenState snapshot={snapshot} />}
 
       <div className="space-y-2">
         {error && (
