@@ -8,7 +8,7 @@
 # Services, receivers and activities declared in the manifests (the GPS foreground service among them) are kept by
 # the build. Methods annotated @JavascriptInterface are kept by proguard-android-optimize.txt.
 
-# Crash reports in Google Play keep their line numbers (decoded with the mapping file of the bundle)
+# Crash stack traces keep their line numbers (decoded with mapping.txt, in the android-release run's artifact)
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 

@@ -1,8 +1,8 @@
 name: android
 
 # The Android app (Capacitor, mobile/android): a test APK at each change, to download from the run's page
-# ("Artifacts" → sahafit-android-debug) and install on a phone. The release build for Google Play is described in
-# docs/app-android.md.
+# ("Artifacts" → sahafit-android-debug) and install on a phone. The APK members install from saha-fit.com/android is
+# built and published by android-release (docs/app-android.md).
 on:
   push:
     branches: [main, "claude/**"]
@@ -59,8 +59,13 @@ jobs:
       - name: Sync the web assets and plugins
         run: pnpm mobile:sync
 
+      # Named exactly "debug-<run>" (isDebugBuild, src/features/android-app/model/latest-release.ts): the app shows no
+      # update message to a test build (signed with the test key, no published APK installs over it); its versionCode
+      # stays 1. android-release refuses "debug" in a release's name, so none ever passes for a test build
       - name: Build the test APK
         working-directory: mobile/android
+        env:
+          SAHAFIT_VERSION_NAME: debug-${{ github.run_number }}
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload the APK

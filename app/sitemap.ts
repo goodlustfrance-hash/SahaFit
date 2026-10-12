@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next/types";
 
+import { paths } from "@/shared/constants/paths";
 import { isMembersOnlyPath } from "@/shared/constants/access";
 import { getSitemapData } from "@/features/programs/actions/get-sitemap-data.action";
 
@@ -110,6 +111,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.85,
       })),
     ),
+
+    // Download page of the Android app (an APK from the site: there is no Google Play listing)
+    ...locales.map((locale) => ({
+      url: `${baseUrl}/${locale}${paths.androidApp}`,
+      lastModified: currentDate,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
 
     // About pages for all locales
     ...locales.map((locale) => ({

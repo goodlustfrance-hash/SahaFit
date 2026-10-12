@@ -7,7 +7,8 @@ android {
         applicationId "com.software4u.sahafit"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Each Play upload needs a higher versionCode: the release build passes it (see docs/app-android.md)
+        // Android installs an APK of saha-fit.com over the app only with a higher versionCode: android-release passes
+        // its run number. android.yml names its test builds "debug-<run>" (the app shows them no update message)
         versionCode ((System.getenv("SAHAFIT_VERSION_CODE") ?: "1") as Integer)
         versionName (System.getenv("SAHAFIT_VERSION_NAME") ?: "1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -18,15 +19,16 @@ android {
         }
     }
     signingConfigs {
-        // Shared test key, committed on purpose: every test build (GitHub Actions or a PC) has the same SHA-1, the one
-        // registered for Google sign-in. Never used for Google Play.
+        // Shared test key, committed on purpose: every test build (GitHub Actions or a PC) has the same SHA-1. Never
+        // used for the APKs published on saha-fit.com.
         debug {
             storeFile file("debug.keystore")
             storePassword "android"
             keyAlias "androiddebugkey"
             keyPassword "android"
         }
-        // Upload key for Google Play: only from the environment, never in the repository
+        // The SahaFit signing key of the published APKs (every update must be signed with it): only from the
+        // environment, never in the repository
         release {
             if (System.getenv("SAHAFIT_UPLOAD_KEYSTORE")) {
                 storeFile file(System.getenv("SAHAFIT_UPLOAD_KEYSTORE"))
@@ -41,9 +43,9 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // R8 shrinks and obfuscates the code (Google Play asks for it). The plugins bring their own keep rules;
-            // ours are in proguard-rules.pro. The mapping file and the native symbols go into the bundle, where
-            // Google Play reads them to decode crash reports. Resources are not shrunk: plugins look some up by name.
+            // R8 shrinks and obfuscates the code (a smaller APK to download). The plugins bring their own keep rules;
+            // ours are in proguard-rules.pro. The mapping file (mapping.txt, kept in the android-release run's
+            // artifact) decodes a crash report by hand. Resources are not shrunk: plugins look some up by name.
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             ndk {

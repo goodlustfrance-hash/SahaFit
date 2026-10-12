@@ -1,5 +1,12 @@
 # Publier SahaFit sur Google Play : la fiche et les déclarations
 
+> **Historique, ne plus suivre.** Google a résilié le compte développeur Google Play de SahaFit, et c'est définitif :
+> l'application n'est plus sur Google Play et **il ne faut jamais recréer de compte Google Play Console** (ni personnel
+> ni organisation : Google ferme aussi les comptes qu'il relie à un compte résilié). L'application Android se
+> télécharge désormais sur saha-fit.com/android : voir [app-android.md](app-android.md) pour la publier et la tester.
+> Ce guide reste pour mémoire (déclarations faites, textes de la fiche) ; ce qu'il dit du fichier `.aab`, des tests
+> internes et de la Play Console ne s'applique plus.
+
 Ce guide donne, rubrique par rubrique de la Play Console, ce qu'il faut saisir pour SahaFit
 (`com.software4u.sahafit`). Chaque réponse s'appuie sur ce que fait le code au 2 octobre 2026 : si une fonction change
 (nouvelle donnée collectée, statistiques de visite, publicité…), il faut mettre à jour la déclaration « Sécurité des

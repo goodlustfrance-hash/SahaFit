@@ -1,0 +1,32 @@
+import type { AndroidUpdateTexts } from "./android-update.fr";
+
+/** 简体中文 "android_update" 文本（见 android-update.fr.ts）。 */
+export const androidUpdateZhCn: AndroidUpdateTexts = {
+  banner_title: "SahaFit 新版本",
+  banner_text: "{version} 版本已就绪。",
+  update_button: "更新",
+  later_button: "稍后",
+  required_title: "需要更新",
+  required_text: "此版本的 SahaFit 已不再受支持。请安装 {version} 版本以继续使用。",
+  install_hint: "文件下载完成后，打开它并点按“更新”。你的数据会保留。",
+  in_app_title: "你已经在使用应用",
+  installed_version: "已安装版本：{version}",
+  check_button: "检查更新",
+  checking: "正在检查…",
+  up_to_date: "你使用的是最新版本。",
+  update_available: "{version} 版本现已推出。",
+  check_failed: "无法检查。请检查网络连接后重试。",
+  share_badge: "推荐",
+  share_title: "Android 应用，熄屏 GPS",
+  share_text: "锁屏后仍会继续记录跑步，支持通知和自然语音。与网站使用同一账号。",
+  share_button: "下载 Android 应用",
+  share_alternative: "另一种方式，无需下载文件：网页应用。它的 GPS 只在屏幕亮着时工作。",
+  reinstall_title: "从网站重新安装 SahaFit",
+  reinstall_text: "此副本（来自 Google Play 或测试版本）无法安装 saha-fit.com 的更新。请先卸载它，再从 saha-fit.com/android 安装应用：你的跑步记录、订阅和历史都保存在你的账号中。",
+  reinstall_button: "打开 saha-fit.com/android",
+  reinstall_apk_hint: "文件正在 Chrome 中下载。请先卸载此副本，再从 Chrome 的下载内容中打开该文件。",
+  open_in_chrome: "此副本无法打开 Chrome。请复制此链接，并在 Chrome 中打开：",
+  copy_link: "复制链接",
+  link_copied: "链接已复制",
+  app_version: "应用版本",
+};

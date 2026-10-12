@@ -2,11 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { Check, Copy, Download, MessageCircle, Share2, Smartphone } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { isNativeApp } from "@/shared/lib/native/native-app";
 import { SiteConfig } from "@/shared/config/site-config";
+
+// Only for Android browsers: its texts are never downloaded on an iPhone, a computer or in the apps
+const AndroidAppRecommendation = dynamic(
+  () => import("@/features/android-app/ui/android-app-recommendation").then((module) => module.AndroidAppRecommendation),
+  { ssr: false },
+);
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -28,11 +35,16 @@ const isStandalone = () =>
   window.matchMedia("(display-mode: standalone)").matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
+/**
+ * Share SahaFit and install it. On an Android phone's browser the Android app (an APK from saha-fit.com/android) comes
+ * first, the web app being the other option: in Chrome the GPS stops with the screen. Inside the apps, nothing to install.
+ */
 export function ShareAppPage() {
   const t = useI18n();
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [platform, setPlatform] = useState<Platform>("desktop");
   const [installed, setInstalled] = useState(false);
+  const [nativeApp, setNativeApp] = useState(false);
   const [installing, setInstalling] = useState(false);
   const [copied, setCopied] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
@@ -43,6 +55,7 @@ export function ShareAppPage() {
   useEffect(() => {
     setPlatform(detectPlatform());
     setInstalled(isStandalone());
+    setNativeApp(isNativeApp());
     setCanNativeShare(typeof navigator.share === "function");
 
     const onPrompt = (event: Event) => {
@@ -102,6 +115,8 @@ export function ShareAppPage() {
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t("share_app.title")}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("share_app.subtitle")}</p>
       </div>
+
+      {platform === "android" && !nativeApp && <AndroidAppRecommendation />}
 
       <section className={`${card} mb-5`}>
         <h2 className="mb-1 flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">

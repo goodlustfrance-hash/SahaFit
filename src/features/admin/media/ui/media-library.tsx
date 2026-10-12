@@ -49,6 +49,7 @@ const DELETE_ERRORS: Record<string, string> = {
   STORAGE_NOT_CONFIGURED: "Le stockage n'est pas configuré.",
   INVALID_URL: "Ce lien n'est pas un fichier du stockage.",
   DELETE_FAILED: "Le stockage a refusé la suppression, réessaie.",
+  PROTECTED_FILE: "Fichier de l'app Android (APK ou latest.json) : il ne se supprime pas d'ici.",
 };
 
 async function copyLink(url: string): Promise<boolean> {

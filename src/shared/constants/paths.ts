@@ -12,4 +12,6 @@ export const paths = {
   privacy: "/legal/privacy",
   terms: "/legal/terms",
   programs: "/programs",
+  /** Download page of the Android app (an APK from saha-fit.com: there is no Google Play listing). */
+  androidApp: "/android",
 } as const;

@@ -7,6 +7,8 @@ import {
   fitWithin,
   folderOf,
   formatBytes,
+  isReservedBlobUrl,
+  isReservedPathname,
   isVercelBlobUrl,
   mediaKindOf,
   planUpload,
@@ -171,5 +173,38 @@ describe("formatBytes", () => {
     expect(formatBytes(200 * MB)).toBe("200 Mo");
     expect(formatBytes(3.25 * 1024 * MB)).toBe("3,3 Go");
     expect(formatBytes(-1)).toBe("");
+  });
+});
+
+describe("isReservedPathname / isReservedBlobUrl (the Android app's files)", () => {
+  const store = "https://abc123xyz.public.blob.vercel-storage.com";
+
+  it("recognises the APKs and android/latest.json, as list() and addresses give them", () => {
+    for (const pathname of ["android/latest.json", "android/sahafit-1.2.0-7.apk", "/android/latest.json"]) {
+      expect({ pathname, reserved: isReservedPathname(pathname) }).toEqual({ pathname, reserved: true });
+    }
+    for (const url of [
+      `${store}/android/latest.json`,
+      `${store}/android/sahafit-1.2.0-7.apk`,
+      `${store}//android/latest.json`,
+      `${store}/%61ndroid/latest.json`,
+      `${store}/exercises/../android/latest.json`,
+      `${store}/android/latest.json?download=1`,
+    ]) {
+      expect({ url, reserved: isReservedBlobUrl(url) }).toEqual({ url, reserved: true });
+    }
+  });
+
+  it("leaves the library's own media alone", () => {
+    for (const pathname of ["exercises/jab-3Fq.mp4", "library/android-logo.png", "androids/x.png", "Android/x.png"]) {
+      expect({ pathname, reserved: isReservedPathname(pathname) }).toEqual({ pathname, reserved: false });
+    }
+    expect(isReservedBlobUrl(`${store}/library/android-logo.png`)).toBe(false);
+    expect(isReservedBlobUrl(`${store}/exercises/jab.mp4`)).toBe(false);
+  });
+
+  it("refuses an address it cannot read rather than guess", () => {
+    expect(isReservedBlobUrl("not a url")).toBe(true);
+    expect(isReservedBlobUrl(`${store}/%E0%A4%A/x.png`)).toBe(true);
   });
 });

@@ -8,6 +8,7 @@ import { Footer } from "@/features/layout/Footer";
 import { DesktopSidebar } from "@/features/layout/DesktopSidebar";
 import { BottomNavigation } from "@/features/layout/BottomNavigation";
 import { HiitMiniBar } from "@/features/hiit/ui/hiit-mini-bar";
+import { AndroidUpdateGate } from "@/features/android-app/ui/android-update-gate";
 
 interface RootLayoutProps {
   params: Promise<{ locale: string }>;
@@ -24,6 +25,9 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       <DesktopSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
+        {/* Android app only: a newer version to install (a banner in the flow), or a card over everything below the
+            minimum version. Loaded only there: the website and the iPhone app never fetch it. */}
+        <AndroidUpdateGate />
         {/* Run in progress on another page, or unfinished run to recover: in the flow, never over the bottom bars.
             Suspense: the bar reads the query (a run summary open on /running), which static pages only know in the browser. */}
         <Suspense fallback={null}>

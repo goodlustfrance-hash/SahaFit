@@ -10,6 +10,7 @@ import { useWorkoutSessions } from "@/features/workout-session/model/use-workout
 import { ProfileRunsSection } from "@/features/running/ui/cards/profile-runs-section";
 import { FitnessProfileCard } from "@/features/fitness-profile/ui/fitness-profile-card";
 import { useSession } from "@/features/auth/lib/auth-client";
+import { AndroidAppVersionEntry } from "@/features/android-app/ui/android-app-version-entry";
 import { LocalAlert } from "@/components/ui/local-alert";
 import { Button } from "@/components/ui/button";
 
@@ -63,6 +64,8 @@ export function ProfilePageClient(props: ProfilePageClientProps) {
   return (
     <div className="px-2 sm:px-6">
       {!signedIn && <LocalAlert className="my-4" />}
+      {/* Android app only (nothing on the website or the iPhone app): its version and the update check, account or not */}
+      {!signedIn && <AndroidAppVersionEntry />}
       {signedIn && (
         <>
           <header className="mt-4">
@@ -80,13 +83,14 @@ export function ProfilePageClient(props: ProfilePageClientProps) {
             </nav>
           </header>
 
-          {/* 1. The account: plan, AI allowances, news e-mails, blocked coaches */}
+          {/* 1. The account: plan, AI allowances, news e-mails, blocked coaches, the Android app's version */}
           <section className="mt-6 scroll-mt-24" id="compte">
             <h2 className={sectionTitle}>{t("profile.section_account")}</h2>
             {subscription}
             {aiUsage}
             {newsEmail}
             {blockedCoaches}
+            <AndroidAppVersionEntry />
           </section>
 
           {/* 2. What personalises the programs */}

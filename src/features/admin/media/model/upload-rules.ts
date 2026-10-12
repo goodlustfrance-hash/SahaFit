@@ -145,6 +145,30 @@ export function isVercelBlobUrl(value: string): boolean {
   }
 }
 
+/**
+ * The Android app's files share the store: its APKs and android/latest.json (scripts/publish-android-apk.mjs), which
+ * saha-fit.com/android and the app's update check read. The library never lists nor deletes them (one click would
+ * take the download away from every member).
+ */
+const RESERVED_FOLDER = "android/";
+
+/** A stored pathname of the Android app's files, as list() gives it ("android/latest.json"). */
+export function isReservedPathname(pathname: string): boolean {
+  return pathname.replace(/^\/+/, "").startsWith(RESERVED_FOLDER);
+}
+
+/**
+ * An address of a file of the Android app in the store ("/android/…", also written "//android/…" or "/%61ndroid/…"),
+ * refused by the library's delete; so is an address that cannot be read (refused rather than guessed).
+ */
+export function isReservedBlobUrl(value: string): boolean {
+  try {
+    return isReservedPathname(decodeURIComponent(new URL(value).pathname));
+  } catch {
+    return true;
+  }
+}
+
 /** Folder of a stored pathname ("exercises", "library"), or null for a blob put there by something else. */
 export function folderOf(pathname: string): MediaFolder | null {
   const folder = pathname.split("/")[0];
