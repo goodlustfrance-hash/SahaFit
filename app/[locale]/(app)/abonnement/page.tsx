@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 
 import { prisma } from "@/shared/lib/prisma";
 import { pageMetadata } from "@/shared/lib/page-metadata";
-import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
+import { storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { countStudents } from "@/features/coach/model/coach-seats";
 import { SubscriptionScreen } from "@/features/billing/ui/subscription-screen";
@@ -51,13 +51,13 @@ async function checkoutReturn(userId: string, sessionId: string): Promise<"succe
 }
 
 /**
- * Offers (athlete and coach), the member's subscription, and the return from the payment. In the store app (its user
- * agent), the offers are the store's and nothing leads to Stripe.
+ * Offers (athlete and coach), the member's subscription, and the return from the payment. In the iPhone app (its user
+ * agent), the offers are the App Store's and nothing leads to Stripe; the Android app pays with Stripe like the website.
  */
 export default async function SubscriptionPage({ searchParams }: PageProps) {
   const query = await searchParams;
   const user = await serverAuth();
-  const storeApp = storeAppFromUserAgent((await headers()).get("user-agent"));
+  const storeApp = storeBillingPlatformFromUserAgent((await headers()).get("user-agent"));
 
   let checkout: "success" | "pending" | "cancel" | null = null;
   if (query.checkout === "cancel") checkout = "cancel";
@@ -87,7 +87,6 @@ export default async function SubscriptionPage({ searchParams }: PageProps) {
         trialEnd: access.subscription.trialEnd?.toISOString() ?? null,
         provider: access.subscription.provider ?? ("stripe" as const),
         store: access.subscription.store ?? null,
-        productId: access.subscription.productId ?? null,
       }
     : null;
 

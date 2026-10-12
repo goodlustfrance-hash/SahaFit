@@ -3,16 +3,19 @@ import { existsSync } from "node:fs";
 import type { CapacitorConfig } from "@capacitor/cli";
 
 /**
- * SahaFit in the stores (Capacitor). The app opens the live site (saha-fit.com): the pages, Server Actions and
- * sign-in are the website's, and the native plugins (GPS in the background, push, Google Play purchases, Google
- * sign-in) are reached from those pages through the Capacitor bridge (src/shared/lib/native-app.ts).
+ * The SahaFit apps (Capacitor): the iPhone app is in the App Store, the Android app is installed from saha-fit.com (an
+ * APK, page /android). Both open the live site (saha-fit.com): the pages, Server Actions and sign-in are the website's,
+ * and the native plugins (GPS in the background, push, App Store purchases on iOS, the Chrome tab of the Google sign-in
+ * and of Stripe on Android) are reached from those pages through the Capacitor bridge
+ * (src/shared/lib/native/native-app.ts).
  * - `SAHAFIT_APP_URL` (optional) points a development build at another server.
  * - errorPath: public/offline.html, copied into mobile/www by `pnpm mobile:sync`, shown when the very first load fails
  *   (afterwards the service worker answers offline).
- * - The user agent ends with "SahaFitApp/android" (or "SahaFitApp/ios"): the server shows the store's offers instead of
- *   Stripe. On Android it also says "SahaFitPush/fcm" when the build has its Firebase config
+ * - The user agent ends with "SahaFitApp/ios" (or "SahaFitApp/android"): in the iPhone app the server shows the App
+ *   Store's offers and nothing that leads to Stripe; the Android app pays with Stripe like the website, in a Chrome tab
+ *   (docs/billing.md). On Android it also says "SahaFitPush/fcm" when the build has its Firebase config
  *   (mobile/android/app/google-services.json): without it, the push plugin must not be called (it would stop the app).
- * See docs/app-android.md and docs/app-ios.md.
+ * See docs/app-android.md, docs/app-ios.md and docs/billing.md.
  */
 /** Read when `cap sync` runs (from the repository root). */
 const hasFirebase = existsSync("mobile/android/app/google-services.json");

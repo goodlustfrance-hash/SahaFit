@@ -9,6 +9,7 @@ import { useCurrentLocale, useI18n } from "locales/client";
 import { storeYearlySavingPercent } from "../model/store-offers";
 import { boughtOutsideApp } from "../model/store";
 import { COACH_PLAN_ORDER, discountedCents, monthlyEquivalentCents, PLANS, STUDENT_DISCOUNT_PERCENT, yearlySavingPercent } from "../model/plans";
+import { useStripePage } from "./use-stripe-page";
 import { storeName, useStorePurchases } from "./use-store-purchases";
 import { useResetAccess, useResetAccessOnMount } from "./use-access";
 
@@ -18,6 +19,7 @@ import type { Tier } from "../model/access";
 import type { StoreContext } from "./use-store-purchases";
 
 import { cn } from "@/shared/lib/utils";
+import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 export interface SubscriptionView {
@@ -28,9 +30,8 @@ export interface SubscriptionView {
   trialEnd: string | null;
   /** Bought on the website (Stripe) or in the store app. */
   provider: "stripe" | "store";
-  /** Store subscriptions: the store (play_store, app_store) and the product, to change plan in the store. */
+  /** Store subscriptions: the store (app_store, or play_store bought before the Android app left Google Play). */
   store: string | null;
-  productId: string | null;
 }
 
 export interface SubscriptionScreenProps {
@@ -52,8 +53,8 @@ export interface SubscriptionScreenProps {
   /** Current prices and trial lengths, from Stripe (set on the admin "Paiements" page). */
   offers: Offers;
   /**
-   * The page runs in the store app: the offers are the store's (Google Play, App Store, through RevenueCat) and nothing
-   * leads to Stripe. Null on the website.
+   * The page runs in the iPhone app: the offers are the App Store's (through RevenueCat) and nothing leads to Stripe.
+   * Null on the website and in the Android app, which pays with Stripe too (in a browser tab, use-stripe-page.ts).
    */
   store: StoreContext | null;
 }
@@ -82,6 +83,7 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
   useResetAccessOnMount(props.checkout === "success" || props.checkout === "pending");
   const router = useRouter();
   const resetAccess = useResetAccess();
+  const stripePage = useStripePage("access");
   const storeApp = useStorePurchases(props.store);
   const inStore = props.store !== null;
   const store = props.store ? storeName(props.store.platform) : "";
@@ -94,7 +96,7 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
   const dateTimeText = (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(new Date(iso));
   /** A plan with its current price and trial. */
   const offerOf = (plan: PlanKey) => ({ ...PLANS[plan], ...props.offers[plan] });
-  /** Free trial of the plan for this member: the store's offer in the app, the admin's setting on the website. */
+  /** Free trial of the plan for this member: the App Store's offer in the iPhone app, the admin's setting elsewhere. */
   const trialDaysOf = (plan: PlanKey) => {
     if (inStore) return storeApp.offers[plan]?.trialDays ?? 0;
     return props.trialEligible ? props.offers[plan].trialDays : 0;
@@ -104,7 +106,7 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
   /** Where a store subscription is managed, from its store (the app's store when unknown). */
   const storeOf = (subscription: SubscriptionView) =>
     subscription.store === "app_store" ? "App Store" : subscription.store === "play_store" ? "Google Play" : store || "Google Play";
-  /** In the app, a subscription of the website or of the other platform's store: not changed, named or linked here. */
+  /** In the iPhone app, a subscription of the website or of Google Play: not changed, named or linked here. */
   const outsideApp = (subscription: SubscriptionView) => boughtOutsideApp(subscription, props.store?.platform ?? null);
 
   const live = props.subscription && LIVE.includes(props.subscription.status) ? props.subscription : null;
@@ -124,10 +126,12 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
       const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = (await response.json().catch(() => null)) as { url?: string; error?: string } | null;
       if (response.ok && data?.url) {
-        window.location.assign(data.url);
-        return;
+        // The website leaves for Stripe (the button stays busy); the Android app opens it in a browser tab and stays
+        if ((await stripePage.open(data.url)) === "page") return;
+        setConfirming(null);
+      } else {
+        setError(data?.error === "PAYMENTS_OFF" ? t("billing.payments_off") : t("billing.error_checkout"));
       }
-      setError(data?.error === "PAYMENTS_OFF" ? t("billing.payments_off") : t("billing.error_checkout"));
     } catch {
       setError(t("billing.error_checkout"));
     }
@@ -136,12 +140,12 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
 
   const openPortal = () => redirectTo("/api/billing/portal", { locale }, { kind: "portal" });
 
-  /** In the app: the store's purchase sheet, then the access read again. A plan change replaces the store product. */
+  /** In the iPhone app: the App Store's purchase sheet, then the access read again (a plan change stays in its group). */
   const buyInStore = async (plan: PlanKey) => {
     setBusy({ kind: "store", plan });
     setError(null);
     setStoreNotice(null);
-    const outcome = await storeApp.buy(plan, live?.provider === "store" ? live.productId : null);
+    const outcome = await storeApp.buy(plan);
     setBusy(null);
     if (outcome === "done") {
       setStoreNotice(t("billing.store.success"));
@@ -183,18 +187,16 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
             ? t("billing.store.price_after_trial", { trial: trialLabel(trialDaysOf(plan)), ...price })
             : t("billing.store.price", price)}
         </p>
-        <p>{props.store.platform === "ios" ? t("billing.store.renewal_ios") : t("billing.store.renewal_android")}</p>
+        <p>{t("billing.store.renewal_ios")}</p>
       </div>
     );
   };
 
-  /** The FAQ answer, told for the store of the app (its account, its settings, its button) when in the app. */
+  /** The FAQ answer, told for the App Store (its account, its settings, its button) in the iPhone app. */
   const faqAnswer = (key: "cancel" | "trial" | "coach" | "student") => {
     if (!props.store || (key !== "cancel" && key !== "trial")) return t(`billing.faq.${key}_a`);
-    const ios = props.store.platform === "ios";
-    if (key === "trial") return ios ? t("billing.faq.trial_a_ios") : t("billing.faq.trial_a_android");
-    const where = { manage: t("billing.store.manage", { store }), section: t("billing.current.title") };
-    return ios ? t("billing.faq.cancel_a_ios", where) : t("billing.faq.cancel_a_android", where);
+    if (key === "trial") return t("billing.faq.trial_a_ios");
+    return t("billing.faq.cancel_a_ios", { manage: t("billing.store.manage", { store }), section: t("billing.current.title") });
   };
 
   /** The button of a paid plan, from the member's situation. */
@@ -382,6 +384,12 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
         </section>
       )}
 
+      {stripePage.refreshing && (
+        <p className="flex items-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-50 p-3 text-sm font-semibold text-amber-900 dark:bg-amber-500/10 dark:text-amber-100" role="status">
+          <LoaderCircle aria-hidden className="h-4 w-4 flex-none animate-spin" />
+          {t("billing.app_payment.refreshing")}
+        </p>
+      )}
       {storeNotice && (
         <p className="flex items-start gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-50 p-4 text-sm text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100" role="status">
           <Sparkles aria-hidden className="mt-0.5 h-5 w-5 flex-none" />
@@ -722,6 +730,8 @@ function ConfirmCheckout({
   const [terms, setTerms] = useState(false);
   const [withdrawal, setWithdrawal] = useState(false);
   const trialLabel = useTrialLabel();
+  // The Android app opens Stripe in a browser tab: said before it opens
+  const androidApp = useNativePlatform() === "android";
   const definition = PLANS[plan];
   const amount = discount && definition.product === "premium" ? discountedCents(offer.amountCents) : offer.amountCents;
   const name =
@@ -767,6 +777,7 @@ function ConfirmCheckout({
           {busy ? t("billing.redirecting") : trial ? trialLabel(offer.trialDays, true) : t("billing.cta_subscribe")}
         </button>
         <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t("billing.secure")}</p>
+        {androidApp && <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t("billing.app_payment.tab_hint")}</p>}
       </DialogContent>
     </Dialog>
   );

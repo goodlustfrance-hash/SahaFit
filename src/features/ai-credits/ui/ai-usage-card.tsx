@@ -8,7 +8,7 @@ import { confirmCreditsCheckout } from "../server/credits-stripe.server";
 import { AI_CREDIT_COST } from "../model/credits";
 import { CreditsShop } from "./credits-shop";
 
-import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
+import { storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
 import { getFridgeAllowance } from "@/features/fridge/server/fridge-quota.server";
 import { PREMIUM_FRIDGE_MONTHLY_USES } from "@/features/fridge/model/fridge-quota";
 import { getStripe } from "@/features/billing/server/stripe.server";
@@ -45,7 +45,8 @@ export async function AiUsageCard({ checkoutSessionId = null }: AiUsageCardProps
   const limit = allowance.limit;
   const left = remainingMessages(limit, used);
   const offered = allowance.period === "once";
-  const storeApp = storeAppFromUserAgent(requestHeaders.get("user-agent"));
+  // The App Store's packs in the iPhone app only: the Android app buys them with Stripe, like the website
+  const storeApp = storeBillingPlatformFromUserAgent(requestHeaders.get("user-agent"));
   // Credits only count once the offered or monthly allowance is used up: nothing to sell when nothing is counted (admin)
   const counted = left !== null || !fridge.unlimited;
 

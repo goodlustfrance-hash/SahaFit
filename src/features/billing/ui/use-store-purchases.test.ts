@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * The real Capacitor core and RevenueCat plugin, over a fake Android bridge: what the store app's page runs. The
- * plugin proxy answers every property ("then" included), so the helper must never resolve a promise with it.
+ * The real Capacitor core and RevenueCat plugin, over a fake native bridge: what the iPhone app's page runs. The plugin
+ * proxy answers every property ("then" included), so the helper must never resolve a promise with it.
  */
 
 interface NativeCall {
@@ -19,9 +19,12 @@ const answers: Record<string, () => unknown> = {
   getOfferings: () => ({ current: { availablePackages: [] } }),
 };
 
-function installAndroidBridge() {
+function installBridge(platform: "ios" | "android") {
   const win = globalThis as Record<string, unknown>;
-  win.androidBridge = {};
+  delete win.androidBridge;
+  delete win.webkit;
+  if (platform === "android") win.androidBridge = {};
+  else win.webkit = { messageHandlers: { bridge: { postMessage: () => undefined } } };
   win.Capacitor = {
     PluginHeaders: [
       {
@@ -55,24 +58,37 @@ describe("purchasesFor", () => {
     vi.resetModules();
     calls = [];
     configured = false;
-    installAndroidBridge();
+    installBridge("ios");
   });
 
   it("hands the configured plugin back without waiting forever", async () => {
     const { purchasesFor } = await import("./use-store-purchases");
-    const result = await settled(purchasesFor("goog_key", "member-1"));
+    const result = await settled(purchasesFor("appl_key", "member-1"));
     expect(result).not.toBe("never settles");
     const { Purchases } = result as Awaited<ReturnType<typeof purchasesFor>>;
     await expect(settled(Purchases.getOfferings())).resolves.toEqual({ current: { availablePackages: [] } });
-    expect(calls.find((call) => call.method === "configure")?.options).toEqual({ apiKey: "goog_key", appUserID: "member-1" });
+    expect(calls.find((call) => call.method === "configure")?.options).toEqual({ apiKey: "appl_key", appUserID: "member-1" });
+  });
+
+  it("never configures RevenueCat in the Android app: it pays with Stripe like the website", async () => {
+    installBridge("android");
+    // The page runs in the app's WebView (nativePlatform() answers only in a window)
+    vi.stubGlobal("window", globalThis);
+    try {
+      const { purchasesFor } = await import("./use-store-purchases");
+      await expect(purchasesFor("goog_key", "member-1")).rejects.toThrow("NO_STORE_BILLING_ON_ANDROID");
+      expect(calls).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("reads the prices for a visitor anonymously, then moves the SDK to the member who signs in", async () => {
     const { purchasesFor } = await import("./use-store-purchases");
-    await settled(purchasesFor("goog_key", null));
-    expect(calls.find((call) => call.method === "configure")?.options).toEqual({ apiKey: "goog_key" });
+    await settled(purchasesFor("appl_key", null));
+    expect(calls.find((call) => call.method === "configure")?.options).toEqual({ apiKey: "appl_key" });
 
-    await settled(purchasesFor("goog_key", "member-1"));
+    await settled(purchasesFor("appl_key", "member-1"));
     expect(calls.filter((call) => call.method === "configure")).toHaveLength(1);
     expect(calls.find((call) => call.method === "logIn")?.options).toEqual({ appUserID: "member-1" });
   });

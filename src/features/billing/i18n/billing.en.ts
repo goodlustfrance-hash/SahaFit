@@ -90,14 +90,10 @@ export const billingEn = {
     cancel_a: "Yes, in a few clicks from “Manage my subscription”. You keep your access until the end of the paid period.",
     cancel_a_ios:
       "Yes, at any time: tap “{manage}” in “{section}”, or open your Apple Account settings, then Subscriptions. Cancel at least 24 hours before the renewal. You keep your access until the end of the paid period.",
-    cancel_a_android:
-      "Yes, at any time: tap “{manage}” in “{section}”, or open Google Play, then Payments and subscriptions, then Subscriptions. You keep your access until the end of the paid period.",
     trial_q: "How does the free trial work?",
     trial_a: "You pay nothing during the trial. Cancel before it ends and nothing is charged. One trial per account.",
     trial_a_ios:
       "When a free trial is shown under the button, you pay nothing during it. Cancel at least 24 hours before it ends and nothing is charged. One trial per Apple Account.",
-    trial_a_android:
-      "When a free trial is shown under the button, you pay nothing during it. Cancel before it ends and nothing is charged. One trial per Google account.",
     coach_q: "What happens when I reach the student limit?",
     coach_a: "Your current students keep their programs. To add more, move to the next plan in one click.",
     student_q: "I am a coach's student, do I get a discount?",
@@ -140,14 +136,14 @@ export const billingEn = {
   },
   terms: {
     title: "Terms of sale",
-    updated: "Last updated: 9 October 2026",
+    updated: "Last updated: 12 October 2026",
     seller: "SahaFit subscriptions are sold by Software4u LLC, publisher of SahaFit (saha-fit.com). Contact: through the contact form of the app.",
     offers:
       "Offers: SahaFit Premium (monthly or yearly) and the Coach Starter, Pro and Elite plans (monthly). What each offer includes is described on the subscriptions page. Prices include taxes.",
     payment:
-      "Payment on saha-fit.com: by card, Apple Pay or Google Pay, through Stripe. SahaFit never sees nor keeps your card details. The subscription is paid in advance for each period.",
+      "Payment on saha-fit.com and in the Android app: by card, Apple Pay or Google Pay, through Stripe. SahaFit never sees nor keeps your card details. The subscription is paid in advance for each period.",
     store:
-      "Subscriptions taken in the mobile app: they are paid as in-app purchases, through your phone's app store and the payment method of your account on that store, at the price shown in the app (taxes included). They are renewed and cancelled in that store's subscription settings or from “My subscription” in the app; access stays open until the end of the period paid. Refunds and the right of withdrawal for these purchases follow the app store's terms.",
+      "Subscriptions taken in the iPhone app: they are paid as in-app purchases, through the App Store and the payment method of your Apple Account, at the price shown in the app (taxes included). They are renewed and cancelled in your Apple Account's subscription settings or from “My subscription” in the app; access stays open until the end of the period paid. Refunds and the right of withdrawal for these purchases follow the App Store's terms. The Android app uses the same payment as the website.",
     renewal:
       "Term and renewal: the subscription renews automatically at the end of each period (month or year) until it is cancelled. A reminder is sent before a yearly renewal.",
     trial:
@@ -161,16 +157,15 @@ export const billingEn = {
     coach:
       "Coach plans: each plan sets a maximum number of students (5, 30 or unlimited). A student counts as soon as they follow one of the coach's programs or an invitation was sent to them.",
     credits:
-      "AI credits: packs of 100, 300 or 1,000 credits can be bought as a one-time payment, with no subscription, on saha-fit.com or in the app (in-app purchase, under the app store's terms). They are used once the messages and uses offered with the account (or the monthly allowances with Premium) are spent: 1 credit per AI Coach message, 5 credits per AI Chef photo analysis or menu. A credit taken for a request that fails is given back automatically. Credits never expire, cannot be refunded (unless the law requires it) or exchanged for money, and are deleted with the account. The waiver of the right of withdrawal described above also applies to purchases on the website.",
+      "AI credits: packs of 100, 300 or 1,000 credits can be bought as a one-time payment, with no subscription, on saha-fit.com and in the Android app, or in the iPhone app (in-app purchase, under the App Store's terms). They are used once the messages and uses offered with the account (or the monthly allowances with Premium) are spent: 1 credit per AI Coach message, 5 credits per AI Chef photo analysis or menu. A credit taken for a request that fails is given back automatically. Credits never expire, cannot be refunded (unless the law requires it) or exchanged for money, and are deleted with the account. The waiver of the right of withdrawal described above also applies to purchases on the website and in the Android app.",
     changes:
       "Price changes: a new price never applies to a running subscription before being announced by e-mail at least 30 days in advance, with the option to cancel.",
     law: "Governing law: these terms are subject to French law for consumers living in France. In case of dispute, you can use a consumer mediator free of charge.",
   },
-  /** Terms of sale in the store app: purchases through its store only ({store}), nothing about the website's payment. */
+  /** Terms of sale in the iPhone app: purchases through the App Store only ({store}), nothing about the website's payment. */
   terms_store: {
     /** The store's name inside a sentence (with its article where the language needs one) */
     store_ios: "the App Store",
-    store_android: "Google Play",
     seller:
       "In the app, SahaFit subscriptions and AI credits are offered by Software4u LLC, publisher of SahaFit, and sold through {store}, which takes the payment. Contact: through the contact form of the app.",
     offers:
@@ -181,23 +176,17 @@ export const billingEn = {
       "Your SahaFit account: purchases belong to the SahaFit account signed in when you buy, on every phone where you sign in to it. The “{restore}” button of the subscriptions page brings them back after a reinstall or on a new phone.",
     renewal_ios:
       "Term and renewal: the subscription renews automatically at the end of each period (month or year) unless it is cancelled at least 24 hours before the end of the period. The renewal is charged within the 24 hours before the end of the period.",
-    renewal_android:
-      "Term and renewal: the subscription renews automatically at the end of each period (month or year) unless it is cancelled before the end of the period.",
     trial_ios:
       "Free trial: when your Apple Account can get a free trial, the app shows its length and the price charged after it, before purchase. Apple grants it once per Apple Account. Without cancellation at least 24 hours before the trial ends, the first period is charged.",
-    trial_android:
-      "Free trial: when your Google account can get a free trial, the app shows its length and the price charged after it, before purchase. Google Play grants it once per Google account. Without cancellation before the trial ends, the first period is charged.",
     cancel_ios:
       "Cancellation: at any time in your Apple Account settings (Subscriptions), or with “{manage}” on the subscriptions page. Access stays open until the end of the period already paid.",
-    cancel_android:
-      "Cancellation: at any time in Google Play (Payments and subscriptions, then Subscriptions), or with “{manage}” on the subscriptions page. Access stays open until the end of the period already paid.",
     refunds: "Refunds and right of withdrawal: in-app purchases follow the terms of {store}, where refunds are requested.",
     credits:
       "AI credits: packs of 100, 300 or 1,000 credits are bought in the app as a one-time in-app purchase, with no subscription. They are used once the messages and uses offered with the account (or the monthly allowances with Premium) are spent: 1 credit per AI Coach message, 5 credits per AI Chef photo analysis or menu. A credit taken for a request that fails is given back automatically. Credits never expire, cannot be exchanged for money and are deleted with the account.",
     changes:
       "Price changes: before a new price applies to a running subscription, {store} tells you and, when its rules require it, asks for your consent.",
   },
-  /** Store app (Google Play, App Store): purchases through the store, {store} is its name. */
+  /** iPhone app (App Store, through RevenueCat): purchases through the store, {store} is its name. */
   store: {
     loading: "Loading the {store} offers…",
     unavailable: "The {store} offers are not available right now. Try again later.",
@@ -218,6 +207,22 @@ export const billingEn = {
     price: "{price} {period}",
     /** App Store: Apple asks for the 24-hour notice and where to cancel */
     renewal_ios: "Renews automatically unless cancelled at least 24 hours before the end of the period, in your Apple Account settings.",
-    renewal_android: "Renews automatically unless cancelled before the end of the period, in your Google Play subscriptions.",
+  },
+  /** Android app: Stripe's pages open in a browser tab, then the member comes back into the app */
+  app_payment: {
+    tab_hint: "The payment opens in your browser, then you come back to the app.",
+    refreshing: "Back in the app: updating…",
+  },
+  /** The page at the end of that tab (no session there): how it went, and the way back into the app */
+  app_return: {
+    success_title: "Payment confirmed",
+    checkout_text: "Your subscription is being activated. Go back to the SahaFit app to enjoy it.",
+    credits_text: "Your AI credits are on their way to your account. Go back to the SahaFit app to use them.",
+    cancel_title: "Payment cancelled",
+    cancel_text: "Nothing was charged. You can go back to the SahaFit app.",
+    back_title: "Back to SahaFit",
+    portal_text: "The changes to your subscription show in the SahaFit app within a few seconds.",
+    button: "Back to the SahaFit app",
+    close_hint: "The app does not open? Just close this tab.",
   },
 } as const;

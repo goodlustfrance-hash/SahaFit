@@ -16,13 +16,13 @@ interface DeleteAccountSectionProps {
   email: string;
   /** The subscription in force and where it is cancelled (subscriptionNotice), null without one. */
   subscription: SubscriptionNotice | null;
-  /** Shown in the store app: the website is not named there (App Store guideline 3.1.1). */
+  /** Shown in the iPhone app: the website is not named there (App Store guideline 3.1.1). The Android app is not. */
   inApp: boolean;
 }
 
 /**
- * "Supprimer mon compte" at the bottom of the profile (required by Google Play and the App Store): the member confirms
- * by typing their email address, then everything linked to the account is deleted and they are signed out.
+ * "Supprimer mon compte" at the bottom of the profile (required by the App Store): the member confirms by typing their
+ * email address, then everything linked to the account is deleted and they are signed out.
  */
 export function DeleteAccountSection({ email, subscription, inApp }: DeleteAccountSectionProps) {
   const t = useI18n();

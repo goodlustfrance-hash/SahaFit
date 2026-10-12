@@ -3,10 +3,9 @@ import { headers } from "next/headers";
 import { getI18n } from "locales/server";
 
 import type { Metadata } from "next";
-import type { NativePlatform } from "@/shared/lib/native/store-app";
 
 import { pageMetadata } from "@/shared/lib/page-metadata";
-import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
+import { storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
 import { storeName } from "@/features/billing/model/store";
 import { Typography } from "@/components/ui/typography";
 
@@ -29,27 +28,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-/** The website's terms: payment on saha-fit.com (Stripe) and in the store app. */
+/** The website's terms: payment on saha-fit.com and in the Android app (Stripe), and in the iPhone app. */
 const websiteSections = (t: Translate) => SECTIONS.map((section) => ({ id: section, text: t(`billing.terms.${section}`) }));
 
 /**
- * The store app's terms (App Store guideline 3.1.1): purchases go through its store only, so nothing describes the
+ * The iPhone app's terms (App Store guideline 3.1.1): purchases go through the App Store only, so nothing describes the
  * website's payment, the website's student discount or the website's checkbox waiving the right of withdrawal. Only
- * this app's store is named.
+ * the App Store is named. The Android app pays with Stripe and gets the website's terms.
  */
-function storeSections(t: Translate, platform: NativePlatform) {
-  const ios = platform === "ios";
+function storeSections(t: Translate) {
   // "the App Store" inside a sentence; the button keeps its own label ("Manage in App Store")
-  const store = ios ? t("billing.terms_store.store_ios") : t("billing.terms_store.store_android");
-  const manage = t("billing.store.manage", { store: storeName(platform) });
+  const store = t("billing.terms_store.store_ios");
+  const manage = t("billing.store.manage", { store: storeName("ios") });
   return [
     { id: "seller", text: t("billing.terms_store.seller", { store }) },
     { id: "offers", text: t("billing.terms_store.offers", { store }) },
     { id: "payment", text: t("billing.terms_store.payment", { store }) },
     { id: "account", text: t("billing.terms_store.account", { restore: t("billing.store.restore") }) },
-    { id: "renewal", text: ios ? t("billing.terms_store.renewal_ios") : t("billing.terms_store.renewal_android") },
-    { id: "trial", text: ios ? t("billing.terms_store.trial_ios") : t("billing.terms_store.trial_android") },
-    { id: "cancel", text: ios ? t("billing.terms_store.cancel_ios", { manage }) : t("billing.terms_store.cancel_android", { manage }) },
+    { id: "renewal", text: t("billing.terms_store.renewal_ios") },
+    { id: "trial", text: t("billing.terms_store.trial_ios") },
+    { id: "cancel", text: t("billing.terms_store.cancel_ios", { manage }) },
     { id: "refunds", text: t("billing.terms_store.refunds", { store }) },
     { id: "coach", text: t("billing.terms.coach") },
     { id: "credits", text: t("billing.terms_store.credits") },
@@ -60,13 +58,12 @@ function storeSections(t: Translate, platform: NativePlatform) {
 
 /**
  * Terms of sale of the SahaFit subscriptions and AI credits (linked from the offers page, the credits shop and the
- * Stripe portal). The store app (its user agent) gets its own version.
+ * Stripe portal). The iPhone app (its user agent) gets its own version.
  */
 export default async function SalesTermsPage({ params }: PageProps) {
   const { locale } = await params;
   const [t, requestHeaders] = await Promise.all([getI18n(), headers()]);
-  const storeApp = storeAppFromUserAgent(requestHeaders.get("user-agent"));
-  const sections = storeApp ? storeSections(t, storeApp) : websiteSections(t);
+  const sections = storeBillingPlatformFromUserAgent(requestHeaders.get("user-agent")) ? storeSections(t) : websiteSections(t);
 
   return (
     <div className="bg-muted/50 py-12">

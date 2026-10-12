@@ -1,4 +1,5 @@
 import { isCoachPlan, PLANS, STUDENT_COUPON_ID, STUDENT_DISCOUNT_PERCENT } from "../model/plans";
+import { appReturnPageUrl } from "../model/app-return";
 import { isUnpaidTrial, LIVE_STATUSES } from "../model/access";
 import { forgetCustomer } from "./sync.server";
 import { getStripe } from "./stripe.server";
@@ -33,6 +34,14 @@ export function stripeLocale(locale: string): "fr" | "en" | "es" | "pt" | "ru" |
 
 const appUrl = () => env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
 export const subscriptionPageUrl = (locale: string, query = "") => `${appUrl()}/${locale}/abonnement${query}`;
+
+/**
+ * Where Stripe sends the member back. `returnToApp`: the Android app asked (its user agent), and Stripe runs in a Chrome
+ * tab that is usually not signed in: the end is a page without session that opens the app again (model/app-return.ts).
+ */
+export interface StripeReturnOptions {
+  returnToApp?: boolean;
+}
 
 /**
  * The Stripe customer SahaFit stored for the member, when the current key knows it. One made with another key (test mode
@@ -90,12 +99,12 @@ export async function hasStudentDiscount(userId: string): Promise<boolean> {
   return false;
 }
 
-export async function createPortalUrl(stripe: Stripe, userId: string, locale: string): Promise<string> {
+export async function createPortalUrl(stripe: Stripe, userId: string, locale: string, options: StripeReturnOptions = {}): Promise<string> {
   const customer = await ensureCustomer(stripe, userId);
   const configuration = await findPortalConfiguration(stripe);
   const session = await stripe.billingPortal.sessions.create({
     customer,
-    return_url: subscriptionPageUrl(locale),
+    return_url: options.returnToApp ? appReturnPageUrl(appUrl(), locale, "portal") : subscriptionPageUrl(locale),
     locale: stripeLocale(locale),
     ...(configuration ? { configuration } : {}),
   });
@@ -114,7 +123,7 @@ async function expireOpenCheckouts(stripe: Stripe, customer: string): Promise<vo
   }
 }
 
-export interface CheckoutRequest {
+export interface CheckoutRequest extends StripeReturnOptions {
   userId: string;
   plan: PlanKey;
   locale: string;
@@ -136,7 +145,7 @@ export async function createCheckoutUrl(stripe: Stripe, request: CheckoutRequest
   const customer = await ensureCustomer(stripe, userId);
   const previous = await prisma.stripeSubscription.findMany({ where: { userId }, select: { status: true } });
   if (previous.some((subscription) => LIVE_STATUSES.includes(subscription.status))) {
-    return { url: await createPortalUrl(stripe, userId, locale), kind: "portal" };
+    return { url: await createPortalUrl(stripe, userId, locale, request), kind: "portal" };
   }
   const price = await findPrice(stripe, plan);
   if (!price) throw new BillingError("price_missing");
@@ -167,8 +176,10 @@ export async function createCheckoutUrl(stripe: Stripe, request: CheckoutRequest
     automatic_tax: { enabled: automaticTax },
     ...(automaticTax ? { billing_address_collection: "required" as const, customer_update: { address: "auto" as const, name: "auto" as const } } : {}),
     locale: stripeLocale(locale),
-    success_url: subscriptionPageUrl(locale, "?checkout=success&session_id={CHECKOUT_SESSION_ID}"),
-    cancel_url: subscriptionPageUrl(locale, "?checkout=cancel"),
+    success_url: request.returnToApp
+      ? appReturnPageUrl(appUrl(), locale, "checkout", "success")
+      : subscriptionPageUrl(locale, "?checkout=success&session_id={CHECKOUT_SESSION_ID}"),
+    cancel_url: request.returnToApp ? appReturnPageUrl(appUrl(), locale, "checkout", "cancel") : subscriptionPageUrl(locale, "?checkout=cancel"),
   });
   if (!session.url) throw new BillingError("not_configured");
   return { url: session.url, kind: "checkout" };

@@ -9,7 +9,7 @@ export const accountZhCN = {
     button: "删除我的账户",
     dialog_title: "要删除你的账户吗？",
     what: "你的个人资料、训练、跑步、计划、进度和设置将被永久删除，且无法恢复。",
-    web_subscription: "你在网站上开通的订阅会立即取消。",
+    web_subscription: "你在网站或 Android 应用中开通的订阅会立即取消。",
     store_subscription: "你的 {store} 订阅不会自动取消：请在 {store} 中取消，否则会继续扣费。",
     store_manage: "在 {store} 中取消",
     web_subscription_app: "你当前的订阅会立即取消。",
@@ -35,15 +35,12 @@ export const accountZhCN = {
     deleted_title: "立即删除的内容",
     deleted: "你的个人资料以及与账户相关的所有数据：训练和组数、跑步、计划、收藏、进度、与 AI 教练的对话、设置和通知。",
     kept_title: "保留的内容",
-    kept: "法律要求保留的付款发票，由我们的支付服务商保存。在 Google Play 或 App Store 中的购买记录保留在你的 Google 或 Apple 账户历史中。技术备份会在 30 天内自动消失。",
+    kept: "法律要求保留的付款发票，由我们的支付服务商保存。在应用商店中的购买记录保留在你在该商店的账户历史中。技术备份会在 30 天内自动消失。",
     subscription_title: "你的订阅怎么办？",
-    subscription: "在网站上开通的订阅会自动取消。在应用中开通的订阅需要在 Google Play 或 App Store 中取消。",
+    subscription: "在网站或 Android 应用中开通的订阅会自动取消。在应用商店中开通的订阅需要在该应用商店中取消。",
     kept_ios: "法律要求保留的付款发票。在 App Store 中的购买记录保留在你的 Apple 账户历史中。技术备份会在 30 天内自动消失。",
-    kept_android: "法律要求保留的付款发票。在 Google Play 中的购买记录保留在你的 Google 账户历史中。技术备份会在 30 天内自动消失。",
     subscription_ios:
       "App Store 订阅不会随账户一起取消：请在 iPhone 的 设置 › 你的姓名 › 订阅 中取消，否则会继续扣费。在你确认删除之前，App 会告诉你订阅会如何处理。",
-    subscription_android:
-      "Google Play 订阅不会随账户一起取消：请在 Google Play › 付款和订阅 › 订阅 中取消，否则会继续扣费。在你确认删除之前，App 会告诉你订阅会如何处理。",
   },
   /** The profile's switch for the announcement e-mails (off by default) */
   news_email: {

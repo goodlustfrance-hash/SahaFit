@@ -9,7 +9,7 @@ export const accountEn = {
     button: "Delete my account",
     dialog_title: "Delete your account?",
     what: "Your profile, workouts, runs, programs, progress and settings are permanently deleted. This cannot be undone.",
-    web_subscription: "Your subscription taken on the website is cancelled right away.",
+    web_subscription: "Your subscription taken on the website or in the Android app is cancelled right away.",
     store_subscription: "Your {store} subscription is not cancelled automatically: cancel it in {store}, otherwise it keeps being charged.",
     store_manage: "Cancel in {store}",
     // In the store app: neither the website nor the other platform's store is named
@@ -39,19 +39,15 @@ export const accountEn = {
       "Your profile and all the data linked to your account: workouts and sets, runs, programs, favorites, progress, AI coach conversations, settings and notifications.",
     kept_title: "What is kept",
     kept:
-      "Payment invoices, which the law requires us to keep, at our payment provider. Purchases made in Google Play or the App Store stay in your Google or Apple account history. Technical backups disappear on their own within 30 days.",
+      "Payment invoices, which the law requires us to keep, at our payment provider. Purchases made in an app store stay in your account history with that store. Technical backups disappear on their own within 30 days.",
     subscription_title: "What about your subscription?",
     subscription:
-      "A subscription taken on the website is cancelled automatically. A subscription taken in the app is cancelled in Google Play or the App Store.",
-    // The store app names only its own store (see the delete-account page)
+      "A subscription taken on the website or in the Android app is cancelled automatically. A subscription taken in an app store is cancelled in that store.",
+    // The iPhone app names only the App Store (see the delete-account page)
     kept_ios:
       "Payment invoices, which the law requires us to keep. Purchases made in the App Store stay in your Apple Account history. Technical backups disappear on their own within 30 days.",
-    kept_android:
-      "Payment invoices, which the law requires us to keep. Purchases made in Google Play stay in your Google Account history. Technical backups disappear on their own within 30 days.",
     subscription_ios:
       "An App Store subscription is not cancelled with the account: cancel it on your iPhone in Settings › your name › Subscriptions, otherwise it keeps being charged. Before you confirm the deletion, the app shows what happens to your subscription.",
-    subscription_android:
-      "A Google Play subscription is not cancelled with the account: cancel it in Google Play › Payments and subscriptions › Subscriptions, otherwise it keeps being charged. Before you confirm the deletion, the app shows what happens to your subscription.",
   },
   /** The profile's switch for the announcement e-mails (off by default) */
   news_email: {

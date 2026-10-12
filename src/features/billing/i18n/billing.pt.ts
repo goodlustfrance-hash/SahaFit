@@ -93,14 +93,10 @@ export const billingPt = {
     cancel_a: "Sim, em poucos cliques a partir de «Gerir a minha subscrição». Mantém o acesso até ao fim do período pago.",
     cancel_a_ios:
       "Sim, a qualquer momento: toque em «{manage}» em «{section}», ou abra as definições da sua Conta Apple e depois Subscrições. Cancele pelo menos 24 horas antes da renovação. Mantém o acesso até ao fim do período pago.",
-    cancel_a_android:
-      "Sim, a qualquer momento: toque em «{manage}» em «{section}», ou abra o Google Play e depois Pagamentos e subscrições, Subscrições. Mantém o acesso até ao fim do período pago.",
     trial_q: "Como funciona o teste gratuito?",
     trial_a: "Não paga nada durante o teste. Se cancelar antes do fim, não é cobrado nada. Um único teste por conta.",
     trial_a_ios:
       "Quando é indicado um teste gratuito por baixo do botão, não paga nada durante o teste. Se cancelar pelo menos 24 horas antes do fim, não é cobrado nada. Um único teste por Conta Apple.",
-    trial_a_android:
-      "Quando é indicado um teste gratuito por baixo do botão, não paga nada durante o teste. Se cancelar antes do fim, não é cobrado nada. Um único teste por conta Google.",
     coach_q: "O que acontece quando atinjo o limite de alunos?",
     coach_a: "Os seus alunos atuais mantêm os respetivos programas. Para adicionar mais, passe para o plano seguinte com um clique.",
     student_q: "Sou aluno de um treinador, tenho desconto?",
@@ -143,15 +139,15 @@ export const billingPt = {
   },
   terms: {
     title: "Condições gerais de venda",
-    updated: "Última atualização: 9 de outubro de 2026",
+    updated: "Última atualização: 12 de outubro de 2026",
     seller:
       "As subscrições SahaFit são vendidas pela Software4u LLC, editora do SahaFit (saha-fit.com). Contacto: através do formulário de contacto da aplicação.",
     offers:
       "Ofertas: SahaFit Premium (mensal ou anual) e planos Coach Starter, Pro e Elite (mensais). O conteúdo de cada oferta está descrito na página das subscrições. Os preços incluem impostos.",
     payment:
-      "Pagamento em saha-fit.com: por cartão, Apple Pay ou Google Pay, através da Stripe. O SahaFit nunca vê nem guarda os dados do seu cartão. A subscrição é paga antecipadamente para cada período.",
+      "Pagamento em saha-fit.com e na aplicação Android: por cartão, Apple Pay ou Google Pay, através da Stripe. O SahaFit nunca vê nem guarda os dados do seu cartão. A subscrição é paga antecipadamente para cada período.",
     store:
-      "Subscrições feitas na aplicação móvel: são pagas como compras integradas, através da loja de aplicações do seu telemóvel e do método de pagamento da sua conta nessa loja, ao preço indicado na aplicação (impostos incluídos). Renovam-se e cancelam-se nas definições de subscrições dessa loja ou em «A minha subscrição» na aplicação; o acesso mantém-se até ao fim do período pago. Os reembolsos e o direito de livre resolução destas compras seguem as condições da loja de aplicações.",
+      "Subscrições feitas na aplicação para iPhone: são pagas como compras integradas, através da App Store e do método de pagamento da sua Conta Apple, ao preço indicado na aplicação (impostos incluídos). Renovam-se e cancelam-se nas definições de subscrições da sua Conta Apple ou em «A minha subscrição» na aplicação; o acesso mantém-se até ao fim do período pago. Os reembolsos e o direito de livre resolução destas compras seguem as condições da App Store. A aplicação Android usa o mesmo pagamento que o site.",
     renewal:
       "Duração e renovação: a subscrição renova-se automaticamente no fim de cada período (mês ou ano) até ser cancelada. É enviado um lembrete antes da renovação anual.",
     trial:
@@ -165,16 +161,15 @@ export const billingPt = {
     coach:
       "Planos para treinadores: cada plano fixa um número máximo de alunos (5, 30 ou ilimitado). Um aluno é contabilizado a partir do momento em que segue um dos programas do treinador ou em que lhe é enviado um convite.",
     credits:
-      "Créditos IA: podem ser comprados pacotes de 100, 300 ou 1000 créditos com pagamento único, sem subscrição, em saha-fit.com ou na aplicação (compra integrada, nas condições da loja de aplicações). São usados depois de esgotadas as mensagens e utilizações oferecidas com a conta (ou as quotas mensais com Premium): 1 crédito por mensagem ao Coach IA, 5 créditos por análise de foto ou menu do Chef IA. Um crédito usado num pedido que falha é devolvido automaticamente. Os créditos não expiram, não são reembolsáveis (salvo obrigação legal) nem convertíveis em dinheiro, e são eliminados com a conta. A renúncia ao direito de livre resolução descrita acima aplica-se também à sua compra no site.",
+      "Créditos IA: podem ser comprados pacotes de 100, 300 ou 1000 créditos com pagamento único, sem subscrição, em saha-fit.com e na aplicação Android, ou na aplicação para iPhone (compra integrada, nas condições da App Store). São usados depois de esgotadas as mensagens e utilizações oferecidas com a conta (ou as quotas mensais com Premium): 1 crédito por mensagem ao Coach IA, 5 créditos por análise de foto ou menu do Chef IA. Um crédito usado num pedido que falha é devolvido automaticamente. Os créditos não expiram, não são reembolsáveis (salvo obrigação legal) nem convertíveis em dinheiro, e são eliminados com a conta. A renúncia ao direito de livre resolução descrita acima aplica-se também à sua compra no site e na aplicação Android.",
     changes:
       "Alteração de preços: um novo preço nunca se aplica a uma subscrição em curso sem ter sido anunciado por e-mail com pelo menos 30 dias de antecedência, com a possibilidade de cancelar.",
     law: "Lei aplicável: estas condições estão sujeitas à lei francesa para os consumidores residentes em França. Em caso de litígio, pode recorrer gratuitamente a um mediador de consumo.",
   },
-  /** Terms of sale in the store app: purchases through its store only ({store}), nothing about the website's payment. */
+  /** Terms of sale in the iPhone app: purchases through the App Store only ({store}), nothing about the website's payment. */
   terms_store: {
     /** The store's name inside a sentence (with its article where the language needs one) */
     store_ios: "App Store",
-    store_android: "Google Play",
     seller:
       "Na aplicação, as subscrições SahaFit e os créditos IA são propostos pela Software4u LLC, editora do SahaFit, e vendidos através da loja {store}, que recebe o pagamento. Contacto: através do formulário de contacto da aplicação.",
     offers:
@@ -185,23 +180,17 @@ export const billingPt = {
       "A sua conta SahaFit: as compras pertencem à conta SahaFit com sessão iniciada no momento da compra, em cada telemóvel onde iniciar sessão nela. O botão «{restore}» da página das subscrições recupera-as depois de uma reinstalação ou num telemóvel novo.",
     renewal_ios:
       "Duração e renovação: a subscrição renova-se automaticamente no fim de cada período (mês ou ano), salvo se for cancelada pelo menos 24 horas antes do fim do período. A renovação é cobrada nas 24 horas anteriores ao fim do período.",
-    renewal_android:
-      "Duração e renovação: a subscrição renova-se automaticamente no fim de cada período (mês ou ano), salvo se for cancelada antes do fim do período.",
     trial_ios:
       "Teste gratuito: quando a sua Conta Apple pode beneficiar dele, a aplicação indica a sua duração e o preço cobrado depois, antes da compra. A Apple concede-o uma única vez por Conta Apple. Sem cancelamento pelo menos 24 horas antes do fim do teste, o primeiro período é cobrado.",
-    trial_android:
-      "Teste gratuito: quando a sua conta Google pode beneficiar dele, a aplicação indica a sua duração e o preço cobrado depois, antes da compra. O Google Play concede-o uma única vez por conta Google. Sem cancelamento antes do fim do teste, o primeiro período é cobrado.",
     cancel_ios:
       "Cancelamento: a qualquer momento nas definições da sua Conta Apple (Subscrições), ou com «{manage}» na página das subscrições. O acesso mantém-se até ao fim do período já pago.",
-    cancel_android:
-      "Cancelamento: a qualquer momento no Google Play (Pagamentos e subscrições, depois Subscrições), ou com «{manage}» na página das subscrições. O acesso mantém-se até ao fim do período já pago.",
     refunds: "Reembolsos e direito de livre resolução: as compras integradas seguem as condições da loja {store}, onde se pedem os reembolsos.",
     credits:
       "Créditos IA: os pacotes de 100, 300 ou 1000 créditos compram-se na aplicação com uma compra integrada única, sem subscrição. São usados depois de esgotadas as mensagens e utilizações oferecidas com a conta (ou as quotas mensais com Premium): 1 crédito por mensagem ao Coach IA, 5 créditos por análise de foto ou menu do Chef IA. Um crédito usado num pedido que falha é devolvido automaticamente. Os créditos não expiram, não são convertíveis em dinheiro e são eliminados com a conta.",
     changes:
       "Alteração de preços: a loja {store} avisa-o antes de um novo preço se aplicar a uma subscrição em curso e, quando as suas regras o exigem, pede o seu consentimento.",
   },
-  /** Store app (Google Play, App Store): purchases through the store, {store} is its name. */
+  /** iPhone app (App Store, through RevenueCat): purchases through the store, {store} is its name. */
   store: {
     loading: "A carregar as ofertas da loja {store}…",
     unavailable: "As ofertas da loja {store} não estão disponíveis de momento. Tente mais tarde.",
@@ -221,6 +210,22 @@ export const billingPt = {
     price: "{price} {period}",
     /** App Store: Apple asks for the 24-hour notice and where to cancel */
     renewal_ios: "Renova-se automaticamente, salvo se a cancelar pelo menos 24 horas antes do fim do período, nas definições da sua Conta Apple.",
-    renewal_android: "Renova-se automaticamente, salvo se a cancelar antes do fim do período, nas suas subscrições do Google Play.",
+  },
+  /** Android app: Stripe's pages open in a browser tab, then the member comes back into the app */
+  app_payment: {
+    tab_hint: "O pagamento abre-se no seu navegador e, depois, volta à aplicação.",
+    refreshing: "De volta à aplicação: a atualizar…",
+  },
+  /** The page at the end of that tab (no session there): how it went, and the way back into the app */
+  app_return: {
+    success_title: "Pagamento confirmado",
+    checkout_text: "A sua subscrição está a ser ativada. Volte à aplicação SahaFit para a aproveitar.",
+    credits_text: "Os seus créditos IA estão a chegar à sua conta. Volte à aplicação SahaFit para os usar.",
+    cancel_title: "Pagamento cancelado",
+    cancel_text: "Não foi cobrado nada. Pode voltar à aplicação SahaFit.",
+    back_title: "Voltar ao SahaFit",
+    portal_text: "As alterações da sua subscrição aparecem na aplicação SahaFit dentro de alguns segundos.",
+    button: "Voltar à aplicação SahaFit",
+    close_hint: "A aplicação não abre? Basta fechar este separador.",
   },
 } as const;

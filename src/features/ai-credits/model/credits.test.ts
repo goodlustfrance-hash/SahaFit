@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { storeCreditPurchases } from "./store-credits";
-import { messagesAvailable, packOfStoreProduct } from "./credits";
+import { messagesAvailable, packOfStoreProduct, packPrice } from "./credits";
 
 describe("AI credit packs", () => {
   it("finds the pack of a store product, with or without Google Play's base plan", () => {
@@ -17,6 +17,25 @@ describe("AI credit packs", () => {
     expect(messagesAvailable(0, -4)).toBe(0);
     // Unlimited stays unlimited
     expect(messagesAvailable(null, 50)).toBeNull();
+  });
+});
+
+describe("the price written on a pack", () => {
+  const euros = (value: number) => `${value.toFixed(2)} €`;
+
+  it("is the site's price in euros on the website and in the Android app", () => {
+    expect(packPrice("credits_300", { inStore: false, storePrice: null, iosWithoutStore: false }, euros)).toBe("6.99 €");
+  });
+
+  it("is the App Store's own price in the iPhone app, none until it is read", () => {
+    expect(packPrice("credits_100", { inStore: true, storePrice: "2,99 $", iosWithoutStore: false }, euros)).toBe("2,99 $");
+    expect(packPrice("credits_100", { inStore: true, storePrice: null, iosWithoutStore: false }, euros)).toBeNull();
+  });
+
+  it("is never the website's price in the iPhone app without its store", () => {
+    for (const pack of ["credits_100", "credits_300", "credits_1000"] as const) {
+      expect(packPrice(pack, { inStore: false, storePrice: null, iosWithoutStore: true }, euros)).toBeNull();
+    }
   });
 });
 

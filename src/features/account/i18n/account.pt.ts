@@ -9,7 +9,7 @@ export const accountPt = {
     button: "Eliminar a minha conta",
     dialog_title: "Eliminar a sua conta?",
     what: "O seu perfil, treinos, corridas, programas, acompanhamento e definições são eliminados definitivamente. Não é possível anular.",
-    web_subscription: "A sua assinatura feita no site é cancelada de imediato.",
+    web_subscription: "A sua assinatura feita no site ou na aplicação Android é cancelada de imediato.",
     store_subscription: "A sua assinatura {store} não é cancelada automaticamente: cancele-a na {store}; caso contrário, continua a ser cobrada.",
     store_manage: "Cancelar na {store}",
     web_subscription_app: "A sua assinatura atual é cancelada de imediato.",
@@ -38,18 +38,14 @@ export const accountPt = {
       "O seu perfil e todos os dados ligados à sua conta: treinos e séries, corridas, programas, favoritos, acompanhamento, conversas com o coach IA, definições e notificações.",
     kept_title: "O que é conservado",
     kept:
-      "As faturas dos pagamentos, que a lei obriga a conservar, junto do nosso prestador de pagamentos. As compras feitas na Google Play ou na App Store continuam no histórico da sua conta Google ou Apple. As cópias de segurança técnicas desaparecem sozinhas no prazo de 30 dias.",
+      "As faturas dos pagamentos, que a lei obriga a conservar, junto do nosso prestador de pagamentos. As compras feitas numa loja de aplicações continuam no histórico da sua conta nessa loja. As cópias de segurança técnicas desaparecem sozinhas no prazo de 30 dias.",
     subscription_title: "E a sua assinatura?",
     subscription:
-      "Uma assinatura feita no site é cancelada automaticamente. Uma assinatura feita na aplicação cancela-se na Google Play ou na App Store.",
+      "Uma assinatura feita no site ou na aplicação Android é cancelada automaticamente. Uma assinatura feita numa loja de aplicações cancela-se nessa loja.",
     kept_ios:
       "As faturas dos pagamentos, que a lei obriga a conservar. As compras feitas na App Store continuam no histórico da sua conta Apple. As cópias de segurança técnicas desaparecem sozinhas no prazo de 30 dias.",
-    kept_android:
-      "As faturas dos pagamentos, que a lei obriga a conservar. As compras feitas na Google Play continuam no histórico da sua conta Google. As cópias de segurança técnicas desaparecem sozinhas no prazo de 30 dias.",
     subscription_ios:
       "Uma assinatura da App Store não é cancelada com a conta: cancele-a no iPhone em Definições › o seu nome › Subscrições; caso contrário, continua a ser cobrada. Antes de confirmar a eliminação, a app mostra o que acontece à sua assinatura.",
-    subscription_android:
-      "Uma assinatura da Google Play não é cancelada com a conta: cancele-a na Google Play › Pagamentos e subscrições › Subscrições; caso contrário, continua a ser cobrada. Antes de confirmar a eliminação, a app mostra o que acontece à sua assinatura.",
   },
   /** The profile's switch for the announcement e-mails (off by default) */
   news_email: {

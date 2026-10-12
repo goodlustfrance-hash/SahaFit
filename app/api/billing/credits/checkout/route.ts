@@ -2,7 +2,7 @@ import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 import { locales } from "locales/types";
 
-import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
+import { storeAppFromUserAgent, storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
 import { getStripe } from "@/features/billing/server/stripe.server";
 import { BillingError } from "@/features/billing/server/billing.server";
@@ -21,11 +21,12 @@ const bodySchema = z.object({
 
 /**
  * POST /api/billing/credits/checkout — { pack, locale, acceptTerms: true, waiveWithdrawal: true } → { url }: the Stripe
- * Checkout page of an AI credits pack. 400 invalid, 401 not signed in, 403 asked from the store app (it sells through
- * the store only), 503 payments not set up.
+ * Checkout page of an AI credits pack (from the Android app, it ends on the page that opens the app again). 400 invalid,
+ * 401 not signed in, 403 asked from the iPhone app (it sells through the App Store only), 503 payments not set up.
  */
 export async function POST(req: NextRequest) {
-  if (storeAppFromUserAgent(req.headers.get("user-agent"))) return NextResponse.json({ error: "STORE_APP" }, { status: 403 });
+  const userAgent = req.headers.get("user-agent");
+  if (storeBillingPlatformFromUserAgent(userAgent)) return NextResponse.json({ error: "STORE_APP" }, { status: 403 });
   const session = await getMobileCompatibleSession(req);
   if (!session?.user) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
@@ -38,6 +39,7 @@ export async function POST(req: NextRequest) {
       pack: parsed.data.pack,
       locale: parsed.data.locale,
       consentAt: new Date(),
+      returnToApp: storeAppFromUserAgent(userAgent) === "android",
     });
     return NextResponse.json({ url });
   } catch (error) {

@@ -22,8 +22,9 @@ const MANAGE_URL: Record<StoreName, string> = {
 };
 
 /**
- * `app`: the store app showing the dialog (storeAppFromUserAgent), null on the website. The iPhone app never names
- * Google Play (App Store guideline 2.3.10: no other mobile platform), nor the Android app the App Store.
+ * `app`: the store app that sells through its store (storeBillingPlatformFromUserAgent: the iPhone app), null on the
+ * website and in the Android app, which pays with Stripe like it. The iPhone app never names Google Play (App Store
+ * guideline 2.3.10: no other mobile platform).
  */
 export function subscriptionNotice(
   subscription: Pick<SubscriptionState, "provider" | "store"> | null,

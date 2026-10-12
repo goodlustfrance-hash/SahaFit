@@ -46,6 +46,17 @@ describe("credits checkout", () => {
     expect(params.success_url).toBe("https://saha-fit.com/fr/profile?credits=success&session_id={CHECKOUT_SESSION_ID}#credits");
     expect(params.cancel_url).toBe("https://saha-fit.com/fr/profile#credits");
   });
+
+  it("ends on the page that opens the Android app again, which needs no session", async () => {
+    const create = vi.fn(async () => ({ url: "https://checkout.stripe.com/c/pay/cs_1" }));
+    const stripe = { checkout: { sessions: { create } } } as unknown as Stripe;
+    await createCreditsCheckoutUrl(stripe, { userId: "u1", pack: "credits_300", locale: "es", consentAt: new Date(), returnToApp: true });
+    const [params] = create.mock.calls[0] as unknown as [Stripe.Checkout.SessionCreateParams];
+    expect(params.success_url).toBe(
+      "https://saha-fit.com/api/billing/app-return?kind=credits&locale=es&status=success&session_id={CHECKOUT_SESSION_ID}",
+    );
+    expect(params.cancel_url).toBe("https://saha-fit.com/api/billing/app-return?kind=credits&locale=es&status=cancel");
+  });
 });
 
 describe("grantStripeCreditsCheckout", () => {

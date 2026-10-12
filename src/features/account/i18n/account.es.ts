@@ -9,7 +9,7 @@ export const accountEs = {
     button: "Eliminar mi cuenta",
     dialog_title: "¿Eliminar tu cuenta?",
     what: "Tu perfil, tus sesiones, tus carreras, tus programas, tu seguimiento y tus ajustes se eliminan definitivamente. No se puede deshacer.",
-    web_subscription: "Tu suscripción contratada en la web se cancela de inmediato.",
+    web_subscription: "Tu suscripción contratada en la web o en la aplicación de Android se cancela de inmediato.",
     store_subscription: "Tu suscripción de {store} no se cancela automáticamente: cancélala en {store}; si no, se seguirá cobrando.",
     store_manage: "Cancelar en {store}",
     web_subscription_app: "Tu suscripción actual se cancela de inmediato.",
@@ -38,18 +38,14 @@ export const accountEs = {
       "Tu perfil y todos los datos vinculados a tu cuenta: sesiones y series, carreras, programas, favoritos, seguimiento, conversaciones con el coach IA, ajustes y notificaciones.",
     kept_title: "Lo que se conserva",
     kept:
-      "Las facturas de los pagos, que la ley obliga a conservar, en nuestro proveedor de pagos. Las compras hechas en Google Play o en la App Store siguen en el historial de tu cuenta de Google o de Apple. Las copias de seguridad técnicas desaparecen solas en un plazo de 30 días.",
+      "Las facturas de los pagos, que la ley obliga a conservar, en nuestro proveedor de pagos. Las compras hechas en una tienda de aplicaciones siguen en el historial de tu cuenta de esa tienda. Las copias de seguridad técnicas desaparecen solas en un plazo de 30 días.",
     subscription_title: "¿Y tu suscripción?",
     subscription:
-      "Una suscripción contratada en la web se cancela automáticamente. Una suscripción contratada en la aplicación se cancela en Google Play o en la App Store.",
+      "Una suscripción contratada en la web o en la aplicación de Android se cancela automáticamente. Una suscripción contratada en una tienda de aplicaciones se cancela en esa tienda.",
     kept_ios:
       "Las facturas de los pagos, que la ley obliga a conservar. Las compras hechas en la App Store siguen en el historial de tu cuenta de Apple. Las copias de seguridad técnicas desaparecen solas en un plazo de 30 días.",
-    kept_android:
-      "Las facturas de los pagos, que la ley obliga a conservar. Las compras hechas en Google Play siguen en el historial de tu cuenta de Google. Las copias de seguridad técnicas desaparecen solas en un plazo de 30 días.",
     subscription_ios:
       "Una suscripción de la App Store no se cancela con la cuenta: cancélala en tu iPhone en Ajustes › tu nombre › Suscripciones; si no, se seguirá cobrando. Antes de que confirmes la eliminación, la app te muestra qué pasa con tu suscripción.",
-    subscription_android:
-      "Una suscripción de Google Play no se cancela con la cuenta: cancélala en Google Play › Pagos y suscripciones › Suscripciones; si no, se seguirá cobrando. Antes de que confirmes la eliminación, la app te muestra qué pasa con tu suscripción.",
   },
   /** The profile's switch for the announcement e-mails (off by default) */
   news_email: {

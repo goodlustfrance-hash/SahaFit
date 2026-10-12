@@ -95,11 +95,15 @@ export function keptOnboardingCallback(callbackURL: string | null): string {
 
 export type AppReturn = { token: string } | { error: string };
 
+/** The address itself, then its query: a path after it is another way back (/billing, the end of a payment). */
+const APP_RETURN_REST = /^\/?(?:\?(.*))?$/;
+
 /** The address the app was opened with, when it is the end of a Google sign-in. */
 export function parseAppReturn(url: string): AppReturn | null {
   if (!url.startsWith(APP_RETURN_URL)) return null;
-  const query = url.slice(APP_RETURN_URL.length).replace(/^\/?\??/, "");
-  const params = new URLSearchParams(query);
+  const rest = APP_RETURN_REST.exec(url.slice(APP_RETURN_URL.length));
+  if (!rest) return null;
+  const params = new URLSearchParams(rest[1] ?? "");
   const token = params.get("token");
   if (isHandoffToken(token)) return { token };
   return { error: params.get("error") || "unknown" };

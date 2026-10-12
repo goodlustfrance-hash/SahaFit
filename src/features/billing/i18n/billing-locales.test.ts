@@ -51,12 +51,17 @@ describe.each(Object.entries(ALL))("billing texts in %s", (_, messages) => {
     expect(entries.some(([key]) => key.startsWith("lock.videos"))).toBe(false);
   });
 
-  it("names only its own store in the store app's terms of sale and store texts", () => {
-    for (const [key, text] of entries.filter(([entry]) => entry.endsWith("_ios"))) {
-      expect({ key, android: /Google/.test(text) }).toEqual({ key, android: false });
+  it("names neither Google nor the Android app in the iPhone app's terms of sale and store texts", () => {
+    const iosTexts = entries.filter(([entry]) => entry.endsWith("_ios") || entry.startsWith("terms_store.") || entry.startsWith("store."));
+    for (const [key, text] of iosTexts) {
+      expect({ key, android: /Google|Android|APK/i.test(text) }).toEqual({ key, android: false });
     }
-    for (const [key, text] of entries.filter(([entry]) => entry.endsWith("_android"))) {
-      expect({ key, apple: /Apple|App Store/.test(text) }).toEqual({ key, apple: false });
+  });
+
+  it("has no Google Play variant left: the Android app pays like the website", () => {
+    expect(entries.filter(([key]) => key.endsWith("_android"))).toEqual([]);
+    for (const [key, text] of entries.filter(([entry]) => entry.startsWith("terms.") || entry.startsWith("app_"))) {
+      expect({ key, googlePlay: /Google Play/.test(text) }).toEqual({ key, googlePlay: false });
     }
   });
 

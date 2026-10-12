@@ -88,11 +88,9 @@ export const billingZhCN = {
     cancel_q: "我可以随时取消吗？",
     cancel_a: "可以，在“管理我的订阅”中几步即可完成。在已付费周期结束前，你仍可继续使用。",
     cancel_a_ios: "可以，随时都行：在“{section}”中点按“{manage}”，或打开 Apple 账户设置中的“订阅”。请至少在续订前 24 小时取消。在已付费周期结束前，你仍可继续使用。",
-    cancel_a_android: "可以，随时都行：在“{section}”中点按“{manage}”，或打开 Google Play 的“付款和订阅”，再进入“订阅”。在已付费周期结束前，你仍可继续使用。",
     trial_q: "免费试用是怎么运作的？",
     trial_a: "试用期间你无需支付任何费用。在试用结束前取消，就不会扣费。每个账户仅限试用一次。",
     trial_a_ios: "按钮下方显示免费试用时，试用期间你无需支付任何费用。至少在试用结束前 24 小时取消，就不会扣费。每个 Apple 账户仅限试用一次。",
-    trial_a_android: "按钮下方显示免费试用时，试用期间你无需支付任何费用。在试用结束前取消，就不会扣费。每个 Google 账号仅限试用一次。",
     coach_q: "学员人数达到上限会怎样？",
     coach_a: "现有学员会保留他们的训练计划。如需添加更多学员，一键升级到更高一级的方案即可。",
     student_q: "我是教练的学员，可以享受折扣吗？",
@@ -135,14 +133,14 @@ export const billingZhCN = {
   },
   terms: {
     title: "销售条款",
-    updated: "最后更新：2026 年 10 月 9 日",
+    updated: "最后更新：2026 年 10 月 12 日",
     seller: "SahaFit 订阅由 SahaFit（saha-fit.com）的发行方 Software4u LLC 销售。联系方式：通过应用内的联系表单。",
     offers:
       "服务内容：SahaFit Premium（按月或按年）以及 Coach Starter、Pro 和 Elite 教练方案（按月）。各项服务包含的内容详见订阅页面。价格均含税。",
     payment:
-      "在 saha-fit.com 付款：通过 Stripe 使用银行卡、Apple Pay 或 Google Pay 支付。SahaFit 绝不会查看或保存你的银行卡信息。订阅费用按每个周期预先支付。",
+      "在 saha-fit.com 和 Android 应用中付款：通过 Stripe 使用银行卡、Apple Pay 或 Google Pay 支付。SahaFit 绝不会查看或保存你的银行卡信息。订阅费用按每个周期预先支付。",
     store:
-      "在移动应用中开通的订阅：以应用内购买的方式，通过你手机的应用商店，使用你在该商店账号中的付款方式支付，价格以应用中显示的为准（含税）。这些订阅可在该应用商店的订阅设置中或在应用的“我的订阅”中续订和取消；访问权限保留至已付费周期结束。此类购买的退款和撤回权适用该应用商店的条款。",
+      "在 iPhone 应用中开通的订阅：以应用内购买的方式，通过 App Store，使用你 Apple 账户中的付款方式支付，价格以应用中显示的为准（含税）。这些订阅可在 Apple 账户的订阅设置中或在应用的“我的订阅”中续订和取消；访问权限保留至已付费周期结束。此类购买的退款和撤回权适用 App Store 的条款。Android 应用与网站使用相同的付款方式。",
     renewal: "期限与续订：订阅在每个周期（月或年）结束时自动续订，直至被取消。年度续订前会发送提醒。",
     trial:
       "免费试用：如某项方案包含免费试用，其时长（24 小时至 7 天）会在订阅页面及付款前显示。每个账户仅可享受一次。如在试用结束前未取消，将收取第一个周期的费用。",
@@ -154,31 +152,27 @@ export const billingZhCN = {
     coach:
       "教练方案：每个方案都设有学员人数上限（5 名、30 名或不限人数）。学员一旦开始跟练该教练的任一训练计划，或已收到其发送的邀请，即计入人数。",
     credits:
-      "AI 额度：可在 saha-fit.com 或应用内（应用内购买，适用应用商店的条款）以一次性付款购买 100、300 或 1000 个额度的套餐，无需订阅。额度在账户赠送的消息和次数（Premium 为当月额度）用完后才会使用：向 AI 教练发送一条消息消耗 1 个额度，AI 大厨的一次照片分析或一份菜单消耗 5 个额度。请求失败时扣除的额度会自动退回。额度永不过期，除法律另有规定外不可退款，也不可兑换现金，删除账户时一并删除。上文所述放弃撤回权的规定同样适用于在网站上购买额度。",
+      "AI 额度：可在 saha-fit.com 和 Android 应用中，或在 iPhone 应用内（应用内购买，适用 App Store 的条款）以一次性付款购买 100、300 或 1000 个额度的套餐，无需订阅。额度在账户赠送的消息和次数（Premium 为当月额度）用完后才会使用：向 AI 教练发送一条消息消耗 1 个额度，AI 大厨的一次照片分析或一份菜单消耗 5 个额度。请求失败时扣除的额度会自动退回。额度永不过期，除法律另有规定外不可退款，也不可兑换现金，删除账户时一并删除。上文所述放弃撤回权的规定同样适用于在网站和 Android 应用中购买额度。",
     changes: "价格调整：新价格在通过邮件至少提前 30 天通知之前，绝不会适用于正在生效的订阅，且你可以选择取消订阅。",
     law: "适用法律：对于居住在法国的消费者，本条款受法国法律管辖。如发生争议，你可以免费寻求消费者调解员的帮助。",
   },
-  /** Terms of sale in the store app: purchases through its store only ({store}), nothing about the website's payment. */
+  /** Terms of sale in the iPhone app: purchases through the App Store only ({store}), nothing about the website's payment. */
   terms_store: {
     /** The store's name inside a sentence (with its article where the language needs one) */
     store_ios: "App Store",
-    store_android: "Google Play",
     seller: "在应用中，SahaFit 订阅和 AI 额度由 SahaFit 的发行方 Software4u LLC 提供，并通过 {store} 销售，由 {store} 收取款项。联系方式：通过应用内的联系表单。",
     offers: "服务内容：SahaFit Premium（按月或按年）、Coach Starter、Pro 和 Elite 教练方案（按月）以及 AI 额度套餐。每项服务包含的内容、价格和周期会在购买前显示在应用中。价格由 {store} 以你所在国家/地区的货币设定。",
     payment: "付款：应用内的每笔购买都是应用内购买。{store} 会在你确认购买时，或在免费试用结束时，从你账户的付款方式中扣款。SahaFit 绝不会看到你的付款信息。",
     account: "你的 SahaFit 账户：购买内容属于购买时已登录的 SahaFit 账户，在你登录该账户的每部手机上均可使用。重新安装应用或换新手机后，订阅页面上的“{restore}”按钮可找回购买内容。",
     renewal_ios: "期限与续订：订阅会在每个周期（月或年）结束时自动续订，除非在周期结束前至少 24 小时取消。续订费用会在周期结束前的 24 小时内扣除。",
-    renewal_android: "期限与续订：订阅会在每个周期（月或年）结束时自动续订，除非在周期结束前取消。",
     trial_ios: "免费试用：如果你的 Apple 账户可以享受免费试用，应用会在购买前显示试用时长以及试用结束后收取的价格。Apple 为每个 Apple 账户仅提供一次。如未在试用结束前至少 24 小时取消，将收取第一个周期的费用。",
-    trial_android: "免费试用：如果你的 Google 账号可以享受免费试用，应用会在购买前显示试用时长以及试用结束后收取的价格。Google Play 为每个 Google 账号仅提供一次。如未在试用结束前取消，将收取第一个周期的费用。",
     cancel_ios: "取消：可随时在 Apple 账户设置的“订阅”中取消，或在订阅页面点按“{manage}”。访问权限保留至已付费周期结束。",
-    cancel_android: "取消：可随时在 Google Play 的“付款和订阅”>“订阅”中取消，或在订阅页面点按“{manage}”。访问权限保留至已付费周期结束。",
     refunds: "退款与撤回权：应用内购买适用 {store} 的条款，退款需向 {store} 申请。",
     credits:
       "AI 额度：可在应用内以一次性应用内购买的方式购买 100、300 或 1000 个额度的套餐，无需订阅。额度在账户赠送的消息和次数（Premium 为当月额度）用完后才会使用：向 AI 教练发送一条消息消耗 1 个额度，AI 大厨的一次照片分析或一份菜单消耗 5 个额度。请求失败时扣除的额度会自动退回。额度永不过期，不可兑换现金，删除账户时一并删除。",
     changes: "价格调整：在新价格适用于正在生效的订阅之前，{store} 会通知你；如其规则要求，还会征求你的同意。",
   },
-  /** Store app (Google Play, App Store): purchases through the store, {store} is its name. */
+  /** iPhone app (App Store, through RevenueCat): purchases through the store, {store} is its name. */
   store: {
     loading: "正在加载 {store} 方案…",
     unavailable: "{store} 方案暂时不可用，请稍后再试。",
@@ -198,6 +192,22 @@ export const billingZhCN = {
     price: "{price} {period}",
     /** App Store: Apple asks for the 24-hour notice and where to cancel */
     renewal_ios: "除非你在周期结束前至少 24 小时在 Apple 账户设置中取消，否则将自动续订。",
-    renewal_android: "除非你在周期结束前在 Google Play 订阅中取消，否则将自动续订。",
+  },
+  /** Android app: Stripe's pages open in a browser tab, then the member comes back into the app */
+  app_payment: {
+    tab_hint: "付款页面会在浏览器中打开，完成后返回应用。",
+    refreshing: "已返回应用：正在更新…",
+  },
+  /** The page at the end of that tab (no session there): how it went, and the way back into the app */
+  app_return: {
+    success_title: "付款成功",
+    checkout_text: "你的订阅正在激活。返回 SahaFit 应用即可开始使用。",
+    credits_text: "AI 额度正在添加到你的账户。返回 SahaFit 应用即可使用。",
+    cancel_title: "付款已取消",
+    cancel_text: "未扣除任何费用。你可以返回 SahaFit 应用。",
+    back_title: "返回 SahaFit",
+    portal_text: "订阅的更改会在几秒钟内显示在 SahaFit 应用中。",
+    button: "返回 SahaFit 应用",
+    close_hint: "应用没有打开？直接关闭此标签页即可。",
   },
 } as const;

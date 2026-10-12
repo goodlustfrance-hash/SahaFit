@@ -9,7 +9,7 @@ export const accountFr = {
     button: "Supprimer mon compte",
     dialog_title: "Supprimer ton compte ?",
     what: "Ton profil, tes séances, tes courses, tes programmes, ton suivi et tes réglages sont supprimés définitivement. C'est irréversible.",
-    web_subscription: "Ton abonnement pris sur le site est résilié tout de suite.",
+    web_subscription: "Ton abonnement pris sur le site ou dans l'application Android est résilié tout de suite.",
     store_subscription:
       "Ton abonnement {store} n'est pas résilié automatiquement : résilie-le dans {store}, sinon il continue d'être facturé.",
     store_manage: "Résilier dans {store}",
@@ -39,18 +39,14 @@ export const accountFr = {
       "Ton profil et toutes les données liées à ton compte : séances et séries, courses, programmes, favoris, suivi, conversations avec le coach IA, réglages et notifications.",
     kept_title: "Ce qui est conservé",
     kept:
-      "Les factures des paiements, que la loi impose de garder, chez notre prestataire de paiement. Les achats faits dans Google Play ou l'App Store restent dans l'historique de ton compte Google ou Apple. Les sauvegardes techniques disparaissent d'elles-mêmes sous 30 jours.",
+      "Les factures des paiements, que la loi impose de garder, chez notre prestataire de paiement. Les achats faits dans une boutique d'applications restent dans l'historique de ton compte chez cette boutique. Les sauvegardes techniques disparaissent d'elles-mêmes sous 30 jours.",
     subscription_title: "Et ton abonnement ?",
     subscription:
-      "Un abonnement pris sur le site est résilié automatiquement. Un abonnement pris dans l'application se résilie dans Google Play ou l'App Store.",
+      "Un abonnement pris sur le site ou dans l'application Android est résilié automatiquement. Un abonnement pris dans une boutique d'applications se résilie dans cette boutique.",
     kept_ios:
       "Les factures des paiements, que la loi impose de garder. Les achats faits dans l'App Store restent dans l'historique de ton compte Apple. Les sauvegardes techniques disparaissent d'elles-mêmes sous 30 jours.",
-    kept_android:
-      "Les factures des paiements, que la loi impose de garder. Les achats faits dans Google Play restent dans l'historique de ton compte Google. Les sauvegardes techniques disparaissent d'elles-mêmes sous 30 jours.",
     subscription_ios:
       "Un abonnement App Store n'est pas résilié avec le compte : résilie-le sur ton iPhone dans Réglages › ton nom › Abonnements, sinon il continue d'être facturé. Avant que tu confirmes la suppression, l'app t'indique ce que devient ton abonnement.",
-    subscription_android:
-      "Un abonnement Google Play n'est pas résilié avec le compte : résilie-le dans Google Play › Paiements et abonnements › Abonnements, sinon il continue d'être facturé. Avant que tu confirmes la suppression, l'app t'indique ce que devient ton abonnement.",
   },
   /** The profile's switch for the announcement e-mails (off by default) */
   news_email: {

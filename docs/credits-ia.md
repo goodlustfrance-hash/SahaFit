@@ -16,21 +16,27 @@ page **Profil → Mes crédits IA**, avec les 3 packs à acheter.
 | 300 crédits | 6,99 € | `sahafit_credits_300` |
 | 1 000 crédits | 19,99 € | `sahafit_credits_1000` |
 
-Les prix du site sont dans le code (`src/features/ai-credits/model/credits.ts`). Les prix des applications se règlent
-dans chaque store.
+Les prix du site sont dans le code (`src/features/ai-credits/model/credits.ts`). Le site et l'application Android
+paient avec Stripe à ces prix ; seule l'application iPhone vend les packs dans l'App Store, au prix réglé dans App Store
+Connect (voir [billing.md](billing.md)).
 
 L'administrateur peut aussi offrir des crédits : **Admin → Inscrits → (le membre) → Crédits IA** (+20, +100 ou +300).
 
-## 1. Site (Stripe)
+## 1. Site et application Android (Stripe)
 
-Rien à créer dans Stripe : le paiement unique est créé à chaque achat, au prix du pack.
+Rien à créer dans Stripe : le paiement unique est créé à chaque achat, au prix du pack. Dans l'application Android, la
+page de paiement s'ouvre dans un onglet Chrome puis ramène le membre dans l'application ([billing.md](billing.md)).
 
 Une seule chose à vérifier : dans Stripe → **Développeurs → Webhooks** → le webhook
 `https://saha-fit.com/api/stripe/webhook` → **Événements écoutés**, ajoute
 `checkout.session.async_payment_succeeded` s'il n'y est pas déjà (à côté de `checkout.session.completed` et des
 `customer.subscription.*`). Il crédite les paiements confirmés plus tard (virement, certains moyens de paiement).
 
-## 2. Google Play Console
+## 2. Google Play Console (plus utilisé)
+
+Le compte Google Play a été fermé : l'application Android s'installe depuis saha-fit.com et paie avec Stripe. Rien n'est
+à créer dans Google Play. La procédure ci-dessous reste pour mémoire ; le serveur lit toujours, via RevenueCat, les
+packs achetés sur Google Play avant la fermeture.
 
 1. **Monétiser avec Play → Produits → Produits ponctuels** (anciennement « Produits intégrés à l'application ») →
    **Créer un produit ponctuel**, trois fois :
@@ -52,8 +58,7 @@ Une seule chose à vérifier : dans Stripe → **Développeurs → Webhooks** �
 
 ## 3. App Store Connect
 
-1. **SahaFit → Monétisation → Achats intégrés** → **+** → type **Consommable**, trois fois, avec **les mêmes
-   identifiants** que sur Google Play :
+1. **SahaFit → Monétisation → Achats intégrés** → **+** → type **Consommable**, trois fois, avec ces identifiants :
 
    | Nom de référence | Identifiant du produit | Prix |
    |---|---|---|
@@ -73,13 +78,14 @@ Une seule chose à vérifier : dans Stripe → **Développeurs → Webhooks** �
 
 ## 4. RevenueCat
 
-1. **Products** → **+ New** → importe les 3 produits Google Play, puis les 3 produits App Store (mêmes identifiants).
+1. **Products** → **+ New** → importe les 3 produits App Store.
    Pas besoin d'*entitlement* ni d'*offering* : l'application demande ces produits par leur identifiant.
 2. Le webhook RevenueCat est déjà en place (celui des abonnements) : à chaque achat, le site relit les achats du membre
    chez RevenueCat et crédite chaque transaction une seule fois. L'application le fait aussi juste après l'achat.
 
 ## Remboursements
 
-Un remboursement accordé par Google, Apple ou depuis Stripe ne retire pas les crédits tout seul. Si besoin, signale-le
+Un remboursement accordé par Apple (ou autrefois par Google) ne retire pas les crédits tout seul ; un remboursement
+complet ou un litige Stripe les reprend automatiquement. Si besoin, signale-le
 au support : les crédits peuvent être corrigés dans la base (`user.aiCredits`), chaque achat est enregistré dans
 `ai_credit_purchases` (source, identifiant du paiement, pack, montant).

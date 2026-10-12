@@ -77,4 +77,13 @@ describe("Google sign-in handoff of the store app", () => {
     expect(parseAppReturn(`${APP_RETURN_URL}?token=short`)).toEqual({ error: "unknown" });
     expect(parseAppReturn("https://saha-fit.com/fr")).toBeNull();
   });
+
+  it("leaves the way back from a payment, and other paths, to their own pages", () => {
+    expect(parseAppReturn(`${APP_RETURN_URL}/billing?kind=checkout&status=success&session_id=cs_test_1`)).toBeNull();
+    expect(parseAppReturn(`${APP_RETURN_URL}/billing`)).toBeNull();
+    expect(parseAppReturn(`${APP_RETURN_URL}/billing/?kind=portal`)).toBeNull();
+    expect(parseAppReturn(`${APP_RETURN_URL}x?token=${randomHandoffToken()}`)).toBeNull();
+    expect(parseAppReturn(APP_RETURN_URL)).toEqual({ error: "unknown" });
+    expect(parseAppReturn(`${APP_RETURN_URL}/`)).toEqual({ error: "unknown" });
+  });
 });

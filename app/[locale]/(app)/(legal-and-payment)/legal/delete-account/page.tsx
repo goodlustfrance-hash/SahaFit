@@ -3,7 +3,7 @@ import { getI18n } from "locales/server";
 
 import type { Metadata } from "next";
 
-import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
+import { storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
 import { SiteConfig } from "@/shared/config/site-config";
 import { Typography } from "@/components/ui/typography";
 
@@ -17,28 +17,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * How to delete a SahaFit account, open to everyone: the address given to Google Play ("Delete account URL") and the
- * App Store. The deletion itself is on the profile page (app and website), or by e-mail without access to the account.
- * The privacy policy links here, so the store app shows it too: there it names only its own store (App Store
- * guideline 2.3.10) and not the website's payment (3.1.1).
+ * How to delete a SahaFit account, open to everyone: the address given to the App Store. The deletion itself is on the
+ * profile page (apps and website), or by e-mail without access to the account. The privacy policy links here, so the
+ * iPhone app shows it too: there it names only the App Store (guideline 2.3.10) and not the website's payment (3.1.1).
+ * The Android app pays with Stripe like the website, and reads the website's wording.
  */
 export default async function DeleteAccountPage({ params }: PageProps) {
   await params;
   const [t, requestHeaders] = await Promise.all([getI18n(), headers()]);
-  const app = storeAppFromUserAgent(requestHeaders.get("user-agent"));
+  const iosApp = storeBillingPlatformFromUserAgent(requestHeaders.get("user-agent")) === "ios";
   const email = SiteConfig.email.contact;
-  const kept =
-    app === "ios"
-      ? t("account.deletion_page.kept_ios")
-      : app === "android"
-        ? t("account.deletion_page.kept_android")
-        : t("account.deletion_page.kept");
-  const subscription =
-    app === "ios"
-      ? t("account.deletion_page.subscription_ios")
-      : app === "android"
-        ? t("account.deletion_page.subscription_android")
-        : t("account.deletion_page.subscription");
+  const kept = iosApp ? t("account.deletion_page.kept_ios") : t("account.deletion_page.kept");
+  const subscription = iosApp ? t("account.deletion_page.subscription_ios") : t("account.deletion_page.subscription");
   const sections = [
     { title: t("account.deletion_page.deleted_title"), text: t("account.deletion_page.deleted") },
     { title: t("account.deletion_page.kept_title"), text: kept },

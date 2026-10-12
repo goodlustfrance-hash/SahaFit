@@ -11,8 +11,9 @@ import type { AiCreditPackId } from "../model/credits";
 import { purchaseErrorDetail, purchaseFailure, purchasesFor } from "@/features/billing/ui/use-store-purchases";
 
 /**
- * AI credit packs in the store app: consumable products of Google Play and the App Store, read and bought through
- * RevenueCat's plugin. After a purchase the server reads it back from RevenueCat and credits the member once.
+ * AI credit packs in the iPhone app: consumable products of the App Store, read and bought through RevenueCat's plugin.
+ * After a purchase the server reads it back from RevenueCat and credits the member once. The Android app buys them with
+ * Stripe, like the website (it is never handed a store context, and purchasesFor refuses it).
  */
 
 export type StoreCreditsOutcome =

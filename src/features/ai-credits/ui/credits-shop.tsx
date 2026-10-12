@@ -6,7 +6,7 @@ import Link from "next/link";
 import { CheckCircle2, LoaderCircle, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
-import { AI_CREDIT_COST, AI_CREDIT_PACK_IDS, AI_CREDIT_PACKS } from "../model/credits";
+import { AI_CREDIT_COST, AI_CREDIT_PACK_IDS, AI_CREDIT_PACKS, packPrice } from "../model/credits";
 import { useStoreCredits } from "./use-store-credits";
 
 import type { StoreContext } from "@/features/billing/ui/use-store-purchases";
@@ -14,13 +14,17 @@ import type { AiCreditPackId } from "../model/credits";
 
 import { cn } from "@/shared/lib/utils";
 import { useNativePlatform } from "@/shared/lib/native/use-native-app";
+import { useStripePage } from "@/features/billing/ui/use-stripe-page";
 import { storeName } from "@/features/billing/ui/use-store-purchases";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 export interface CreditsShopProps {
   /** STRIPE_SECRET_KEY is set: the packs can be bought on the website. */
   payments: boolean;
-  /** The page runs in the store app: the packs are the store's and nothing leads to Stripe. Null on the website. */
+  /**
+   * The page runs in the iPhone app: the packs are the App Store's and nothing leads to Stripe. Null on the website and in
+   * the Android app, which pays with Stripe in a browser tab.
+   */
   store: StoreContext | null;
   /** Back from Stripe: "success" once the credits are added, "pending" while the payment is being confirmed. */
   checkout: "success" | "pending" | null;
@@ -29,11 +33,15 @@ export interface CreditsShopProps {
 /** The pack with the lowest price per credit, shown as the best price. */
 const BEST_VALUE: AiCreditPackId = "credits_1000";
 
-/** The three credit packs and their purchase: Stripe Checkout on the website, the store's sheet in the app. */
+/**
+ * The three credit packs and their purchase: Stripe Checkout on the website and in the Android app (a browser tab), the
+ * App Store's sheet in the iPhone app.
+ */
 export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const router = useRouter();
+  const stripePage = useStripePage("credits");
   const storeCredits = useStoreCredits(store);
   const [confirming, setConfirming] = useState<AiCreditPackId | null>(null);
   const [busy, setBusy] = useState<AiCreditPackId | null>(null);
@@ -43,14 +51,20 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const inStore = store !== null;
   const nativePlatform = useNativePlatform();
-  const platform = store?.platform ?? nativePlatform;
-  // The store app sells through its store only: never the website's payment, even if the page missed the app
-  const nativeWithoutStore = platform !== null && !inStore;
-  const storeLabel = platform ? storeName(platform) : "";
+  const iosApp = (store?.platform ?? nativePlatform) === "ios";
+  // The iPhone app sells through the App Store only: never the website's payment, even if the page missed the app.
+  // The Android app pays with Stripe, like the website.
+  const iosWithoutStore = iosApp && !inStore;
+  const storeLabel = iosApp ? storeName("ios") : "";
 
-  /** The store's own price in the app (its currency and taxes), the site's price in euros elsewhere. */
-  const priceOf = (pack: AiCreditPackId) =>
-    inStore ? (storeCredits.products[pack]?.priceString ?? null) : money.format(AI_CREDIT_PACKS[pack].priceCents / 100);
+  /**
+   * The store's own price in the iPhone app (its currency and taxes), the site's price in euros elsewhere. None (—) in
+   * the iPhone app without its store: it never shows the website's prices.
+   */
+  const priceOf = (pack: AiCreditPackId) => {
+    const storePrice = storeCredits.products[pack]?.priceString ?? null;
+    return packPrice(pack, { inStore, storePrice, iosWithoutStore }, (euros) => money.format(euros));
+  };
 
   const checkoutOnWeb = async (pack: AiCreditPackId) => {
     setBusy(pack);
@@ -62,11 +76,12 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
         body: JSON.stringify({ pack, locale, acceptTerms: true, waiveWithdrawal: true }),
       });
       const data = (await response.json().catch(() => null)) as { url?: string; error?: string } | null;
+      // The website leaves for Stripe; the Android app opens it in a browser tab and stays (its buttons are freed below)
       if (response.ok && data?.url) {
-        window.location.assign(data.url);
-        return;
+        if ((await stripePage.open(data.url)) === "page") return;
+      } else {
+        setError(data?.error === "PAYMENTS_OFF" ? t("billing.payments_off") : t("ai_credits.error"));
       }
-      setError(data?.error === "PAYMENTS_OFF" ? t("billing.payments_off") : t("ai_credits.error"));
     } catch {
       setError(t("ai_credits.error"));
     }
@@ -91,9 +106,9 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
     }
   };
 
-  const available = inStore ? storeCredits.status === "ready" : payments && !nativeWithoutStore;
+  const available = inStore ? storeCredits.status === "ready" : payments && !iosWithoutStore;
   /** Why packs are greyed in the app: codes for whoever sets the store up, in the console only (members see a sentence) */
-  const unavailableDetail = inStore ? storeCredits.detail : nativeWithoutStore ? "NO_STORE_CONTEXT" : null;
+  const unavailableDetail = inStore ? storeCredits.detail : iosWithoutStore ? "NO_STORE_CONTEXT" : null;
   useEffect(() => {
     if (unavailableDetail) console.warn("[ai-credits] store packs unavailable:", unavailableDetail);
   }, [unavailableDetail]);
@@ -107,6 +122,15 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
         >
           <Sparkles aria-hidden className="mt-0.5 h-4 w-4 flex-none" />
           {checkout === "success" ? t("ai_credits.success") : t("ai_credits.pending")}
+        </p>
+      )}
+      {stripePage.refreshing && (
+        <p
+          className="mb-3 flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-50 p-3 text-sm font-semibold text-amber-900 dark:bg-amber-500/10 dark:text-amber-100"
+          role="status"
+        >
+          <LoaderCircle aria-hidden className="h-4 w-4 flex-none animate-spin" />
+          {t("billing.app_payment.refreshing")}
         </p>
       )}
       {notice && (
@@ -164,7 +188,7 @@ export function CreditsShop({ payments, store, checkout }: CreditsShopProps) {
           ? storeCredits.status === "unavailable"
             ? t("ai_credits.store_unavailable", { store: storeLabel })
             : t("ai_credits.store_secure", { store: storeLabel })
-          : nativeWithoutStore
+          : iosWithoutStore
             ? t("ai_credits.store_unavailable", { store: storeLabel })
             : payments
               ? t("ai_credits.secure")
@@ -211,6 +235,8 @@ function ConfirmCredits({
   const [terms, setTerms] = useState(false);
   const [withdrawal, setWithdrawal] = useState(false);
   const credits = new Intl.NumberFormat(locale).format(AI_CREDIT_PACKS[pack].credits);
+  // The Android app opens Stripe in a browser tab: said before it opens
+  const androidApp = useNativePlatform() === "android";
 
   return (
     <Dialog onOpenChange={(open) => !open && !busy && onClose()} open>
@@ -250,6 +276,7 @@ function ConfirmCredits({
           {busy ? t("billing.redirecting") : t("ai_credits.pay", { price })}
         </button>
         <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t("ai_credits.secure")}</p>
+        {androidApp && <p className="text-center text-xs text-slate-500 dark:text-slate-400">{t("billing.app_payment.tab_hint")}</p>}
       </DialogContent>
     </Dialog>
   );

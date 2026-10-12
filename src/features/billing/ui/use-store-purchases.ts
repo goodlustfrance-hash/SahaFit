@@ -8,15 +8,18 @@ import type { PurchasesPackage } from "@revenuecat/purchases-capacitor";
 import type { IntroEligibility, StoreOffers } from "../model/store-offers";
 import type { PlanKey } from "../model/plans";
 
-import { SAHAFIT_APP_ID } from "@/shared/lib/native/store-app";
+import { nativePlatform } from "@/shared/lib/native/native-app";
 
 /**
- * Purchases in the store app (Google Play, App Store) through RevenueCat's plugin. RevenueCat is configured with the
- * member's id, so what they buy is theirs on every device and on the website; the server reads it back from RevenueCat
- * (/api/billing/store/sync right after, the webhook for what follows).
+ * Purchases in the iPhone app (App Store) through RevenueCat's plugin. RevenueCat is configured with the member's id, so
+ * what they buy is theirs on every device and on the website; the server reads it back from RevenueCat
+ * (/api/billing/store/sync right after, the webhook for what follows). The Android app never configures RevenueCat: it
+ * is installed from saha-fit.com since the Google Play account was closed, and pays with Stripe like the website
+ * (storeBillingPlatformFromUserAgent). Store subscriptions bought earlier on Google Play are still read by the server.
  */
 
-export type StorePlatform = "android" | "ios";
+/** Only the iPhone app sells through its store. */
+export type StorePlatform = "ios";
 
 export interface StoreContext {
   platform: StorePlatform;
@@ -30,9 +33,8 @@ export type StoreOutcome = "done" | "cancelled" | "pending" | "nothing" | "error
 
 export { storeName } from "../model/store";
 
-/** Where a store subscription is managed when RevenueCat gives no address. */
-const fallbackManagementUrl = (platform: StorePlatform) =>
-  platform === "ios" ? "https://apps.apple.com/account/subscriptions" : `https://play.google.com/store/account/subscriptions?package=${SAHAFIT_APP_ID}`;
+/** Where an App Store subscription is managed when RevenueCat gives no address. */
+const FALLBACK_MANAGEMENT_URL = "https://apps.apple.com/account/subscriptions";
 
 type PurchasesModule = typeof import("@revenuecat/purchases-capacitor");
 let purchasesModule: Promise<PurchasesModule> | null = null;
@@ -46,6 +48,8 @@ let signedInUser: string | null | undefined;
  * "then" included, so a promise resolved with the plugin itself would wait for it forever.
  */
 export async function purchasesFor(apiKey: string, userId: string | null): Promise<Pick<PurchasesModule, "Purchases">> {
+  // Never a Google Play purchase: the Android app pays with Stripe, even if a page handed it a store context
+  if (nativePlatform() === "android") throw new Error("NO_STORE_BILLING_ON_ANDROID");
   purchasesModule ??= import("@revenuecat/purchases-capacitor");
   const { Purchases } = await purchasesModule;
   if (signedInUser !== userId || !signedInAs) {
@@ -124,7 +128,6 @@ interface State {
 export function useStorePurchases(store: StoreContext | null) {
   const apiKey = store?.apiKey ?? null;
   const userId = store?.userId ?? null;
-  const platform = store?.platform ?? null;
   const [state, setState] = useState<State>({ status: store && apiKey ? "loading" : "unavailable", offers: {}, managementUrl: null });
 
   const load = useCallback(async () => {
@@ -134,13 +137,13 @@ export function useStorePurchases(store: StoreContext | null) {
     const [offerings, info] = await Promise.all([Purchases.getOfferings(), userId ? Purchases.getCustomerInfo() : null]);
     const listed = storeOffersFrom(offerings.current?.availablePackages ?? []);
     // An App Store product shows its trial to every Apple Account: Apple says whether this one can still get it
-    const offers = platform === "ios" ? withTrialEligibility(listed, await introEligibility(Purchases, productsWithTrial(listed))) : listed;
+    const offers = withTrialEligibility(listed, await introEligibility(Purchases, productsWithTrial(listed)));
     setState({
       status: Object.keys(offers).length > 0 ? "ready" : "unavailable",
       offers,
       managementUrl: info?.customerInfo.managementURL ?? null,
     });
-  }, [apiKey, userId, platform]);
+  }, [apiKey, userId]);
 
   useEffect(() => {
     if (!store || !apiKey) return;
@@ -153,24 +156,22 @@ export function useStorePurchases(store: StoreContext | null) {
     };
   }, [store, apiKey, load]);
 
-  /** Buys the plan; `replacing` is the store product of the member's current store subscription (plan change). */
+  /** Buys the plan (a plan change too: the App Store replaces the current subscription of the group). */
   const buy = useCallback(
-    async (plan: PlanKey, replacing: string | null = null): Promise<StoreOutcome> => {
+    async (plan: PlanKey): Promise<StoreOutcome> => {
       const offer = state.offers[plan];
       if (!apiKey || !userId || !offer) return "error";
       try {
         const { Purchases } = await purchasesFor(apiKey, userId);
-        await Purchases.purchasePackage({
-          aPackage: offer.pkg,
-          ...(replacing && store?.platform === "android" ? { googleProductChangeInfo: { oldProductIdentifier: replacing.split(":")[0] } } : {}),
-        });
+        // An App Store plan change needs nothing more: the products share a subscription group
+        await Purchases.purchasePackage({ aPackage: offer.pkg });
       } catch (error) {
         return purchaseFailure(error);
       }
       await syncServer();
       return "done";
     },
-    [apiKey, userId, state.offers, store?.platform],
+    [apiKey, userId, state.offers],
   );
 
   /** Store purchases made with this store account come back to the member (a new phone, a reinstall). */
@@ -186,6 +187,6 @@ export function useStorePurchases(store: StoreContext | null) {
     }
   }, [apiKey, userId]);
 
-  const managementUrl = state.managementUrl ?? (store ? fallbackManagementUrl(store.platform) : null);
+  const managementUrl = state.managementUrl ?? (store ? FALLBACK_MANAGEMENT_URL : null);
   return { ...state, managementUrl, buy, restore };
 }

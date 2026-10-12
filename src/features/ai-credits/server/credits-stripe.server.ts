@@ -4,11 +4,13 @@ import { AI_CREDIT_PACKS, isAiCreditPackId } from "../model/credits";
 import { grantCredits } from "./credits.server";
 
 import type Stripe from "stripe";
+import type { StripeReturnOptions } from "@/features/billing/server/billing.server";
 import type { AiCreditPackId } from "../model/credits";
 
 import { prisma } from "@/shared/lib/prisma";
 import { getStripe } from "@/features/billing/server/stripe.server";
 import { ensureCustomer, stripeLocale } from "@/features/billing/server/billing.server";
+import { appReturnPageUrl } from "@/features/billing/model/app-return";
 import { env } from "@/env";
 
 /**
@@ -22,7 +24,8 @@ export const CREDITS_METADATA_KIND = "ai_credits";
 const appUrl = () => env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
 const profileUrl = (locale: string, query = "") => `${appUrl()}/${locale}/profile${query}#credits`;
 
-export interface CreditsCheckoutRequest {
+/** `returnToApp`: asked from the Android app, Stripe ends on the page that opens the app again (model/app-return.ts). */
+export interface CreditsCheckoutRequest extends StripeReturnOptions {
   userId: string;
   pack: AiCreditPackId;
   locale: string;
@@ -56,8 +59,10 @@ export async function createCreditsCheckoutUrl(stripe: Stripe, request: CreditsC
     automatic_tax: { enabled: automaticTax },
     ...(automaticTax ? { billing_address_collection: "required" as const, customer_update: { address: "auto" as const, name: "auto" as const } } : {}),
     locale: stripeLocale(request.locale),
-    success_url: profileUrl(request.locale, "?credits=success&session_id={CHECKOUT_SESSION_ID}"),
-    cancel_url: profileUrl(request.locale),
+    success_url: request.returnToApp
+      ? appReturnPageUrl(appUrl(), request.locale, "credits", "success")
+      : profileUrl(request.locale, "?credits=success&session_id={CHECKOUT_SESSION_ID}"),
+    cancel_url: request.returnToApp ? appReturnPageUrl(appUrl(), request.locale, "credits", "cancel") : profileUrl(request.locale),
   });
   if (!session.url) throw new Error("Stripe gave no checkout address");
   return session.url;
