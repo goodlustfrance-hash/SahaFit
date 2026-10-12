@@ -193,7 +193,8 @@ describe("formatEventDate", () => {
   it("names the time zone, as the e-mail does (it gives the time in Paris)", () => {
     const now = new Date("2026-10-09T12:00:00Z");
     expect(formatEventDate("2026-10-17T08:30:00Z", "fr", now, "Europe/Paris")).toMatch(/10:30.*UTC\+2/);
-    expect(formatEventDate("2026-10-17T08:30:00Z", "en", now, "Africa/Casablanca")).toMatch(/09:30.*GMT\+1/);
+    // A zone whose offset never changes (Africa/Casablanca went from UTC+1 to UTC+0 on 2026-09-20, tzdata 2026c)
+    expect(formatEventDate("2026-10-17T08:30:00Z", "en", now, "Asia/Tokyo")).toMatch(/05:30 PM.*GMT\+9/);
   });
 });
 
