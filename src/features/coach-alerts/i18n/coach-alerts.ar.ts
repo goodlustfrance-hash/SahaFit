@@ -52,6 +52,12 @@ export const coachAlertsAr = {
   push_ios_hint: "على iPhone: أضف SahaFit إلى الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية)، افتحه من هناك ثم فعّل الإشعارات.",
   push_not_configured: "الإشعارات غير متاحة بعد.",
   push_error: "تعذّر تفعيل الإشعارات. حاول مرة أخرى.",
+  push_unavailable_app: "هذا الإصدار من التطبيق لا يستقبل الإشعارات: حدّثه من saha-fit.com/android.",
+  push_unavailable_network: "لا يوجد اتصال بـ SahaFit. تحقّق من الشبكة ثم حاول مرة أخرى.",
+  push_unavailable_server: "الإشعارات غير جاهزة بعد على SahaFit. حاول مرة أخرى بعد بضع دقائق.",
+  push_unavailable_phone: "إشعارات الهاتف لا تستجيب.",
+  push_code: "الرمز: {code}",
+  push_retry: "إعادة المحاولة",
   push_test_title: "تم تفعيل إشعارات SahaFit",
   push_test_body: "ستصلك هنا إشعاراتك الجديدة.",
 } as const;

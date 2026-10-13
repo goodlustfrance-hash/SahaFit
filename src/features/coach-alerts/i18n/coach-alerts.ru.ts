@@ -52,6 +52,12 @@ export const coachAlertsRu = {
   push_ios_hint: "На iPhone: добавьте SahaFit на экран «Домой» (Поделиться → На экран «Домой»), откройте его оттуда и включите уведомления.",
   push_not_configured: "Уведомления пока недоступны.",
   push_error: "Не удалось включить уведомления. Попробуйте ещё раз.",
+  push_unavailable_app: "Эта версия приложения не получает уведомления: обнови её на saha-fit.com/android.",
+  push_unavailable_network: "Нет связи с SahaFit. Проверь подключение к сети и попробуй ещё раз.",
+  push_unavailable_server: "Уведомления SahaFit ещё не готовы. Попробуй ещё раз через несколько минут.",
+  push_unavailable_phone: "Уведомления телефона не отвечают.",
+  push_code: "Код: {code}",
+  push_retry: "Повторить",
   push_test_title: "Уведомления SahaFit включены",
   push_test_body: "Здесь будут появляться ваши новые уведомления.",
 } as const;

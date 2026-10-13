@@ -52,6 +52,12 @@ export const coachAlertsZhCn = {
   push_ios_hint: "在 iPhone 上：将 SahaFit 添加到主屏幕（分享 → 添加到主屏幕），从主屏幕打开后再开启通知。",
   push_not_configured: "通知暂不可用。",
   push_error: "无法开启通知，请重试。",
+  push_unavailable_app: "此版本的应用无法接收通知：请从 saha-fit.com/android 更新。",
+  push_unavailable_network: "无法连接到 SahaFit。请检查网络后重试。",
+  push_unavailable_server: "SahaFit 的通知尚未就绪，请几分钟后再试。",
+  push_unavailable_phone: "手机通知没有响应。",
+  push_code: "代码：{code}",
+  push_retry: "重试",
   push_test_title: "SahaFit 通知已开启",
   push_test_body: "你的新通知会显示在这里。",
 } as const;

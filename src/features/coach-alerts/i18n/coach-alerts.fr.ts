@@ -52,6 +52,12 @@ export const coachAlertsFr = {
   push_ios_hint: "Sur iPhone : ajoute SahaFit à l'écran d'accueil (Partager → Sur l'écran d'accueil), ouvre-le depuis là, puis active les notifications.",
   push_not_configured: "Les notifications ne sont pas encore disponibles.",
   push_error: "Impossible d'activer les notifications. Réessaie.",
+  push_unavailable_app: "Cette version de l'app ne reçoit pas les notifications : mets-la à jour depuis saha-fit.com/android.",
+  push_unavailable_network: "Pas de connexion à SahaFit. Vérifie ton réseau puis réessaie.",
+  push_unavailable_server: "Les notifications ne sont pas encore prêtes sur SahaFit. Réessaie dans quelques minutes.",
+  push_unavailable_phone: "Les notifications du téléphone ne répondent pas.",
+  push_code: "Code : {code}",
+  push_retry: "Réessayer",
   push_test_title: "Notifications SahaFit activées",
   push_test_body: "Tu seras prévenu ici de tes nouvelles notifications.",
 } as const;
