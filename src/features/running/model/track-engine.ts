@@ -56,8 +56,9 @@
  * 10. Calories (calories.ts): committed chords priced by windows of at least 30 s or 100 m of one segment (and the
  *    uncounted tail of each segment at standing MET); active time without observation is not estimated → "partial".
  *    Treadmill: one interval.
- * 11. Steps: engine/steps.ts; 12. Elevation: engine/metrics.ts; 13. Quality flags; 14. Signal indicator from the
- *    last valid fix only (age and accuracy), independent of the run status.
+ * 11. Steps: engine/steps.ts, told of every pause, restart and finish (the reference of the phone's pedometer may be
+ *    carried across an automatic pause); 12. Elevation: engine/metrics.ts; 13. Quality flags; 14. Signal indicator
+ *    from the last valid fix only (age and accuracy), independent of the run status.
  * This file holds the fold (state changes); the summary is assembled from that state in engine/summary.ts.
  * Nothing is logged: coordinates, weight and personal data never leave this module.
  */
@@ -477,9 +478,11 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
           timeline.openPause(at, "manual");
           status = "paused";
           pausedBuffer.length = 0;
-          steps.breakReference();
+          steps.pauseAt(at, "manual");
         } else if (status === "paused") {
           timeline.makePauseManual();
+          // A manual pause carries no step reference (engine/steps.ts)
+          steps.breakReference();
         }
         return;
       case "auto_pause": {
@@ -489,7 +492,7 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
         timeline.openPause(since, "auto");
         status = "paused";
         pausedBuffer.length = 0;
-        steps.breakReference();
+        steps.pauseAt(since, "auto");
         refreshActiveAfter(since);
         return;
       }
@@ -500,6 +503,7 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
         recordingSince = at;
         pausedBuffer.length = 0;
         openSegment(at);
+        steps.resumeAt(at, "manual");
         return;
       case "auto_resume": {
         if (status !== "paused" || timeline.currentPause()?.kind !== "auto") return;
@@ -508,7 +512,7 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
         status = "recording";
         recordingSince = since;
         openSegment(since);
-        steps.resumeAt(since);
+        steps.resumeAt(since, "auto");
         const again = pausedBuffer.filter((fix) => fix.t >= since);
         pausedBuffer.length = 0;
         again.forEach(process);
@@ -548,7 +552,7 @@ export function createRunEngine(config: RunConfig, options: RunEngineOptions = {
         status = "finished";
         if (event.data?.recovered) recovered = true;
         rejectCandidates();
-        steps.breakReference();
+        steps.finishAt(at);
         // No point lies after the end of the active time (a fix stamped after the finish, a clock change)
         const cap = timeline.activeAt(at);
         for (let i = track.length - 1; i >= 0 && track[i].activeMs > cap; i--) track[i].activeMs = cap;

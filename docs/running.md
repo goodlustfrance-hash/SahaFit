@@ -45,7 +45,7 @@ Les valeurs internes sont en mètres, millisecondes et kilogrammes. La conversio
 
 ## Moteur GPS (résumé)
 
-Les seuils sont dans `model/config.ts` et `model/engine/odometer.ts` (version `run-engine-4`). Ce sont des paramètres
+Les seuils sont dans `model/config.ts` et `model/engine/odometer.ts` (version `run-engine-5`). Ce sont des paramètres
 de conception mesurés sur un banc synthétique (`track-engine-distance-benchmark.test.ts`), à valider sur le terrain :
 pas des garanties. « Précision » désigne la précision annoncée par le téléphone, jamais moins de 3 m (une précision
 de 0 m n'est jamais crue).
@@ -118,9 +118,12 @@ de 0 m n'est jamais crue).
       tout l'intervalle entre deux relevés compte, si long soit-il : il a compté pendant ce temps (`run-engine-4`).
       Le service n'écrit un relevé qui ferme un intervalle qu'avec un total frais (voir « Podomètre des
       applications ») : un total en retard ne couvre rien, et page cachée aucun relevé ne va au-delà du dernier
-      relevé reçu du podomètre. Une pause, une reprise après fermeture et la fin coupent toujours la référence. Les
-      courses enregistrées avant (mouvements seulement) gardent exactement les mêmes chiffres (rejeu identique à
-      `run-engine-3`, testé).
+      relevé reçu du podomètre. Une pause touchée, une reprise après fermeture et la fin coupent la référence. Une
+      pause automatique aussi, sauf pour le podomètre quand aucun total frais n'a fermé l'intervalle avant l'arrêt :
+      la référence est alors gardée à travers la pause (`run-engine-5`, voir « Intervalle gardé à travers une pause
+      automatique »). Pour le podomètre, le temps d'une pause n'est pas couvert (à quelques secondes près, voir
+      « Limites connues »). Les courses enregistrées avant (mouvements seulement) gardent exactement les mêmes
+      chiffres (rejeu identique à `run-engine-3`, testé).
 11. **Export GPX** : l'heure de chaque point est celle du moteur (décalage d'horloge et recul corrigés), jamais avant
     le départ ni en arrière.
 
@@ -174,10 +177,12 @@ comptent donc avec le podomètre du téléphone (`service/native-step-provider.t
   arrière-plan avec un total frais écrit un relevé juste avant. Page cachée, même frais, le total n'est sûr que
   jusqu'au dernier relevé reçu : le système peut cesser de les transmettre en cours de verrouillage (Android corrigé
   compris), si bien que les relevés écrits page cachée, et celui du retour, sont datés de ce dernier relevé (s'il
-  vient après le dernier relevé écrit), jamais de l'instant présent. Sans total frais avant une pause, la fin ou une
-  reprise après fermeture de la page, l'écart depuis le dernier relevé n'est ni compté ni couvert : le récapitulatif
-  affiche « Partiel » avec la vraie couverture. Ces règles ne dépendent d'aucune version du plugin : un vieux build
-  ou un téléphone qui cesse de transmettre n'annonce jamais une couverture qu'il n'a pas.
+  vient après le dernier relevé écrit), jamais de l'instant présent. Sans total frais avant une pause touchée, la fin
+  ou une reprise après fermeture de la page, l'écart depuis le dernier relevé n'est ni compté ni couvert (avant une
+  pause automatique, le podomètre garde l'intervalle jusqu'au prochain total frais, voir « Intervalle gardé à travers
+  une pause automatique ») : le récapitulatif affiche « Partiel » avec la vraie couverture. Ces règles ne dépendent
+  d'aucune version du plugin : un vieux build ou un téléphone qui cesse de transmettre n'annonce jamais une
+  couverture qu'il n'a pas.
 - **Origine.** Le premier relevé (0 pas) est daté du moment où le podomètre commence à compter : le début de la
   mesure sur iPhone (son premier relevé peut n'arriver qu'après un verrouillage, avec tous les pas faits depuis),
   son premier relevé sur Android (rien n'est compté avant : un Android verrouillé avant ce premier relevé ne compte
@@ -186,22 +191,30 @@ comptent donc avec le podomètre du téléphone (`service/native-step-provider.t
   avant le premier relevé de l'iPhone abandonne cette origine (le premier total compterait la pause) : ce total
   devient la nouvelle référence.
 - **Comptage écran verrouillé.** L'application Android garde le podomètre à l'écoute écran verrouillé (plugin
-  corrigé) : ses relevés arrivent en arrière-plan, tant que le système les transmet, et le total reste frais. Avec le plugin tel que publié, Android ne
-  transmet rien tant que l'écran est éteint, puis le premier relevé après le déverrouillage apporte tous les pas
-  comptés entre-temps. Sur iPhone les relevés s'arrêtent en arrière-plan et le total rattrape son retard au retour ;
-  le système garde l'historique (`getMeasurement`). Les pas faits pendant une pause ne sont pas comptés (sauf les
-  quelques pas sur place d'une reprise automatique, voir « Limites connues »).
+  corrigé) : ses relevés arrivent en arrière-plan, tant que le système les transmet, et le total reste frais. Le
+  plugin corrigé demande aussi au capteur, toutes les 5 secondes, les pas qu'il retient : certains téléphones ne les
+  livrent sinon que par paquets, à plusieurs minutes d'intervalle (voir docs/app-android.md). Avec le plugin tel que
+  publié, Android ne transmet rien tant que l'écran est éteint, puis le premier relevé après le déverrouillage
+  apporte tous les pas comptés entre-temps. Sur iPhone les relevés s'arrêtent en arrière-plan et le total rattrape
+  son retard au retour ; le système garde l'historique (`getMeasurement`). Les pas faits pendant une pause ne sont
+  pas comptés (sauf les quelques pas sur place d'une reprise automatique, et ceux d'un intervalle gardé à travers une
+  pause automatique, voir « Limites connues »).
 - **Données.** Le podomètre « a des données » à partir de son premier relevé de ce départ. Un podomètre qui ne
   transmet jamais rien affiche les pas « indisponibles » après 3 s, sans aucun relevé écrit ; ils redeviennent actifs
   à son premier relevé. Aucun comptage exact n'est demandé avant ce premier relevé (pause, fin, pause automatique) :
   une séance sans relevé reste « indisponible », jamais « Mesuré » par la seule réponse de la fin.
 - **Fin de course.** La fin attend au plus 1,5 s le dernier total (GPS déjà coupé, « Enregistrement… » affiché) :
-  sur Android le premier relevé après le retour quand le total est en retard, sur iPhone toujours (après un premier
-  relevé) le nombre exact de pas depuis le départ, demandé au système et écrit comme un relevé ordinaire (le rejeu
-  donne le même résultat). Le dernier relevé et la fin sont datés de l'appui. Sans réponse dans ce délai, aucun
-  relevé n'est écrit avec le total en retard : l'écart depuis le dernier relevé frais n'est pas couvert. Sur iPhone,
-  dont les relevés ont 2 à 3 s de retard même page visible, le dernier relevé est alors daté de la dernière mise à
-  jour reçue, jamais de l'appui : la couverture s'arrête là.
+  sur Android le premier relevé après le retour quand le total est en retard (avec une application dont le module a
+  `flush`, voir docs/app-android.md, le rattrapage demande au capteur les pas qu'il retient : le total est complet
+  jusqu'à la demande, sans attendre un pas), sur iPhone toujours (après un premier relevé) le nombre exact de pas
+  depuis le départ, demandé au système et écrit comme un relevé ordinaire (le rejeu donne le même résultat). Le
+  dernier relevé et la fin sont datés de l'appui. Sans réponse dans ce délai, aucun relevé n'est écrit avec le total
+  en retard : l'écart depuis le dernier relevé frais n'est pas couvert. Sur iPhone, dont les relevés ont 2 à 3 s de
+  retard même page visible, le dernier relevé est alors daté de la dernière mise à jour reçue, jamais de l'appui : la
+  couverture s'arrête là. Fin touchée pendant une pause automatique : le dernier relevé du podomètre est écrit aussi,
+  après le même rattrapage et daté par les mêmes règles ; reçu pendant la pause, il ne compte rien par lui-même, mais
+  ferme un intervalle gardé à travers la pause (voir plus bas). Rien de tel pendant une pause touchée ni pour les
+  capteurs de mouvement.
 - **Pause touchée** : le même rattrapage de 1,5 s au plus que pour la fin, le relevé et la pause datés de l'appui.
   Sur Android seulement quand le total est en retard (juste après un déverrouillage : avec le plugin corrigé il est
   frais, la pause est immédiate). Sur iPhone à chaque pause, page visible comprise : ses relevés ont 2 à 3 s de
@@ -221,15 +234,38 @@ comptent donc avec le podomètre du téléphone (`service/native-step-provider.t
   relevé, s'il est arrivé avant `since` ; sinon le dernier total connu à `since` ou avant (l'historique des relevés
   reçus), daté de son propre relevé, jamais de `since` : le système a pu retenir les relevés de l'écran verrouillé, et
   un lot livré après `since` ne dit pas combien de ses pas ont été faits avant. Android ne garde pas d'historique :
-  les pas faits après son dernier relevé ne sont pas couverts. Page visible avec un total frais (Android) : le relevé
-  du moment, comme avant.
+  l'intervalle ouvert depuis son dernier relevé n'est pas fermé à l'arrêt, il est gardé à travers la pause (voir
+  ci-dessous). Page visible avec un total frais (Android) : le relevé du moment, comme avant.
+- **Intervalle gardé à travers une pause automatique** (`run-engine-5`, `model/engine/steps.ts`). Quand le dernier
+  relevé d'avant l'arrêt est daté avant son début (`since`), aucun total frais n'a fermé l'intervalle (page cachée,
+  total en retard) et le podomètre a compté ces pas. Le moteur garde alors cette référence pendant la pause et retient
+  la fenêtre de la pause (du `since` de la pause à celui de la reprise) : le prochain relevé compté ferme tout
+  l'intervalle. Sa couverture est l'intervalle moins le temps des pauses qu'il traverse (plusieurs pauses peuvent
+  passer avant un total frais), et tous ses pas sont comptés tant qu'ils tiennent dans 250 pas par minute de ce temps
+  actif (`MAX_CARRIED_CADENCE_SPM`) : une pause automatique veut dire que le GPS n'a vu aucun déplacement, pas
+  qu'aucun pas n'a été fait, et les pas sur place de l'arrêt sont comptés avec la marche jusqu'à cette cadence.
+  Au-delà, ils ont été faits pendant la pause (un magasin, la maison avant la fin) : l'intervalle n'est ni compté ni
+  couvert, comme avant. À la reprise, un relevé reçu pendant la pause, daté au plus tard du départ et pas plus bas
+  que la référence, ferme l'intervalle et devient la référence ; sinon la référence reste. Au-delà de 10 minutes de
+  pause cumulées dans l'intervalle (`MAX_CARRIED_PAUSE_MS`), la référence est abandonnée à la reprise (ou à la fin),
+  comme avant : un long arrêt peut cacher beaucoup de pas sur place. Une fin pendant la pause ferme l'intervalle avec
+  le relevé écrit pour la fin (la pause comptée jusqu'à lui). Une pause touchée pendant la pause automatique, une
+  reprise touchée, une reprise après fermeture ou un nouveau départ du podomètre coupent la référence, comme avant ;
+  une référence datée après le début de l'arrêt (intervalle fermé par un total frais) aussi. Dans tous les cas, un
+  intervalle qui part d'un relevé daté dans une pause (relevé reçu pendant la pause, ou écrit après la reprise mais
+  daté d'un relevé d'avant son `since`) ne couvre que le temps actif, avec la même limite de cadence. Les capteurs de
+  mouvement ne sont pas concernés : mêmes chiffres qu'avant.
 - **Reprise automatique** (datée du départ, `since`, avant sa décision) : le relevé de référence daté du départ, avec
   le total de ce moment, n'est écrit que si la page est restée visible depuis le dernier relevé reçu avant le départ
-  (aucun passage en arrière-plan ni retour depuis) ; les pas du départ sont alors comptés comme sa distance. Page
-  cachée (les relevés retenus par le système arrivent avec les pas de la pause, ou ne viennent plus) ou revenue
-  depuis : le premier relevé après la reprise est la référence, comme après une reprise touchée. Les pas de la pause
-  ne sont pas comptés (à quelques pas sur place près, voir « Limites connues »), ni deux fois ceux d'avant l'arrêt, et
-  aucun lot retenu ne fait de cadence absurde.
+  (aucun passage en arrière-plan ni retour depuis) ; les pas du départ sont alors comptés comme sa distance. Pour le
+  podomètre c'est un relevé ordinaire : il ferme l'intervalle gardé à travers la pause s'il y en a un (ci-dessus ;
+  écran déverrouillé pendant l'arrêt, par exemple, le lot retenu arrivé avant le départ), sinon il est la référence.
+  Page cachée (les relevés retenus par le système arrivent avec les pas de la pause, ou ne viennent plus) ou revenue
+  depuis : le premier relevé après la reprise ferme l'intervalle gardé à travers la pause s'il y en a un (ci-dessus),
+  sinon il est la référence, comme après une reprise touchée. Sans intervalle gardé, les pas de la pause ne sont pas
+  comptés (à quelques pas sur place près, voir « Limites connues »). Les pas d'avant l'arrêt ne sont jamais comptés
+  deux fois, et aucun lot retenu ne fait de cadence absurde : le temps de la pause n'est pas couvert, et un intervalle
+  qui la traverse avec plus de 250 pas par minute de temps actif n'est pas compté (ci-dessus).
 - **Cadence.** Android : calculée sur les 10 dernières secondes de relevés, jamais à partir du saut d'un
   déverrouillage. iPhone : celle du système. Page cachée : la pause automatique ne reçoit aucune cadence (inconnue,
   pas « à l'arrêt »), même quand le plugin corrigé transmet encore des relevés.
@@ -238,26 +274,37 @@ comptent donc avec le podomètre du téléphone (`service/native-step-provider.t
   - Le total d'Android qui arrive après l'appui d'une fin ou d'une pause peut contenir les pas faits après l'appui
     (ils sont attribués à l'appui) ; sur iPhone le compte exact s'arrête à l'appui.
   - Page cachée, la couverture s'arrête au dernier relevé reçu, même quand le système en transmet encore (Android
-    corrigé) : immobile écran verrouillé (aucun pas, donc aucun relevé) ou juste avant une pause automatique, le
-    temps depuis ce relevé n'est couvert que si un relevé arrive après le retour avant une pause ou la fin. Quand le
-    système a cessé de transmettre en cours de verrouillage, les pas faits depuis ne sont comptés que par ce relevé
-    (Android) ou par le nombre exact de l'iPhone ; sinon « Partiel », jamais « Mesuré » avec des pas manquants.
-  - Juste après un déverrouillage, une pause ou une fin touchée immobile attend jusqu'à 1,5 s un relevé d'Android,
-    qui ne vient qu'au pas suivant : l'écart depuis le dernier relevé reçu (écran verrouillé, avec le plugin corrigé ;
-    la mise en arrière-plan, sans lui) n'est alors pas couvert.
+    corrigé) : immobile écran verrouillé (aucun pas, donc aucun relevé), le temps depuis ce relevé n'est couvert que
+    si un relevé arrive après le retour avant une pause touchée ou la fin (avant une pause automatique, l'intervalle
+    est gardé jusqu'au prochain total frais). Quand le système a cessé de transmettre en cours de verrouillage, les
+    pas faits depuis ne sont comptés que par ce relevé (Android) ou par le nombre exact de l'iPhone ; sinon
+    « Partiel », jamais « Mesuré » avec des pas manquants.
+  - Avec une application compilée avant le correctif `flush` (1.2.0 comprise), ou quand le capteur ne répond pas à
+    sa demande, juste après un déverrouillage, une pause ou une fin touchée immobile attend jusqu'à 1,5 s un relevé
+    d'Android, qui ne vient qu'au pas suivant : l'écart depuis le dernier relevé reçu (écran verrouillé, avec le
+    plugin corrigé ; la mise en arrière-plan, sans lui) n'est alors pas couvert.
   - Une pause, une fin ou une pause automatique avant le premier relevé de l'iPhone ne demande aucun nombre exact :
     les pas faits jusque-là ne sont pas comptés (après une reprise, seulement ceux qui suivent le premier relevé).
   - Une pause automatique page visible sur iPhone prend le total du moment de la décision (quelques secondes après
     l'arrêt, les relevés en retard sont alors arrivés), sans nombre exact.
   - Une reprise (manuelle ou automatique) avec un total en retard, ou une reprise automatique page cachée ou revenue
     depuis le dernier relevé d'avant le départ, ne prend sa référence qu'au premier total qui suit : les pas entre la
-    reprise et ce total ne sont pas comptés, ce temps n'est pas couvert. Avec des relevés retenus par le système
-    pendant le verrouillage, les pas de ce temps-là ne sont pas comptés non plus (« Partiel »).
+    reprise et ce total ne sont pas comptés, ce temps n'est pas couvert. Sauf pour une reprise automatique dont
+    l'intervalle d'avant l'arrêt est gardé (podomètre) : ce total ferme alors tout l'intervalle, départ compris.
   - Sur iPhone, quand le système ne répond pas au nombre exact (pause, fin, reprise), ses relevés gardent leurs 2 à
     3 s de retard : la couverture s'arrête au dernier relevé reçu, mais les pas de ces dernières secondes manquent à
     chaque arrêt ainsi fermé. Sur une course de quelques minutes c'est peu ; sur moins d'une minute, cela peut dépasser
     10 % des pas avec une couverture au-dessus de 90 %.
   - Pendant une pause automatique écran verrouillé, Android ne sépare pas les quelques pas de l'arrêt.
+  - Les pas d'un intervalle gardé à travers une pause automatique (Android qui livre ses relevés par lots écran
+    verrouillé, un total en retard à l'arrêt, ou le dernier relevé d'une page cachée, une seconde avant l'arrêt) sont
+    comptés comme des pas de marche : les pas sur place pendant l'arrêt y sont inclus tant que l'intervalle ne dépasse
+    pas 250 pas par minute de temps actif. Un lot de 4 minutes de marche à 100 pas par minute peut ainsi contenir
+    jusqu'à 600 pas sur place. Au-delà de cette cadence, ou de 10 minutes de pause dans l'intervalle, l'intervalle
+    n'est ni compté ni couvert (la couverture le dit ; « Partiel » sous 90 % de la durée active).
+  - Les relevés écrits entre le début d'un arrêt et la décision de la pause automatique (quelques secondes, page
+    visible) restent couverts, bien que ce temps soit en pause : la couverture peut en être surestimée de quelques
+    secondes (elle est plafonnée à 100 %).
   - Pas sur place autour d'une pause automatique (piétiner à un feu) : sur iPhone page visible, la référence de la
     reprise vient d'un relevé en retard de 2 à 3 s ; écran verrouillé, les relevés datés entre l'arrêt et la décision
     de pause restent comptés. Quelques pas de la pause (au plus une dizaine par reprise) peuvent alors être comptés ;

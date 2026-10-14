@@ -397,8 +397,9 @@ describe("run tracker: an automatic pause while the pedometer's total lags", () 
   /**
    * 30 s running visible, 30 s running with the screen locked (steps delivered in the background, or counted silently),
    * then `undelivered` seconds more whose steps the system no longer delivers (events stopping partway through the
-   * lock), then standing still locked: the automatic pause is decided with the page hidden. Returns the stop time
-   * (`since`).
+   * lock), then standing still locked: the automatic pause is decided with the page hidden. Back on the page, the
+   * pedometer's total of the return, then the finish during the pause: its last sample, written while paused, closes a
+   * stretch the engine carried across the pause. Returns the stop time (`since`).
    */
   async function lockedStop(env: TrackerEnv, background: "events" | "silent", undelivered = 0) {
     const id = await startRun(env, { autoPause: true });
@@ -412,13 +413,23 @@ describe("run tracker: an automatic pause while the pedometer's total lags", () 
     expect(env.tracker.getSnapshot().phase).toBe("paused");
     env.lifecycle.emit("visible");
     await env.clock.advance(300);
-    // The steps counted meanwhile reach the page (during the pause: never counted)
+    // The steps counted meanwhile reach the page
     env.steps.deliver(env.clock.now());
-    await env.tracker.finish();
+    const finished = env.tracker.finish();
+    await env.clock.advance(STEP_CATCH_UP_MS);
+    await finished;
     const records = await env.repository.getRecords(id);
     const autoPause = eventOf(records, "auto_pause");
     expect(autoPause?.data?.since).toBe(stopAt);
-    return { records, stopAt, before: samplesBefore(records, autoPause), summary: (await env.repository.getSession(id))!.summary! };
+    const closing = samplesBefore(records, finishEvent(records)).at(-1);
+    return {
+      records,
+      stopAt,
+      before: samplesBefore(records, autoPause),
+      // The finish's sample, written during the automatic pause
+      closing: closing && closing.seq > autoPause!.seq ? closing : undefined,
+      summary: (await env.repository.getSession(id))!.summary!,
+    };
   }
 
   it("iOS: closes the steps at the stop with the exact count of that moment, written as an ordinary sample", async () => {
@@ -430,36 +441,40 @@ describe("run tracker: an automatic pause while the pedometer's total lags", () 
     expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 180, coverage: 1 });
   });
 
-  it("iOS: a count that does not come within the catch-up leaves the locked stretch uncovered", async () => {
+  it("iOS: a count that does not come within the catch-up leaves the stretch open, closed by the finish's total", async () => {
     const env = newEnv({ stepCatchUp: "ios" });
     env.steps.stalled = true;
-    const { stopAt, before, summary } = await lockedStop(env, "silent");
+    const { stopAt, before, closing, summary } = await lockedStop(env, "silent");
     expect(env.steps.catchUpTos).toEqual([stopAt]);
     expect(before.at(-1)).toMatchObject({ at: T0 + 30_000, total: 90 });
-    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 90 });
-    expect(summary.steps.coverage).toBeCloseTo(30_000 / (stopAt - T0), 9);
+    // Its exact count did not come at the finish either: the last update received, after the return
+    expect(closing).toMatchObject({ total: 180 });
+    expect(closing!.at).toBeGreaterThan(stopAt);
+    // Carried across the pause: the 90 locked steps counted, covered up to the stop
+    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 180, coverage: 1 });
   });
 
-  it("Android without fresh data (no history to ask): the stretch before the pause is neither counted nor covered", async () => {
+  it("Android without fresh data (no history to ask): the stretch is carried across the pause to the finish's total", async () => {
     const env = newEnv();
-    const { stopAt, before, summary } = await lockedStop(env, "silent");
+    const { stopAt, before, closing, summary } = await lockedStop(env, "silent");
     expect(env.steps.catchUpTos).toEqual([stopAt]);
+    // Nothing closes the stretch at the stop
     expect(before.at(-1)).toMatchObject({ at: T0 + 30_000, total: 90 });
-    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 90 });
-    expect(summary.steps.coverage).toBeCloseTo(30_000 / (stopAt - T0), 9);
-    expect(summaryProvenance(summary, "free").steps).toEqual({ kind: "partial", reason: "steps_coverage" });
+    // The finish's total (fresh: an event since the return), dated at the tap, closes it
+    expect(closing).toMatchObject({ at: env.clock.now() - STEP_CATCH_UP_MS, total: 180 });
+    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 180, coverage: 1 });
+    expect(summaryProvenance(summary, "free").steps).toEqual({ kind: "measured", reason: "steps_native" });
   });
 
-  it("Android, events stopping partway through the lock: covered up to the last event, the rest is partial", async () => {
+  it("Android, events stopping partway through the lock: the steps the system kept come with the finish's total", async () => {
     const env = newEnv();
-    const { stopAt, before, summary } = await lockedStop(env, "events", 30);
+    const { stopAt, before, closing, summary } = await lockedStop(env, "events", 30);
     expect(env.steps.catchUpTos).toEqual([stopAt]);
     // The total stayed "fresh" (an event after the hide), but no sample runs past the last event (60 s)
     expect(before.at(-1)).toMatchObject({ at: T0 + 60_000, total: 180 });
-    // 90 steps the system kept are missing: the coverage says it
-    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 180 });
-    expect(summary.steps.coverage).toBeCloseTo(60_000 / (stopAt - T0), 9);
-    expect(summaryProvenance(summary, "free").steps).toEqual({ kind: "partial", reason: "steps_coverage" });
+    // The 90 steps the system kept arrive at the return: carried across the pause, counted, covered up to the stop
+    expect(closing).toMatchObject({ total: 270 });
+    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 270, coverage: 1 });
   });
 
   it("iOS, events stopping partway through the lock: the exact count at the stop, whatever the freshness", async () => {
@@ -470,19 +485,77 @@ describe("run tracker: an automatic pause while the pedometer's total lags", () 
     expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 270, coverage: 1 });
   });
 
-  it("Android with events in the background (the app's patched plugin): every step, covered up to the last event", async () => {
+  it("Android with events in the background (the app's patched plugin): every step, covered up to the stop", async () => {
     const env = newEnv();
     const { stopAt, before, summary } = await lockedStop(env, "events");
     // Asked (the page is hidden), no history on Android
     expect(env.steps.catchUpTos).toEqual([stopAt]);
     // The last step came a second before the stop: the hidden page's samples never run past it
     expect(before.at(-1)).toMatchObject({ at: stopAt - 1_000, total: 180 });
-    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 180 });
-    expect(summary.steps.coverage).toBeCloseTo((stopAt - 1_000 - T0) / (stopAt - T0), 9);
+    // That last second is closed by the finish's total (no step in it): covered
+    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 180, coverage: 1 });
     expect(summaryProvenance(summary, "free").steps).toEqual({ kind: "measured", reason: "steps_native" });
   });
 
-  it("Android, events held while running locked then delivered after the stop: never covered up to the stop", async () => {
+  it("Android, back without an event: a finish during the pause waits for the total of its tap, then closes the stretch", async () => {
+    const env = newEnv();
+    const id = await startRun(env, { autoPause: true });
+    const position = { y: 0 };
+    await run(env, position, 30, 3, 3, "events");
+    env.lifecycle.emit("hidden");
+    await run(env, position, 30, 3, 3, "silent");
+    await run(env, position, 15, 0, 0, "silent");
+    expect(env.tracker.getSnapshot().phase).toBe("paused");
+    env.lifecycle.emit("visible");
+    await env.clock.advance(300);
+    // The total is stale at the tap: the finish asks Android's, which comes 400 ms later
+    const tapAt = env.clock.now();
+    const finished = env.tracker.finish();
+    await env.clock.advance(400);
+    env.steps.deliver(env.clock.now());
+    await finished;
+
+    expect(env.steps.catchUps.at(-1)).toMatchObject({ at: tapAt });
+    const records = await env.repository.getRecords(id);
+    const autoPause = eventOf(records, "auto_pause");
+    // Its sample, written during the pause and dated at the tap, closes the stretch carried across it
+    expect(stepSamples(records.filter((record) => record.seq > autoPause!.seq))).toEqual([
+      expect.objectContaining({ at: tapAt, total: 180 }),
+    ]);
+    const summary = (await env.repository.getSession(id))!.summary!;
+    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 180, coverage: 1 });
+  });
+
+  it("writes no step sample at a finish during a manual pause, nor for the motion estimate, as before", async () => {
+    const manual = newEnv();
+    const manualId = await startRun(manual);
+    await walk(manual, 30);
+    await manual.tracker.pause();
+    await walk(manual, 10);
+    await manual.tracker.finish();
+    const manualRecords = await manual.repository.getRecords(manualId);
+    const pause = eventOf(manualRecords, "pause");
+    expect(stepSamples(manualRecords.filter((record) => record.seq > pause!.seq))).toEqual([]);
+
+    const motion = newEnv({ stepSource: "motion" });
+    const motionId = await startRun(motion, { autoPause: true });
+    const position = { y: 0 };
+    await run(motion, position, 30, 3, 3, "events");
+    // Motion data flows during the stop, without a step: the estimate is never silent, only its source keeps it out
+    for (let i = 0; i < 15; i++) {
+      await motion.clock.advance(1_000);
+      motion.location.emit(fixAt(motion.clock.now(), position.y, 0));
+      motion.steps.motion(motion.clock.now());
+    }
+    expect(motion.tracker.getSnapshot().phase).toBe("paused");
+    motion.steps.step(5, motion.clock.now());
+    await motion.tracker.finish();
+    const motionRecords = await motion.repository.getRecords(motionId);
+    const autoPause = eventOf(motionRecords, "auto_pause");
+    expect(stepSamples(motionRecords.filter((record) => record.seq > autoPause!.seq))).toEqual([]);
+  });
+
+  it("Android, events held while running locked then delivered after the stop: never dated at the stop", async () => {
     const env = newEnv();
     const id = await startRun(env, { autoPause: true });
     const position = { y: 0 };
@@ -500,13 +573,18 @@ describe("run tracker: an automatic pause while the pedometer's total lags", () 
     await run(env, position, 10, 0, 0, "silent");
     expect(env.tracker.getSnapshot().phase).toBe("paused");
     env.lifecycle.emit("visible");
-    await env.tracker.finish();
+    // No event since the return: the finish waits for Android's, which does not come (standing still)
+    const finished = env.tracker.finish();
+    await env.clock.advance(STEP_CATCH_UP_MS);
+    await finished;
 
     const records = await env.repository.getRecords(id);
     const autoPause = eventOf(records, "auto_pause");
     expect(autoPause?.data?.since).toBe(stopAt);
     // The total known before the stop is that of the last event before the hold (60 s): dated there, never at the stop
     expect(samplesBefore(records, autoPause).at(-1)).toMatchObject({ at: T0 + 60_000, total: 180 });
+    // The stale total writes no sample at the finish: the stretch carried across the pause is dropped there
+    expect(stepSamples(records.filter((record) => record.seq > autoPause!.seq))).toEqual([]);
     const summary = (await env.repository.getSession(id))!.summary!;
     // 270 steps, 90 of them never counted: the coverage says it
     expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 180 });
@@ -569,20 +647,26 @@ describe("run tracker: an automatic restart while the pedometer's total lags", (
     expect(summaryProvenance(summary, "free").steps).toEqual({ kind: "partial", reason: "steps_coverage" });
   });
 
-  it("Android, held events delivered at the departure: the steps of the pause never counted, no burst of cadence", async () => {
+  it("Android, held events delivered at the departure: the stretch carried across the pause, no burst of cadence", async () => {
     const env = newEnv();
     const { records, summary } = await lockedRestart(env, true);
+    const autoPause = eventOf(records, "auto_pause");
     const autoResume = eventOf(records, "auto_resume");
+    // The stop was not closed: the last sample before it is that of the last event before the hold (60 s)
+    expect(samplesBefore(records, autoPause).at(-1)).toMatchObject({ at: T0 + 60_000, total: 180 });
     const after = stepSamples(records.filter((record) => record.seq > autoResume!.seq));
     expect(after.some((sample) => sample.at === autoResume?.data?.since)).toBe(false);
-    // The first sample after the restart is the reference: the held steps (and those of the pause) are in it
+    // The first sample after the restart, dated after it, closes the carried stretch: the held steps and those of the
+    // pause are in it
     expect(after[0].total).toBeGreaterThanOrEqual(270 + 20);
-    const counted = summary.steps.count!;
-    // 180 up to the last event before the hold, then only steps taken after the reference
-    expect(counted).toBeLessThanOrEqual(TAKEN - 90);
-    expect(counted).toBe(180 + (TAKEN + 20 - after[0].total));
-    expect(summary.steps.cadenceSpm).toBeLessThanOrEqual(300);
-    expect(summaryProvenance(summary, "free").steps).toEqual({ kind: "partial", reason: "steps_coverage" });
+    expect(after[0].at).toBeGreaterThan(autoResume!.data!.since!);
+    // Every step counted, the 20 taken on the spot during the pause too (the known limit of an automatic pause)
+    expect(summary.steps.count).toBe(TAKEN + 20);
+    // The pause excluded from the covered time (160 steps/min if it were covered): a running cadence, no burst
+    expect(summary.steps.cadenceSpm).toBeGreaterThan(180);
+    expect(summary.steps.cadenceSpm).toBeLessThanOrEqual(200);
+    expect(summary.steps.coverage).toBe(1);
+    expect(summaryProvenance(summary, "free").steps).toEqual({ kind: "measured", reason: "steps_native" });
   });
 
   it("iOS, back without an update before the stop: the exact count of the stop is the total of the departure", async () => {
@@ -603,11 +687,94 @@ describe("run tracker: an automatic restart while the pedometer's total lags", (
     const autoPause = eventOf(records, "auto_pause");
     const autoResume = eventOf(records, "auto_resume");
     expect(samplesBefore(records, autoPause).at(-1)).toMatchObject({ at: autoPause?.data?.since, total: 180 });
-    // The page stayed visible since that count: the departure is counted from it, like its distance
+    // The page stayed visible since that count: the departure is counted from it, like its distance (an ordinary
+    // sample: nothing carried across the pause, it is the reference)
     const after = stepSamples(records.filter((record) => record.seq > autoResume!.seq));
-    expect(after[0]).toMatchObject({ at: autoResume?.data?.since, total: 180, baseline: true });
+    expect(after[0]).toMatchObject({ at: autoResume?.data?.since, total: 180 });
+    expect(after[0].baseline).toBeUndefined();
     const summary = (await env.repository.getSession(id))!.summary!;
     expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 270 });
+  });
+
+  it("Android, unlocked during a stop decided locked: the departure's sample closes the stretch carried across it", async () => {
+    const env = newEnv();
+    const id = await startRun(env, { autoPause: true });
+    const position = { y: 0 };
+    await run(env, position, 30, 3, 3, "events");
+    env.lifecycle.emit("hidden");
+    // Counted silently (Android 1.2.0's batches minutes apart): nothing closes the stretch at the stop
+    await run(env, position, 120, 3, 3, "silent");
+    await run(env, position, 15, 0, 0, "silent");
+    expect(env.tracker.getSnapshot().phase).toBe("paused");
+    // Unlocked during the stop: the held batch arrives while paused, then a few seconds standing, page visible
+    env.lifecycle.emit("visible");
+    await env.clock.advance(300);
+    env.steps.deliver(env.clock.now());
+    await run(env, position, 10, 0, 0, "events");
+    expect(env.tracker.getSnapshot().phase).toBe("paused");
+    await run(env, position, 30, 3, 3, "events");
+    expect(env.tracker.getSnapshot().phase).toBe("recording");
+    await env.tracker.finish();
+
+    const records = await env.repository.getRecords(id);
+    const autoPause = eventOf(records, "auto_pause");
+    const autoResume = eventOf(records, "auto_resume");
+    expect(samplesBefore(records, autoPause).at(-1)).toMatchObject({ at: T0 + 30_000, total: 90 });
+    // The page stayed visible since the batch: the departure's sample, dated `since`, is an ordinary one (a baseline
+    // would drop the carried reference, and the 360 locked steps with it)
+    const after = stepSamples(records.filter((record) => record.seq > autoResume!.seq));
+    expect(after[0]).toMatchObject({ at: autoResume?.data?.since, total: 450 });
+    expect(after[0].baseline).toBeUndefined();
+    const summary = (await env.repository.getSession(id))!.summary!;
+    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 540, coverage: 1 });
+    expect(summaryProvenance(summary, "free").steps).toEqual({ kind: "measured", reason: "steps_native" });
+  });
+});
+
+describe("run tracker: a locked walk whose pedometer delivers batches minutes apart", () => {
+  /**
+   * The walk of Android app 1.2.0 that motivated run-engine-5: screen locked from the start, automatic pause on, the
+   * GPS service recording all along, but the system delivering the pedometer's events in batches minutes apart. A
+   * stop of about 30 s falls between two batches: the batch after the restart brings the steps of the whole stretch.
+   */
+  it("counts the steps of a batch that spans an automatic pause, the pause not covered", async () => {
+    const env = newEnv();
+    const id = await startRun(env, { autoPause: true });
+    const position = { y: 0 };
+    env.lifecycle.emit("hidden");
+    await run(env, position, 120, 1.5, 2, "silent");
+    const firstBatchAt = env.clock.now();
+    env.steps.deliver(firstBatchAt);
+    await run(env, position, 150, 1.5, 2, "silent");
+    // The stop, then the walk on: no batch meanwhile
+    await run(env, position, 30, 0, 0, "silent");
+    expect(env.tracker.getSnapshot().phase).toBe("paused");
+    await run(env, position, 60, 1.5, 2, "silent");
+    expect(env.tracker.getSnapshot().phase).toBe("recording");
+    const batchAt = env.clock.now();
+    env.steps.deliver(batchAt);
+    await run(env, position, 120, 1.5, 2, "silent");
+    env.steps.deliver(env.clock.now());
+    env.lifecycle.emit("visible");
+    await env.clock.advance(300);
+    env.steps.deliver(env.clock.now());
+    await env.tracker.finish();
+
+    const records = await env.repository.getRecords(id);
+    const autoPause = eventOf(records, "auto_pause");
+    const autoResume = eventOf(records, "auto_resume");
+    // Nothing closed the stretch at the stop nor at the restart: the first batch is the reference across the pause
+    expect(samplesBefore(records, autoPause).at(-1)).toMatchObject({ at: firstBatchAt, total: 240 });
+    const after = stepSamples(records.filter((record) => record.seq > autoResume!.seq));
+    expect(after[0]).toMatchObject({ at: batchAt, total: 240 + 300 + 120 });
+    const summary = (await env.repository.getSession(id))!.summary!;
+    // 900 steps walked, all counted (run-engine-4 kept 480: the batch after the restart only became a reference)
+    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 900 });
+    expect(summary.steps.coverage).toBeGreaterThanOrEqual(0.98);
+    // 2 steps/s over the covered time, the 29 s of the pause excluded from it (112.4 steps/min if they were covered)
+    expect(summary.steps.cadenceSpm).toBeGreaterThan(118);
+    expect(summary.steps.cadenceSpm).toBeLessThanOrEqual(130);
+    expect(summaryProvenance(summary, "free").steps).toEqual({ kind: "measured", reason: "steps_native" });
   });
 });
 

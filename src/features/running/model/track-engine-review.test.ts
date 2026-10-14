@@ -292,14 +292,17 @@ describe("calories and steps", () => {
 
   it("counts the steps between data.since of an automatic restart and its event", () => {
     const s = (seconds: number) => T0 + seconds * 1000;
-    // As the tracker writes it: no sample while paused, then a baseline dated `since` right after the event
-    const log = createRunLog();
-    log.event("start", s(0)).steps(s(0), 0, "native", true);
-    for (let t = 5; t <= 60; t += 5) log.steps(s(t), 3 * t);
-    log.steps(s(66), 180).event("auto_pause", s(66), { since: s(60) });
-    log.event("auto_resume", s(93), { since: s(90) }).steps(s(90), 180, "native", true).steps(s(93), 189);
-    for (let t = 95; t <= 120; t += 5) log.steps(s(t), 180 + 3 * (t - 90));
-    log.event("finish", s(120));
-    expect(replay(log.records, testRunConfig()).summary.steps.count).toBe(270);
+    // As the tracker writes it: no sample while paused, then the pedometer's sample dated `since` right after the
+    // event (an ordinary one; the baseline written before run-engine-5 counts the same, nothing being carried here)
+    for (const baseline of [false, true]) {
+      const log = createRunLog();
+      log.event("start", s(0)).steps(s(0), 0, "native", true);
+      for (let t = 5; t <= 60; t += 5) log.steps(s(t), 3 * t);
+      log.steps(s(66), 180).event("auto_pause", s(66), { since: s(60) });
+      log.event("auto_resume", s(93), { since: s(90) }).steps(s(90), 180, "native", baseline).steps(s(93), 189);
+      for (let t = 95; t <= 120; t += 5) log.steps(s(t), 180 + 3 * (t - 90));
+      log.event("finish", s(120));
+      expect(replay(log.records, testRunConfig()).summary.steps.count).toBe(270);
+    }
   });
 });

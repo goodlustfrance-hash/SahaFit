@@ -13,7 +13,9 @@
 // run-engine-3: final corner-aware odometer and stop detection of the engine review (run-engine-2 was an interim state)
 // run-engine-4: a native step counter covers the time between its samples, screen locked included (engine/steps.ts);
 // the motion estimate, the only source of the runs recorded before, gives the same numbers as with run-engine-3
-export const RUN_ALGORITHM_VERSION = "run-engine-4";
+// run-engine-5: native steps carried across an automatic pause whose stretch was not closed, the paused time left out
+// of their coverage (engine/steps.ts); the motion estimate gives the same numbers as with run-engine-3
+export const RUN_ALGORITHM_VERSION = "run-engine-5";
 
 export type RunMode = "free" | "distance_goal" | "duration_goal" | "intervals" | "treadmill";
 

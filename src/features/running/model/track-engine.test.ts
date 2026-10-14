@@ -728,6 +728,102 @@ describe("steps", () => {
     expect(summary.steps).toEqual({ source: "native", status: "measured", count: 1680, cadenceSpm: 168, coverage: 1 });
   });
 
+  /**
+   * The walk that motivated run-engine-5 (Android app 1.2.0, the phone's pedometer, screen locked from the start,
+   * automatic pause on). Android delivered the pedometer's events in batches minutes apart (gaps of 227 s, 277 s and
+   * 135 s) while the GPS service kept running, and the GPS shows a walk all along but about 30 s at 549-580 s. The
+   * batch of 416 steps delivered at 584 s closed a stretch begun at 306 s, across the automatic pause: run-engine-4
+   * dropped the reference at the pause and kept 697 of the 1113 steps (coverage 0.648). Its events and step samples,
+   * with their seqs, times in ms from the start.
+   */
+  const lockedWalk = (): RunRecord[] => {
+    const event = (seq: number, type: "start" | "auto_pause" | "auto_resume" | "finish", at: number, since?: number): RunRecord =>
+      since === undefined
+        ? { kind: "event", seq, type, at: T0 + at }
+        : { kind: "event", seq, type, at: T0 + at, data: { since: T0 + since } };
+    const sample = (seq: number, at: number, total: number, baseline = false): RunRecord =>
+      baseline
+        ? { kind: "steps", seq, at: T0 + at, total, source: "native", baseline: true }
+        : { kind: "steps", seq, at: T0 + at, total, source: "native" };
+    return [
+      event(0, "start", 0),
+      sample(6, 55, 0, true),
+      sample(7, 5003, 0),
+      sample(10, 6661, 0),
+      event(11, "auto_pause", 6661, 1161),
+      event(18, "auto_resume", 12659, 8161),
+      sample(19, 8161, 0, true),
+      sample(20, 12659, 0),
+      sample(21, 13537, 0),
+      sample(24, 14545, 0),
+      sample(31, 21019, 2),
+      sample(38, 27010, 31),
+      sample(45, 28010, 36),
+      sample(64, 49505, 64),
+      sample(70, 56027, 77),
+      sample(77, 62014, 88),
+      sample(83, 63013, 90),
+      sample(308, 290223, 506),
+      sample(314, 296092, 515),
+      sample(320, 301096, 524),
+      sample(326, 306096, 533),
+      sample(327, 306364, 534),
+      sample(333, 306696, 535),
+      event(578, "auto_pause", 554667, 549161),
+      event(609, "auto_resume", 584680, 580161),
+      sample(610, 584391, 951),
+      sample(746, 719749, 1109),
+      sample(747, 720355, 1110),
+      sample(751, 723287, 1113),
+      event(752, "finish", 723287),
+    ];
+  };
+
+  it("counts every step of a locked walk whose batch of the pedometer spans an automatic pause (run-engine-5)", () => {
+    const { summary } = replay(lockedWalk(), testRunConfig());
+    expect(summary.pausedMs).toBe(7_000 + 31_000);
+    expect(summary.steps).toMatchObject({ source: "native", status: "measured", count: 1113 });
+    expect(summary.steps.coverage).toBeGreaterThanOrEqual(0.98);
+    // A walking cadence over the covered time, the 31 s of the pause excluded from it: 1113 steps over 690 732 ms
+    // (92.5 steps/min if the pause were covered)
+    expect(summary.steps.cadenceSpm).toBeCloseTo((1113 * 60_000) / 690_732, 6);
+  });
+
+  /** Origin, 100 steps by 60 s, then a stretch the tracker could not close before an automatic pause at 120 s. */
+  const carriedPause = () => {
+    const log = createRunLog();
+    log.event("start", T0);
+    log.steps(T0, 0, "native", true);
+    log.steps(T0 + 60_000, 100, "native");
+    log.event("auto_pause", T0 + 125_000, { since: T0 + 120_000 });
+    return log;
+  };
+
+  it("closes the carried stretch at a finish during the automatic pause, with the sample written while paused", () => {
+    const log = carriedPause();
+    log.steps(T0 + 180_000, 220, "native");
+    log.event("finish", T0 + 180_000);
+    const { summary } = replay(log.records, testRunConfig());
+    expect(summary.activeMs).toBe(120_000);
+    expect(summary.steps).toEqual({ source: "native", status: "measured", count: 220, cadenceSpm: 110, coverage: 1 });
+  });
+
+  it("drops the carried reference when the automatic pause is made manual, or ended by a resume touched", () => {
+    const manual = carriedPause();
+    manual.event("pause", T0 + 130_000);
+    manual.steps(T0 + 180_000, 220, "native");
+    manual.event("finish", T0 + 180_000);
+    expect(replay(manual.records, testRunConfig()).summary.steps).toMatchObject({ count: 100, coverage: 0.5 });
+
+    const resumed = carriedPause();
+    resumed.event("resume", T0 + 150_000);
+    resumed.steps(T0 + 150_000, 160, "native");
+    resumed.steps(T0 + 180_000, 220, "native");
+    resumed.event("finish", T0 + 180_000);
+    // 100 steps by 60 s, then 60 from the reference of the resume: the 60 of the carried stretch are not counted
+    expect(replay(resumed.records, testRunConfig()).summary.steps).toMatchObject({ count: 160, coverage: 90_000 / 150_000 });
+  });
+
   it("estimates steps from the GPS distance and the step length when nothing is measured", () => {
     const { summary } = replay(simpleRun(cleanFixes([line(1200, 3)])), testRunConfig({ stepLengthM: 1.2 }));
     expect(summary.steps.source).toBe("distance_estimate");
