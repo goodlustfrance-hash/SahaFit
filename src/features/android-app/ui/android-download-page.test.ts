@@ -34,9 +34,33 @@ describe("the Samsung note (Auto Blocker)", () => {
     }
   });
 
-  it("is left out while nothing is published (nothing to install yet)", () => {
-    expect(render({ locale: "fr", release: null, visitor: "android" })).not.toContain("id=\"samsung\"");
-    expect(render({ locale: "fr", release: null, unavailable: true, visitor: "android" })).not.toContain("id=\"samsung\"");
+  it("is left out of the website while nothing is published (nothing to install yet)", () => {
+    for (const visitor of ["android", "iphone", "desktop"] as const) {
+      expect(render({ locale: "fr", release: null, visitor })).not.toContain("id=\"samsung\"");
+      expect(render({ locale: "fr", release: null, unavailable: true, visitor })).not.toContain("id=\"samsung\"");
+    }
+  });
+
+  it("stays in the Android app even when no release can be read (its updates hit the same block)", () => {
+    expect(render({ locale: "fr", release: null, visitor: "android-app" })).toContain("id=\"samsung\"");
+    expect(render({ locale: "fr", release: null, unavailable: true, visitor: "android-app" })).toContain("id=\"samsung\"");
+  });
+
+  it("is shown to iPhone and computer visitors too once a version is published, like the install steps", () => {
+    for (const visitor of ["iphone", "desktop"] as const) expect(render({ locale: "fr", release, visitor })).toContain("id=\"samsung\"");
+  });
+
+  it("gives Samsung's advice to keep the protection on, in every language", () => {
+    const advice: Record<string, RegExp> = {
+      fr: /Samsung recommande de le garder activé/,
+      en: /Samsung recommends keeping it on/,
+      es: /Samsung recomienda mantenerlo activado/,
+      pt: /a Samsung recomenda mantê-lo ativado/,
+      ru: /Samsung рекомендует держать её включённой/,
+      ar: /توصي Samsung بإبقائها مفعّلة/,
+      "zh-CN": /三星建议保持开启/,
+    };
+    for (const [locale, text] of Object.entries(advice)) expect({ locale, advice: text.test(render({ locale, release, visitor: "android" })) }).toEqual({ locale, advice: true });
   });
 
   it("comes after the install steps and before the settings that keep a run going", () => {

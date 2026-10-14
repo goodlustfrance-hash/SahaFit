@@ -9,6 +9,8 @@ export const androidUpdateEs: AndroidUpdateTexts = {
   required_title: "Actualización necesaria",
   required_text: "Esta versión de SahaFit ya no es compatible. Instala la versión {version} para continuar.",
   install_hint: "Cuando se descargue el archivo, ábrelo y toca «Actualizar». Tus datos se conservan.",
+  samsung_hint:
+    "En Samsung, si el «Bloqueador automático» bloquea la instalación: Ajustes > Seguridad y privacidad > Bloqueador automático.",
   in_app_title: "Ya estás usando la app",
   installed_version: "Versión instalada: {version}",
   check_button: "Buscar actualizaciones",

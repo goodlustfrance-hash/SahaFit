@@ -123,6 +123,7 @@ export function AndroidUpdateBanner() {
             {t.update_button}
           </button>
           <p className="mt-3 text-xs leading-relaxed text-[#f7f1e8]/60">{t.install_hint}</p>
+          <p className="mt-1 text-xs leading-relaxed text-[#f7f1e8]/60">{t.samsung_hint}</p>
         </div>
       </div>,
       document.body,
@@ -185,7 +186,12 @@ export function AndroidUpdateBanner() {
         <button className={`${goldButton} mt-2`} onClick={update} type="button">
           {t.update_button}
         </button>
-        {opened && <p className="mt-2 text-xs leading-relaxed text-[#f7f1e8]/60">{t.install_hint}</p>}
+        {opened && (
+          <>
+            <p className="mt-2 text-xs leading-relaxed text-[#f7f1e8]/60">{t.install_hint}</p>
+            <p className="mt-1 text-xs leading-relaxed text-[#f7f1e8]/60">{t.samsung_hint}</p>
+          </>
+        )}
       </div>
       <button aria-label={t.later_button} className={closeButton} onClick={dismiss} title={t.later_button} type="button">
         <X aria-hidden className="h-5 w-5" />

@@ -9,6 +9,7 @@ export const androidUpdateAr: AndroidUpdateTexts = {
   required_title: "التحديث مطلوب",
   required_text: "لم يعد هذا الإصدار من SahaFit مدعوماً. ثبّت الإصدار {version} للمتابعة.",
   install_hint: "بعد تنزيل الملف، افتحه واضغط «تحديث». تبقى بياناتك كما هي.",
+  samsung_hint: "على هواتف Samsung، إذا منعت «أداة الحظر التلقائي» التثبيت: الإعدادات > الحماية والخصوصية > أداة الحظر التلقائي.",
   in_app_title: "أنت تستخدم التطبيق بالفعل",
   installed_version: "الإصدار المثبَّت: {version}",
   check_button: "التحقق من وجود تحديثات",

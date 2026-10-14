@@ -9,6 +9,7 @@ export const androidUpdateZhCn: AndroidUpdateTexts = {
   required_title: "需要更新",
   required_text: "此版本的 SahaFit 已不再受支持。请安装 {version} 版本以继续使用。",
   install_hint: "文件下载完成后，打开它并点按“更新”。你的数据会保留。",
+  samsung_hint: "三星手机：如果安装被“自动拦截器”（Auto Blocker）拦截，请前往 设置 > 安全和隐私 > 自动拦截器。",
   in_app_title: "你已经在使用应用",
   installed_version: "已安装版本：{version}",
   check_button: "检查更新",

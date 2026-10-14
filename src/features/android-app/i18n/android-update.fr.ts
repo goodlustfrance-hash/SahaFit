@@ -11,6 +11,8 @@ export const androidUpdateFr = {
   required_title: "Mise à jour nécessaire",
   required_text: "Cette version de SahaFit n'est plus prise en charge. Installe la version {version} pour continuer.",
   install_hint: "Une fois le fichier téléchargé, ouvre-le et touche « Mettre à jour ». Tes données restent.",
+  samsung_hint:
+    "Sur Samsung, si l'installation est bloquée par le « Bloqueur automatique » : Paramètres > Sécurité et confidentialité > Bloqueur automatique.",
   in_app_title: "Tu utilises déjà l'app",
   installed_version: "Version installée : {version}",
   check_button: "Vérifier les mises à jour",

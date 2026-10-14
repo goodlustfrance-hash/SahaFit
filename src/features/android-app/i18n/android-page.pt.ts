@@ -52,11 +52,10 @@ export const androidPagePt: AndroidPageTexts = {
   samsung_title: "Num telemóvel Samsung",
   samsung_blocker_title: "Bloqueador Automático (Auto Blocker)",
   samsung_text:
-    "Muitos Samsung recentes trazem o «Bloqueador Automático» ativado de origem. Esta proteção da Samsung só permite aplicações da Galaxy Store e do Google Play: enquanto estiver ativada, a instalação e as atualizações do SahaFit a partir deste site ficam bloqueadas, e «Permitir a partir desta fonte» fica indisponível.",
+    "Muitos Samsung recentes trazem o «Bloqueador Automático» ativado de origem. Esta proteção da Samsung só permite fontes autorizadas, como a Galaxy Store e o Google Play: enquanto estiver ativada, a instalação do SahaFit a partir deste site e cada uma das suas atualizações ficam bloqueadas, e «Permitir a partir desta fonte» fica indisponível.",
   samsung_setting_text:
-    "Para o alterar: Definições > Segurança e privacidade > Bloqueador Automático. Para uma aplicação de confiança, a Samsung indica que o desative durante a instalação e tente de novo.",
-  samsung_choice_text:
-    "A escolha é sua: esta proteção também bloqueia aplicações maliciosas. Se o voltar a ativar depois, terá de repetir o mesmo a cada atualização do SahaFit.",
+    "Para o alterar: Definições > Segurança e privacidade > Bloqueador Automático. Para uma aplicação que se sabe segura, a Samsung sugere desativá-lo por breves instantes e voltar a tentar a transferência.",
+  samsung_choice_text: "A escolha é sua: a Samsung recomenda mantê-lo ativado para uma melhor proteção.",
   after_title: "Depois da instalação",
   after_intro: "Duas definições para que o Android nunca pare uma corrida em curso.",
   after_battery_title: "Bateria «Sem restrições»",

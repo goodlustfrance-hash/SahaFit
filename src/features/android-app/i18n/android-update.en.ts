@@ -9,6 +9,7 @@ export const androidUpdateEn: AndroidUpdateTexts = {
   required_title: "Update required",
   required_text: "This version of SahaFit is no longer supported. Install version {version} to continue.",
   install_hint: "Once the file is downloaded, open it and tap “Update”. Your data stays.",
+  samsung_hint: "On Samsung, if “Auto Blocker” blocks the install: Settings > Security and privacy > Auto Blocker.",
   in_app_title: "You are already using the app",
   installed_version: "Installed version: {version}",
   check_button: "Check for updates",

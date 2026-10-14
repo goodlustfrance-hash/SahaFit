@@ -49,9 +49,12 @@ peut-être aussi sur le Galaxy Store de Samsung.
 3. Le site lit ce fichier (`src/features/android-app/server/latest-release.server.ts`, gardé 5 minutes) :
    - **saha-fit.com/android** : pourquoi l'application, le bouton de téléchargement (version, taille, date), les
      empreintes SHA-256, les étapes d'installation telles que Chrome les affiche, une note neutre pour les téléphones
-     Samsung (le « Bloqueur automatique », Auto Blocker, activé d'origine sur les Galaxy récents, bloque l'installation
-     et les mises à jour hors Galaxy Store et Google Play : où le régler, avec les mots de l'aide Samsung, et que le
-     couper reste le choix du membre ; ancre `#samsung`), les réglages de batterie, en 7 langues.
+     Samsung (le « Bloqueur automatique », Auto Blocker, activé d'origine sur les Galaxy neufs depuis One UI 6.1.1, un
+     téléphone mis à jour gardant son réglage, n'autorise l'installation et les mises à jour que depuis des sources
+     reconnues comme le Galaxy Store et Google Play : où le régler, avec les mots de l'aide Samsung, son conseil de le
+     garder activé, et que le couper reste le choix du membre ; ancre `#samsung`, aussi dans l'application), les
+     réglages de batterie, en 7 langues. Le message de mise à jour de l'application rappelle en une ligne où se trouve ce
+     réglage.
      Tant que rien n'est publié : « Bientôt disponible » et l'application web à installer depuis Chrome ;
    - **/api/android/apk** : redirige vers l'APK de la dernière version (le lien à partager) ;
    - **/api/android/latest** : ce que l'application lit pour savoir s'il y a une nouvelle version.

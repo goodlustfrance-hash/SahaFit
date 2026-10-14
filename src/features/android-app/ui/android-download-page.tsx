@@ -251,11 +251,13 @@ export function AndroidDownloadPage({ locale, release, unavailable = false, visi
           </section>
         )}
 
-        {/* Samsung's Auto Blocker, on out of the box on recent Galaxy phones, lets only the Galaxy Store and Google Play
-            install or update apps: the site's APK and its updates are blocked while it is on. Said neutrally, the way
-            Samsung's own help says it, and left to the member's choice */}
+        {/* Samsung's Auto Blocker, on out of the box on Galaxy phones sold with One UI 6.1.1 or later (an updated phone
+            keeps its setting), lets only authorised sources such as the Galaxy Store and Google Play install or update
+            apps: the site's APK and its updates are blocked while it is on. Said neutrally, the way Samsung's own help
+            says it (its advice to keep it on included), and left to the member's choice. Inside the app too, even when
+            no release can be read: its updates hit the same block */}
         {(inApp || release) && (
-          <section aria-labelledby="android-samsung" id="samsung">
+          <section aria-labelledby="android-samsung" className="scroll-mt-24" id="samsung">
             <h2 className={sectionTitle} id="android-samsung">
               {t.samsung_title}
             </h2>
