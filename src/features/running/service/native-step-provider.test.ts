@@ -192,6 +192,199 @@ describe("native step provider", () => {
     expect(control.calls).not.toContain("getMeasurement");
   });
 
+  /** Android, counting: an event of 0 then 30 steps, then the page hidden and back (`returnedAt`), the tap 300 ms later. */
+  async function lockedAndroid(options: FakePedometerOptions) {
+    const fake = provider("android", options);
+    const totals: Array<[number, number]> = [];
+    fake.native.start((total, at) => totals.push([total, at]));
+    await settle();
+    fake.control.emit(0);
+    clock += 1_000;
+    fake.control.emit(30);
+    const eventAt = clock;
+    clock += 120_000;
+    const returnedAt = clock;
+    clock += 300;
+    return { ...fake, totals, eventAt, returnedAt };
+  }
+
+  it("Android: the patched plugin's flush delivers the held steps at once, the total complete up to its call", async () => {
+    const { native, control, totals, returnedAt } = await lockedAndroid({ flush: "supported" });
+    // The phone counted 180 more steps with the screen off, held in its sensor: no event reached the page
+    control.hold(210);
+    const tapAt = clock;
+    let caughtUp = false;
+    void native.catchUp?.(tapAt, returnedAt)?.then(() => {
+      caughtUp = true;
+    });
+    await settle();
+    expect(caughtUp).toBe(true);
+    expect(control.flushes).toEqual([{ timeoutMs: expect.any(Number) }]);
+    expect(control.flushes[0].timeoutMs).toBeLessThan(1_500);
+    // The held event first, then the answer of the same moment: no second callback
+    expect(totals.at(-1)).toEqual([210, tapAt]);
+    expect(totals.filter(([total]) => total === 210)).toHaveLength(1);
+    expect(native.lastDataAt()).toBe(tapAt);
+    // Fresh now: nothing more to ask
+    expect(native.catchUp?.(clock, returnedAt)).toBeNull();
+    expect(control.calls.filter((call) => call === "flush")).toHaveLength(1);
+  });
+
+  it("Android: a flush without a held step dates the total at its call, not at its answer, and never in the future", async () => {
+    const { native, control, totals, returnedAt } = await lockedAndroid({ flush: "supported" });
+    control.deferFlushes = true;
+    const askedAt = clock;
+    let caughtUp = false;
+    void native.catchUp?.(askedAt, returnedAt)?.then(() => {
+      caughtUp = true;
+    });
+    await settle();
+    clock += 400;
+    expect(caughtUp).toBe(false);
+    control.completeFlush();
+    await settle();
+    expect(caughtUp).toBe(true);
+    // No step since the last event: the same total, known up to the call
+    expect(totals.at(-1)).toEqual([30, askedAt]);
+    expect(native.lastDataAt()).toBe(askedAt);
+    // Complete up to the call although no event came: fresh, nothing more to ask
+    expect(native.catchUp?.(clock, returnedAt)).toBeNull();
+
+    // A phone whose clock is ahead: never known past the page's now
+    const ahead = await lockedAndroid({ flush: "supported" });
+    ahead.control.nativeClockAheadMs = 60_000;
+    await ahead.native.catchUp?.(clock, ahead.returnedAt);
+    expect(ahead.native.lastDataAt()).toBe(clock);
+    expect(ahead.totals.at(-1)).toEqual([30, clock]);
+  });
+
+  it("Android: a flush answers only the catch-ups already waiting when it was asked", async () => {
+    const { native, control, returnedAt } = await lockedAndroid({ flush: "supported" });
+    control.deferFlushes = true;
+    const firstAt = clock;
+    const caught: string[] = [];
+    void native.catchUp?.(firstAt, returnedAt)?.then(() => caught.push("first"));
+    await settle();
+    clock += 1_000;
+    const secondAt = clock;
+    void native.catchUp?.(secondAt, returnedAt)?.then(() => caught.push("second"));
+    await settle();
+    expect(control.flushes).toHaveLength(2);
+    // The first answer tells the total up to the first call only: the second waits for its own
+    control.completeFlush();
+    await settle();
+    expect(caught).toEqual(["first"]);
+    expect(native.lastDataAt()).toBe(firstAt);
+    control.completeFlush();
+    await settle();
+    expect(caught).toEqual(["first", "second"]);
+    expect(native.lastDataAt()).toBe(secondAt);
+  });
+
+  it("Android: a flush that times out leaves the wait to the next event, and is asked again at the next catch-up", async () => {
+    const { native, control, totals, eventAt, returnedAt } = await lockedAndroid({ flush: "timeout" });
+    let caughtUp = false;
+    void native.catchUp?.(clock, returnedAt)?.then(() => {
+      caughtUp = true;
+    });
+    await settle();
+    expect(caughtUp).toBe(false);
+    expect(native.lastDataAt()).toBe(eventAt);
+    clock += 300;
+    control.emit(210);
+    await settle();
+    expect(caughtUp).toBe(true);
+    expect(totals.at(-1)).toEqual([210, clock]);
+    // Hidden again, then a new catch-up: the plugin has flush, it is asked again
+    clock += 60_000;
+    const hiddenAt = clock;
+    clock += 5_000;
+    expect(native.catchUp?.(clock, hiddenAt)).not.toBeNull();
+    await settle();
+    expect(control.calls.filter((call) => call === "flush")).toHaveLength(2);
+  });
+
+  it("Android: an app build without flush waits for the next event as before, and is never asked it again", async () => {
+    const { native, control, totals, returnedAt } = await lockedAndroid({ flush: "unsupported" });
+    let caughtUp = false;
+    void native.catchUp?.(clock, returnedAt)?.then(() => {
+      caughtUp = true;
+    });
+    await settle();
+    // Capacitor's proxy rejected the call: unsupported for the page
+    expect(caughtUp).toBe(false);
+    clock += 300;
+    control.emit(210);
+    await settle();
+    expect(caughtUp).toBe(true);
+    expect(totals.at(-1)).toEqual([210, clock]);
+    clock += 60_000;
+    const hiddenAt = clock;
+    clock += 5_000;
+    const second = native.catchUp?.(clock, hiddenAt);
+    expect(second).not.toBeNull();
+    await settle();
+    expect(control.calls.filter((call) => call === "flush")).toHaveLength(1);
+    clock += 300;
+    control.emit(240);
+    await expect(second).resolves.toBeUndefined();
+
+    // A plugin object without the method at all (no proxy): unsupported too
+    const bare = fakePedometer({ flush: "supported" });
+    const plugin: NativePedometer = {
+      isAvailable: () => bare.plugin.isAvailable(),
+      checkPermissions: () => bare.plugin.checkPermissions(),
+      requestPermissions: () => bare.plugin.requestPermissions(),
+      startMeasurementUpdates: () => bare.plugin.startMeasurementUpdates(),
+      stopMeasurementUpdates: () => bare.plugin.stopMeasurementUpdates(),
+      getMeasurement: (range) => bare.plugin.getMeasurement(range),
+      addListener: (event, next) => bare.plugin.addListener(event, next),
+    };
+    const withoutFlush = createNativeStepProvider({ platform: "android", plugin }, { now, userAgent: null });
+    withoutFlush.start(() => undefined);
+    await settle();
+    bare.control.emit(0);
+    clock += 60_000;
+    const pending = withoutFlush.catchUp?.(clock, clock - 1_000);
+    expect(pending).not.toBeNull();
+    await settle();
+    expect(bare.control.calls).not.toContain("flush");
+    bare.control.emit(12);
+    await expect(pending).resolves.toBeUndefined();
+  });
+
+  it("Android: a flush answered after a restart of the pedometer is ignored; iOS and a fresh total never flush", async () => {
+    const { native, control, totals, returnedAt } = await lockedAndroid({ flush: "supported" });
+    control.deferFlushes = true;
+    void native.catchUp?.(clock, returnedAt);
+    await settle();
+    native.stop();
+    native.start((total, at) => totals.push([total, at]));
+    await settle();
+    const before = totals.length;
+    control.completeFlush();
+    await settle();
+    expect(totals).toHaveLength(before);
+    expect(native.lastDataAt()).toBeNull();
+    expect(native.hasData()).toBe(false);
+
+    // Never hidden, or an event since: no flush
+    const fresh = await lockedAndroid({ flush: "supported" });
+    fresh.control.emit(33);
+    expect(fresh.native.catchUp?.(clock, null)).toBeNull();
+    expect(fresh.native.catchUp?.(clock, fresh.returnedAt)).toBeNull();
+    // iOS asks its exact count, never flush
+    const ios = provider("ios", { flush: "supported" });
+    ios.native.start(() => undefined);
+    await settle();
+    ios.control.emit(5);
+    clock += 1_000;
+    await ios.native.catchUp?.(clock, clock - 500);
+    expect(ios.control.calls).toContain("getMeasurement");
+    expect(ios.control.calls).not.toContain("flush");
+    expect(fresh.control.calls).not.toContain("flush");
+  });
+
   it("iOS: asks the exact count since the start of the measurement before a last sample", async () => {
     const { native, control } = provider("ios");
     const totals: number[] = [];

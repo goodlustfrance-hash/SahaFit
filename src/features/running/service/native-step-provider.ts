@@ -20,11 +20,18 @@ import { nativePlatform } from "@/shared/lib/native/native-app";
  * - Android: numberOfSteps counts from the first event after startMeasurementUpdates() (originAt(): that event, 0
  *   steps). The plugin as published stops listening while the activity is paused (screen locked) without resetting
  *   that origin, so the first event after the return brings every step counted meanwhile; the app's build patches it
- *   to keep listening (events reach the page in the background, until the system stops delivering them). Nothing here
- *   relies on that patch: the tracker only closes an interval with a total received after the last hide or return of
- *   the page, and a hidden page never past the last event (lastDataAt()). getMeasurement() only repeats the last
- *   event: before a last sample the provider waits for an event newer than that moment (catchUp), and it keeps no
- *   history (no catchUpTo).
+ *   to keep listening (events reach the page in the background, until the system stops delivering them), and to flush
+ *   the step counter every 5 s while it counts: some phones hold its events while the screen is off and deliver them
+ *   in batches minutes apart (seen on a real walk, the GPS service running). Nothing here relies on that patch: the
+ *   tracker only closes an interval with a total known to be complete after the last hide or return of the page, and a
+ *   hidden page never past the last event (lastDataAt()). getMeasurement() only repeats the last event: before a last
+ *   sample the provider waits for an event newer than that moment (catchUp), and it keeps no history (no catchUpTo).
+ *   The builds whose patch has flush() do not wait for a step: catchUp asks it, the sensor delivers the events it held
+ *   (they reach the page before the answer), and a flushed answer tells the moment it was asked (requestedAt, never
+ *   later than now here): the total is complete up to then (lastDataAt(), and a callback dated there unless an event
+ *   since told more). An answer { flushed: false } (no completion in time, or it could not be asked) leaves the wait
+ *   to the next event. The older builds lack it: the proxy answers every property, so it is called, and its rejection
+ *   (or no promise) marks it unsupported for the page, never asked again.
  * - iOS: CMPedometer counts from the start of the measurement (originAt(): its startDate), its first update included
  *   when it comes late (screen locked before it). Updates are paused in the background and lag 2 to 3 s on a visible
  *   page; getMeasurement({ start, end }) gives the exact count of any past interval: catchUp() asks it before a last
@@ -56,6 +63,14 @@ export interface PedometerMeasurement {
   currentCadence?: number;
 }
 
+/** flush() of the patched plugin (Android). */
+export interface PedometerFlush {
+  /** Every step the sensor had reported by `requestedAt` was delivered (as events, before this answer). */
+  flushed: boolean;
+  /** ms since epoch: when the flush was asked (with flushed only). */
+  requestedAt?: number;
+}
+
 /** The plugin calls this module makes (its package is never imported, see above). */
 export interface NativePedometer {
   isAvailable(): Promise<{ stepCounting: boolean }>;
@@ -66,6 +81,12 @@ export interface NativePedometer {
   /** iOS: both bounds required (ms since epoch). */
   getMeasurement(options?: { start?: number; end?: number }): Promise<PedometerMeasurement>;
   addListener(eventName: "measurement", listener: (event: PedometerMeasurement) => void): Promise<PluginListenerHandle>;
+  /**
+   * Android, the app builds whose patch has it (docs/app-android.md): the sensor delivers the events it holds, then
+   * the answer (flushed: false after `timeoutMs` without completion, 1 500 ms by default, or when it cannot be asked).
+   * Optional: the older builds lack it, which only calling it tells (see above).
+   */
+  flush?(options?: { timeoutMs?: number }): Promise<PedometerFlush>;
 }
 
 export interface NativePedometerHandle {
@@ -111,6 +132,8 @@ const MAX_CADENCE_SPM = 300;
 const START_TOLERANCE_MS = 1_000;
 /** ACTIVITY_RECOGNITION is a runtime permission from Android 10 (API 29) on. */
 const ANDROID_ACTIVITY_PERMISSION_VERSION = 10;
+/** How long the plugin waits for a flush's completion: within the tracker's bound of a catch-up (STEP_CATCH_UP_MS). */
+const FLUSH_TIMEOUT_MS = 1_000;
 
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
@@ -174,6 +197,8 @@ export function createNativeStepProvider(
   let recent: Array<{ at: number; total: number }> = [];
   let reportedCadence: { spm: number; at: number } | null = null;
   let waiters: Array<() => void> = [];
+  /** flush() rejected (or gave no promise): an app build without it, never asked again in this page. */
+  let flushUnsupported = false;
 
   const wake = () => {
     const pending = waiters;
@@ -261,6 +286,36 @@ export function createNativeStepProvider(
     knownAt = Math.max(knownAt ?? at, at);
     wake();
     callback?.(total, at);
+  };
+
+  /**
+   * Android: asks the plugin's flush() for the catch-up of the waiters waiting now (see above). Flushed: the total is
+   * complete up to the moment it was asked, never later than now; those waiters wake, and the callback gets the total
+   * dated there unless an event since told more (callbacks never go back in time). A later waiter waits for its own.
+   */
+  const flushHeld = (current: number) => {
+    if (flushUnsupported) return;
+    const asked = waiters.slice();
+    Promise.resolve()
+      .then(() => plugin.flush?.({ timeoutMs: FLUSH_TIMEOUT_MS }))
+      .then(
+        (result) => {
+          if (result === undefined) {
+            flushUnsupported = true;
+            return;
+          }
+          if (current !== generation || result?.flushed !== true || !finite(result.requestedAt)) return;
+          const upTo = Math.min(result.requestedAt, now());
+          const told = knownAt !== null && knownAt >= upTo;
+          if (!told) knownAt = upTo;
+          waiters = waiters.filter((resolve) => !asked.includes(resolve));
+          for (const resolve of asked) resolve();
+          if (!told) callback?.(total, upTo);
+        },
+        () => {
+          flushUnsupported = true;
+        },
+      );
   };
 
   /** iOS: the exact count of this start between its beginning and `end` (null: refused, or not a count). */
@@ -408,14 +463,17 @@ export function createNativeStepProvider(
           callback?.(total, at);
         });
       }
-      // Android: fresh unless the page was hidden or came back without an event since (the steps of the locked screen
-      // are owed, and come with the next event)
-      if (staleSince === null || (dataAt !== null && dataAt > staleSince)) return null;
-      return new Promise<void>((resolve) => waiters.push(resolve));
+      // Android: fresh unless the page was hidden or came back without a total known since (the steps of the locked
+      // screen are owed: they come with the next event, or with the events a flush delivers)
+      if (staleSince === null || (knownAt !== null && knownAt > staleSince)) return null;
+      return new Promise<void>((resolve) => {
+        waiters.push(resolve);
+        flushHeld(current);
+      });
     },
 
     catchUpTo(end) {
-      // Android keeps no history: only the next event can tell the total, and only the current one
+      // Android keeps no history: the next event (or a flush) tells the current total, never a past one
       if (platform !== "ios" || !running || !callback) return null;
       return countUntil(end);
     },

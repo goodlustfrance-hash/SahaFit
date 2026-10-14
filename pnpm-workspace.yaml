@@ -16,6 +16,7 @@ onlyBuiltDependencies:
   - unrs-resolver
 # Fixes applied to a dependency at each install (pnpm 10 and 11 alike), even with --ignore-scripts. Each patch only
 # fits that exact version: when the package is updated, re-apply it (docs/app-android.md, "Correctif du module de pas").
-# - @capgo/capacitor-pedometer: the Android step counter stays registered while the screen is locked
+# - @capgo/capacitor-pedometer: the Android step counter stays registered while the screen is locked, its FIFO is
+#   flushed every 5 s and on demand (flush()), so steps of a locked screen reach the page within seconds
 patchedDependencies:
   '@capgo/capacitor-pedometer@8.0.43': patches/@capgo__capacitor-pedometer@8.0.43.patch

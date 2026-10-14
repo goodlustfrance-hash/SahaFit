@@ -196,16 +196,41 @@ Android ne revient jamais à une version plus ancienne : pour retirer une mauvai
 
 ## Correctif du module de pas
 
-**Pourquoi** : la version 8.0.43 de `@capgo/capacitor-pedometer` cesse d'écouter le compteur de pas
-(`TYPE_STEP_COUNTER`) dès que l'application passe en arrière-plan, écran verrouillé compris (`handleOnPause`), et
-l'écoute de nouveau au retour (`handleOnResume`). Or la documentation d'Android le dit : l'application doit rester
-inscrite, le compteur ne compte pas les pas s'il n'est pas activé. Sur un téléphone où aucune autre application (Google
-Fit, Samsung Health…) ne le garde actif, les pas d'une course écran verrouillé seraient perdus.
+**Pourquoi** : deux défauts, côté Android.
 
-**Le correctif** : `patches/@capgo__capacitor-pedometer@8.0.43.patch` retire ces deux appels, rien d'autre (un
-commentaire « SahaFit patch » les remplace). Le module reste inscrit du départ de la course jusqu'à sa fin
-(`stopMeasurementUpdates`) ou la fermeture de l'application (`handleOnDestroy`), qui le désinscrivent toujours. Le côté
-iPhone n'est pas touché.
+- La version 8.0.43 de `@capgo/capacitor-pedometer` cesse d'écouter le compteur de pas (`TYPE_STEP_COUNTER`) dès que
+  l'application passe en arrière-plan, écran verrouillé compris (`handleOnPause`), et l'écoute de nouveau au retour
+  (`handleOnResume`). Or la documentation d'Android le dit : l'application doit rester inscrite, le compteur ne compte
+  pas les pas s'il n'est pas activé. Sur un téléphone où aucune autre application (Google Fit, Samsung Health…) ne le
+  garde actif, les pas d'une course écran verrouillé seraient perdus.
+- Écran éteint, certains téléphones gardent les pas comptés dans la mémoire du capteur (sa file d'attente) et ne les
+  envoient à l'application que par paquets, à plusieurs minutes d'intervalle, alors que le service GPS tourne toujours.
+  Vu sur une vraie marche (APK 1.2.0, écran verrouillé dès le départ, pause automatique activée) : des paquets à 227 s,
+  277 s et 135 s d'écart. Un paquet de 416 pas arrivé juste après une pause automatique ne disait pas combien de ses pas
+  venaient d'avant la pause : la course n'a gardé que 697 des 1 113 pas du téléphone (couverture 65 %).
+
+**Le correctif** : `patches/@capgo__capacitor-pedometer@8.0.43.patch`, côté Android seulement, chaque changement marqué
+d'un commentaire « SahaFit patch » :
+
+- Il retire ces deux appels. Le module reste inscrit du départ de la course jusqu'à sa fin (`stopMeasurementUpdates`) ou
+  la fermeture de l'application (`handleOnDestroy`), qui le désinscrivent toujours.
+- Tant que le compteur tourne, il demande au capteur, toutes les 5 secondes, d'envoyer tout de suite les pas qu'il garde
+  (`SensorManager.flush`) : écran éteint, ils arrivent en quelques secondes au lieu de quelques minutes. Ces demandes
+  partent du fil principal de l'application, celui où arrivent déjà les pas du capteur : aucun pas ne se perd, et rien
+  ne reste après l'arrêt ou la fermeture. Elles ne réveillent jamais le téléphone d'elles-mêmes : pendant une course,
+  le service GPS le garde éveillé (verrou de veille partiel), elles partent donc bien toutes les 5 secondes.
+- Une nouvelle fonction, `flush({ timeoutMs })`, fait la même demande sur le moment et répond quand le capteur a tout
+  envoyé : `{ flushed: true, requestedAt }` (tous les pas que le capteur avait comptés à l'heure `requestedAt` sont
+  arrivés avant cette réponse), ou `{ flushed: false }` quand la réponse du capteur ne vient pas à temps (1,5 s par
+  défaut), quand le compteur ne tourne pas, quand le capteur refuse, ou à l'arrêt. Elle ne renvoie jamais d'erreur. Le
+  site s'en sert à la pause et à l'arrivée quand le total peut être en retard (juste après un déverrouillage) : le
+  total est alors complet jusqu'à ce moment, sans attendre un nouveau pas
+  (`src/features/running/service/native-step-provider.ts`). Les versions de l'application compilées avant ce correctif
+  (1.2.0 comprise) n'ont pas cette fonction : l'appel échoue, et le site attend le prochain pas, comme avant.
+
+Les autres fonctions du module et leurs réponses ne changent pas (le site sert aussi les versions plus anciennes de
+l'application), et la règle R8 `-keep class app.capgo.pedometer.** { *; }` (`mobile/android/app/proguard-rules.pro`)
+garde aussi la nouvelle fonction. Le côté iPhone n'est pas touché.
 
 **Comment il s'applique** : il est déclaré dans `pnpm-workspace.yaml` (`patchedDependencies`), et son empreinte est
 dans `pnpm-lock.yaml`. Chaque `pnpm install` l'applique, même avec `--ignore-scripts`, y compris celui des workflows
@@ -215,7 +240,9 @@ correspond plus à son empreinte). pnpm installe la copie corrigée dans son pro
 pour l'iPhone) y fait pointer Gradle (`mobile/android/capacitor.settings.gradle`) et Xcode
 (`mobile/ios/App/CapApp-SPM/Package.swift`) : chaque workflow le fait avant de compiler. Sur un PC Windows, pnpm
 raccourcit autrement ce nom de dossier : après un `pnpm mobile:sync` sur ton PC, la ligne du module peut changer dans
-ces deux fichiers. C'est sans effet : chaque workflow réécrit la sienne avant de compiler.
+ces deux fichiers. C'est sans effet : chaque workflow réécrit la sienne avant de compiler. Le nom du dossier contient
+l'empreinte du correctif : chaque changement du correctif le change aussi, et `pnpm mobile:sync` remet ces deux
+fichiers à jour.
 
 Si `pnpm install` échoue sur GitHub avec « ENOENT … patches/… » ou « The current "patchedDependencies" configuration
 doesn't match », le dossier `patches/`, `pnpm-workspace.yaml` ou `pnpm-lock.yaml` n'a pas été envoyé avec le reste.
@@ -225,17 +252,25 @@ s'arrête (« ERR_PNPM_UNUSED_PATCH ») : c'est voulu, le correctif ne peut pas 
 fait sur l'ordinateur, à la racine du dépôt :
 
 1. Sur l'ordinateur : ouvre, sur GitHub (`Cap-go/capacitor-pedometer`), le fichier
-   `android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java` de la nouvelle version. Si
-   `handleOnPause` n'appelle plus `unregisterListener` et `handleOnResume` plus `registerListener`, le correctif ne sert
-   plus : supprime la ligne `'@capgo/capacitor-pedometer@8.0.43'` de `pnpm-workspace.yaml` (et la section
-   `patchedDependencies` si elle est vide) et le fichier du correctif, change la version dans `package.json`, lance
-   `pnpm install`, puis passe à l'étape 5.
+   `android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java` de la nouvelle version. Le correctif ne
+   sert plus que si elle fait tout ce qu'il fait : `handleOnPause` n'appelle plus `unregisterListener` ni
+   `handleOnResume` `registerListener`, le capteur est vidé toutes les 5 secondes, et une fonction `flush` répond
+   exactement `{ flushed: true, requestedAt }` ou `{ flushed: false }` (le site l'attend sous ce nom et sous cette
+   forme). C'est peu probable ; dans le doute, garde-le et passe à l'étape 2. S'il ne sert plus : supprime la ligne
+   `'@capgo/capacitor-pedometer@8.0.43'` de `pnpm-workspace.yaml` (et la section `patchedDependencies` si elle est vide)
+   et le fichier du correctif, change la version dans `package.json`, lance `pnpm install`, puis passe à l'étape 5.
 2. Sinon, sur l'ordinateur : change la version dans `package.json` (toujours exacte, sans `^`), supprime la ligne
    `'@capgo/capacitor-pedometer@8.0.43'` de `pnpm-workspace.yaml` mais **garde** le fichier du correctif sous les yeux,
    puis lance `pnpm install`.
 3. Sur l'ordinateur : `pnpm patch @capgo/capacitor-pedometer@<nouvelle version>` affiche un dossier. Dans ce dossier,
-   ouvre `android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java` et refais les deux changements de
-   l'ancien fichier du correctif (les lignes `-` à retirer, les commentaires `+` à mettre à leur place).
+   ouvre `android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java` et refais les changements de
+   l'ancien fichier du correctif : les lignes `-` à retirer, les lignes `+` à ajouter. Ce sont les deux appels retirés
+   de `handleOnPause` et `handleOnResume` ; les imports (`SensorEventListener2`, `Handler`, `Looper`, `ArrayDeque`,
+   `ArrayList`, `List`) et `SensorEventListener2` ajouté après `implements` ; les constantes, champs et fonctions du
+   vidage (de `PERIODIC_FLUSH_MS` à la classe `PendingFlush`), la fonction `flush` et `onFlushCompleted` ; et les
+   appels `startFlushes()` (dans `startMeasurementUpdates`, après une inscription réussie) et `stopFlushes(...)` (au
+   début de l'arrêt dans `stopMeasurementUpdates` et `handleOnDestroy`). Si la nouvelle version a changé ces
+   fonctions, garde le même effet : le site compte sur les réponses de `flush` décrites plus haut.
 4. Sur l'ordinateur : `pnpm patch-commit "<le dossier affiché>"` écrit
    `patches/@capgo__capacitor-pedometer@<nouvelle version>.patch` et sa ligne dans `pnpm-workspace.yaml`, puis
    réinstalle. Supprime l'ancien fichier `patches/@capgo__capacitor-pedometer@8.0.43.patch`. Mets aussi la version à
@@ -244,7 +279,9 @@ fait sur l'ordinateur, à la racine du dépôt :
    `node_modules/@capgo/capacitor-pedometer/android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java`
    contient « SahaFit patch » (sauf si l'étape 1 l'a rendu inutile). Envoie `package.json`, `pnpm-lock.yaml`,
    `pnpm-workspace.yaml`, `patches/` et les deux fichiers de chemins (`capacitor.settings.gradle`, `Package.swift`).
-6. Sur l'ordinateur : GitHub → **Actions** → les workflows **android** et **ios** de ce commit doivent être verts. Puis,
+6. Sur l'ordinateur : GitHub → **Actions** → les workflows **android** et **ios** de ce commit doivent être verts (le
+   workflow **android** est le seul à compiler le Java du correctif : une erreur dans `CapacitorPedometerPlugin.java`
+   veut dire qu'un changement de l'étape 3 a été mal refait). Puis,
    sur le téléphone Android, avec l'APK de test (« Tester l'application sans publier ») : l'étape 5 de « À vérifier sur
    un vrai téléphone » (course écran verrouillé, pas complets).
 

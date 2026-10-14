@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   '@capgo/capacitor-pedometer@8.0.43':
-    hash: 1a1182f56cf5bb82a762996cd02a4eb64d40d297dc6d63044fb4a44804d8fc80
+    hash: 28ec833f2f75314bae4ee280ac503ce23592362ccb1285e4336f5a4dc1d618a6
     path: patches/@capgo__capacitor-pedometer@8.0.43.patch
 
 importers:
@@ -42,7 +42,7 @@ importers:
         version: 8.4.7(@capacitor/core@8.5.2)
       '@capgo/capacitor-pedometer':
         specifier: 8.0.43
-        version: 8.0.43(patch_hash=1a1182f56cf5bb82a762996cd02a4eb64d40d297dc6d63044fb4a44804d8fc80)(@capacitor/core@8.5.2)
+        version: 8.0.43(patch_hash=28ec833f2f75314bae4ee280ac503ce23592362ccb1285e4336f5a4dc1d618a6)(@capacitor/core@8.5.2)
       '@capgo/capacitor-social-login':
         specifier: 8.5.11
         version: 8.5.11(@capacitor/core@8.5.2)
@@ -5908,7 +5908,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.5.2
 
-  '@capgo/capacitor-pedometer@8.0.43(patch_hash=1a1182f56cf5bb82a762996cd02a4eb64d40d297dc6d63044fb4a44804d8fc80)(@capacitor/core@8.5.2)':
+  '@capgo/capacitor-pedometer@8.0.43(patch_hash=28ec833f2f75314bae4ee280ac503ce23592362ccb1285e4336f5a4dc1d618a6)(@capacitor/core@8.5.2)':
     dependencies:
       '@capacitor/core': 8.5.2
 

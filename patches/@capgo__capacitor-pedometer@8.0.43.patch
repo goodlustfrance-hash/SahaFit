@@ -1,8 +1,102 @@
 diff --git a/android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java b/android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java
-index 54ba1747cb2a0a3c994302f94f0babb1db2a532d..c04e00ef0fd54d8794f11a2e2a61170ffbca4fe8 100644
+index 54ba1747cb2a0a3c994302f94f0babb1db2a532d..bfc8d9ffddb45e59ca26b28f9cc68463c8f5a8ee 100644
 --- a/android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java
 +++ b/android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java
-@@ -150,18 +150,16 @@ public class CapacitorPedometerPlugin extends Plugin implements SensorEventListe
+@@ -6,8 +6,11 @@ import android.content.pm.PackageManager;
+ import android.hardware.Sensor;
+ import android.hardware.SensorEvent;
+ import android.hardware.SensorEventListener;
++import android.hardware.SensorEventListener2;
+ import android.hardware.SensorManager;
+ import android.os.Build;
++import android.os.Handler;
++import android.os.Looper;
+ import androidx.annotation.Nullable;
+ import com.getcapacitor.JSObject;
+ import com.getcapacitor.PermissionState;
+@@ -17,12 +20,15 @@ import com.getcapacitor.PluginMethod;
+ import com.getcapacitor.annotation.CapacitorPlugin;
+ import com.getcapacitor.annotation.Permission;
+ import com.getcapacitor.annotation.PermissionCallback;
++import java.util.ArrayDeque;
++import java.util.ArrayList;
++import java.util.List;
+ 
+ @CapacitorPlugin(
+     name = "CapacitorPedometer",
+     permissions = { @Permission(strings = { Manifest.permission.ACTIVITY_RECOGNITION }, alias = "activityRecognition") }
+ )
+-public class CapacitorPedometerPlugin extends Plugin implements SensorEventListener {
++public class CapacitorPedometerPlugin extends Plugin implements SensorEventListener, SensorEventListener2 {
+ 
+     private final String pluginVersion = "8.0.43";
+     private static final String PERMISSION_GRANTED = "granted";
+@@ -42,6 +48,46 @@ public class CapacitorPedometerPlugin extends Plugin implements SensorEventListe
+ 
+     private boolean updatesActive = false;
+ 
++    // SahaFit patch: flush of the step counter. Some phones hold its events in the sensor's FIFO while the screen is off
++    // and deliver them in batches minutes apart (seen on a real walk: gaps of 135 to 277 s while the GPS foreground
++    // service kept running). SensorManager.flush() has the events of the FIFO delivered now: while the updates are
++    // active it is called every PERIODIC_FLUSH_MS, and flush() calls it on demand, answering once they are delivered.
++    //
++    // The flushes run on the main looper, not on a HandlerThread of their own. The listener is registered without a
++    // Handler, so its events and onFlushCompleted are delivered on the main looper, a completion after the events it
++    // flushed: asking the flushes there keeps the queue of pending flushes in the order of their completions, and a
++    // completion of a stopped registration can only come before the next flush is asked. The main looper lives as long
++    // as the process: no thread to quit, so no message posted to a dead looper (a pending flush() would never answer)
++    // and no thread left behind. stopFlushes removes the periodic flush and answers the pending ones, so no message
++    // keeps the plugin after stopMeasurementUpdates or handleOnDestroy. postDelayed counts uptime: the periodic flush
++    // never wakes the phone by itself; during a run the GPS foreground service holds a partial wake lock, so it runs
++    // every PERIODIC_FLUSH_MS. SensorManager.flush() is asynchronous and returns at once: no work for the main thread.
++    private static final long PERIODIC_FLUSH_MS = 5000;
++    private static final long DEFAULT_FLUSH_TIMEOUT_MS = 1500;
++    private static final long MAX_FLUSH_TIMEOUT_MS = 10000;
++    // Completions that never come (a faulty sensor driver) must not grow the queue: no flush asked beyond this many
++    private static final int MAX_PENDING_FLUSHES = 8;
++
++    private final Handler mainHandler = new Handler(Looper.getMainLooper());
++    // Guards pendingFlushes, flushing, destroyed and PendingFlush.settled: flush() and stopMeasurementUpdates run on the
++    // plugin thread, the flushes and their completions on the main looper
++    private final Object flushLock = new Object();
++    // Flushes asked and not completed yet, oldest first (the order of their completions)
++    private final ArrayDeque<PendingFlush> pendingFlushes = new ArrayDeque<>();
++    private boolean flushing = false;
++    private boolean destroyed = false;
++
++    private final Runnable periodicFlush = new Runnable() {
++        @Override
++        public void run() {
++            if (!isFlushing()) {
++                return;
++            }
++            requestFlush(null, System.currentTimeMillis(), 0);
++            mainHandler.postDelayed(this, PERIODIC_FLUSH_MS);
++        }
++    };
++
+     @Override
+     public void load() {
+         Context context = getContext();
+@@ -101,6 +147,8 @@ public class CapacitorPedometerPlugin extends Plugin implements SensorEventListe
+ 
+         if (sensorManager != null && sensorManager.registerListener(this, stepCounter, SensorManager.SENSOR_DELAY_UI)) {
+             updatesActive = true;
++            // SahaFit patch: the step counter's FIFO flushed every PERIODIC_FLUSH_MS from now on
++            startFlushes();
+             call.resolve();
+         } else {
+             call.reject("Failed to register step counter listener.");
+@@ -110,6 +158,8 @@ public class CapacitorPedometerPlugin extends Plugin implements SensorEventListe
+     @PluginMethod
+     public void stopMeasurementUpdates(PluginCall call) {
+         if (sensorManager != null && updatesActive) {
++            // SahaFit patch: no flush after this, the pending ones answer { flushed: false }
++            stopFlushes(false);
+             sensorManager.unregisterListener(this);
+             updatesActive = false;
+             initialStepCount = -1;
+@@ -150,22 +200,22 @@ public class CapacitorPedometerPlugin extends Plugin implements SensorEventListe
  
      @Override
      public void handleOnPause() {
@@ -25,3 +119,161 @@ index 54ba1747cb2a0a3c994302f94f0babb1db2a532d..c04e00ef0fd54d8794f11a2e2a61170f
      }
  
      @Override
+     public void handleOnDestroy() {
++        // SahaFit patch: no flush after this (the periodic one removed, the pending ones answered)
++        stopFlushes(true);
+         if (sensorManager != null) {
+             sensorManager.unregisterListener(this);
+         }
+@@ -196,6 +246,151 @@ public class CapacitorPedometerPlugin extends Plugin implements SensorEventListe
+         // No-op
+     }
+ 
++    // SahaFit patch: flush({ timeoutMs? }) has the step counter deliver the events of its FIFO now. It resolves
++    // { flushed: true, requestedAt } once they are delivered (onFlushCompleted): every step the sensor had reported by
++    // requestedAt (System.currentTimeMillis() at this call) has reached the "measurement" listeners. The answer is sent
++    // from the main looper after the notifyListeners of those events, and the bridge delivers them to the page in that
++    // order. It resolves { flushed: false } without active updates, when the sensor refuses the flush or too many are
++    // pending, after timeoutMs (default 1500) without completion, and at stopMeasurementUpdates or handleOnDestroy. It
++    // never rejects.
++    @PluginMethod
++    public void flush(PluginCall call) {
++        final long requestedAt = System.currentTimeMillis();
++        Double timeout = call.getDouble("timeoutMs");
++        final long timeoutMs = timeout != null && timeout > 0 ? (long) Math.min(timeout, MAX_FLUSH_TIMEOUT_MS) : DEFAULT_FLUSH_TIMEOUT_MS;
++        mainHandler.post(() -> requestFlush(call, requestedAt, timeoutMs));
++    }
++
++    // SahaFit patch: the completions come in the order of the flushes, each after the events it flushed (main looper):
++    // the oldest pending flush is complete. One that timed out stays queued until its own completion, so that the next
++    // ones keep their order.
++    @Override
++    public void onFlushCompleted(Sensor sensor) {
++        if (sensor != null && sensor.getType() != Sensor.TYPE_STEP_COUNTER) {
++            return;
++        }
++        PendingFlush done;
++        synchronized (flushLock) {
++            done = pendingFlushes.poll();
++        }
++        if (done != null) {
++            settleFlush(done, true);
++        }
++    }
++
++    // SahaFit patch: main looper only. Asks the flush and queues it until its completion; a flush() call that cannot be
++    // asked is answered { flushed: false } at once. The periodic flush has no call.
++    private void requestFlush(@Nullable PluginCall call, long requestedAt, long timeoutMs) {
++        final PendingFlush pending = new PendingFlush(call, requestedAt);
++        if (call != null) {
++            pending.timeout = () -> settleFlush(pending, false);
++        }
++        boolean asked = false;
++        synchronized (flushLock) {
++            if (flushing && sensorManager != null && pendingFlushes.size() < MAX_PENDING_FLUSHES && sensorManager.flush(this)) {
++                pendingFlushes.add(pending);
++                asked = true;
++            }
++        }
++        if (!asked) {
++            if (call != null) {
++                resolveFlush(call, false, requestedAt);
++            }
++            return;
++        }
++        if (pending.timeout != null) {
++            mainHandler.postDelayed(pending.timeout, timeoutMs);
++        }
++    }
++
++    // SahaFit patch: answers a pending flush once (its completion, its timeout, stopMeasurementUpdates or handleOnDestroy)
++    private void settleFlush(PendingFlush pending, boolean flushed) {
++        synchronized (flushLock) {
++            if (pending.settled) {
++                return;
++            }
++            pending.settled = true;
++        }
++        if (pending.timeout != null) {
++            mainHandler.removeCallbacks(pending.timeout);
++        }
++        if (pending.call != null) {
++            resolveFlush(pending.call, flushed, pending.requestedAt);
++        }
++    }
++
++    private static void resolveFlush(PluginCall call, boolean flushed, long requestedAt) {
++        JSObject result = new JSObject();
++        result.put("flushed", flushed);
++        if (flushed) {
++            result.put("requestedAt", requestedAt);
++        }
++        call.resolve(result);
++    }
++
++    // SahaFit patch: after a successful registration (plugin thread). The periodic flush is scheduled on the main looper,
++    // which removes an earlier one first: a single one runs.
++    private void startFlushes() {
++        synchronized (flushLock) {
++            if (destroyed) {
++                return;
++            }
++            flushing = true;
++        }
++        mainHandler.post(this::schedulePeriodicFlush);
++    }
++
++    private void schedulePeriodicFlush() {
++        mainHandler.removeCallbacks(periodicFlush);
++        if (isFlushing()) {
++            mainHandler.postDelayed(periodicFlush, PERIODIC_FLUSH_MS);
++        }
++    }
++
++    // SahaFit patch: before the unregistration (stopMeasurementUpdates on the plugin thread, handleOnDestroy on the main
++    // one). No flush is asked from now on and the pending ones answer { flushed: false }: a completion that still comes
++    // before the unregistration finds none, and none comes after it.
++    private void stopFlushes(boolean destroying) {
++        List<PendingFlush> pending;
++        synchronized (flushLock) {
++            flushing = false;
++            if (destroying) {
++                destroyed = true;
++            }
++            pending = new ArrayList<>(pendingFlushes);
++            pendingFlushes.clear();
++        }
++        mainHandler.removeCallbacks(periodicFlush);
++        for (PendingFlush flush : pending) {
++            settleFlush(flush, false);
++        }
++    }
++
++    private boolean isFlushing() {
++        synchronized (flushLock) {
++            return flushing;
++        }
++    }
++
++    // SahaFit patch: a flush asked and not completed yet (call: flush(); none: the periodic flush)
++    private static final class PendingFlush {
++
++        @Nullable
++        final PluginCall call;
++
++        final long requestedAt;
++
++        @Nullable
++        Runnable timeout;
++
++        boolean settled = false;
++
++        PendingFlush(@Nullable PluginCall call, long requestedAt) {
++            this.call = call;
++            this.requestedAt = requestedAt;
++        }
++    }
++
+     private JSObject createMeasurementObject() {
+         JSObject measurement = new JSObject();
+         measurement.put("numberOfSteps", currentStepCount);

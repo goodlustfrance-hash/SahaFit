@@ -18,7 +18,7 @@ include ':capgo-background-geolocation'
 project(':capgo-background-geolocation').projectDir = new File('../../node_modules/.pnpm/@capgo+background-geolocation@8.4.7_@capacitor+core@8.5.2/node_modules/@capgo/background-geolocation/android')
 
 include ':capgo-capacitor-pedometer'
-project(':capgo-capacitor-pedometer').projectDir = new File('../../node_modules/.pnpm/@capgo+capacitor-pedometer@8.0.43_patch_hash=1a1182f56cf5bb82a762996cd02a4eb64d40d297dc_22cf4f19bbd12fcd3c71a637021fe72b/node_modules/@capgo/capacitor-pedometer/android')
+project(':capgo-capacitor-pedometer').projectDir = new File('../../node_modules/.pnpm/@capgo+capacitor-pedometer@8.0.43_patch_hash=28ec833f2f75314bae4ee280ac503ce23592362ccb_c32d9f04c2a3898950b315a19653a186/node_modules/@capgo/capacitor-pedometer/android')
 
 include ':capgo-capacitor-social-login'
 project(':capgo-capacitor-social-login').projectDir = new File('../../node_modules/.pnpm/@capgo+capacitor-social-login@8.5.11_@capacitor+core@8.5.2/node_modules/@capgo/capacitor-social-login/android')
