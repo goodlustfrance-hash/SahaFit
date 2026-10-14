@@ -1,11 +1,14 @@
 FROM node:20-alpine AS base
 
 WORKDIR /app
-RUN npm install -g pnpm
+# Pinned to pnpm 10: pnpm-workspace.yaml is written for pnpm 10 and 11, npm's latest is a later major
+RUN npm install -g pnpm@10
 
 # Install dependencies
 FROM base AS deps
-COPY package.json pnpm-lock.yaml ./
+# pnpm-workspace.yaml and patches/: the frozen install applies the patched dependencies (patchedDependencies)
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 COPY prisma ./prisma
 RUN pnpm install --frozen-lockfile
 

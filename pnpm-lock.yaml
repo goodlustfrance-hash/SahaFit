@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@capgo/capacitor-pedometer@8.0.43':
+    hash: 1a1182f56cf5bb82a762996cd02a4eb64d40d297dc6d63044fb4a44804d8fc80
+    path: patches/@capgo__capacitor-pedometer@8.0.43.patch
+
 importers:
 
   .:
@@ -35,6 +40,9 @@ importers:
       '@capgo/background-geolocation':
         specifier: 8.4.7
         version: 8.4.7(@capacitor/core@8.5.2)
+      '@capgo/capacitor-pedometer':
+        specifier: 8.0.43
+        version: 8.0.43(patch_hash=1a1182f56cf5bb82a762996cd02a4eb64d40d297dc6d63044fb4a44804d8fc80)(@capacitor/core@8.5.2)
       '@capgo/capacitor-social-login':
         specifier: 8.5.11
         version: 8.5.11(@capacitor/core@8.5.2)
@@ -580,6 +588,11 @@ packages:
 
   '@capgo/background-geolocation@8.4.7':
     resolution: {integrity: sha512-x67umv63AFdtRY061ECmBrKSvfTw7pT+mnRspScJ4wGgyykZ6Krg8I8BCttr//csKrHG52iaU35C5jzwzD1tnQ==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
+
+  '@capgo/capacitor-pedometer@8.0.43':
+    resolution: {integrity: sha512-tcdIDZzanOpm2KjS7qINZqGBeH/J6WEsyrYLZSx3LwJYiG26/nQctMnA8YOWNFi9swwDTIscqPMVyROHBUsCWw==}
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
@@ -5892,6 +5905,10 @@ snapshots:
       '@capacitor/core': 8.5.2
 
   '@capgo/background-geolocation@8.4.7(@capacitor/core@8.5.2)':
+    dependencies:
+      '@capacitor/core': 8.5.2
+
+  '@capgo/capacitor-pedometer@8.0.43(patch_hash=1a1182f56cf5bb82a762996cd02a4eb64d40d297dc6d63044fb4a44804d8fc80)(@capacitor/core@8.5.2)':
     dependencies:
       '@capacitor/core': 8.5.2
 

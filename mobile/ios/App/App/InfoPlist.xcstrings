@@ -282,6 +282,53 @@
           }
         }
       }
+    },
+    "NSMotionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحسب SahaFit خطواتك أثناء الجري، حتى عندما يكون الهاتف مقفلًا، لحساب إيقاع خطواتك والسعرات الحرارية."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit counts your steps during your runs, even with the phone locked, for your cadence and calories."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit cuenta tus pasos durante tus carreras, incluso con el teléfono bloqueado, para tu cadencia y tus calorías."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit compte tes pas pendant tes courses, même téléphone verrouillé, pour la cadence et les calories."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O SahaFit conta os seus passos durante as suas corridas, mesmo com o telemóvel bloqueado, para a cadência e as calorias."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SahaFit считает твои шаги во время пробежек, даже когда телефон заблокирован, чтобы рассчитать частоту шагов и калории."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跑步时，即使手机已锁屏，SahaFit 也会统计你的步数，用于计算步频和卡路里。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

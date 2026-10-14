@@ -18,4 +18,5 @@
 -keep class com.capacitorjs.plugins.browser.** { *; }
 -keep class com.capacitorjs.plugins.pushnotifications.** { *; }
 -keep class com.getcapacitor.community.tts.** { *; }
+-keep class app.capgo.pedometer.** { *; }
 -keep class com.revenuecat.purchases.capacitor.** { *; }

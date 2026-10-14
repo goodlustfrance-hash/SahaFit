@@ -63,6 +63,10 @@
 	<!-- The video picker of the admin media upload can film a video with sound: without this text iOS stops the app -->
 	<key>NSMicrophoneUsageDescription</key>
 	<string>SahaFit uses the microphone only when you film a video to add to an exercise, to record its sound.</string>
+	<!-- Motion & Fitness: the step counter of a run (@capgo/capacitor-pedometer, CMPedometer), which keeps counting
+	     with the screen locked. Without this text iOS stops the app at the first step query -->
+	<key>NSMotionUsageDescription</key>
+	<string>SahaFit counts your steps during your runs, even with the phone locked, for your cadence and calories.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>SahaFit saves to your photos the images you choose to keep, such as the map of your run.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

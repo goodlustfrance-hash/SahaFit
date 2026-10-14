@@ -1,0 +1,27 @@
+diff --git a/android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java b/android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java
+index 54ba1747cb2a0a3c994302f94f0babb1db2a532d..c04e00ef0fd54d8794f11a2e2a61170ffbca4fe8 100644
+--- a/android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java
++++ b/android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java
+@@ -150,18 +150,16 @@ public class CapacitorPedometerPlugin extends Plugin implements SensorEventListe
+ 
+     @Override
+     public void handleOnPause() {
+-        if (sensorManager != null && updatesActive) {
+-            sensorManager.unregisterListener(this);
+-        }
++        // SahaFit patch: stay registered while updates are active (screen locked included). TYPE_STEP_COUNTER's
++        // javadoc: the app must stay registered, the counter does not count steps if it is not activated.
++        // stopMeasurementUpdates and handleOnDestroy still unregister.
+         super.handleOnPause();
+     }
+ 
+     @Override
+     public void handleOnResume() {
+         super.handleOnResume();
+-        if (updatesActive && sensorManager != null && stepCounter != null && hasActivityRecognitionPermission()) {
+-            sensorManager.registerListener(this, stepCounter, SensorManager.SENSOR_DELAY_UI);
+-        }
++        // SahaFit patch: nothing to register again, the listener of startMeasurementUpdates never left (handleOnPause)
+     }
+ 
+     @Override
