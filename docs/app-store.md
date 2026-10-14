@@ -95,6 +95,15 @@ Pour **chaque** type ci-dessous, réponds :
 pas SahaFit), contacts, historique de navigation ou de recherche, données de diagnostic et de plantage, audio, e-mails ou
 SMS, informations sensibles, publicité.
 
+**Compteur de pas (Mouvements et forme)** : rien de nouveau à déclarer. Les pas d'une course partent sur le compte avec
+la course, mais c'était déjà le cas quand ils étaient estimés par les mouvements du téléphone : **Santé et forme →
+Forme** (ligne « séances, courses, pas, programmes » ci-dessus) les couvre, et `NSPrivacyCollectedDataTypeFitness` est
+déjà dans `PrivacyInfo.xcprivacy`. Le module passe par Core Motion, pas par HealthKit : rien à déclarer pour HealthKit.
+Pour vérifier que la déclaration est bien en ligne, sur ton PC : App Store Connect → SahaFit → **Confidentialité de
+l'app** : la rubrique « Santé et forme » doit montrer **Forme**. Si elle manque : **Modifier** (à côté des types de
+données) → coche **Forme** → **Suivant** → finalités « Fonctionnalité de l'app » et « Personnalisation du produit »,
+liée à l'identité : **Oui**, suivi : **Non** → **Enregistrer**, puis **Publier** en haut à droite.
+
 Les mêmes types sont déclarés dans l'application (`mobile/ios/App/App/PrivacyInfo.xcprivacy`). À revoir si un jour
 `NEXT_PUBLIC_OPENPANEL_CLIENT_ID` ou `NEXT_PUBLIC_GA4_MEASUREMENT_ID` sont remplis dans Vercel : les statistiques de
 visite s'ajouteraient (Données d'utilisation, finalité Analyses).
@@ -227,7 +236,7 @@ Apple répond en général sous 24 à 48 heures.
 
 | Règle | État |
 |---|---|
-| 4.2 Fonctionnalité minimale (une application ne doit pas être qu'un site web) | GPS écran verrouillé, achats App Store, connexion avec Apple, appareil photo : ce sont des fonctions natives. Si Apple refuse quand même, réponds en les listant. |
+| 4.2 Fonctionnalité minimale (une application ne doit pas être qu'un site web) | GPS écran verrouillé, compteur de pas de l'iPhone (Mouvements et forme), achats App Store, connexion avec Apple, appareil photo : ce sont des fonctions natives. Si Apple refuse quand même, réponds en les listant. |
 | 2.5.4 Position en arrière-plan | Le mode d'arrière-plan « location » ne sert qu'à une course lancée par le membre : de **Préparer le GPS** jusqu'à **Terminer** ou **Annuler**, avec la pastille bleue en haut de l'écran. Sans départ, le GPS s'éteint tout seul. iOS ne demande que « Lorsque l'app est active », jamais « Toujours ». |
 | 4.8 Connexion avec Apple quand Google est proposé | Fait (au-dessus du bouton Google, sur iPhone seulement). |
 | 2.1 Achats intégrés envoyés avec la version | Les 8 produits (5 abonnements, 3 packs de crédits IA) sont cochés dans la version, chacun avec sa capture et sa note (§ 4.4). |

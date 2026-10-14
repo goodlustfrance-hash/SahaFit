@@ -7,6 +7,7 @@ modules natifs :
 | Fonction | Module | Code |
 |---|---|---|
 | GPS écran verrouillé (course) | `@capgo/background-geolocation` (mode d'arrière-plan « location ») | `src/features/running/service/native-location-provider.ts` |
+| Pas écran verrouillé (course) | `@capgo/capacitor-pedometer` (CMPedometer, autorisation « Mouvements et forme ») : le podomètre de l'iPhone compte aussi quand l'application est en arrière-plan, et donne les pas exacts de n'importe quel moment de la course ; une version sans ce module garde l'estimation par les mouvements du téléphone, qui s'arrête écran verrouillé | `src/features/running/service/native-step-provider.ts` |
 | Achats App Store | RevenueCat (`@revenuecat/purchases-capacitor`) | `src/features/billing/ui/use-store-purchases.ts`, `server/store.server.ts` |
 | Se connecter avec Apple | `@capgo/capacitor-social-login` + better-auth | `src/features/auth/ui/apple-sign-in.ts`, `server/apple-tokens.server.ts` |
 | Connexion Google | Safari (`@capacitor/browser`) + retour par `com.software4u.sahafit://auth` | `src/features/auth/lib/app-google-handoff.ts`, `app/api/app/google/*` |
@@ -16,9 +17,25 @@ modules natifs :
   `com.software4u.sahafit`, **définitif** une fois l'application publiée). iPhone seulement (pas de version iPad).
 - Le site reconnaît l'application à son user agent (`SahaFitApp/ios`) : la page des abonnements montre les offres App
   Store, et le paiement Stripe est refusé (règle 3.1.1 d'Apple).
-- Textes des autorisations (appareil photo, photos, position, micro) : `mobile/ios/App/App/Info.plist` en anglais,
-  traductions dans `InfoPlist.xcstrings` (7 langues). La position n'est demandée que « Lorsque l'app est active »
-  (`native-location-provider.ts`).
+- Textes des autorisations (appareil photo, photos, position, micro, mouvements et forme) :
+  `mobile/ios/App/App/Info.plist` en anglais, traductions dans `InfoPlist.xcstrings` (7 langues). La position n'est
+  demandée que « Lorsque l'app est active » (`native-location-provider.ts`).
+- **Mouvements et forme** (*Motion & Fitness*, texte `NSMotionUsageDescription`) : iOS la demande quand le membre
+  touche **Préparer le GPS** (**Démarrer** pour une course « Tapis / sans GPS »), **avant** la demande de position (une
+  seule fenêtre d'iOS à la fois), avec le texte de SahaFit (« SahaFit compte tes pas pendant tes courses, même
+  téléphone verrouillé… »). Avant ce geste, l'écran de préparation affiche « Podomètre du téléphone : autorisation
+  demandée à l'étape suivante ». Le membre peut la retirer dans Réglages → Confidentialité et sécurité → Mouvements et
+  forme → SahaFit. Refusée, l'écran affiche « Podomètre non autorisé » et la course s'enregistre quand même, avec les
+  pas estimés par les mouvements du téléphone (écran allumé seulement). Ce n'est pas HealthKit : aucune capacité à
+  ajouter à l'identifiant de l'application.
+- **Correctif du module de pas** : `@capgo/capacitor-pedometer` 8.0.43 est corrigé par SahaFit
+  (`patches/@capgo__capacitor-pedometer@8.0.43.patch`, déclaré dans `pnpm-workspace.yaml`), côté Android seulement :
+  le code iPhone du module n'est pas modifié. Mais pnpm installe le module corrigé dans son propre dossier
+  (`node_modules/.pnpm/@capgo+capacitor-pedometer@8.0.43_patch_hash=…`), et `pnpm mobile:sync:ios` fait pointer
+  `mobile/ios/App/CapApp-SPM/Package.swift` vers lui ; les workflows **ios** et **ios-release** le font avant de
+  compiler (leur `pnpm install --frozen-lockfile` applique le correctif). Pourquoi ce correctif, et comment le refaire
+  quand le module est mis à jour (sur ton PC : nouvelle version, `pnpm patch`, `pnpm patch-commit`, puis
+  `pnpm mobile:sync` et `pnpm mobile:sync:ios`) : « Correctif du module de pas » dans [app-android.md](app-android.md).
 - Langue : au premier lancement, l'application s'ouvre dans la langue du téléphone (français, anglais, espagnol,
   portugais, russe, chinois simplifié ou arabe ; sinon le français). Dès que le membre choisit une langue dans le
   sélecteur (FR / ENG en haut à droite), c'est elle qui compte. Le site, lui, reste en français par défaut
@@ -224,6 +241,10 @@ vérifie-la sur celui-ci (étape 3).
    premier lancement. Refais toute la liste ci-dessous sur ce build, en particulier « Course » et « Langue ».
 4. C'est ce build que tu choisis au § 4.3 de [app-store.md](app-store.md).
 
+Le compteur de pas (`@capgo/capacitor-pedometer`) et son texte `NSMotionUsageDescription` sont natifs eux aussi : un
+build compilé avant leur arrivée sur `main` garde l'estimation des pas, qui s'arrête écran verrouillé. Envoie un build
+compilé après, et vérifie « Course » ci-dessous.
+
 ## À vérifier sur l'iPhone avant d'envoyer à Apple
 
 - **Connexion** : « Se connecter avec Apple » (nouveau compte, puis un compte qui existe déjà avec la même adresse),
@@ -232,12 +253,17 @@ vérifie-la sur celui-ci (étape 3).
 - **Achat en sandbox** : App Store Connect → Utilisateurs et accès → **Sandbox** → crée un compte de test. Sur
   l'iPhone : Réglages → App Store → **Compte sandbox**. Teste l'essai, l'achat, le changement de formule,
   « Restaurer mes achats », l'accès Premium immédiat, puis la résiliation.
-- **Course** (iPhone) : onglet **Course** → « Course libre » → **Préparer le GPS**. iOS demande la position : touche
-  « Autoriser lorsque l'app est active », c'est suffisant. Puis **Démarrer**, verrouille l'écran 30 minutes sur un
-  parcours connu, déverrouille, maintiens **Terminer** 1,2 seconde → « Course enregistrée ». La pastille bleue en haut
-  de l'écran montre que le suivi continue. Vérifie que la distance et le tracé sont complets. À la 2e course, iOS ne
-  doit jamais proposer « Changer pour Toujours autoriser ». Enfin, touche **Préparer le GPS** puis change de langue (FR
-  en haut à droite) : la page se recharge et la pastille bleue doit disparaître.
+- **Course** (iPhone) : sur l'iPhone, onglet **Course** → « Course libre » ; l'écran de préparation affiche
+  « Podomètre du téléphone : autorisation demandée à l'étape suivante ». Touche **Préparer le GPS** : iOS demande
+  d'abord l'accès à « Mouvements et forme » (accepte), **puis** la position : touche « Autoriser lorsque l'app est
+  active », c'est suffisant. Puis **Démarrer**, verrouille l'écran 30 minutes sur un parcours connu, déverrouille,
+  maintiens **Terminer** 1,2 seconde → « Course enregistrée ». La pastille bleue en haut de l'écran montre que le suivi
+  continue. Vérifie que la distance et le tracé sont complets. Sur l'iPhone, dans l'historique, la ligne des pas de la
+  course affiche « Mesuré » avec « Podomètre du téléphone », sans « Partiel » ni « Les capteurs couvrent … de la durée
+  active ». Pour une course « Tapis / sans GPS », la demande « Mouvements et forme » arrive à **Démarrer** (si tu n'y
+  as pas déjà répondu). À la 2e course, iOS ne doit jamais proposer « Changer pour Toujours autoriser ». Enfin, sur
+  l'iPhone, touche **Préparer le GPS** puis change de langue (FR en haut à droite) : la page se recharge et la pastille
+  bleue doit disparaître.
 - **Appareil photo** : Chef IA (photo et galerie), mesure du pouls (si le flash ne s'allume pas, la page le dit et
   propose la mesure au toucher).
 - **Écran** : rien caché sous l'encoche ou la Dynamic Island, ni sous la barre du bas ; clavier ouvert dans le Coach IA.

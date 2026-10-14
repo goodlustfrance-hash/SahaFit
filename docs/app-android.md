@@ -14,6 +14,7 @@ peut-être aussi sur le Galaxy Store de Samsung.
 | Fonction | Module | Code |
 |---|---|---|
 | GPS écran verrouillé (course) | `@capgo/background-geolocation` | `src/features/running/service/native-location-provider.ts` |
+| Pas écran verrouillé (course) | `@capgo/capacitor-pedometer` 8.0.43, avec un correctif SahaFit (voir « Correctif du module de pas ») : le compteur de pas du téléphone (capteur `TYPE_STEP_COUNTER`), qui compte aussi écran éteint ; une version de l'application sans ce module garde l'estimation par les mouvements du téléphone, qui s'arrête écran verrouillé | `src/features/running/service/native-step-provider.ts` |
 | Abonnements et crédits IA | Stripe, comme sur le site (Google Play Billing n'existe pas hors Google Play) | `src/features/billing` |
 | Notifications | `@capacitor/push-notifications` + Firebase Cloud Messaging | `src/features/push/ui/native-push.ts`, `server/fcm.server.ts` |
 | Connexion Google | onglet Chrome (`@capacitor/browser`) + retour par `com.software4u.sahafit://auth` | `src/features/auth/lib/app-google-handoff.ts`, `app/api/app/google/*` |
@@ -27,6 +28,16 @@ peut-être aussi sur le Galaxy Store de Samsung.
   de lien ou de texte sur le paiement sur le site, ni de mention de l'APK. La page saha-fit.com/android la renvoie à
   l'accueil avant d'envoyer quoi que ce soit.
 - Les abonnements pris sur le site restent valables dans l'application, et inversement (même compte).
+- **Autorisation « Activité physique »** (`ACTIVITY_RECOGNITION`) : elle vient du manifeste du module de pas, rien à
+  ajouter dans celui de l'application. Depuis Android 10, le téléphone la demande au membre quand il touche **Préparer
+  le GPS** (**Démarrer** pour une course « Tapis / sans GPS »), **avant** la demande de position : une seule fenêtre du
+  système à la fois. Avant ce geste, l'écran de préparation affiche « Podomètre du téléphone : autorisation demandée à
+  l'étape suivante ». Avant Android 10, elle est accordée à l'installation. Le membre peut la retirer dans Paramètres →
+  Applications → SahaFit → Autorisations → Activité physique. Refusée, l'écran affiche « Podomètre non autorisé » et la
+  course s'enregistre quand même, avec les pas estimés par les mouvements du téléphone (écran allumé seulement) ;
+  SahaFit ne la redemande pas avant la prochaine ouverture de l'application. Accordée, le compteur reste actif écran
+  verrouillé (c'est le rôle du correctif ci-dessous) et le nombre de pas inclut ceux faits écran éteint. Les APK publiés
+  avant ce module n'ont ni l'autorisation ni le compteur : il faut une nouvelle version.
 
 ## Comment l'APK arrive chez les membres
 
@@ -177,6 +188,60 @@ Si l'exécution échoue (tout se corrige sur l'ordinateur) :
 
 Android ne revient jamais à une version plus ancienne : pour retirer une mauvaise version, publie une correction.
 
+## Correctif du module de pas
+
+**Pourquoi** : la version 8.0.43 de `@capgo/capacitor-pedometer` cesse d'écouter le compteur de pas
+(`TYPE_STEP_COUNTER`) dès que l'application passe en arrière-plan, écran verrouillé compris (`handleOnPause`), et
+l'écoute de nouveau au retour (`handleOnResume`). Or la documentation d'Android le dit : l'application doit rester
+inscrite, le compteur ne compte pas les pas s'il n'est pas activé. Sur un téléphone où aucune autre application (Google
+Fit, Samsung Health…) ne le garde actif, les pas d'une course écran verrouillé seraient perdus.
+
+**Le correctif** : `patches/@capgo__capacitor-pedometer@8.0.43.patch` retire ces deux appels, rien d'autre (un
+commentaire « SahaFit patch » les remplace). Le module reste inscrit du départ de la course jusqu'à sa fin
+(`stopMeasurementUpdates`) ou la fermeture de l'application (`handleOnDestroy`), qui le désinscrivent toujours. Le côté
+iPhone n'est pas touché.
+
+**Comment il s'applique** : il est déclaré dans `pnpm-workspace.yaml` (`patchedDependencies`), et son empreinte est
+dans `pnpm-lock.yaml`. Chaque `pnpm install` l'applique, même avec `--ignore-scripts`, y compris celui des workflows
+`android`, `android-release`, `ios` et `ios-release` (`pnpm install --frozen-lockfile`, qui s'arrête si le correctif ne
+correspond plus à son empreinte). pnpm installe la copie corrigée dans son propre dossier
+(`node_modules/.pnpm/@capgo+capacitor-pedometer@8.0.43_patch_hash=…`), et `pnpm mobile:sync` (`pnpm mobile:sync:ios`
+pour l'iPhone) y fait pointer Gradle (`mobile/android/capacitor.settings.gradle`) et Xcode
+(`mobile/ios/App/CapApp-SPM/Package.swift`) : chaque workflow le fait avant de compiler. Sur un PC Windows, pnpm
+raccourcit autrement ce nom de dossier : après un `pnpm mobile:sync` sur ton PC, la ligne du module peut changer dans
+ces deux fichiers. C'est sans effet : chaque workflow réécrit la sienne avant de compiler.
+
+Si `pnpm install` échoue sur GitHub avec « ENOENT … patches/… » ou « The current "patchedDependencies" configuration
+doesn't match », le dossier `patches/`, `pnpm-workspace.yaml` ou `pnpm-lock.yaml` n'a pas été envoyé avec le reste.
+
+**Mettre à jour le module plus tard** : le correctif ne vaut que pour 8.0.43. Si tu changes seulement la version, pnpm
+s'arrête (« ERR_PNPM_UNUSED_PATCH ») : c'est voulu, le correctif ne peut pas disparaître sans qu'on le voie. Tout se
+fait sur l'ordinateur, à la racine du dépôt :
+
+1. Sur l'ordinateur : ouvre, sur GitHub (`Cap-go/capacitor-pedometer`), le fichier
+   `android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java` de la nouvelle version. Si
+   `handleOnPause` n'appelle plus `unregisterListener` et `handleOnResume` plus `registerListener`, le correctif ne sert
+   plus : supprime la ligne `'@capgo/capacitor-pedometer@8.0.43'` de `pnpm-workspace.yaml` (et la section
+   `patchedDependencies` si elle est vide) et le fichier du correctif, change la version dans `package.json`, lance
+   `pnpm install`, puis passe à l'étape 5.
+2. Sinon, sur l'ordinateur : change la version dans `package.json` (toujours exacte, sans `^`), supprime la ligne
+   `'@capgo/capacitor-pedometer@8.0.43'` de `pnpm-workspace.yaml` mais **garde** le fichier du correctif sous les yeux,
+   puis lance `pnpm install`.
+3. Sur l'ordinateur : `pnpm patch @capgo/capacitor-pedometer@<nouvelle version>` affiche un dossier. Dans ce dossier,
+   ouvre `android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java` et refais les deux changements de
+   l'ancien fichier du correctif (les lignes `-` à retirer, les commentaires `+` à mettre à leur place).
+4. Sur l'ordinateur : `pnpm patch-commit "<le dossier affiché>"` écrit
+   `patches/@capgo__capacitor-pedometer@<nouvelle version>.patch` et sa ligne dans `pnpm-workspace.yaml`, puis
+   réinstalle. Supprime l'ancien fichier `patches/@capgo__capacitor-pedometer@8.0.43.patch`. Mets aussi la version à
+   jour dans le commentaire en tête de `src/features/running/service/native-step-provider.ts`.
+5. Sur l'ordinateur : `pnpm mobile:sync` puis `pnpm mobile:sync:ios`. Vérifie que
+   `node_modules/@capgo/capacitor-pedometer/android/src/main/java/app/capgo/pedometer/CapacitorPedometerPlugin.java`
+   contient « SahaFit patch » (sauf si l'étape 1 l'a rendu inutile). Envoie `package.json`, `pnpm-lock.yaml`,
+   `pnpm-workspace.yaml`, `patches/` et les deux fichiers de chemins (`capacitor.settings.gradle`, `Package.swift`).
+6. Sur l'ordinateur : GitHub → **Actions** → les workflows **android** et **ios** de ce commit doivent être verts. Puis,
+   sur le téléphone Android, avec l'APK de test (« Tester l'application sans publier ») : l'étape 5 de « À vérifier sur
+   un vrai téléphone » (course écran verrouillé, pas complets).
+
 ## Désinstaller d'abord la version Google Play
 
 Les téléphones qui ont installé SahaFit depuis Google Play ont une copie signée par Google (signature d'application
@@ -239,7 +304,16 @@ l'APK de l'exécution) puis après (le parcours depuis Chrome et une mise à jou
    « Applications jamais mises en veille » ; position « Lorsque vous utilisez l'appli » ; notifications autorisées).
 5. Sur le téléphone Android : **course de 30 minutes écran verrouillé**, téléphone dans la poche, sur un parcours
    connu. La notification « SahaFit · course en cours » reste affichée ; la distance et le tracé sont complets. Si le
-   tracé a des trous, le plan B est le module Transistorsoft (licence payante), branché au même endroit.
+   tracé a des trous, le plan B est le module Transistorsoft (licence payante), branché au même endroit. Pour les
+   **pas**, sur le téléphone Android : avant le départ, l'écran de préparation affiche « Podomètre du téléphone :
+   autorisation demandée à l'étape suivante » ; touche **Préparer le GPS** : Android demande d'abord l'**activité
+   physique** (touche « Autoriser »), **puis** la position. Pour une course « Tapis / sans GPS », la même demande
+   arrive à **Démarrer**. Au déverrouillage, le nombre de pas inclut ceux faits écran éteint. Dans l'historique, sur le
+   téléphone Android, la ligne des pas de la course affiche « Mesuré » avec « Podomètre du téléphone », sans « Partiel »
+   ni « Les capteurs couvrent … de la durée active ». Sinon, sur le téléphone Android, vérifie Paramètres →
+   Applications → SahaFit → Autorisations → Activité physique ; si elle est accordée et que les pas manquent, une
+   règle R8 manque peut-être, ou le correctif du module n'est pas dans l'APK (sur l'ordinateur :
+   `mobile/android/app/proguard-rules.pro`, et « Correctif du module de pas » plus haut).
 6. Sur le téléphone Android : **achat Stripe depuis l'application** : abonnement Premium (carte réelle, ou code promo à
    100 %), accès Premium immédiat dans l'application ; puis « Gérer mon abonnement » et résiliation. Un pack de crédits
    IA de la même façon. Sur l'ordinateur : l'accès Premium se voit aussi sur le site ; rembourse la carte réelle dans
