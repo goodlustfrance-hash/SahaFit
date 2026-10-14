@@ -48,7 +48,10 @@ peut-être aussi sur le Galaxy Store de Samsung.
    numéro (versionCode), version minimale, adresse, SHA-256 du fichier, taille, empreinte du certificat, date.
 3. Le site lit ce fichier (`src/features/android-app/server/latest-release.server.ts`, gardé 5 minutes) :
    - **saha-fit.com/android** : pourquoi l'application, le bouton de téléchargement (version, taille, date), les
-     empreintes SHA-256, les étapes d'installation telles que Chrome les affiche, les réglages de batterie, en 7 langues.
+     empreintes SHA-256, les étapes d'installation telles que Chrome les affiche, une note neutre pour les téléphones
+     Samsung (le « Bloqueur automatique », Auto Blocker, activé d'origine sur les Galaxy récents, bloque l'installation
+     et les mises à jour hors Galaxy Store et Google Play : où le régler, avec les mots de l'aide Samsung, et que le
+     couper reste le choix du membre ; ancre `#samsung`), les réglages de batterie, en 7 langues.
      Tant que rien n'est publié : « Bientôt disponible » et l'application web à installer depuis Chrome ;
    - **/api/android/apk** : redirige vers l'APK de la dernière version (le lien à partager) ;
    - **/api/android/latest** : ce que l'application lit pour savoir s'il y a une nouvelle version.

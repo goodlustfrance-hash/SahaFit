@@ -41,6 +41,12 @@ export const androidPageZhCn: AndroidPageTexts = {
   step_signin_title: "打开 SahaFit",
   step_signin_text: "点按“打开”，用与网站相同的账号登录：你的订阅和历史记录都会保留。",
   play_copy_note: "之前装过 Google Play 版的应用？请先卸载，否则 Android 会显示“未安装应用”。你不会丢失任何内容：一切都保存在你的账号中。",
+  samsung_title: "三星手机",
+  samsung_blocker_title: "自动拦截器（Auto Blocker）",
+  samsung_text:
+    "许多新款三星手机出厂时就开启了“自动拦截器”。这项三星防护只允许安装来自 Galaxy Store 和 Google Play 的应用：开启期间，从本网站安装和更新 SahaFit 都会被拦截，“允许来自此来源的应用”也无法开启。",
+  samsung_setting_text: "它位于 设置 > 安全和隐私 > 自动拦截器。对于你信任的应用，三星建议在安装时暂时关闭它，然后重试。",
+  samsung_choice_text: "由你决定：这项防护也会拦截恶意应用。如果之后重新开启，每次更新 SahaFit 时都需要重复这一步。",
   after_title: "安装之后",
   after_intro: "两项设置，让 Android 永远不会中断正在进行的跑步。",
   after_battery_title: "电池设为“无限制”",

@@ -45,6 +45,14 @@ export const androidPageEs: AndroidPageTexts = {
   step_signin_text: "Toca «Abrir» e inicia sesión con la misma cuenta que en la web: tu suscripción y tu historial te acompañan.",
   play_copy_note:
     "¿Tenías la app de Google Play? Desinstálala primero o Android mostrará «Aplicación no instalada». No pierdes nada: todo está en tu cuenta.",
+  samsung_title: "En un teléfono Samsung",
+  samsung_blocker_title: "Bloqueador automático (Auto Blocker)",
+  samsung_text:
+    "Muchos Samsung recientes traen activado de fábrica el «Bloqueador automático». Esta protección de Samsung solo permite aplicaciones de Galaxy Store y Google Play: mientras está activada, la instalación y las actualizaciones de SahaFit desde este sitio quedan bloqueadas, y «Permitir de esta fuente» aparece desactivado.",
+  samsung_setting_text:
+    "Se ajusta en Ajustes > Seguridad y privacidad > Bloqueador automático. Para una aplicación de confianza, Samsung indica desactivarlo durante la instalación y volver a intentarlo.",
+  samsung_choice_text:
+    "Tú decides: esta protección también bloquea aplicaciones maliciosas. Si vuelves a activarlo después, tendrás que repetir lo mismo en cada actualización de SahaFit.",
   after_title: "Después de instalar",
   after_intro: "Dos ajustes para que Android nunca detenga una carrera en curso.",
   after_battery_title: "Batería «Sin restricciones»",

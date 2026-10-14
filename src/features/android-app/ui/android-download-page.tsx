@@ -251,6 +251,24 @@ export function AndroidDownloadPage({ locale, release, unavailable = false, visi
           </section>
         )}
 
+        {/* Samsung's Auto Blocker, on out of the box on recent Galaxy phones, lets only the Galaxy Store and Google Play
+            install or update apps: the site's APK and its updates are blocked while it is on. Said neutrally, the way
+            Samsung's own help says it, and left to the member's choice */}
+        {(inApp || release) && (
+          <section aria-labelledby="android-samsung" id="samsung">
+            <h2 className={sectionTitle} id="android-samsung">
+              {t.samsung_title}
+            </h2>
+            <div className="mt-4">
+              <Feature icon={ShieldCheck} title={t.samsung_blocker_title}>
+                <p>{t.samsung_text}</p>
+                <p>{t.samsung_setting_text}</p>
+                <p className="text-[#f7f1e8]/60">{t.samsung_choice_text}</p>
+              </Feature>
+            </div>
+          </section>
+        )}
+
         {(inApp || release) && (
           <section aria-labelledby="android-after">
             <h2 className={sectionTitle} id="android-after">

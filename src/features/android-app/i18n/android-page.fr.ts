@@ -47,6 +47,14 @@ export const androidPageFr = {
   step_signin_text: "Touche « Ouvrir » et connecte-toi avec le même compte que sur le site : ton abonnement et ton historique te suivent.",
   play_copy_note:
     "Tu avais l'app de Google Play ? Désinstalle-la d'abord, sinon Android affiche « Application non installée ». Tu ne perds rien : tout est sur ton compte.",
+  samsung_title: "Sur un téléphone Samsung",
+  samsung_blocker_title: "Bloqueur automatique (Auto Blocker)",
+  samsung_text:
+    "Sur beaucoup de Samsung récents, le « Bloqueur automatique » est activé d'origine. Cette protection de Samsung n'autorise que les applis du Galaxy Store et de Google Play : tant qu'elle est activée, l'installation et les mises à jour de SahaFit depuis ce site sont bloquées, et « Autoriser cette source » reste grisé.",
+  samsung_setting_text:
+    "Pour le régler : Paramètres > Sécurité et confidentialité > Bloqueur automatique. Si l'appli est de confiance, Samsung indique de le désactiver le temps de l'installation, puis de réessayer.",
+  samsung_choice_text:
+    "C'est ton choix : cette protection bloque aussi les applis malveillantes. Si tu la réactives ensuite, il faudra refaire la même chose à chaque mise à jour de SahaFit.",
   after_title: "Après l'installation",
   after_intro: "Deux réglages pour qu'Android n'arrête jamais une course en cours.",
   after_battery_title: "Batterie « Non restreinte »",

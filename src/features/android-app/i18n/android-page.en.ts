@@ -45,6 +45,14 @@ export const androidPageEn: AndroidPageTexts = {
   step_signin_text: "Tap “Open” and sign in with the same account as on the website: your subscription and history come with you.",
   play_copy_note:
     "Did you have the Google Play app? Uninstall it first, or Android shows “App not installed”. You lose nothing: everything is in your account.",
+  samsung_title: "On a Samsung phone",
+  samsung_blocker_title: "Auto Blocker",
+  samsung_text:
+    "Many recent Samsung phones come with “Auto Blocker” turned on. This Samsung protection only allows apps from the Galaxy Store and Google Play: while it is on, installing and updating SahaFit from this site is blocked, and “Allow from this source” stays greyed out.",
+  samsung_setting_text:
+    "You'll find it in Settings > Security and privacy > Auto Blocker. For an app you trust, Samsung suggests turning it off for the install, then trying again.",
+  samsung_choice_text:
+    "It's your choice: this protection also blocks malicious apps. If you turn it back on afterwards, you'll need to do the same for every SahaFit update.",
   after_title: "After installing",
   after_intro: "Two settings so that Android never stops a run in progress.",
   after_battery_title: "Battery “Unrestricted”",
