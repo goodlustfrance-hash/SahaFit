@@ -57,7 +57,7 @@ export const androidPagePt: AndroidPageTexts = {
     "Num Samsung, adicione também o SahaFit em Definições > Bateria > Limites de utilização em segundo plano > «Aplicações nunca em suspensão».",
   after_location_title: "Localização e notificações",
   after_location_text:
-    "Quando o SahaFit pedir a sua localização, escolha «Durante a utilização da app». Permita também as notificações: a corrida em curso aparece lá e continua com o ecrã bloqueado.",
+    "Quando o SahaFit pedir a sua localização, escolha «Durante a utilização da app». Permita também as notificações: a corrida em curso aparece lá e continua com o ecrã bloqueado. Por fim, permita «Atividade física»: o pedómetro do telemóvel conta os seus passos, mesmo com o ecrã bloqueado.",
   updates_title: "Atualizações",
   updates_text:
     "Quando sai uma nova versão, a app mostra uma mensagem. Toque em «Atualizar», abra o ficheiro transferido e toque em «Atualizar»: os seus dados mantêm-se.",

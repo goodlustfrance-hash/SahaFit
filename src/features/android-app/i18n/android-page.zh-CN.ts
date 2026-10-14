@@ -47,7 +47,7 @@ export const androidPageZhCn: AndroidPageTexts = {
   after_battery_text: "设置 > 应用 > SahaFit > 电池 > “无限制”。",
   after_samsung_text: "三星手机还需在 设置 > 电池 > 后台使用限制 > “永不休眠的应用程序” 中添加 SahaFit。",
   after_location_title: "位置和通知",
-  after_location_text: "当 SahaFit 请求位置权限时，选择“仅在使用该应用时允许”。也请允许通知：正在进行的跑步会显示在通知中，锁屏后继续记录。",
+  after_location_text: "当 SahaFit 请求位置权限时，选择“仅在使用该应用时允许”。也请允许通知：正在进行的跑步会显示在通知中，锁屏后继续记录。最后，请允许“身体活动”：手机计步器会统计你的步数，锁屏时也能计数。",
   updates_title: "更新",
   updates_text: "有新版本时，应用会显示提示。点按“更新”，打开下载的文件，再点按“更新”：你的数据会保留。",
   unavailable_title: "暂时无法下载",

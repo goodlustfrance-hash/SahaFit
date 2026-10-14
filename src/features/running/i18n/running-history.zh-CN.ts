@@ -50,7 +50,7 @@ export const runningHistoryZhCn = {
     calories_unobserved_weight: "按 {weight} kg（你的资料）计算；无 GPS 记录的时间未计入",
     no_weight: "在个人资料中添加体重，即可估算卡路里",
     no_speed_data: "没有速度数据，无法估算",
-    steps_native: "由手机计步传感器计数",
+    steps_native: "手机计步器",
     steps_motion: "根据手机运动估算的步数",
     steps_distance: "根据距离和你的步长估算",
     steps_coverage: "传感器数据覆盖了 {percent} 的运动时间",

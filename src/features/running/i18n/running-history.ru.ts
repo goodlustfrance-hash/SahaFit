@@ -50,7 +50,7 @@ export const runningHistoryRu = {
     calories_unobserved_weight: "Для веса {weight} kg (твой профиль); время без данных GPS не учитывается",
     no_weight: "Добавь свой вес в профиль, чтобы оценивать калории",
     no_speed_data: "Нет данных о скорости для оценки",
-    steps_native: "Подсчитаны датчиком шагов телефона",
+    steps_native: "Шагомер телефона",
     steps_motion: "Шаги оценены по движениям телефона",
     steps_distance: "Оценка по дистанции и твоей длине шага",
     steps_coverage: "Данные датчиков покрывают {percent} активного времени",

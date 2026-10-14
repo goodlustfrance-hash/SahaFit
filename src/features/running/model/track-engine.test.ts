@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { RUN_ALGORITHM_VERSION } from "./types";
 import { createRunEngine, replay } from "./track-engine";
 import {
   addNoise,
@@ -650,30 +651,81 @@ describe("calories", () => {
 });
 
 describe("steps", () => {
-  it("handles baselines, ignores samples while paused and measures the coverage", () => {
+  const baselineRun = (source: "native" | "motion") => {
+    const other = source === "native" ? "motion" : "native";
     const log = createRunLog();
     log.event("start", T0);
-    log.steps(T0 + 1000, 500, "native", true); // provider started with an old total
-    log.steps(T0 + 6000, 515);
-    log.steps(T0 + 11_000, 530);
+    log.steps(T0 + 1000, 500, source, true); // provider started with an old total
+    log.steps(T0 + 6000, 515, source);
+    log.steps(T0 + 11_000, 530, source);
     log.event("pause", T0 + 12_000);
-    log.steps(T0 + 20_000, 600); // while paused: not counted
+    log.steps(T0 + 20_000, 600, source); // while paused: not counted
     log.event("resume", T0 + 30_000);
-    log.steps(T0 + 31_000, 610); // new reference after the resume
-    log.steps(T0 + 36_000, 625);
-    log.steps(T0 + 41_000, 10, "native", true); // provider restarted
-    log.steps(T0 + 46_000, 25);
-    log.steps(T0 + 100_000, 125); // 54 s without sample: counted, not covered
-    log.steps(T0 + 105_000, 140, "motion"); // another source: ignored
+    log.steps(T0 + 31_000, 610, source); // new reference after the resume
+    log.steps(T0 + 36_000, 625, source);
+    log.steps(T0 + 41_000, 10, source, true); // provider restarted
+    log.steps(T0 + 46_000, 25, source);
+    log.steps(T0 + 100_000, 125, source); // 54 s without sample: counted
+    log.steps(T0 + 105_000, 140, other); // another source: ignored
     log.event("finish", T0 + 110_000);
-    const { summary } = replay(log.records, testRunConfig());
-    expect(summary.steps.source).toBe("native");
-    expect(summary.steps.status).toBe("measured");
+    return replay(log.records, testRunConfig()).summary;
+  };
+
+  it("handles baselines, ignores samples while paused and measures the coverage of a motion estimate", () => {
+    const summary = baselineRun("motion");
+    expect(summary.steps.source).toBe("motion");
+    expect(summary.steps.status).toBe("estimated");
     expect(summary.steps.count).toBe(15 + 15 + 15 + 15 + 100);
-    // Covered: 5 + 5 + 5 + 5 s over 92 s of active time (110 s minus the 18 s pause)
+    // Covered: 5 + 5 + 5 + 5 s over 92 s of active time (110 s minus the 18 s pause); the 54 s silence is not
     expect(summary.activeMs).toBe(92_000);
     expect(summary.steps.coverage).toBeCloseTo(20_000 / 92_000, 12);
     expect(summary.steps.cadenceSpm).toBeNull();
+  });
+
+  it("covers the whole interval between two samples of the phone's pedometer, however long, but never a pause", () => {
+    const summary = baselineRun("native");
+    expect(summary.steps.source).toBe("native");
+    expect(summary.steps.status).toBe("measured");
+    expect(summary.steps.count).toBe(15 + 15 + 15 + 15 + 100);
+    // The pedometer counted during the 54 s without sample (screen locked): covered. The pause and the restart of the
+    // provider are not (no reference across them)
+    expect(summary.steps.coverage).toBeCloseTo(74_000 / 92_000, 12);
+    expect(summary.steps.cadenceSpm).toBeCloseTo(160 / (74_000 / MIN), 9);
+  });
+
+  /**
+   * A run of the app before the pedometer: motion samples every 5 s, nothing for 6 min with the screen locked (the
+   * motion events stop), then a new baseline at the return. Its numbers must stay those computed by run-engine-3.
+   */
+  const lockedMotionRun = () => {
+    const log = createRunLog();
+    log.event("start", T0);
+    log.steps(T0, 0, "motion", true);
+    for (let second = 5; second <= 120; second += 5) log.steps(T0 + second * 1000, (second / 5) * 14, "motion");
+    log.steps(T0 + 480_000, 336, "motion", true);
+    for (let second = 485; second <= 600; second += 5) log.steps(T0 + second * 1000, 336 + ((second - 480) / 5) * 14, "motion");
+    log.event("finish", T0 + 600_000);
+    return log.records;
+  };
+
+  it("replays an old motion run with the screen locked exactly as before: the silence is neither counted nor covered", () => {
+    const { summary } = replay(lockedMotionRun(), testRunConfig());
+    expect(summary.steps).toEqual({ source: "motion", status: "estimated", count: 672, cadenceSpm: 168, coverage: 0.4 });
+    expect(summary.activeMs).toBe(600_000);
+    expect(summary.algorithmVersion).toBe(RUN_ALGORITHM_VERSION);
+  });
+
+  it("counts and covers a locked stretch of the pedometer: one jump at the return, dated at the return", () => {
+    const log = createRunLog();
+    log.event("start", T0);
+    log.steps(T0, 0, "native", true);
+    for (let second = 5; second <= 120; second += 5) log.steps(T0 + second * 1000, (second / 5) * 14, "native");
+    // Screen locked for 6 min: no sample at all (the page was suspended), then everything counted meanwhile
+    log.steps(T0 + 485_000, 336 + 1008 + 14, "native");
+    for (let second = 490; second <= 600; second += 5) log.steps(T0 + second * 1000, 1358 + ((second - 485) / 5) * 14, "native");
+    log.event("finish", T0 + 600_000);
+    const { summary } = replay(log.records, testRunConfig());
+    expect(summary.steps).toEqual({ source: "native", status: "measured", count: 1680, cadenceSpm: 168, coverage: 1 });
   });
 
   it("estimates steps from the GPS distance and the step length when nothing is measured", () => {

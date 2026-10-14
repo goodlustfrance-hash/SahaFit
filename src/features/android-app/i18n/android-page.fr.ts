@@ -55,7 +55,7 @@ export const androidPageFr = {
     "Sur Samsung, ajoute aussi SahaFit dans Paramètres > Batterie > Limites d'utilisation en arrière-plan > « Applications jamais mises en veille ».",
   after_location_title: "Position et notifications",
   after_location_text:
-    "Quand SahaFit demande ta position, choisis « Lorsque vous utilisez l'appli ». Autorise aussi les notifications : la course en cours s'y affiche et continue écran verrouillé.",
+    "Quand SahaFit demande ta position, choisis « Lorsque vous utilisez l'appli ». Autorise aussi les notifications : la course en cours s'y affiche et continue écran verrouillé. Autorise enfin « Activité physique » : le podomètre du téléphone compte alors tes pas, même écran verrouillé.",
   updates_title: "Mises à jour",
   updates_text:
     "Quand une nouvelle version sort, l'app affiche un message. Touche « Mettre à jour », ouvre le fichier téléchargé puis touche « Mettre à jour » : tes données restent.",

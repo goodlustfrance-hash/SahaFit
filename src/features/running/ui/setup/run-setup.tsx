@@ -19,7 +19,7 @@ import { WebNotice } from "../web-notice";
 import { useTrackerErrorText } from "../use-tracker-error-text";
 import { primaryButtonClass } from "../styles";
 import { runningHistoryHref } from "../running-paths";
-import { startWithMotionPermission } from "../motion-permission";
+import { askPedometerPermission, startWithMotionPermission } from "../motion-permission";
 import { runningTextKey } from "../app-texts";
 import { useAndroidWeb } from "../android-web";
 
@@ -58,6 +58,7 @@ export function RunSetup({ owner }: { owner: SessionOwner }) {
   // The owner and the weight are copied into the run at the start: wait until they are known
   const loading = !owner.known || weight.status === "loading";
   const disabled = busy || loading || !built.ok || gpsUnsupported || storageUnavailable;
+  const pedometer = stepSupport !== "checking" && stepSupport.pedometer !== null && stepSupport.pedometer.permission !== "denied";
 
   const setupErrors: Record<SetupError, string> = {
     distance_goal: t("running.setup.distance_invalid"),
@@ -82,13 +83,17 @@ export function RunSetup({ owner }: { owner: SessionOwner }) {
     const config = built.config;
     setError(null);
     setBusy(true);
+    // Store app: the pedometer's dialog first, then the location's (one system dialog at a time); nothing to ask elsewhere
+    const pedometerAsked = treadmill ? null : askPedometerPermission(config.settings.countSteps);
     const run: Promise<void> = treadmill
       ? // Inside the click: the motion permission (iOS) and the audio unlock need the user gesture
         startWithMotionPermission(config.settings.countSteps, async (motionPermission) => {
           await tracker.prepare(config, owner.ownerId);
           await tracker.start({ motionPermission });
         })
-      : tracker.prepare(config, owner.ownerId);
+      : pedometerAsked
+        ? pedometerAsked.then(() => tracker.prepare(config, owner.ownerId))
+        : tracker.prepare(config, owner.ownerId);
     run
       .catch((reason: unknown) => {
         setError(errorText(reason));
@@ -158,6 +163,7 @@ export function RunSetup({ owner }: { owner: SessionOwner }) {
       <SettingsToggles
         mode={prefs.mode}
         onChange={(patch) => setPrefs((current) => ({ ...current, settings: { ...current.settings, ...patch } }))}
+        pedometer={pedometer}
         value={prefs.settings}
       />
 

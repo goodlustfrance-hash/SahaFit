@@ -5,6 +5,7 @@ import { useCurrentLocale, useI18n } from "locales/client";
 import { liveCadenceView } from "./live-cadence";
 import { GpsChip } from "./gps-chip";
 import { formatCount, shownRunDistance } from "../format-ui";
+import { runningTextKey } from "../app-texts";
 import { distanceParts, formatDuration, formatPace, kcalParts, NO_VALUE } from "../../model/format";
 
 import type { ReactNode } from "react";
@@ -13,6 +14,7 @@ import type { RunSummary } from "../../model/types";
 import type { LiveTimes } from "./live-clock";
 
 import { cn } from "@/shared/lib/utils";
+import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 
 interface LiveMetricsProps {
   snapshot: RunTrackerSnapshot;
@@ -155,6 +157,7 @@ function Tile({ label, value, unit, note, noteTone = "muted" }: { label: string;
 export function LiveSecondaryMetrics({ snapshot, summary }: { snapshot: RunTrackerSnapshot; summary: RunSummary }) {
   const t = useI18n();
   const locale = useCurrentLocale();
+  const platform = useNativePlatform();
   const treadmill = snapshot.config?.mode === "treadmill";
 
   const kcal = kcalParts(summary.calories.activeKcal, locale);
@@ -169,7 +172,7 @@ export function LiveSecondaryMetrics({ snapshot, summary }: { snapshot: RunTrack
 
   const stepsState = snapshot.steps.state;
   let stepsNote: string;
-  if (summary.steps.source === "motion") stepsNote = t("running.live.steps_motion");
+  if (summary.steps.source === "motion") stepsNote = t(runningTextKey("running.live.steps_motion", platform));
   else if (summary.steps.source === "native") stepsNote = t("running.live.steps_native");
   else if (summary.steps.source === "distance_estimate") stepsNote = t("running.live.steps_from_distance");
   else if (stepsState === "denied") stepsNote = t("running.live.steps_denied");

@@ -50,7 +50,7 @@ export const runningHistoryEs = {
     calories_unobserved_weight: "Para {weight} kg (tu perfil); el tiempo sin observación GPS no se cuenta",
     no_weight: "Añade tu peso en tu perfil para estimar las calorías",
     no_speed_data: "No hay datos de velocidad para estimarlas",
-    steps_native: "Contados por el sensor de pasos del teléfono",
+    steps_native: "Podómetro del teléfono",
     steps_motion: "Pasos estimados por los movimientos del teléfono",
     steps_distance: "Estimados a partir de la distancia y tu longitud de paso",
     steps_coverage: "Los datos del sensor cubren el {percent} del tiempo activo",

@@ -166,6 +166,20 @@ export const runningFr = {
     screen_denied:
       "Le téléphone n'a pas laissé SahaFit garder l'écran allumé (économie d'énergie ?). La course continue de s'enregistrer écran verrouillé.",
     screen_unsupported: "SahaFit ne peut pas garder l'écran allumé sur ce téléphone. La course continue de s'enregistrer écran verrouillé.",
+    steps_motion: "Pas estimés par les mouvements du téléphone, écran allumé seulement",
+  },
+  pedometer: {
+    name: "Podomètre du téléphone",
+    ready_hint: "Il compte tes pas même écran verrouillé.",
+    permission: "Podomètre du téléphone : autorisation demandée à l'étape suivante",
+    explain:
+      "SahaFit va te demander l'accès à ton activité physique, uniquement pour compter tes pas pendant la course, même écran verrouillé. Si tu refuses, tes pas seront estimés par les mouvements du téléphone, écran allumé seulement.",
+    denied: "Podomètre non autorisé",
+    denied_help_android:
+      "Tes pas seront estimés par les mouvements du téléphone, écran allumé seulement. Pour les compter écran verrouillé : ouvre les Paramètres du téléphone › Applications › SahaFit › Autorisations › Activité physique › Autoriser.",
+    denied_help_ios:
+      "Tes pas seront estimés par les mouvements du téléphone, écran allumé seulement. Pour les compter écran verrouillé : sur ton iPhone, ouvre Réglages › Confidentialité et sécurité › Mouvements et forme : active « Suivi de la forme », puis SahaFit.",
+    count_steps_hint: "Avec le podomètre du téléphone, même écran verrouillé.",
   },
   step_length: {
     title: "Longueur de pas",
@@ -234,7 +248,7 @@ export const runningFr = {
     kcal_no_weight: "Ajoute ton poids dans ton profil",
     kcal_no_speed: "Pas encore de vitesse mesurée",
     steps_motion: "Pas estimés par les mouvements du téléphone",
-    steps_native: "Pas mesurés par le téléphone",
+    steps_native: "Podomètre du téléphone",
     steps_from_distance: "Estimés d'après la distance et ta longueur de pas",
     steps_denied: "Capteurs de mouvement refusés",
     steps_needs_permission: "Autorisation des capteurs non accordée",

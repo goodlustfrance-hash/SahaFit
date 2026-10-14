@@ -18,6 +18,8 @@ import { useNativePlatform } from "@/shared/lib/native/use-native-app";
 interface SettingsTogglesProps {
   mode: RunMode;
   value: RunSettings;
+  /** The store app counts with the phone's pedometer (allowed, or asked at the next step). */
+  pedometer?: boolean;
   onChange(patch: Partial<RunSettings>): void;
 }
 
@@ -54,7 +56,7 @@ export function ToggleRow({ checked, disabled = false, hint, icon: Icon, label, 
  * automatic pause is also off (and explained) in an interval session, where it would freeze a standing recovery. With
  * the announcements on, the voice chooser of this device (nothing when it has no voice for the language).
  */
-export function SettingsToggles({ mode, value, onChange }: SettingsTogglesProps) {
+export function SettingsToggles({ mode, value, pedometer = false, onChange }: SettingsTogglesProps) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const platform = useNativePlatform();
@@ -129,7 +131,7 @@ export function SettingsToggles({ mode, value, onChange }: SettingsTogglesProps)
         />
         <ToggleRow
           checked={value.countSteps}
-          hint={t("running.settings.count_steps_hint")}
+          hint={pedometer ? t("running.pedometer.count_steps_hint") : t("running.settings.count_steps_hint")}
           icon={Footprints}
           label={t("running.settings.count_steps")}
           onChange={(checked) => onChange({ countSteps: checked })}

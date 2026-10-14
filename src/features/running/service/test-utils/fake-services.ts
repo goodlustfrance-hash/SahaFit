@@ -140,22 +140,90 @@ export interface FakeSteps extends StepProvider {
   /** Motion data only (no step). */
   motion(at: number): void;
   step(count: number, at: number): void;
+  /** Pedometer: steps the phone counts while no event reaches the page (screen locked), delivered by deliver(). */
+  countSilently(count: number): void;
+  /**
+   * Pedometer: an event with everything counted so far (Android's first event after an unlock). Android: the first
+   * one of a start is the origin of its count (0 steps, those counted before it are lost).
+   */
+  deliver(at: number): void;
+  /** Pedometer: the catchUp() calls of the tracker. */
+  catchUps: Array<{ at: number; staleSince: number | null }>;
+  /** Pedometer: the catchUpTo() calls of the tracker (the past moments asked). */
+  catchUpTos: number[];
+  /** Pedometer: the system does not answer (iOS getMeasurement hanging): catchUp() and catchUpTo() never settle. */
+  stalled: boolean;
 }
 
-export function createFakeSteps(options: { needsPermission?: boolean } = {}): FakeSteps {
+/**
+ * `source: "native"`: the phone's pedometer (native-step-provider.ts). It has data from its first event on, its total
+ * only moves with an event, and catchUp() behaves like Android (waits for the next event when the page was hidden or
+ * came back after the last one; no history, catchUpTo() answers null) or iOS (the exact count at once; catchUpTo():
+ * the count at a past moment). Android counts from its first event (originAt(): that event; the steps counted before
+ * it are dropped, those of a step() that is that event are its own), iOS from its start (originAt(), the steps
+ * counted before the first event included). Its catchUp() answers even before any event (the tracker must not ask
+ * then). `now` dates the steps counted silently (the test's clock).
+ */
+export function createFakeSteps(
+  options: { needsPermission?: boolean; source?: StepProvider["source"]; catchUp?: "android" | "ios"; now?: () => number } = {},
+): FakeSteps {
+  const native = options.source === "native";
+  /** Android's step counter: its count starts with its first event (see above). */
+  const android = native && options.catchUp !== "ios";
   let callback: ((total: number, at: number) => void) | null = null;
   let total = 0;
+  let counted = 0;
+  /** What the phone counted, and when (the history of iOS). */
+  let countedAt: Array<{ at: number; counted: number }> = [];
   let dataAt: number | null = null;
+  let origin: number | null = null;
+  /** Android: what the phone counted before the first event of this start (never reported). */
+  let uncounted = 0;
+  let waiting: Array<() => void> = [];
+  const count = (steps: number, at: number | undefined) => {
+    counted += steps;
+    if (at !== undefined) countedAt.push({ at, counted });
+  };
+  const countAt = (end: number) => {
+    let value: number | null = null;
+    for (const point of countedAt) if (point.at <= end) value = point.counted;
+    return value;
+  };
+  const wake = () => {
+    const pending = waiting;
+    waiting = [];
+    for (const resolve of pending) resolve();
+  };
+  /** An event at `at` with everything counted so far; `own`: the steps counted with it (step()). */
+  const emit = (at: number, own: number) => {
+    if (!fake.running) return;
+    if (android && origin === null) {
+      origin = at;
+      uncounted = counted - own;
+    }
+    dataAt = at;
+    total = counted - uncounted;
+    callback?.(total, at);
+    wake();
+  };
   const fake: FakeSteps = {
-    source: "motion",
+    source: native ? "native" : "motion",
     starts: 0,
     running: false,
     speedHints: [],
+    catchUps: [],
+    catchUpTos: [],
+    stalled: false,
     support: () => ({ supported: true, needsPermission: options.needsPermission ?? false }),
     requestPermission: async () => "granted",
     start(onSteps) {
       callback = onSteps;
       total = 0;
+      counted = 0;
+      const startedAt = options.now?.();
+      countedAt = startedAt === undefined ? [] : [{ at: startedAt, counted: 0 }];
+      origin = android ? null : (startedAt ?? null);
+      uncounted = 0;
       dataAt = null;
       fake.running = true;
       fake.starts++;
@@ -163,6 +231,7 @@ export function createFakeSteps(options: { needsPermission?: boolean } = {}): Fa
     stop() {
       callback = null;
       fake.running = false;
+      wake();
     },
     hasData: () => dataAt !== null,
     lastDataAt: () => dataAt,
@@ -173,13 +242,34 @@ export function createFakeSteps(options: { needsPermission?: boolean } = {}): Fa
     motion(at) {
       if (fake.running) dataAt = at;
     },
-    step(count, at) {
+    step(steps, at) {
       if (!fake.running) return;
-      dataAt = at;
-      total += count;
-      callback?.(total, at);
+      count(steps, at);
+      emit(at, steps);
+    },
+    countSilently(steps) {
+      if (fake.running) count(steps, options.now?.());
+    },
+    deliver(at) {
+      emit(at, 0);
     },
   };
+  if (native) {
+    const never = new Promise<never>(() => undefined);
+    fake.originAt = () => (fake.running ? origin : null);
+    fake.catchUp = (at, staleSince) => {
+      fake.catchUps.push({ at, staleSince });
+      if (!fake.running) return null;
+      if (options.catchUp === "ios") return fake.stalled ? never : Promise.resolve().then(() => fake.deliver(at));
+      if (staleSince === null || (dataAt !== null && dataAt > staleSince)) return null;
+      return new Promise<void>((resolve) => waiting.push(resolve));
+    };
+    fake.catchUpTo = (end) => {
+      fake.catchUpTos.push(end);
+      if (!fake.running || options.catchUp !== "ios") return null;
+      return fake.stalled ? never : Promise.resolve(countAt(end));
+    };
+  }
   return fake;
 }
 
@@ -350,6 +440,9 @@ export interface TrackerEnvOptions {
   locationKind?: LocationProvider["kind"];
   /** The store app's location service, shared with the other pages of the test (a reload keeps it running). */
   nativeGps?: FakeNativeGps;
+  /** "native": the phone's pedometer of the store app (see createFakeSteps). */
+  stepSource?: StepProvider["source"];
+  stepCatchUp?: "android" | "ios";
 }
 
 export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
@@ -358,7 +451,7 @@ export function createTrackerEnv(options: TrackerEnvOptions = {}): TrackerEnv {
   const repository = options.repository ? options.repository(inner) : inner;
   const clock = options.clock ?? createFakeClock();
   const location = createFakeLocation(options.locationKind, options.nativeGps);
-  const steps = createFakeSteps();
+  const steps = createFakeSteps({ source: options.stepSource, catchUp: options.stepCatchUp, now: clock.now });
   const wakeLock = createFakeWakeLock();
   const announcer = createFakeAnnouncer();
   const backgroundNotice = createFakeBackgroundNotice();

@@ -52,7 +52,7 @@ export const androidPageEn: AndroidPageTexts = {
   after_samsung_text: "On Samsung, also add SahaFit in Settings > Battery > Background usage limits > “Never sleeping apps”.",
   after_location_title: "Location and notifications",
   after_location_text:
-    "When SahaFit asks for your location, choose “While using the app”. Allow notifications too: the run in progress shows there and keeps going with the screen locked.",
+    "When SahaFit asks for your location, choose “While using the app”. Allow notifications too: the run in progress shows there and keeps going with the screen locked. Last, allow “Physical activity”: the phone's pedometer then counts your steps, even with the screen locked.",
   updates_title: "Updates",
   updates_text:
     "When a new version is out, the app shows a message. Tap “Update”, open the downloaded file, then tap “Update”: your data stays.",

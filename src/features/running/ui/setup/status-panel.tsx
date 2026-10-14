@@ -13,7 +13,7 @@ import { getLocationProvider } from "../../service/location-provider";
 
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import type { StepSupport } from "../../service/step-provider";
+import type { PedometerStatus, StepSupport } from "../../service/step-provider";
 import type { LocationPermission, LocationSupport } from "../../service/location-provider";
 import type { RunMode } from "../../model/types";
 import type { LocalStorageStatus, WeightStatus } from "./use-setup-data";
@@ -105,19 +105,49 @@ export function useLocationStatus(): LocationStatus {
   return status;
 }
 
-export function useStepSupport(): StepSupport | null | "checking" {
-  const [support, setSupport] = useState<StepSupport | null | "checking">("checking");
+export interface StepStatus {
+  support: StepSupport | null;
+  /** The store app's pedometer (null: none, the motion estimate is used). */
+  pedometer: PedometerStatus | null;
+}
+
+/**
+ * How the steps will be counted, read without prompting. The store app's pedometer is read again when the page comes
+ * back (from the phone's settings, where the permission may have been allowed).
+ */
+export function useStepSupport(): StepStatus | "checking" {
+  const [status, setStatus] = useState<StepStatus | "checking">("checking");
   useEffect(() => {
-    setSupport(getStepProvider()?.support() ?? null);
+    const provider = getStepProvider();
+    if (!provider?.pedometer) {
+      setStatus({ support: provider?.support() ?? null, pedometer: null });
+      return;
+    }
+    let cancelled = false;
+    const read = () =>
+      (provider.pedometer?.() ?? Promise.resolve(null))
+        .catch(() => null)
+        .then((pedometer) => {
+          if (!cancelled) setStatus({ support: provider.support(), pedometer });
+        });
+    void read();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void read();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
-  return support;
+  return status;
 }
 
 interface StatusPanelProps {
   mode: RunMode;
   countSteps: boolean;
   location: LocationStatus;
-  stepSupport: StepSupport | null | "checking";
+  stepSupport: StepStatus | "checking";
   storage: LocalStorageStatus;
   weight: { status: WeightStatus; weightKg: number | null };
 }
@@ -142,11 +172,19 @@ export function StatusPanel({ mode, countSteps, location, stepSupport, storage, 
   else gps = { tone: "info", value: t("running.status.gps_prompt"), detail: t(runningTextKey("running.permissions.location_explain", platform)) };
 
   let steps: { tone: Tone; value: string; detail: ReactNode };
+  const stepsWith = stepSupport === "checking" ? null : stepSupport.support;
+  const pedometer = stepSupport === "checking" ? null : stepSupport.pedometer;
   if (!countSteps) steps = { tone: "muted", value: t("running.status.steps_off"), detail: null };
   else if (stepSupport === "checking") steps = { tone: "muted", value: t("running.status.checking"), detail: null };
-  else if (!stepSupport || !stepSupport.supported) steps = { tone: "muted", value: t("running.status.steps_unsupported"), detail: t("running.status.steps_unsupported_hint") };
+  // Store app with a step sensor: its pedometer, asked at the next step; refused, the motion estimate (screen on only)
+  else if (pedometer?.permission === "granted") steps = { tone: "ok", value: t("running.pedometer.name"), detail: t("running.pedometer.ready_hint") };
+  else if (pedometer?.permission === "prompt") steps = { tone: "info", value: t("running.pedometer.permission"), detail: t("running.pedometer.explain") };
+  else if (pedometer) {
+    const help = platform === "ios" ? "running.pedometer.denied_help_ios" : "running.pedometer.denied_help_android";
+    steps = { tone: "warn", value: t("running.pedometer.denied"), detail: t(help) };
+  } else if (!stepsWith || !stepsWith.supported) steps = { tone: "muted", value: t("running.status.steps_unsupported"), detail: t("running.status.steps_unsupported_hint") };
   // The app's web view grants the motion sensors without asking (Capacitor): no Safari prompt to explain there
-  else if (stepSupport.needsPermission && !platform) steps = { tone: "info", value: t("running.status.steps_permission"), detail: t("running.permissions.motion_explain") };
+  else if (stepsWith.needsPermission && !platform) steps = { tone: "info", value: t("running.status.steps_permission"), detail: t("running.permissions.motion_explain") };
   else steps = { tone: "ok", value: t("running.status.steps_available"), detail: t("running.status.steps_available_hint") };
 
   const save: { tone: Tone; value: string; detail: ReactNode } =

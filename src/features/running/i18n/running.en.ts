@@ -163,6 +163,20 @@ export const runningEn = {
     screen_waiting: "Screen: waiting for the phone",
     screen_denied: "The phone did not let SahaFit keep the screen on (battery saver?). The run keeps recording with the screen locked.",
     screen_unsupported: "SahaFit cannot keep the screen on with this phone. The run keeps recording with the screen locked.",
+    steps_motion: "Steps estimated from the phone's motion, screen on only",
+  },
+  pedometer: {
+    name: "Phone pedometer",
+    ready_hint: "It counts your steps even with the screen locked.",
+    permission: "Phone pedometer: permission asked at the next step",
+    explain:
+      "SahaFit will ask for access to your physical activity, only to count your steps during the run, even with the screen locked. If you decline, your steps will be estimated from the phone's motion, with the screen on only.",
+    denied: "Pedometer not allowed",
+    denied_help_android:
+      "Your steps will be estimated from the phone's motion, with the screen on only. To count them with the screen locked: open the phone's Settings › Apps › SahaFit › Permissions › Physical activity › Allow.",
+    denied_help_ios:
+      "Your steps will be estimated from the phone's motion, with the screen on only. To count them with the screen locked: on your iPhone, open Settings › Privacy & Security › Motion & Fitness: turn on “Fitness Tracking”, then SahaFit.",
+    count_steps_hint: "With the phone pedometer, even with the screen locked.",
   },
   step_length: {
     title: "Step length",
@@ -231,7 +245,7 @@ export const runningEn = {
     kcal_no_weight: "Add your weight to your profile",
     kcal_no_speed: "No speed measured yet",
     steps_motion: "Steps estimated from the phone's motion",
-    steps_native: "Steps measured by the phone",
+    steps_native: "Phone pedometer",
     steps_from_distance: "Estimated from the distance and your step length",
     steps_denied: "Motion sensors refused",
     steps_needs_permission: "Sensor permission not granted",

@@ -88,12 +88,54 @@ import type { Announcer } from "./announcer";
  *   counts from 0 at its start, so no step is invented or lost). After a silence of the sensor (page hidden) the next
  *   sample is a new baseline, so the unobserved time is not counted as covered. An automatic restart is dated in the
  *   past (data.since, the departure from the stop): a baseline dated `since` with the provider total at that moment
- *   comes right after the auto_resume event, so the steps of the departure are counted like its distance.
+ *   comes right after the auto_resume event, so the steps of the departure are counted like its distance. The
+ *   pedometer's total at `since` is that of its last callback before it, and only when the page stayed visible since
+ *   that callback (no hide nor return after it): a hidden page's events may be held by the system, then delivered with
+ *   the steps of the pause, or stop. Otherwise no such baseline: the first sample after the auto_resume is the
+ *   reference, as after a manual resume (the departure's steps before it are neither counted nor covered).
+ *   The phone's pedometer (source "native", store app) counts on with the screen locked and may report those steps
+ *   late (Android without the app's patch: with its first event after the return; iOS: its total catches up). It has
+ *   no silence rule: the steps it reports belong to the active time since its previous sample (engine/steps.ts covers
+ *   that time), but an interval is only closed by a fresh total. The total is stale when the page was hidden, or came
+ *   back, after the provider's last event (lastDataAt(): an event, or the end of an exact count): the hide time is
+ *   kept for every location kind. While stale no sample is written but the total 0 of the provider's origin (exact),
+ *   so the reference sample stays and the next fresh total closes the whole stretch. A fresh total of a hidden page
+ *   is only known up to its last event, which may be the last one for long (the system may stop delivering them
+ *   partway through a lock): the samples of a hidden page, and the one written at its return, are dated at that event
+ *   (when it tells more than the last sample: later, or of the same millisecond with more steps), never later. A
+ *   pause, a restore or the finish drop the reference: a stretch they end before a fresh total is not covered, and
+ *   its steps are not counted (the summary says it, partial coverage). Steps counted during a pause are never
+ *   counted. A hidden page gives the automatic pause no cadence (unknown, not "not stepping").
+ *   The origin baseline of the pedometer is dated at the moment its count starts from (StepProvider.originAt(): iOS's
+ *   measurement start, Android's first event), never moved forward: iOS's first update may come after a locked
+ *   stretch and carry all its steps. A resume before its first measurement drops that origin when it lies before the
+ *   pause (iOS: the first update will carry the steps of the pause), the first total is then a new reference. A
+ *   pedometer that never reported is never asked for an exact count (its steps stay unavailable).
+ * - Pauses and the pedometer: a manual pause runs the short catch-up of the finish (at most STEP_CATCH_UP_MS, sample
+ *   and event dated at the tap) when the total may lag: Android just after an unlock, iOS always (its updates lag 2 to
+ *   3 s). The run is on hold meanwhile (controls ignored, positions and page changes applied after the pause). When
+ *   iOS's exact count does not come in time (or is no count), its total is only known up to its last update: the
+ *   closing sample is dated there, like a hidden page's, never at the tap (the coverage stops at that update). A resume
+ *   asks iOS's exact count up to its tap the same way (on hold; a fresh total is asked, Android has nothing to give):
+ *   the reference of the resumed stretch is dated at the tap with that total, so the last steps of the pause, which
+ *   its lagging updates had not brought yet, are never counted after it. Without an answer in time the reference is
+ *   the sample of that moment. An automatic pause whose stretch was not all seen (page hidden, or back without a
+ *   sample since the return) closes the steps at its `since` with iOS's exact count of that moment (catchUpTo,
+ *   whatever the freshness, on hold like a manual pause; its answer is written as an ordinary sample, the replay never
+ *   asks, and kept as the total of that moment for a restart). Without it, when the current total may not cover the
+ *   stretch (hidden page, or stale), the last sample is the total of the last event, dated there, when that event came
+ *   before `since`; else the last total known at or before `since` (the callbacks' history), dated at its own callback,
+ *   never at `since`: the system may have held the events of the locked screen, and a batch delivered after `since`
+ *   does not tell how many of its steps came before it. Android keeps no history: without a fresh total the stretch
+ *   after its last event is not covered.
  * - Announcements (laps, goal marks, interval phases, automatic pauses) go through the formatter given by the UI.
  *   At most one utterance per refresh, and no burst after a restore: the "last announced" markers are set to the
  *   current values without speaking. start() and restore() unlock the audio synchronously (call them in the gesture).
  * - Finish: sensors stopped first (no fix after the finish event), last step sample, finish event, flush, then the
- *   upload is queued for a run of an account.
+ *   upload is queued for a run of an account. A pedometer that may still owe steps (Android just after an unlock,
+ *   iOS always: its exact count is asked) gets at most STEP_CATCH_UP_MS for its last total: meanwhile the GPS is off
+ *   and the phase is "finishing", and the last sample and the finish event are dated at the tap (the last sample at
+ *   iOS's last update when its count did not come, as for a pause).
  * - Store app: its native location service outlives a reload of the web view (language selector, iOS reloading the
  *   page after a web content crash), and the new page's provider knows nothing of it. A new tracker has no run in its
  *   page, so it stops those leftover updates at once (LocationProvider.stopLeftover); finishRecovered() and discard()
@@ -166,7 +208,8 @@ export interface RunTrackerSnapshot {
   trackVersion: number;
   /**
    * Before the start: "needs_permission" (iOS), "unavailable" (no sensor API), "off" (disabled, or waiting for the
-   * start). During the run: "active" while the provider runs, "unavailable" when no motion data came within 3 s.
+   * start). During the run: "active" while the provider runs, "unavailable" when no motion data came (or the pedometer
+   * did not start) within 3 s. `source`: "native" for the phone's pedometer (store app), "motion" for the estimate.
    */
   steps: { state: StepsState; source: StepSource };
   storage: { state: "ok" | "error" | "quota"; lastSavedAt: number | null; pendingRecords: number };
@@ -194,7 +237,8 @@ export interface RunTracker {
   cancelPreparation(): void;
   /**
    * Persists the header and the start event. Call it from the click handler: it unlocks the audio synchronously.
-   * On iOS, call getStepProvider()?.requestPermission() in the same handler first and pass the answer.
+   * Call getStepProvider()?.requestPermission() in the same handler first (motion permission of iOS, pedometer of the
+   * store app) and pass the answer (ui/motion-permission.ts).
    * Rejects with RunTrackerError("run_active_elsewhere") (and ends the preparation) while another tab or window of
    * this browser records a run of this owner.
    */
@@ -334,19 +378,24 @@ export const ACQUISITION_MAX_MS = 10 * 60_000;
 export const ACQUISITION_HIDDEN_MAX_MS = 2 * 60_000;
 /** Motion data older than this: the sensor is silent (page hidden), steps are not sampled. */
 const STEP_SILENCE_MS = 2_000;
+/** Longest wait at the finish for the pedometer's last total (the first Android event after an unlock comes a moment later). */
+export const STEP_CATCH_UP_MS = 1_500;
 /** Settings that may change during a run (the others change the numbers of the replay). */
 const LIVE_SETTINGS = ["voice", "vibrate", "keepScreenOn", "autoPause"] as const;
 const EMPTY_TRACK: readonly TrackPoint[] = Object.freeze([]) as readonly TrackPoint[];
 
 type OpenPhase = "recording" | "paused";
 
-interface StepPoint {
-  at: number;
-  total: number;
-}
-
 /** Provider callbacks kept to date an automatic restart (its `since` is at most a few seconds before its event). */
 const STEP_HISTORY_MS = 60_000;
+
+/** A provider callback; total null: from that moment the total is unknown (pedometer, page hidden or back). */
+interface StepHistoryPoint {
+  at: number;
+  total: number | null;
+}
+
+const latestOf = (a: number | null, b: number | null): number | null => (a === null ? b : b === null ? a : Math.max(a, b));
 
 interface ActiveRun {
   id: string;
@@ -362,11 +411,20 @@ interface ActiveRun {
   finishRequested: boolean;
   finishStored: boolean;
   finishAt: number | null;
+  /** The finish waits for the pedometer's last total (resolves false when the run went away meanwhile). */
+  finishing: Promise<boolean> | null;
+  /** A pause (or iOS's resume) waits for the pedometer's total (see holdFor): controls ignored, positions and page changes held. */
+  holding: Promise<void> | null;
+  heldFixes: RawFix[];
   discarded: boolean;
   lock: RunSessionLock | null;
   phases: IntervalPhase[];
   forced: ForcedPhaseChange[];
   hidden: boolean;
+  /** When the page was last visible again after a hide (null: never hidden): the pedometer may owe steps since. */
+  returnedAt: number | null;
+  /** When the page was last hidden, whatever the location kind (null: never): the pedometer may owe steps since. */
+  pageHiddenAt: number | null;
   /** Web GPS run hidden while recording: when (see LiveInterruption). */
   hiddenAt: number | null;
   /** When the last position arrived (some browsers keep the GPS of a hidden page: then nothing was interrupted). */
@@ -377,9 +435,16 @@ interface ActiveRun {
   stepsRunning: boolean;
   stepsState: StepsState;
   stepTotal: number;
-  /** Recent (time, total) callbacks of the provider, to know the total at the past time of an automatic restart. */
-  stepHistory: StepPoint[];
-  /** Set when the provider (re)started and no sample was written since: the next sample writes the baseline first. */
+  /** Recent (time, total) callbacks of the provider, in time order, to know the total at a past time (automatic pause and restart). */
+  stepHistory: StepHistoryPoint[];
+  /** Time of the last step sample written by this page (null: none). */
+  stepSampledAt: number | null;
+  /** Total of the sample at stepSampledAt. */
+  stepSampledTotal: number;
+  /**
+   * Set when the provider (re)started and no sample was written since: the next sample writes the baseline first, dated
+   * here (moved forward until the first motion event) or at the pedometer's origin (stepOriginOf).
+   */
   stepOrigin: number | null;
   /** The sensor went silent: the next sample is a new baseline. */
   stepSilent: boolean;
@@ -523,7 +588,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
         cadenceSpm = run.stepsState === "active" ? provider.cadenceSpm(now) : null;
       }
       steps = { state: run.stepsState, source: run.stepsRunning && run.stepsState === "active" && provider ? provider.source : "none" };
-      if (options.announce && isOpen(phase)) checkAnnouncements(run, summary, goal, intervals);
+      // On hold: nothing is written before the pause dated at the tap (an event never goes back in time)
+      if (options.announce && isOpen(phase) && !run.holding) checkAnnouncements(run, summary, goal, intervals);
       if (interruption && !interruption.measured) measureInterruption(interruption, summary);
     }
 
@@ -776,6 +842,11 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     const target = run;
     if (target && isOpen(phase) && !target.finishRequested) {
       if (target.config.mode === "treadmill") return;
+      // A pause (or iOS's resume) waits for the pedometer: the position is recorded after it, never before it
+      if (target.holding) {
+        target.heldFixes.push(fix);
+        return;
+      }
       target.lastFixAt = clock.now();
       const record = push(target, { kind: "fix", ...fix }) as RunFixRecord;
       if (preview && target.engine.lastFix()) preview = null;
@@ -803,8 +874,10 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
   function handleAutoPause(target: ActiveRun, fix: RunFixRecord) {
     const status = target.engine.status();
     const provider = deps.steps;
-    // With a running step source, "no cadence" means "not stepping" (0); without one it stays unknown
-    const cadenceSpm = target.stepsRunning && target.stepsState === "active" && provider ? (provider.cadenceSpm(clock.now()) ?? 0) : null;
+    // With a running step source, "no cadence" means "not stepping" (0); without one it stays unknown, and so does it in
+    // a hidden page, which receives no step event (motion, and the pedometer of Android, stop with the screen)
+    const stepping = target.stepsRunning && target.stepsState === "active" && provider && !target.hidden;
+    const cadenceSpm = stepping ? (provider.cadenceSpm(clock.now()) ?? 0) : null;
     const decision: AutoPauseDecision = target.autoPause.update(
       { t: fixTime(target, fix), lat: fix.lat, lon: fix.lon, accuracy: fix.accuracy, speed: fix.speed, cadenceSpm },
       { recording: status === "recording", pausedAutomatically: status === "paused" && target.engine.pauseKind() === "auto" },
@@ -812,20 +885,54 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     if (!decision) return;
     const now = clock.now();
     if (decision.action === "pause" && status === "recording") {
-      sampleSteps(target);
-      pushEvent(target, "auto_pause", now, { since: decision.since });
-      syncPhase(target);
-      announce(target, [{ kind: "auto_pause" }]);
-    } else if (decision.action === "resume" && status === "paused" && target.engine.pauseKind() === "auto") {
-      pushEvent(target, "auto_resume", now, { since: decision.since });
-      syncPhase(target);
-      // The run restarts at `since`: the steps of the departure are counted from that moment when its total is known
-      if (!sampleStepsSince(target, decision.since)) restartStepReference(target);
-      sampleSteps(target);
-      announce(target, [{ kind: "auto_resume" }]);
-    } else {
+      const since = decision.since;
+      if (!provider || provider.source !== "native" || !provider.hasData() || !stepsUnseen(target)) {
+        writeAutoPause(target, now, since, undefined);
+        return;
+      }
+      // The stretch the pause closes was not all seen (page hidden, or back without a sample since): iOS's exact count
+      // at `since`, whatever the freshness; else, when the current total may not cover it (hidden, or lagging), the
+      // last total known at or before `since` dated at its own callback, or at the last event when it came before
+      // (see the file header)
+      const known = () => (stepsLate(target) ? closingSteps(target, since) : undefined);
+      const exact = provider.catchUpTo?.(since) ?? null;
+      if (exact) {
+        void holdFor(target, withinCatchUp(exact, null), (total) => {
+          if (total === null) {
+            writeAutoPause(target, now, since, known());
+            return;
+          }
+          // The total of that moment for a restart dated after it (sampleStepsSince), never an earlier, lower one
+          rememberStepTotal(target, since, total);
+          writeAutoPause(target, now, since, { at: since, total });
+        });
+        return;
+      }
+      writeAutoPause(target, now, since, known());
       return;
     }
+    if (decision.action !== "resume" || status !== "paused" || target.engine.pauseKind() !== "auto") return;
+    pushEvent(target, "auto_resume", now, { since: decision.since });
+    syncPhase(target);
+    // The run restarts at `since`: the steps of the departure are counted from that moment when its total is known
+    if (!sampleStepsSince(target, decision.since)) restartStepReference(target);
+    sampleSteps(target);
+    announce(target, [{ kind: "auto_resume" }]);
+    refresh();
+    void flush();
+  }
+
+  /**
+   * The automatic pause decided at `at`, dated `since`. `known`: undefined when the step total covers the stretch (the
+   * sample is taken now, as for any source); else the pedometer's last sample before the pause, at or before `since`
+   * (null: unknown, the stretch is not covered).
+   */
+  function writeAutoPause(target: ActiveRun, at: number, since: number, known: { at: number; total: number } | null | undefined) {
+    if (known === undefined) sampleSteps(target);
+    else if (known !== null) sampleStepsAt(target, known.at, known.total);
+    pushEvent(target, "auto_pause", at, { since });
+    syncPhase(target);
+    announce(target, [{ kind: "auto_pause" }]);
     refresh();
     void flush();
   }
@@ -854,6 +961,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     target.stepOrigin = clock.now();
     target.stepSilent = false;
     target.stepHistory = [{ at: target.stepOrigin, total: 0 }];
+    target.stepSampledAt = null;
+    target.stepSampledTotal = 0;
     provider.start((total, at) => {
       if (!Number.isFinite(total) || total < 0) return;
       target.stepTotal = total;
@@ -881,74 +990,297 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
 
   /**
    * After a resume the engine has no step reference (dropped at the pause), and steps may have been counted during
-   * the pause: the next sample must be a baseline with the current total, never the origin of the provider.
+   * the pause: the next sample must be a baseline with the current total, never the origin of the provider. Without
+   * data yet, the origin stays when the count starts with the first event (motion estimate, Android), not when it
+   * began before the pause (iOS: its first update will carry the steps of the pause).
    */
   const restartStepReference = (target: ActiveRun) => {
-    if (target.stepOrigin !== null && deps.steps?.hasData()) {
+    const provider = deps.steps;
+    if (target.stepOrigin === null || !provider) return;
+    const origin = provider.originAt ? provider.originAt() : target.stepOrigin;
+    if (provider.hasData() || (provider.source === "native" && origin !== null)) {
       target.stepOrigin = null;
       target.stepSilent = true;
     }
   };
 
-  /** Keeps the provider callbacks of the last STEP_HISTORY_MS, and the last one before them (the total at any time since). */
-  const rememberStepTotal = (target: ActiveRun, at: number, total: number) => {
+  /**
+   * Keeps the provider callbacks of the last STEP_HISTORY_MS in time order, and the last one before them (the total at
+   * any time since). `total` null: unknown from `at` until the next callback (the pedometer's page hidden or back).
+   */
+  const rememberStepTotal = (target: ActiveRun, at: number, total: number | null) => {
     const history = target.stepHistory;
-    history.push({ at, total });
-    while (history.length > 1 && history[1].at < at - STEP_HISTORY_MS) history.shift();
+    let index = history.length;
+    while (index > 0 && history[index - 1].at > at) index--;
+    history.splice(index, 0, { at, total });
+    const latest = history[history.length - 1].at;
+    while (history.length > 1 && history[1].at < latest - STEP_HISTORY_MS) history.shift();
   };
 
-  /** Provider total at a past time (the last callback at or before it); null when the provider started after it. */
+  /** Provider total at a past time (the last callback at or before it); null when unknown then or when the provider started after it. */
   const stepTotalAt = (target: ActiveRun, at: number): number | null => {
     let total: number | null = null;
     for (const point of target.stepHistory) if (point.at <= at) total = point.total;
     return total;
   };
 
+  /** The last callback at or before `at` that told a total (the unknown marks of a hide or a return skipped); null when none. */
+  const lastKnownStepTotal = (target: ActiveRun, at: number): { at: number; total: number } | null => {
+    let known: { at: number; total: number } | null = null;
+    for (const point of target.stepHistory) if (point.at <= at && point.total !== null) known = { at: point.at, total: point.total };
+    return known;
+  };
+
+  /** The page was hidden or came back: the pedometer's total is unknown from now until its next event (stepTotalAt). */
+  const markStepsUnknown = (target: ActiveRun, at: number) => {
+    if (target.stepsRunning && deps.steps?.source === "native") rememberStepTotal(target, at, null);
+  };
+
+  /**
+   * Since when the pedometer's total may lag: the page was hidden, or came back, after its last event (or the end of
+   * its last exact count). null when it is fresh, and for the motion estimate (its own silence rule).
+   */
+  const stepsStaleSince = (target: ActiveRun): number | null => {
+    const provider = deps.steps;
+    if (!provider || provider.source !== "native") return null;
+    const changedAt = latestOf(target.pageHiddenAt, target.returnedAt);
+    if (changedAt === null) return null;
+    const knownAt = provider.lastDataAt();
+    return knownAt !== null && knownAt > changedAt ? null : changedAt;
+  };
+
+  /**
+   * The pedometer's current total may not cover up to now: the page is hidden (its events may stop at any moment, the
+   * patched Android's included), or the total lags (stepsStaleSince). Never for the motion estimate.
+   */
+  const stepsLate = (target: ActiveRun) => deps.steps?.source === "native" && (target.hidden || stepsStaleSince(target) !== null);
+
+  /** Not all the stretch since the pedometer's last sample was seen: late, or back without a sample since the return. */
+  const stepsUnseen = (target: ActiveRun) =>
+    stepsLate(target) || (target.returnedAt !== null && (target.stepSampledAt === null || target.stepSampledAt <= target.returnedAt));
+
+  /**
+   * The pedometer's last sample before an automatic pause dated `since`, when its current total may not cover the
+   * stretch: at its last event with the total then when that event came before `since`; else (an event came after
+   * `since`) the last total known at or before `since`, dated at its own callback, never at `since`: the system may
+   * have held the events of the locked screen, and a batch delivered after `since` does not tell how many of its steps
+   * came before it. The coverage never runs past a total the page received. null: unknown.
+   */
+  const closingSteps = (target: ActiveRun, since: number): { at: number; total: number } | null => {
+    const lastData = deps.steps?.lastDataAt() ?? null;
+    if (lastData === null) return null;
+    if (since >= lastData) return { at: lastData, total: target.stepTotal };
+    return lastKnownStepTotal(target, since);
+  };
+
+  /**
+   * When the provider's total was 0, for the origin baseline of a sample dated `at`: the moment the pedometer tells
+   * (originAt: iOS's measurement start, whose first update may carry the steps of a locked screen; Android's first
+   * event), else target.stepOrigin (the motion estimate counts from its first event, its origin moves until then).
+   */
+  const stepOriginOf = (target: ActiveRun, origin: number, at: number) => {
+    const provider = deps.steps;
+    const told = provider?.source === "native" ? (provider.originAt?.() ?? null) : null;
+    return Math.min(at, told !== null && Number.isFinite(told) ? Math.max(origin, told) : origin);
+  };
+
+  const pushSteps = (target: ActiveRun, at: number, total: number, source: RunStepRecord["source"], baseline = false) => {
+    push(target, baseline ? { kind: "steps", at, total, source, baseline: true } : { kind: "steps", at, total, source });
+    if (target.stepSampledAt === null || at >= target.stepSampledAt) {
+      target.stepSampledAt = at;
+      target.stepSampledTotal = total;
+    }
+  };
+
+  /**
+   * A sample dated `at` with `total` in the past (the last event, a known total) closes nothing new: it comes before
+   * the last sample, or at its time without more steps (an event of the same millisecond as that sample, after it, does).
+   */
+  const sampledSince = (target: ActiveRun, at: number, total: number) =>
+    target.stepSampledAt !== null && (at < target.stepSampledAt || (at === target.stepSampledAt && total <= target.stepSampledTotal));
+
   /**
    * The run restarted automatically at `since`, before its auto_resume event: writes the reference sample of that
    * moment (a baseline dated `since` with the provider total then), so the steps of the departure are counted like its
-   * distance. False when that total is unknown (sensor silent, provider started later): the usual baseline follows.
+   * distance. False when that total is unknown (sensor silent, provider started later): the first sample after the
+   * auto_resume is then the reference, as after a manual resume.
    */
   const sampleStepsSince = (target: ActiveRun, since: number) => {
     const provider = deps.steps;
     if (!target.stepsRunning || !provider || !provider.hasData() || target.engine.status() !== "recording") return false;
-    const lastData = provider.lastDataAt();
-    if (lastData === null || clock.now() - lastData > STEP_SILENCE_MS) return false;
-    const total = stepTotalAt(target, since);
+    let total: number | null;
+    if (provider.source === "native") {
+      // The pedometer's last total is never silent, only late (see the file header). Its total at `since` is that of
+      // its last callback before it, only when the page stayed visible since that callback: a hidden page's events
+      // may be held (then delivered with the steps of the pause) or stop, and a hide or a return makes it unknown
+      const known = target.hidden ? null : lastKnownStepTotal(target, since);
+      const changedAt = latestOf(target.pageHiddenAt, target.returnedAt);
+      if (known === null || (changedAt !== null && changedAt >= known.at)) return false;
+      total = known.total;
+    } else {
+      const lastData = provider.lastDataAt();
+      if (lastData === null || clock.now() - lastData > STEP_SILENCE_MS) return false;
+      total = stepTotalAt(target, since);
+    }
     if (total === null) return false;
-    push(target, { kind: "steps", at: since, total, source: provider.source, baseline: true });
+    pushSteps(target, since, total, provider.source, true);
     target.stepOrigin = null;
     target.stepSilent = false;
     return true;
   };
 
-  /** Writes a step sample when motion data flows (see the file header for the baseline rules). Only while recording. */
-  function sampleSteps(target: ActiveRun) {
+  /**
+   * Writes a step sample when motion data flows, or the pedometer's total (see the file header for the baseline rules).
+   * Only while recording. `at`: its date when not now (the tap of the finish). `unanswered`: the pedometer's catch-up
+   * did not answer in time, its total is only known up to its last event (iOS's lagging updates), like a hidden page's.
+   */
+  function sampleSteps(target: ActiveRun, at?: number, unanswered = false) {
     const provider = deps.steps;
-    if (!target.stepsRunning || !provider || target.finishRequested || target.engine.status() !== "recording") return;
+    if (!target.stepsRunning || !provider || target.finishRequested || target.holding || target.engine.status() !== "recording") return;
     const now = clock.now();
+    const native = provider.source === "native";
     if (!provider.hasData()) {
-      // No motion event yet: no step can have been counted, the origin simply moves forward
-      if (target.stepOrigin !== null) target.stepOrigin = now;
+      // No motion event yet: no step can have been counted, the origin simply moves forward. Not the pedometer's: it
+      // tells its own (originAt), and iOS's first update carries every step since the start of its measurement
+      if (target.stepOrigin !== null && !native) target.stepOrigin = now;
       return;
     }
     const lastData = provider.lastDataAt();
-    if (lastData === null || now - lastData > STEP_SILENCE_MS) {
-      target.stepSilent = true;
-      return;
+    let sampleAt = at ?? now;
+    // The pedometer counts on while no event reaches the page: its total is never silent, only late. A hidden page
+    // (and the sample of its return) knows it only up to the last event, which may be the last one for a while (the
+    // system stops delivering them), and so does a catch-up that did not answer (iOS's updates lag behind the tap):
+    // the interval it closes ends there, never later
+    const upToLastData = native && (target.hidden || unanswered);
+    if (!native) {
+      if (lastData === null || now - lastData > STEP_SILENCE_MS) {
+        target.stepSilent = true;
+        return;
+      }
+    } else if (upToLastData) {
+      if (lastData === null) return;
+      sampleAt = Math.min(sampleAt, lastData);
     }
     const source = provider.source;
+    // A lagging total of the pedometer closes no interval: the reference stays, the next fresh total closes the stretch
+    const stale = stepsStaleSince(target) !== null;
     if (target.stepOrigin !== null) {
-      push(target, { kind: "steps", at: target.stepOrigin, total: 0, source, baseline: true });
+      // Total 0 at the provider's origin: exact, even while the total lags
+      pushSteps(target, stepOriginOf(target, target.stepOrigin, sampleAt), 0, source, true);
       target.stepOrigin = null;
       target.stepSilent = false;
     } else if (target.stepSilent) {
-      push(target, { kind: "steps", at: now, total: target.stepTotal, source, baseline: true });
+      // Never a lagging total as a new reference: the steps it lacks (of a pause) would be counted after it. A new
+      // reference claims no coverage before it: dated now, even in a hidden page
+      if (stale) return;
+      pushSteps(target, at ?? now, target.stepTotal, source, true);
       target.stepSilent = false;
       return;
     }
-    push(target, { kind: "steps", at: now, total: target.stepTotal, source });
+    if (stale) return;
+    // Dated at the last event (hidden page, unanswered catch-up): only when it tells more than the last sample
+    if (upToLastData && sampledSince(target, sampleAt, target.stepTotal)) return;
+    pushSteps(target, sampleAt, target.stepTotal, source);
   }
+
+  /**
+   * A sample of a total known at the past moment `at` (an automatic pause dated in the past while the current total
+   * may not cover it). Only when it closes an interval after the last sample of this page.
+   */
+  function sampleStepsAt(target: ActiveRun, at: number, total: number) {
+    const provider = deps.steps;
+    if (!target.stepsRunning || !provider || !provider.hasData() || target.engine.status() !== "recording") return;
+    if (target.stepSilent || sampledSince(target, at, total)) return;
+    if (target.stepOrigin !== null) {
+      const origin = stepOriginOf(target, target.stepOrigin, at);
+      if (origin >= at) return;
+      pushSteps(target, origin, 0, provider.source, true);
+      target.stepOrigin = null;
+    }
+    pushSteps(target, at, total, provider.source);
+  }
+
+  /** `pending`, or `fallback` after STEP_CATCH_UP_MS (a pedometer that does not answer). Never rejects. */
+  const withinCatchUp = <T>(pending: Promise<T>, fallback: T): Promise<T> =>
+    new Promise<T>((resolve) => {
+      const timer = clock.setTimeout(() => resolve(fallback), STEP_CATCH_UP_MS);
+      const settle = (value: T) => {
+        clock.clearTimeout(timer);
+        resolve(value);
+      };
+      void pending.then(settle, () => settle(fallback));
+    });
+
+  /**
+   * The pedometer may still owe steps (counted with the screen locked, not delivered yet, or iOS's updates lagging):
+   * it brings its total up to date before the last sample, within STEP_CATCH_UP_MS. Resolves true when its total is
+   * then known up to `at` (lastDataAt()), false when it did not answer in time (or answered no count). Null when there
+   * is nothing to wait for, and before its first measurement: a pedometer that never reported keeps its steps
+   * unavailable, an exact count never creates the first samples of a run. `staleSince` defaults to the page's
+   * (stepsStaleSince); null asks only what is no matter of freshness (iOS's exact count; Android answers null).
+   */
+  const stepCatchUp = (target: ActiveRun, at: number, staleSince = stepsStaleSince(target)): Promise<boolean> | null => {
+    const provider = deps.steps;
+    if (!target.stepsRunning || !provider?.catchUp || provider.source !== "native" || !provider.hasData()) return null;
+    if (target.engine.status() !== "recording") return null;
+    const pending = provider.catchUp(at, staleSince);
+    if (!pending) return null;
+    const knownUpToAt = () => {
+      const knownAt = provider.lastDataAt();
+      return knownAt !== null && knownAt >= at;
+    };
+    return withinCatchUp(pending.then(knownUpToAt), false);
+  };
+
+  /**
+   * A pause (or iOS's resume) waits for the pedometer's total (`pending`, already bounded): meanwhile the run is on
+   * hold (controls ignored, nothing sampled or announced, positions and page changes applied after), then `write`
+   * runs, unless the run went away or ended meanwhile.
+   */
+  function holdFor<T>(target: ActiveRun, pending: Promise<T>, write: (value: T) => void): Promise<void> {
+    const held = pending.then((value) => {
+      target.holding = null;
+      const fixes = target.heldFixes;
+      target.heldFixes = [];
+      if (run !== target || target.discarded || target.finishRequested) return;
+      write(value);
+      for (const fix of fixes) onFix(fix);
+    });
+    target.holding = held;
+    return held;
+  }
+
+  /**
+   * Last step sample and pause event, both at `at` (the tap). `unanswered`: the pedometer's catch-up did not answer in
+   * time, the sample is dated at its last event (see sampleSteps).
+   */
+  const writePause = (target: ActiveRun, at: number, unanswered = false) => {
+    sampleSteps(target, at, unanswered);
+    pushEvent(target, "pause", at);
+    syncPhase(target);
+    refresh();
+  };
+
+  /**
+   * The reference of the stretch a resume opens, the resume event already written at `at` (the tap): iOS's exact count
+   * up to the tap when it answered (`answered`, its total and its date known up to the tap), dated there; else the
+   * sample of the moment.
+   */
+  const writeResumeReference = (target: ActiveRun, at: number, answered: boolean) => {
+    if (answered) sampleSteps(target, at);
+    else sampleSteps(target);
+  };
+
+  /** Last step sample, sensors off, finish event, all at `at`: no position may follow the finish event. */
+  const writeFinish = (target: ActiveRun, at: number, unanswered = false) => {
+    sampleSteps(target, at, unanswered);
+    stopSensors(target);
+    pushEvent(target, "finish", at);
+    target.finishRequested = true;
+    target.finishAt = at;
+    syncPhase(target);
+    refresh();
+  };
 
   const stopSensors = (target: ActiveRun) => {
     stopLocation();
@@ -1098,11 +1430,24 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       if (event !== "visible" && target && target.pending.length > 0) void flush();
       return;
     }
+    if (target.holding) {
+      // A pause (or a resume) dated at the tap is being written: this change comes after it (its time is that of its turn)
+      if (event !== "visible" && target.pending.length > 0) void flush();
+      const replay = () => onLifecycle(event);
+      void target.holding.then(replay, replay);
+      return;
+    }
     const now = clock.now();
     const browserGps = location.kind === "web" && target.config.mode !== "treadmill";
     if (event === "visible") {
       if (!target.hidden) return;
+      // The pedometer's last total of the hidden time, when events came since the hide (patched Android): dated at its
+      // last event (still hidden here), the time after it is not known to be complete
+      if (deps.steps?.source === "native") sampleSteps(target);
       target.hidden = false;
+      // Android's pedometer may deliver the steps of the hidden time with its first event after this moment
+      target.returnedAt = now;
+      markStepsUnknown(target, now);
       if (location.kind === "web") pushEvent(target, "visible", now);
       if (browserGps) {
         deps.backgroundNotice?.visible();
@@ -1115,8 +1460,11 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       return;
     }
     if (!target.hidden) {
-      target.hidden = true;
       sampleSteps(target);
+      target.hidden = true;
+      // Every location kind: the pedometer may stop reporting from now on (its total is stale until its next event)
+      target.pageHiddenAt = now;
+      markStepsUnknown(target, now);
       // The store app records the GPS in a foreground service: in the background the run goes on, nothing to note
       if (location.kind === "web") pushEvent(target, "hidden", now);
       if (browserGps) {
@@ -1202,11 +1550,16 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     finishRequested: false,
     finishStored: false,
     finishAt: null,
+    finishing: null,
+    holding: null,
+    heldFixes: [],
     discarded: false,
     lock: null,
     phases: header.config.mode === "intervals" && header.config.intervals ? expandPlan(header.config.intervals) : [],
     forced: [],
     hidden: false,
+    returnedAt: null,
+    pageHiddenAt: null,
     hiddenAt: null,
     lastFixAt: null,
     autoPause: createAutoPauseDetector(engineConfig),
@@ -1215,6 +1568,8 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
     stepsState: "off",
     stepTotal: 0,
     stepHistory: [],
+    stepSampledAt: null,
+    stepSampledTotal: 0,
     stepOrigin: null,
     stepSilent: false,
     stepDataTimer: null,
@@ -1440,29 +1795,37 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
 
     async pause() {
       const target = run;
-      if (!target || phase !== "recording" || target.finishRequested) return;
-      sampleSteps(target);
-      pushEvent(target, "pause", clock.now());
-      syncPhase(target);
-      refresh();
+      if (!target || phase !== "recording" || target.finishRequested || target.holding) return;
+      const at = clock.now();
+      // The short catch-up of the finish, the pause dated at the tap: Android's total lags (just unlocked), iOS's
+      // updates always lag 2 to 3 s (its exact count up to the tap). Nothing to wait for otherwise
+      const catchUp = stepCatchUp(target, at);
+      if (catchUp) await holdFor(target, catchUp, (answered) => writePause(target, at, !answered));
+      else writePause(target, at);
       await flush();
     },
 
     async resume() {
       const target = run;
-      if (!target || phase !== "paused" || target.finishRequested) return;
-      pushEvent(target, "resume", clock.now());
+      if (!target || phase !== "paused" || target.finishRequested || target.holding) return;
+      const at = clock.now();
+      pushEvent(target, "resume", at);
       syncPhase(target);
       target.autoPause.reset();
       restartStepReference(target);
-      sampleSteps(target);
+      // iOS: its updates lag 2 to 3 s, their total at the tap misses the last steps of the pause (they would be counted
+      // after it). The reference is its exact count up to the tap, the run on hold meanwhile like a pause. A fresh
+      // total is asked (null): nothing to wait for on Android, whose stale total waits for a fresh one (sampleSteps)
+      const catchUp = stepCatchUp(target, at, null);
+      if (catchUp) await holdFor(target, catchUp, (answered) => writeResumeReference(target, at, answered));
+      else sampleSteps(target);
       refresh();
       await flush();
     },
 
     async lap() {
       const target = run;
-      if (!target || !isOpen(phase) || target.finishRequested) return;
+      if (!target || !isOpen(phase) || target.finishRequested || target.holding) return;
       pushEvent(target, "lap", clock.now());
       refresh({ announce: true });
       await flush();
@@ -1470,7 +1833,7 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
 
     async nextPhase() {
       const target = run;
-      if (!target || !isOpen(phase) || target.finishRequested || target.phases.length === 0) return;
+      if (!target || !isOpen(phase) || target.finishRequested || target.holding || target.phases.length === 0) return;
       const now = clock.now();
       const progress = intervalProgress(target.phases, target.engine.track(), planPosition(target.engine.summary(now)), target.forced);
       if (progress.done) return;
@@ -1484,17 +1847,27 @@ export function createRunTracker(deps: RunTrackerDeps): RunTrackerInstance {
       if (!target) throw new RunTrackerError("not_prepared");
       if (phase === "finished") return target.id;
       if (!isBusyPhase(phase)) throw new RunTrackerError("not_prepared");
-      if (!target.finishRequested) {
-        // Sensors first: no position may follow the finish event
-        sampleSteps(target);
-        stopSensors(target);
-        const now = clock.now();
-        pushEvent(target, "finish", now);
-        target.finishRequested = true;
-        target.finishAt = now;
-        syncPhase(target);
-        refresh();
+      // A pause (or a resume) waiting for the pedometer is written first (dated at its tap, before this one)
+      if (target.holding) await target.holding;
+      if (run !== target || target.discarded) throw new RunTrackerError("not_prepared");
+      if (!target.finishRequested && !target.finishing) {
+        const at = clock.now();
+        const catchUp = stepCatchUp(target, at);
+        if (!catchUp) {
+          writeFinish(target, at);
+        } else {
+          // Ending already: no position, control or announcement while the pedometer's last total comes
+          stopLocation();
+          phase = "finishing";
+          refresh();
+          target.finishing = catchUp.then((answered) => {
+            if (run !== target || target.discarded) return false;
+            writeFinish(target, at, !answered);
+            return true;
+          });
+        }
       }
+      if (target.finishing && !(await target.finishing)) throw new RunTrackerError("not_prepared");
       const stored = await flush();
       if (!stored && !target.finishStored) {
         throw new RunTrackerError("storage", "The end of the run could not be saved yet; it is retried");

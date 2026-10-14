@@ -15,6 +15,10 @@ import { primeSpeech } from "@/shared/lib/speech/speech";
  * When the permission dialog delays the start, speech is primed here, inside the gesture, as the tracker would do (the
  * shared primeSpeech: a silent utterance for the web engine only, the iOS app's own engine just lists its voices again
  * and WebKit's synthesizer, which would interrupt the user's music, is never driven there).
+ *
+ * In the store app the same request also asks for the phone's pedometer (once per page) and picks the step source of
+ * the run. For an outdoor run the pedometer is asked earlier, at "Préparer le GPS" (askPedometerPermission), before
+ * the location's dialog: two system dialogs are never asked at once, and the start does not wait for a dialog.
  */
 
 export function motionPermissionNeeded(countSteps: boolean): boolean {
@@ -32,4 +36,14 @@ export function startWithMotionPermission(
   if (!provider || !motionPermissionNeeded(countSteps)) return start(undefined);
   primeSpeech();
   return provider.requestPermission().then((permission) => start(permission));
+}
+
+/** Store app: asks for the pedometer now (null when there is nothing to ask: website, older app, steps off). Never rejects. */
+export function askPedometerPermission(countSteps: boolean): Promise<void> | null {
+  const provider = countSteps ? getStepProvider() : null;
+  if (!provider?.preparePermission) return null;
+  return provider
+    .preparePermission()
+    .catch(() => null)
+    .then(() => undefined);
 }

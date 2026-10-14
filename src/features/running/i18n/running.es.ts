@@ -166,6 +166,20 @@ export const runningEs = {
       "El teléfono no ha dejado que SahaFit mantenga la pantalla encendida (¿ahorro de batería?). La carrera se sigue grabando con la pantalla bloqueada.",
     screen_unsupported:
       "SahaFit no puede mantener la pantalla encendida en este teléfono. La carrera se sigue grabando con la pantalla bloqueada.",
+    steps_motion: "Pasos estimados por el movimiento del teléfono, solo con la pantalla encendida",
+  },
+  pedometer: {
+    name: "Podómetro del teléfono",
+    ready_hint: "Cuenta tus pasos incluso con la pantalla bloqueada.",
+    permission: "Podómetro del teléfono: permiso solicitado en el siguiente paso",
+    explain:
+      "SahaFit te pedirá acceso a tu actividad física, solo para contar tus pasos durante la carrera, incluso con la pantalla bloqueada. Si lo rechazas, tus pasos se estimarán por el movimiento del teléfono, solo con la pantalla encendida.",
+    denied: "Podómetro no autorizado",
+    denied_help_android:
+      "Tus pasos se estimarán por el movimiento del teléfono, solo con la pantalla encendida. Para contarlos con la pantalla bloqueada: abre los Ajustes del teléfono › Aplicaciones › SahaFit › Permisos › Actividad física › Permitir.",
+    denied_help_ios:
+      "Tus pasos se estimarán por el movimiento del teléfono, solo con la pantalla encendida. Para contarlos con la pantalla bloqueada: en tu iPhone, abre Ajustes › Privacidad y seguridad › Movimiento y forma física: activa «Registro de forma física» y después SahaFit.",
+    count_steps_hint: "Con el podómetro del teléfono, incluso con la pantalla bloqueada.",
   },
   step_length: {
     title: "Longitud de paso",
@@ -234,7 +248,7 @@ export const runningEs = {
     kcal_no_weight: "Añade tu peso en tu perfil",
     kcal_no_speed: "Aún no se ha medido la velocidad",
     steps_motion: "Pasos estimados por el movimiento del teléfono",
-    steps_native: "Pasos medidos por el teléfono",
+    steps_native: "Podómetro del teléfono",
     steps_from_distance: "Estimados a partir de la distancia y tu longitud de paso",
     steps_denied: "Sensores de movimiento rechazados",
     steps_needs_permission: "Permiso de los sensores no concedido",

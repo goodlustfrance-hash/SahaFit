@@ -50,7 +50,7 @@ export const runningHistoryAr = {
     calories_unobserved_weight: "لوزن {weight} kg (ملفك الشخصي)؛ الوقت غير المرصود بـ GPS غير محتسب",
     no_weight: "أضف وزنك إلى ملفك الشخصي لتقدير السعرات الحرارية",
     no_speed_data: "لا توجد بيانات سرعة لتقديرها",
-    steps_native: "محسوبة بمستشعر الخطوات في الهاتف",
+    steps_native: "عدّاد خطوات الهاتف",
     steps_motion: "خطوات مقدّرة من حركات الهاتف",
     steps_distance: "مقدّرة من المسافة وطول خطوتك",
     steps_coverage: "تغطي بيانات المستشعر {percent} من الوقت النشط",

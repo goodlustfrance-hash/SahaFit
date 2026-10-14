@@ -13,6 +13,11 @@
  *   ignored.
  * - Covered time: sum of the intervals between two counted samples that are at most 3 × STEP_SAMPLE_MS apart. The
  *   cadence uses only the steps of those intervals, so a long interval without samples cannot inflate it.
+ * - A native source (the phone's pedometer) counts on its own while the page receives nothing (screen locked, app in
+ *   the background): the steps it reports at the return were taken since its previous sample, so any interval
+ *   between two of its counted samples is covered, however long (run-engine-4). No interval ever spans a pause, a
+ *   restore or the finish: they drop the reference. The motion estimate keeps the bound (its events stop with the
+ *   screen, a long interval is a silence).
  */
 import { STEP_SAMPLE_MS } from "../config";
 
@@ -75,7 +80,7 @@ export function createStepCounter(): StepCounter {
       const steps = record.total - reference.total;
       const interval = record.at - reference.at;
       count += steps;
-      if (interval > 0 && interval <= MAX_SAMPLE_INTERVAL_MS) {
+      if (interval > 0 && (source === "native" || interval <= MAX_SAMPLE_INTERVAL_MS)) {
         coveredMs += interval;
         coveredSteps += steps;
       }

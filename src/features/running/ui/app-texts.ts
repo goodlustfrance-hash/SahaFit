@@ -12,6 +12,8 @@ const APP_KEYS = {
   "running.live.screen_waiting": "running.app.screen_waiting",
   "running.live.screen_denied": "running.app.screen_denied",
   "running.live.screen_unsupported": "running.app.screen_unsupported",
+  // The motion estimate of the app's web view stops with the screen (the pedometer, when allowed, does not)
+  "running.live.steps_motion": "running.app.steps_motion",
 } as const;
 
 export type AppTextKey = keyof typeof APP_KEYS;

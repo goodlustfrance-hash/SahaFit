@@ -50,7 +50,7 @@ export const runningHistoryPt = {
     calories_unobserved_weight: "Para {weight} kg (o seu perfil); o tempo sem observação GPS não é contabilizado",
     no_weight: "Adicione o seu peso ao perfil para estimar as calorias",
     no_speed_data: "Sem dados de velocidade para as estimar",
-    steps_native: "Contados pelo sensor de passos do telemóvel",
+    steps_native: "Pedómetro do telemóvel",
     steps_motion: "Passos estimados pelo movimento do telemóvel",
     steps_distance: "Estimados a partir da distância e do seu comprimento de passo",
     steps_coverage: "Os dados do sensor cobrem {percent} do tempo ativo",

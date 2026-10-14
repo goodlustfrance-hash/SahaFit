@@ -167,6 +167,20 @@ export const runningPt = {
       "O telemóvel não deixou o SahaFit manter o ecrã ligado (poupança de bateria?). A corrida continua a ser gravada com o ecrã bloqueado.",
     screen_unsupported:
       "O SahaFit não consegue manter o ecrã ligado neste telemóvel. A corrida continua a ser gravada com o ecrã bloqueado.",
+    steps_motion: "Passos estimados pelo movimento do telemóvel, apenas com o ecrã ligado",
+  },
+  pedometer: {
+    name: "Pedómetro do telemóvel",
+    ready_hint: "Conta os seus passos mesmo com o ecrã bloqueado.",
+    permission: "Pedómetro do telemóvel: autorização pedida no passo seguinte",
+    explain:
+      "O SahaFit vai pedir acesso à sua atividade física, apenas para contar os seus passos durante a corrida, mesmo com o ecrã bloqueado. Se recusar, os seus passos serão estimados pelo movimento do telemóvel, apenas com o ecrã ligado.",
+    denied: "Pedómetro não autorizado",
+    denied_help_android:
+      "Os seus passos serão estimados pelo movimento do telemóvel, apenas com o ecrã ligado. Para os contar com o ecrã bloqueado: abra as Definições do telemóvel › Aplicações › SahaFit › Autorizações › Atividade física › Permitir.",
+    denied_help_ios:
+      "Os seus passos serão estimados pelo movimento do telemóvel, apenas com o ecrã ligado. Para os contar com o ecrã bloqueado: no iPhone, abra Definições › Privacidade e segurança › Movimento e forma física: ative «Registo de forma física» e, depois, SahaFit.",
+    count_steps_hint: "Com o pedómetro do telemóvel, mesmo com o ecrã bloqueado.",
   },
   step_length: {
     title: "Comprimento do passo",
@@ -235,7 +249,7 @@ export const runningPt = {
     kcal_no_weight: "Adicione o seu peso ao perfil",
     kcal_no_speed: "Ainda sem velocidade medida",
     steps_motion: "Passos estimados pelo movimento do telemóvel",
-    steps_native: "Passos medidos pelo telemóvel",
+    steps_native: "Pedómetro do telemóvel",
     steps_from_distance: "Estimados a partir da distância e do seu comprimento de passo",
     steps_denied: "Sensores de movimento recusados",
     steps_needs_permission: "Autorização dos sensores não concedida",
