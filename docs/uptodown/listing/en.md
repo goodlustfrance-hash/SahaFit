@@ -4,9 +4,9 @@
 
 SahaFit: Gym, Boxing, Running
 
-## Short description (80 characters max)
+## Short description (70 characters max)
 
-Custom workouts, HIIT, boxing, GPS running and an AI coach who knows you.
+Custom workouts, HIIT, boxing, GPS runs, an AI coach who knows you.
 
 ## Full description (4,000 characters max)
 

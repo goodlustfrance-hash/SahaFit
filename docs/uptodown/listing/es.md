@@ -4,9 +4,9 @@
 
 SahaFit: pesas, boxeo, carrera
 
-## Descripción breve (80 caracteres máx.)
+## Descripción breve (70 caracteres máx.)
 
-Sesiones a medida, HIIT, boxeo, carrera con GPS y un coach IA que te conoce.
+Sesiones a medida, HIIT, boxeo, carrera GPS y coach IA que te conoce.
 
 ## Descripción completa (4000 caracteres máx.)
 

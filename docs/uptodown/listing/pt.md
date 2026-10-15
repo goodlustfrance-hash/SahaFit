@@ -4,9 +4,9 @@
 
 SahaFit: força, boxe, corrida
 
-## Descrição breve (máx. 80 caracteres)
+## Descrição breve (máx. 70 caracteres)
 
-Treinos à medida, HIIT, boxe, corrida com GPS e um coach IA que o conhece.
+Treinos à medida, HIIT, boxe, corrida GPS e coach IA que o conhece.
 
 ## Descrição completa (máx. 4000 caracteres)
 

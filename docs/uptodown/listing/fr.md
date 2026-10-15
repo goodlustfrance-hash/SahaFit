@@ -4,9 +4,9 @@
 
 SahaFit : muscu, boxe, course
 
-## Description courte (80 caractères max)
+## Description courte (70 caractères max)
 
-Séances sur mesure, HIIT, boxe, course GPS et un coach IA qui te connaît.
+Séances sur mesure, HIIT, boxe, course GPS, coach IA qui te connaît.
 
 ## Description complète (4 000 caractères max)
 
