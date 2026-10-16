@@ -5,8 +5,8 @@ et la connexion restent celles du site, donc chaque mise en ligne du site met au
 fonctions qu'une page web ne peut pas faire passent par des modules natifs.
 
 **Elle n'est plus sur Google Play** : Google a résilié le compte développeur, et c'est définitif. L'application se
-télécharge sur **[saha-fit.com/android](https://saha-fit.com/android)** (un fichier APK signé par SahaFit), plus tard
-peut-être aussi sur le Galaxy Store de Samsung.
+télécharge sur **[saha-fit.com/android](https://saha-fit.com/android)** (un fichier APK signé par SahaFit) et sur
+**Uptodown** (le même fichier, voir « Uptodown »), plus tard peut-être aussi sur le Galaxy Store de Samsung.
 
 > **Ne jamais recréer de compte Google Play Console**, ni personnel ni organisation : les règles de Google interdisent
 > d'en ouvrir un nouveau après une résiliation, et Google ferme aussi les comptes qu'il relie à un compte résilié.
@@ -165,6 +165,7 @@ plus qu'à l'App Store (voir [app-ios.md](app-ios.md)).
    l'APK et son adresse. saha-fit.com/android montre la nouvelle version en quelques minutes ; les applications la
    voient à leur prochaine vérification (au plus 6 heures). Sur le téléphone Android, pour la voir tout de suite :
    Profil → « Version de l'app · Vérifier les mises à jour », puis « Vérifier les mises à jour » sur la page ouverte.
+6. Sur l'ordinateur : envoie aussi ce nouvel APK sur Uptodown (voir « Uptodown », plus bas).
 
 L'artefact (gardé 30 jours) contient l'APK et `mapping.txt`, le fichier qui décode un rapport de plantage de cette
 version (le code est réduit et obscurci par R8) : télécharge-le et garde-le avec la version si tu en as besoin plus tard.
@@ -193,6 +194,67 @@ Si l'exécution échoue (tout se corrige sur l'ordinateur) :
   workflow, exprès).
 
 Android ne revient jamais à une version plus ancienne : pour retirer une mauvaise version, publie une correction.
+
+## Uptodown
+
+SahaFit est aussi publiée sur **Uptodown** (console : [uptodown.dev](https://uptodown.dev), fiche au nom de la société
+américaine). C'est gratuit, sans SDK ni moyen de paiement imposé (Stripe reste tel quel), et c'est le
+**même APK** que saha-fit.com, sans rien changer. Uptodown vérifie la signature du développeur : une copie installée
+depuis Uptodown se met à jour avec l'APK du site, et l'inverse (même fichier, même clé). Le client Uptodown et le
+bandeau de l'application proposeront parfois la même mise à jour : c'est sans danger. Première version envoyée en
+vérification le 16 octobre 2026 : 1.2.1 (versionCode 9).
+
+- Une version oubliée sur Uptodown n'empêche rien : l'application lit la dernière version sur saha-fit.com, donc les
+  membres venus d'Uptodown voient le bandeau et l'écran bloquant comme les autres. Seule la page Uptodown reste en
+  retard.
+- Sur un Samsung dont le « Bloqueur automatique » est activé, Uptodown est bloqué comme l'APK du site (voir la note
+  `#samsung` de saha-fit.com/android).
+
+### La fiche
+
+Les textes sont dans `docs/uptodown/listing/<langue>.md`, en 7 langues : ceux de la fiche Google Play, avec le
+paiement par carte (Stripe) à la place de Google Play. Copie-les sans les titres `##`. Si une fonction, une offre ou un
+prix qu'ils décrivent change, corrige les 7 fichiers puis l'onglet **DESCRIPTIONS**.
+
+Les onglets de la console, sur l'ordinateur :
+
+- **INFORMATION** : icône `docs/play-store/icon-512.png`, catégorie Health & Fitness, site `https://saha-fit.com`,
+  PEGI 18, aucune restriction de pays ; Nationality : United States, Developer's name : le nom exact de la société
+  (affiché sur la page publique). Puis **SAVE**.
+- **SCREENSHOTS** (langue **French**) : les 8 captures `docs/play-store/screenshots/fr/01-accueil.png` à
+  `08-espace-coach.png` (1080 × 1920), dans l'ordre ; la bannière `docs/play-store/feature-graphic.png`, qui doit faire
+  exactement 1024 × 500 (sinon « Width must be 1024. Height must be 500 ») ; la vidéo YouTube sous la forme
+  `https://www.youtube.com/watch?v=<code de 11 caractères>` (une adresse `/shorts/…` est refusée : « Youtube URL has
+  not YoutubeID »), puis **INSERT VIDEO**. Les images restent « Pending approval » jusqu'à la vérification.
+- **DESCRIPTIONS** : une langue à la fois (**Select language**, puis le bouton **SAVE <LANGUE> DESCRIPTION** en haut à
+  droite). « Short description » : **70 caractères au plus** ; « Full body text description » : **50 mots au moins**
+  (Uptodown en conseille 100). Après chaque collage, relis le compteur et la fin du texte : il ne doit rien manquer.
+  Le texte portugais est celui du Portugal (**Portuguese**, pas le Brésil) et le chinois est simplifié (pas
+  « Traditional »).
+- **FILES** : l'APK. La console y lit la version, le versionCode, le package `com.software4u.sahafit`,
+  **Min. SDK Version** 7.0 (`minSdkVersion` 24) et **Max. SDK Version** 16 (`targetSdkVersion` 36) : n'y touche pas.
+  **Development Stage** : Final Release ; **File languages** : les 7 langues ; puis **SAVE FILE INFORMATION**. Le
+  bouton rouge (poubelle) supprime l'APK.
+
+Puis **SUBMIT FOR REVIEW** (bouton jaune, en haut à droite). La réponse arrive par e-mail et dans l'onglet
+**Notifications** de la console.
+
+### À chaque nouvelle version
+
+Après une exécution d'android-release publiée (« Publier une version » plus haut), tout se fait sur l'ordinateur :
+
+1. saha-fit.com/android → **Télécharger l'app** : c'est l'APK publié (ou `app-release.apk` dans les **Artifacts** de
+   l'exécution). Jamais un APK de test (`debug-<numéro>`, clé de test).
+2. [uptodown.dev](https://uptodown.dev) → **Apps** → SahaFit → onglet **FILES** → **+ ADD NEW VERSION** → choisis le
+   fichier.
+3. Vérifie la nouvelle version dans « App version » et le bloc « INFO » en bas : la version et le Version Code de
+   l'exécution, le package `com.software4u.sahafit`, et le **SHA256**, qui doit être celui de l'APK : « APK SHA-256 »
+   dans le résumé de l'exécution, ou « Fichier APK » dans le bloc « Empreintes SHA-256 » de saha-fit.com/android.
+   Différent : supprime cette version (bouton rouge) et recommence avec le bon fichier.
+4. **Development Stage** : Final Release ; **File languages** : les 7 langues. Dans « Description for each language
+   version », pour chaque langue (au moins French et English) : « New features in the updated version », deux ou trois
+   lignes sur ce qui change pour les membres, puis **SAVE <LANGUE> NOVELTIES**. Enfin **SAVE FILE INFORMATION**.
+5. **SUBMIT FOR REVIEW** en haut à droite.
 
 ## Correctif du module de pas
 
