@@ -5,7 +5,7 @@
  */
 export const programImagesFr = {
   not_hosted: "Seules les images hébergées par SahaFit sont acceptées. Pour enregistrer, retire l'adresse d'image que tu as ajoutée.",
-  hosted_only: "Images hébergées par SahaFit uniquement : aucune adresse d'un autre site.",
+  hosted_only: "Nouvelle image : hébergée par SahaFit uniquement (l'actuelle peut rester).",
 } as const;
 
 export type ProgramImagesTexts = Record<keyof typeof programImagesFr, string>;

@@ -7,6 +7,7 @@ import { getProgramTitle } from "@/features/programs/lib/translations-mapper";
 import { isSahaFitImage } from "@/features/programs/lib/sahafit-image";
 import { sahafitBlobHost } from "@/features/programs/lib/blob-store-host.server";
 import { getProgramBySlug } from "@/features/programs/actions/get-program-by-slug.action";
+import { MAX_UPLOAD_BYTES } from "@/features/admin/media/model/upload-rules";
 
 export const runtime = "nodejs";
 
@@ -19,8 +20,16 @@ const NON_LATIN = new Set(["ru", "zh-CN", "ar"]);
 const DRAWABLE = ["image/png", "image/jpeg", "image/gif"];
 /** A slow host is not waited for: the preview is drawn without its picture */
 const FETCH_TIMEOUT_MS = 3000;
-/** Nor a picture bigger than this (a preview is 1200 × 630) */
-const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
+/** Nor a picture bigger than the admin's uploads may be (counted while it arrives) */
+const MAX_PICTURE_BYTES = MAX_UPLOAD_BYTES.image;
+/** SahaFit's own addresses, with and without "www": the only places a redirect of the site may lead to */
+const OWN_ORIGINS = new Set(
+  [publicUrl, SiteConfig.prodUrl].flatMap((url) => {
+    const { protocol, host } = new URL(url);
+    const bare = host.replace(/^www\./, "");
+    return [`${protocol}//${bare}`, `${protocol}//www.${bare}`];
+  }),
+);
 /**
  * The covers the program generator gives a member's or coach's program (program-generator/model/save-program.ts):
  * photos of the open free-exercise-db dataset on jsDelivr. Fetched for the preview only (an owner cannot pick one), and
@@ -29,6 +38,38 @@ const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
 const GENERATOR_COVER = /^https:\/\/cdn\.jsdelivr\.net\/gh\/yuhonas\/free-exercise-db@main\/exercises\/[\w-]+\/\d+\.jpg$/;
 /** A banned coach's program stops being previewed within a quarter of an hour (404 once the cached image expires) */
 const CACHE_CONTROL = "public, max-age=600, s-maxage=600, stale-while-revalidate=300";
+
+/**
+ * A picture's answer. With "manual" (a member's or coach's program), a redirect is followed once, and only from one of
+ * SahaFit's own addresses to another (www or not): never to anywhere else.
+ */
+async function fetchPicture(address: string, redirect: RequestRedirect): Promise<Response> {
+  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+  const response = await fetch(address, { signal, redirect });
+  const location = response.headers.get("location");
+  if (redirect !== "manual" || response.status < 300 || response.status >= 400 || !location) return response;
+  const target = new URL(location, address);
+  if (!OWN_ORIGINS.has(new URL(address).origin) || !OWN_ORIGINS.has(target.origin)) return response;
+  return fetch(target.href, { signal, redirect: "manual" });
+}
+
+/** The body, or null as soon as it passes MAX_PICTURE_BYTES (a missing or false content-length included) */
+async function readPicture(response: Response): Promise<Buffer | null> {
+  if (Number(response.headers.get("content-length") ?? 0) > MAX_PICTURE_BYTES || !response.body) return null;
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return Buffer.concat(chunks);
+    size += value.byteLength;
+    if (size > MAX_PICTURE_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+}
 
 /**
  * An image as a data URL (fetched here, so a missing one leaves a gap instead of failing the preview). next/og cannot
@@ -53,12 +94,12 @@ async function imageData(
       if (!fetchable(source)) return null;
       const address = source.startsWith("/") ? `${publicUrl}${source}` : source;
       // "manual": a redirect answer is no picture, so an allowed address cannot lead the server anywhere else
-      const response = await fetch(address, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), redirect });
+      const response = await fetchPicture(address, redirect);
       type = (response.headers.get("content-type") ?? "").split(";")[0].trim();
       if (!response.ok || !type.startsWith("image/")) return null;
-      if (Number(response.headers.get("content-length") ?? 0) > MAX_PICTURE_BYTES) return null;
-      bytes = Buffer.from(await response.arrayBuffer());
-      if (bytes.length > MAX_PICTURE_BYTES) return null;
+      const body = await readPicture(response);
+      if (!body) return null;
+      bytes = body;
     }
     if (DRAWABLE.includes(type)) return `data:${type};base64,${bytes.toString("base64")}`;
     if (type !== "image/webp" && type !== "image/avif") return null;

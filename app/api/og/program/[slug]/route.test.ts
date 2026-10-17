@@ -1,15 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ getProgramBySlug: vi.fn(), fetch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ getProgramBySlug: vi.fn(), fetch: vi.fn(), drawn: [] as unknown[] }));
 
 // SahaFit's Blob store: abc123xyz.public.blob.vercel-storage.com
 vi.mock("@/env", () => ({ env: { BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_abc123xyz_s3cr3t" } }));
 vi.mock("@/features/programs/actions/get-program-by-slug.action", () => ({ getProgramBySlug: mocks.getProgramBySlug }));
-// The drawing itself is next/og's: only the headers it is given matter here
+// The drawing itself is next/og's: the element it is given is kept, to see which pictures it would draw
 vi.mock("next/og", () => ({
   ImageResponse: class extends Response {
-    constructor(_element: unknown, options: { headers: Record<string, string> }) {
+    constructor(element: unknown, options: { headers: Record<string, string> }) {
       super("png", { headers: options.headers });
+      mocks.drawn.push(element);
     }
   },
 }));
@@ -31,16 +32,27 @@ const program = (ownerId: string | null, image: string, coachImage: string) => (
 const preview = () =>
   GET(new Request("https://saha-fit.com/api/og/program/force?locale=fr"), { params: Promise.resolve({ slug: "force" }) });
 
+const sources = (node: unknown): string[] => {
+  if (Array.isArray(node)) return node.flatMap(sources);
+  if (!node || typeof node !== "object" || !("props" in node)) return [];
+  const { type, props } = node as { type: unknown; props: { src?: string; children?: unknown } };
+  return [...(type === "img" && props.src ? [props.src] : []), ...sources(props.children)];
+};
+/** The src of every <img> of the last preview drawn */
+const pictures = () => sources(mocks.drawn.at(-1));
+
+const png = (headers: Record<string, string> = {}, size = 4) =>
+  new Response(new Uint8Array(size).fill(137), { headers: { "content-type": "image/png", ...headers } });
+
 /** The addresses the preview fetched, the SahaFit logo left out */
 const fetched = () =>
-  mocks.fetch.mock.calls.map(([address]) => address as string).filter((address) => !address.endsWith("/sahafit-logo-splash.png"));
+  mocks.fetch.mock.calls.map(([address]) => String(address)).filter((address) => !address.endsWith("/sahafit-logo-splash.png"));
 
 describe("GET /api/og/program/[slug]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.fetch.mockImplementation(
-      async () => new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } }),
-    );
+    mocks.drawn.length = 0;
+    mocks.fetch.mockImplementation(async () => png());
     vi.stubGlobal("fetch", mocks.fetch);
   });
 
@@ -77,19 +89,38 @@ describe("GET /api/og/program/[slug]", () => {
     }
   });
 
-  it("draws no picture from a redirect answer or a file over 5 MB", async () => {
+  it("draws no picture from a redirect to another site, nor from a file over 20 MB, announced or not", async () => {
+    const big = 20 * 1024 * 1024 + 1;
     mocks.getProgramBySlug.mockResolvedValue(program("c1", `${STORE}/library/cover.png`, "/images/coach.png"));
     mocks.fetch.mockImplementation(async (address: string) =>
       address.endsWith("/sahafit-logo-splash.png")
-        ? new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } })
+        ? png()
         : address.endsWith("/images/coach.png")
-          ? new Response(null, { status: 302, headers: { location: "http://169.254.169.254/" } })
-          : new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png", "content-length": String(6 * 1024 * 1024) } }),
+          ? new Response(null, { status: 302, headers: { location: "http://169.254.169.254/latest/meta-data/" } })
+          : png({ "content-length": String(big) }),
     );
-    const response = await preview();
-    expect(response.status).toBe(200);
-    expect(fetched()).toHaveLength(2);
-    expect(mocks.fetch.mock.calls.filter(([address]) => (address as string).includes("169.254"))).toEqual([]);
+    expect((await preview()).status).toBe(200);
+    expect(pictures()).toHaveLength(1);
+    expect(mocks.fetch.mock.calls.map(([address]) => String(address)).filter((address) => address.includes("169.254"))).toEqual([]);
+
+    // The same oversized file without its length: counted while it arrives
+    mocks.fetch.mockImplementation(async (address: string) => (address.includes(STORE) ? png({}, big) : png()));
+    await preview();
+    expect(pictures()).toHaveLength(2);
+    expect(fetched()).toContain(`${STORE}/library/cover.png`);
+    expect(pictures().every((src) => src.length < 1000)).toBe(true);
+  });
+
+  it("follows one redirect from SahaFit's address to its other one (www), and draws the picture", async () => {
+    mocks.getProgramBySlug.mockResolvedValue(program("c1", "/images/pilates/cover.png", "/sahafit-icon.png"));
+    mocks.fetch.mockImplementation(async (address: string) =>
+      address.startsWith("https://saha-fit.com/")
+        ? new Response(null, { status: 308, headers: { location: address.replace("https://saha-fit.com/", "https://www.saha-fit.com/") } })
+        : png(),
+    );
+    await preview();
+    expect(pictures()).toHaveLength(3);
+    expect(mocks.fetch.mock.calls.map(([address]) => String(address))).toContain("https://www.saha-fit.com/images/pilates/cover.png");
   });
 
   it("fetches a catalogue program's pictures wherever an administrator put them, as before", async () => {

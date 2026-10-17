@@ -83,7 +83,6 @@ describe("bellFeed", () => {
     const coachOk = {
       OR: [
         { kind: { notIn: ["program_invited", "program_added"] } },
-        { programId: null },
         {
           program: {
             is: { OR: [{ ownerId: null }, { owner: { is: { OR: [{ banned: null }, { banned: false }, { banExpires: { lte: NOW } }] } } }] },

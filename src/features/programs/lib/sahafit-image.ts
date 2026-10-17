@@ -6,6 +6,8 @@
  * the server from its token (blob-store-host.server.ts) and passed in, so this file stays usable in the browser.
  */
 
+import { isReservedBlobUrl } from "@/features/admin/media/model/upload-rules";
+
 // Any origin: only whether the path stays on it once resolved matters
 const SITE = "https://site.invalid";
 
@@ -13,8 +15,6 @@ const SITE = "https://site.invalid";
 const PICTURE_FILE = /\.(png|jpe?g|webp|gif|avif)$/i;
 /** The site's folders of static pictures, which proxy.ts leaves alone (no language cookie) */
 const STATIC_PICTURE = /^\/(images|icons)\/|^\/(logo|sahafit-[\w-]+)\.png$/i;
-/** The Android app's files in the store (APKs, latest.json): never a picture */
-const ANDROID_FILES = /^\/android(\/|$)/i;
 
 /**
  * A picture of the site's static folders. Never "//host", nor what a browser also reads as another site ("/\host",
@@ -48,7 +48,8 @@ export function isBlobStoreUrl(value: string, storeHost: string | null): boolean
       !url.username &&
       !url.password &&
       PICTURE_FILE.test(url.pathname) &&
-      !ANDROID_FILES.test(url.pathname)
+      // The Android app's files (APKs, latest.json), however the path is written ("//android/", "/%61ndroid/")
+      !isReservedBlobUrl(value)
     );
   } catch {
     return false;

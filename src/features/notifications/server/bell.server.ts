@@ -24,9 +24,9 @@ export async function bellFeed(userId: string, locale: string | null | undefined
       // keeps none of them, nor their unread count
       { OR: [{ kind: { notIn: [...ADMIN_NOTIFICATION_KINDS] } }, { user: { role: "admin" } }] },
       // A banned coach's invitations and new programs leave the members' bells, list and count, with the programs
-      // themselves (App Store rule 1.2), and come back with them when the ban ends. A positive condition: negated, the
-      // owner join would also drop the bans without an end date (NULL)
-      { OR: [{ kind: { notIn: [...COACH_PROGRAM_KINDS] } }, { programId: null }, { program: { is: notBannedOwnerWhere(now) } }] },
+      // themselves (App Store rule 1.2), and come back with them when the ban ends; they always name their program
+      // (notifyProgramSent). A positive condition: negated, the owner join would also drop the bans without an end date
+      { OR: [{ kind: { notIn: [...COACH_PROGRAM_KINDS] } }, { program: { is: notBannedOwnerWhere(now) } }] },
     ],
   };
   const [rows, unreadNotifications, announcementRows, account] = await Promise.all([

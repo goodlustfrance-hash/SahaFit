@@ -58,6 +58,8 @@ describe("pictures hosted by SahaFit", () => {
     expect(isBlobStoreUrl(`${STORE}/android/sahafit-1.2.1-9.apk`, HOST)).toBe(false);
     expect(isBlobStoreUrl(`${STORE}/android/latest.json`, HOST)).toBe(false);
     expect(isBlobStoreUrl(`${STORE}/android/cover.png`, HOST)).toBe(false);
+    expect(isBlobStoreUrl(`${STORE}//android/cover.png`, HOST)).toBe(false);
+    expect(isBlobStoreUrl(`${STORE}/%61ndroid/cover.png`, HOST)).toBe(false);
     expect(isBlobStoreUrl(`${STORE}/exercises/jab.mp4`, HOST)).toBe(false);
   });
 
