@@ -58,6 +58,11 @@ Les 8 captures sont prêtes dans `docs/play-store/screenshots/fr/`, dans l'ordre
 | `07-chef-ia.png` | Chef IA : Ton plat en photo, calories et macros |
 | `08-espace-coach.png` | Espace coach : Crée tes programmes, suis tes élèves |
 
+Les images actuelles datent d'avant le 17 octobre 2026 : la 05 y dit encore « Ta course suivie même sans réseau », sans
+« (Premium) », la 06 montre l'ancien quota du jour du Coach IA et la barre du bas n'a pas l'onglet Pilates. Elles seront
+refaites à partir des captures prises sur l'iPhone pour l'App Store ([app-store.md](app-store.md), § 4.1), avant tout
+nouvel envoi (Uptodown compris).
+
 Elles viennent de captures de l'application prises le 3 octobre 2026. Elles ont été placées dans un cadre de téléphone,
 sans la barre d'état du téléphone ni l'onglet Admin. Google refuse une image plus de deux fois plus haute que large ;
 celles-ci font 9:16. Pour les refaire après un changement d'écran, prends de nouvelles captures sur le téléphone, en

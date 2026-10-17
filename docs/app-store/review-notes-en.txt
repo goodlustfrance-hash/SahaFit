@@ -37,7 +37,7 @@ TERMS AND MODERATION
 Before any account is created (e-mail, Apple or Google), the user confirms being 18+ and accepts the Terms of Use: zero tolerance for objectionable content and abusive users. Every report is reviewed within 24 h: offending content removed, its author's account suspended or closed. A banned coach's programs disappear for every member.
 
 COACH PROGRAMS (user content)
-Seen only via a coach's invitation or link, never in the catalogue. Coach texts and new account names pass a word filter in 7 languages. Program covers and coach photos must be hosted by SahaFit; a coach's exercise videos and photos can be outside links. On one: About > "Report this program" and "Block <coach name>" (unblock: Profile > Blocked coaches). Test: Programs > Programs from my coach > our second test coach's program.
+Seen only via a coach's invitation or link, never in the catalogue. Coach texts and new account names pass a word filter in 7 languages. Coaches cannot add outside pictures as program covers or coach photos; their exercise videos and photos can be outside links. On one: About > "Report this program" and "Block <coach name>" (unblock: Profile > Blocked coaches). Test: Programs > Programs from my coach > our second test coach's program.
 
 ACCOUNT
 - Sign in with Apple: avatar > Login, above Google (Google opens a Safari sheet); "Sign up with Apple" on Register.

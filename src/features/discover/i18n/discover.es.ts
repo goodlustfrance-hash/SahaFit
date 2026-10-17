@@ -56,8 +56,6 @@ export const discoverEs = {
     "Durante tus asaltos en el saco, SahaFit anuncia las combinaciones en voz alta: jab, directo, gancho… de principiante a avanzado.",
   pulse_title: "Tu pulso con tu móvil",
   pulse_text: "Pon el dedo sobre la cámara: SahaFit mide tu pulso en reposo o después del ejercicio y te muestra en qué zona entrenas.",
-  exercises_title: "Más de 900 ejercicios",
-  exercises_text: "Explicados paso a paso, con cientos de demostraciones en vídeo.",
   languages_title: "En tu idioma",
   languages_text: "Francés, inglés, español, portugués, ruso, chino y árabe.",
   screens_eyebrow: "Vista previa",
