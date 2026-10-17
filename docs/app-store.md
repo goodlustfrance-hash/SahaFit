@@ -174,12 +174,12 @@ appli Android ».
 
 ### 4.3 Build
 
-Section **Build** → **+** → choisis le build `1.0.0 (4)` (ou un plus récent) envoyé par GitHub (ios-release) et testé
-en TestFlight : voir « Build 1.0.0 (4) ou plus récent » dans [app-ios.md](app-ios.md). **Ne choisis ni `1.0.0 (2)` ni
-`1.0.0 (3)`** : compilés avant le retrait du module des notifications de la version iOS (`ios.includePlugins`), ils le
-contiennent encore, et la phrase des notes « No push notifications on iOS: the module is not in this build » comme la
-ligne 2.5.19 du § 5 seraient fausses. La question sur le chiffrement ne s'affiche pas : l'application déclare déjà
-qu'elle n'utilise que le chiffrement standard (`ITSAppUsesNonExemptEncryption`).
+Section **Build** → **+** → choisis le build `1.0.0 (5)` (ou un plus récent) envoyé par GitHub (ios-release) et testé
+en TestFlight : voir « Build 1.0.0 (5) ou plus récent » dans [app-ios.md](app-ios.md). **Ne choisis aucun des builds
+`1.0.0 (1)` à `1.0.0 (4)`** : compilés avant le retrait du module des notifications de la version iOS
+(`ios.includePlugins`), ils le contiennent encore, et la phrase des notes « No push notifications on iOS: the module is
+not in this build » comme la ligne 2.5.19 du § 5 seraient fausses. La question sur le chiffrement ne s'affiche pas :
+l'application déclare déjà qu'elle n'utilise que le chiffrement standard (`ITSAppUsesNonExemptEncryption`).
 
 ### 4.4 Achats intégrés et abonnements
 
@@ -282,7 +282,7 @@ Apple répond en général sous 24 à 48 heures.
 | 2.3 Fiche exacte | La description dit ce que comprend Premium, marque « (Premium) » la course et la mesure du pouls (la légende de la capture 05 aussi), présente les packs de crédits IA comme des achats intégrés facultatifs et les formules Coach comme des abonnements mensuels renouvelés automatiquement. |
 | 2.3.10 Pas d'autre plateforme dans la fiche | Description et captures sans Android ni Google Play. |
 | 2.3.14 Visuels créatifs (*creative assets*) | Aucun visuel créatif n'est utilisé : l'image d'en-tête facultative du § 4.1 n'est pas déposée. S'il en faut un plus tard : lié au contenu de SahaFit, pour tout public, sans référence trompeuse à une autre application, sans promesse invérifiable ni prix. Les captures n'affichent aucun prix non plus (§ 4.1). |
-| 2.5.19 Pas de fonction cachée, dormante ou non documentée | L'espace staff est décrit dans les notes (« STAFF ONLY ») : onglet Admin et avatar → Administration, pour le seul rôle admin donné par l'équipe (pas le compte de test) ; le micro n'y sert qu'à filmer une vidéo d'exercice. Pas de module de notifications dormant : `@capacitor/push-notifications` n'est pas dans la version iOS (`ios.includePlugins` de `capacitor.config.ts`, voir [app-ios.md](app-ios.md)) à partir du build 1.0.0 (4) (§ 4.3), et les notes le disent. Le contenu change sur le site à tout moment, mais toute nouvelle fonction importante qui arrive dans l'application iPhone part avec une nouvelle version et des notes mises à jour, et y reste cachée jusqu'à la validation de cette version (§ 6, règle 2.3.1(a)). |
+| 2.5.19 Pas de fonction cachée, dormante ou non documentée | L'espace staff est décrit dans les notes (« STAFF ONLY ») : onglet Admin et avatar → Administration, pour le seul rôle admin donné par l'équipe (pas le compte de test) ; le micro n'y sert qu'à filmer une vidéo d'exercice. Pas de module de notifications dormant : `@capacitor/push-notifications` n'est pas dans la version iOS (`ios.includePlugins` de `capacitor.config.ts`, voir [app-ios.md](app-ios.md)) à partir du build 1.0.0 (5) (§ 4.3), et les notes le disent. Le contenu change sur le site à tout moment, mais toute nouvelle fonction importante qui arrive dans l'application iPhone part avec une nouvelle version et des notes mises à jour, et y reste cachée jusqu'à la validation de cette version (§ 6, règle 2.3.1(a)). |
 
 ## 6. Après la sortie
 
@@ -298,6 +298,6 @@ Apple répond en général sous 24 à 48 heures.
   en direct. Une nouvelle fonction importante reste donc cachée dans l'application iPhone (user agent `SahaFitApp/ios`)
   jusqu'à la validation de la version qui la décrit : seul le build envoyé à la vérification la montre, puis elle
   s'ouvre pour les membres iPhone qui ont mis l'application à jour. Le site reconnaît le build à son user agent
-  (`SahaFitBuild/<numéro>`, à partir du build 1.0.0 (4)) : la fonction passe par `iosBuildAtLeast`
+  (`SahaFitBuild/<numéro>`, à partir du build 1.0.0 (5)) : la fonction passe par `iosBuildAtLeast`
   (`src/shared/lib/native/store-app.ts`). Le détail : « Quand envoyer une nouvelle version » dans
   [app-ios.md](app-ios.md).

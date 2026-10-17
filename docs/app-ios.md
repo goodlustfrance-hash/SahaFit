@@ -240,15 +240,15 @@ sur le site à tout moment, sans nouvelle version.
 vérification : l'application ouvre saha-fit.com en direct. Une nouvelle fonction importante reste donc cachée dans
 l'application iPhone (user agent `SahaFitApp/ios`) tant que la version qui la décrit n'est pas validée par Apple : seul
 le build envoyé à la vérification la montre, puis les builds suivants, installés par les membres une fois la version
-validée. Le site sait quel build l'ouvre : à partir du build 1.0.0 (4), ios-release ajoute son numéro de build au
-user agent (`SahaFitApp/ios SahaFitBuild/4`, variable `SAHAFIT_IOS_BUILD` de `capacitor.config.ts`) ; les builds (2)
-et (3) n'en ont pas. Côté code, la nouvelle fonction ne s'affiche que si `iosBuildAtLeast(userAgent, N)` le permet
+validée. Le site sait quel build l'ouvre : à partir du build 1.0.0 (5), ios-release ajoute son numéro de build au
+user agent (`SahaFitApp/ios SahaFitBuild/5`, variable `SAHAFIT_IOS_BUILD` de `capacitor.config.ts`) ; les builds (1)
+à (4) n'en ont pas. Côté code, la nouvelle fonction ne s'affiche que si `iosBuildAtLeast(userAgent, N)` le permet
 (`src/shared/lib/native/store-app.ts`), avec N le numéro du build envoyé à la vérification : toujours sur le site et
 dans l'application Android, et dans l'application iPhone à partir du build N seulement. Le numéro N est celui de
 l'exécution d'ios-release qui a produit ce build (le résumé de l'exécution et TestFlight l'affichent). Après la
 validation, les membres iPhone la voient en mettant l'application à jour.
 
-### Build 1.0.0 (4) ou plus récent, à envoyer avant la vérification
+### Build 1.0.0 (5) ou plus récent, à envoyer avant la vérification
 
 Ces changements natifs n'arrivent pas avec le site : il faut un build compilé après leur arrivée sur `main`.
 
@@ -260,21 +260,22 @@ Ces changements natifs n'arrivent pas avec le site : il faut un build compilé a
   bas) : un build plus ancien contient encore `@capacitor/push-notifications`, et la phrase des notes « No push
   notifications on iOS: the module is not in this build » serait fausse (règle 2.5.19).
 
-**Ne choisis ni le build 1.0.0 (2) ni le 1.0.0 (3)**, déjà dans TestFlight : ils ont été compilés avant le compteur de
-pas et avant le retrait du module des notifications. Le build à envoyer est un nouveau build compilé après, donc
-1.0.0 (4) ou plus haut. La demande de position « Lorsque l'app est active » seulement vient du site
+**Ne choisis aucun des builds 1.0.0 (1) à 1.0.0 (4)**, déjà dans TestFlight : tous ont été compilés avant le retrait
+du module des notifications, et (1) à (3) aussi avant le compteur de pas. Le build à envoyer est un nouveau build
+compilé après, donc 1.0.0 (5) ou plus haut. La demande de position « Lorsque l'app est active » seulement vient du site
 (`native-location-provider.ts`) : elle marche aussi avec les anciens builds, mais vérifie-la sur celui-ci (étape 3).
 
 1. **Sur ton PC**, une fois ces trois changements sur `main` (dans `capacitor.config.ts` de `main`, la liste
    `ios.includePlugins` existe et n'a pas `@capacitor/push-notifications`) : GitHub → **Actions** → **ios-release** →
    **Run workflow** → branche `main`, version `1.0.0` → **Run workflow**. Le numéro de build est le numéro de
-   l'exécution du workflow : `1.0.0 (4)` pour la 4e, plus haut si une exécution a échoué entre-temps.
+   l'exécution du workflow : `1.0.0 (5)` pour la 5e (les quatre premières ont donné les builds (1) à (4)), plus haut si
+   une exécution a échoué entre-temps.
 2. **Sur ton PC**, App Store Connect → SahaFit → **TestFlight** : attends que le nouveau build soit traité, puis
    coche-le pour le groupe `Équipe`.
 3. **Sur l'iPhone** : supprime l'application, puis installe ce build depuis **TestFlight**. La réinstallation efface
    les réponses déjà données aux autorisations et le choix de langue : iOS repose ses questions, et tu testes le
    premier lancement. Refais toute la liste ci-dessous sur ce build, en particulier « Course » et « Langue ».
-4. C'est ce build que tu choisis au § 4.3 de [app-store.md](app-store.md), jamais 1.0.0 (2) ni (3).
+4. C'est ce build que tu choisis au § 4.3 de [app-store.md](app-store.md), jamais 1.0.0 (1) à (4).
 
 ## À vérifier sur l'iPhone avant d'envoyer à Apple
 
@@ -312,7 +313,7 @@ pas et avant le retrait du module des notifications. Le build à envoyer est un 
 L'application iPhone n'en a pas, et le module des notifications (`@capacitor/push-notifications`, celui d'Android)
 n'est pas dans la version iOS : la liste `ios.includePlugins` de `capacitor.config.ts` donne les modules compilés dans
 l'application iPhone, et il n'y est pas. Rien de dormant dans le build envoyé à Apple (règle 2.5.19), à condition
-qu'il soit compilé après ce changement (« Build 1.0.0 (4) ou plus récent » plus haut), et les notes pour la
+qu'il soit compilé après ce changement (« Build 1.0.0 (5) ou plus récent » plus haut), et les notes pour la
 vérification le disent (« No push notifications on iOS »). Le site, lui, ne propose les notifications natives que si
 l'application dit `SahaFitPush/fcm`, ce que la version iPhone ne fait pas.
 

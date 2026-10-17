@@ -20,7 +20,7 @@ const IOS_BUILD = /\bSahaFitBuild\/(\d+)\b/;
 
 /**
  * The build number of the iPhone app that sent this request: capacitor.config.ts adds "SahaFitBuild/<n>" to the user
- * agent of the builds made by the ios-release workflow, from 1.0.0 (4) on. Null for a browser, the Android app or an
+ * agent of the builds made by the ios-release workflow, from 1.0.0 (5) on. Null for a browser, the Android app or an
  * older iPhone build.
  */
 export function iosAppBuildFromUserAgent(userAgent: string | null | undefined): number | null {
