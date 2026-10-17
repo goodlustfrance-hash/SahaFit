@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
 import { SiteConfig } from "@/shared/config/site-config";
+import { EXERCISES_FIGURE } from "@/features/discover/lib/figures";
 
 type FeatureKey = "builder" | "ai_coach" | "pilates" | "combat" | "hiit" | "videos" | "running" | "programs" | "fridge" | "tools" | "stats";
 
@@ -273,7 +274,7 @@ export function DiscoverPage() {
           <section className="grid grid-cols-2 gap-3 pt-14 md:grid-cols-4">
             {(
               [
-                { value: 900, suffix: "+", label: "stat_exercises" },
+                { value: EXERCISES_FIGURE, suffix: "+", label: "stat_exercises" },
                 { value: 7, suffix: "", label: "stat_languages" },
                 { value: 4, suffix: "", label: "stat_combat" },
                 { value: 3, suffix: "", label: "stat_steps" },

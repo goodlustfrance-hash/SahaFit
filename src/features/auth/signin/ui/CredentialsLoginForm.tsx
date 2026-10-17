@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 import { Label } from "@radix-ui/react-label";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -21,6 +21,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export function CredentialsLoginForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
   const t = useI18n();
+  // Links with the page's language: in the iPhone app, one without would follow the phone's language
+  const locale = useCurrentLocale();
   const searchParams = useSearchParams();
   const isResetSuccess = searchParams.get("reset") === "success";
   // Set by better-auth after a Google sign-in it refused, and by the session guard when a banned account is signed out
@@ -63,7 +65,7 @@ export function CredentialsLoginForm({ className, ...props }: React.ComponentPro
           <div className="grid gap-2">
             <div className="flex items-center">
               <Label htmlFor="password">{t("commons.password")}</Label>
-              <a className="ms-auto text-sm underline-offset-4 hover:underline" href={`/${paths.forgotPassword}`}>
+              <a className="ms-auto text-sm underline-offset-4 hover:underline" href={`/${locale}/${paths.forgotPassword}`}>
                 {t("commons.password_forgot")}
               </a>
             </div>
@@ -92,7 +94,7 @@ export function CredentialsLoginForm({ className, ...props }: React.ComponentPro
         {t("commons.dont_have_account")}{" "}
         <Link 
           className="underline underline-offset-4" 
-          href={`/${paths.signUp}${authQuery(searchParams)}`}
+          href={`/${locale}/${paths.signUp}${authQuery(searchParams)}`}
         >
           {t("commons.signup")}
         </Link>

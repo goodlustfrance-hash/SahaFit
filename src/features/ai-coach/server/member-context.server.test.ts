@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderMemberContext } from "../model/prompts";
-import { loadMemberSnapshot } from "./member-context.server";
+import { loadMemberSnapshot, loadRecentActivity } from "./member-context.server";
 
 import type { Access } from "@/features/billing/model/access";
 
@@ -80,5 +80,27 @@ describe("loadMemberSnapshot", () => {
     expect(text).toContain("Boxe: week 1, session 2, 1 sessions done (coach: coach-a Doe)");
     expect(text).not.toContain("publisher");
     expect(text).not.toContain("free-coach");
+  });
+
+  it("reads only the programs whose owner is not banned (a banned coach's programs are hidden from the member)", async () => {
+    const now = new Date("2026-10-17T10:00:00Z");
+    mocks.prisma.userProgramEnrollment.findMany.mockResolvedValue([]);
+    await loadMemberSnapshot("member", "fr", now);
+    expect(mocks.prisma.userProgramEnrollment.findMany.mock.calls[0][0].where).toEqual({
+      userId: "member",
+      isActive: true,
+      completedAt: null,
+      program: { OR: [{ ownerId: null }, { owner: { is: { OR: [{ banned: null }, { banned: false }, { banExpires: { lte: now } }] } } }] },
+    });
+  });
+});
+
+describe("loadRecentActivity", () => {
+  it("lists the programs followed without a banned coach's", async () => {
+    mocks.prisma.userProgramEnrollment.findMany.mockResolvedValue([]);
+    await loadRecentActivity("member", "programs", 5, "fr");
+    const where = mocks.prisma.userProgramEnrollment.findMany.mock.calls[0][0].where;
+    expect(where).toMatchObject({ userId: "member" });
+    expect(where.program.OR).toEqual([{ ownerId: null }, { owner: { is: expect.objectContaining({ OR: expect.any(Array) }) } }]);
   });
 });
