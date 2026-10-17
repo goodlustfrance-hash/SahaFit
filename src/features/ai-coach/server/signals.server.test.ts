@@ -81,6 +81,19 @@ describe("coachesOf", () => {
     expect((await coachesOf("member")).map((coach) => coach.id)).toEqual(["coach-a"]);
     expect(mocks.getAccess).toHaveBeenCalledTimes(1);
   });
+
+  it("reads only the programs of owners who are not banned, so a banned coach gets no alert", async () => {
+    const now = new Date("2026-10-17T10:00:00Z");
+    mocks.prisma.userProgramEnrollment.findMany.mockResolvedValue([]);
+    await expect(coachesOf("member", now)).resolves.toEqual([]);
+    expect(mocks.prisma.userProgramEnrollment.findMany.mock.calls[0][0].where).toEqual({
+      userId: "member",
+      program: {
+        ownerId: { not: null },
+        AND: [{ OR: [{ ownerId: null }, { owner: { is: { OR: [{ banned: null }, { banned: false }, { banExpires: { lte: now } }] } } }] }],
+      },
+    });
+  });
 });
 
 describe("isLiveCoach", () => {

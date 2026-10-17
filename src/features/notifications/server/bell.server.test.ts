@@ -5,7 +5,6 @@ import { bellFeed, markAnnouncementsRead, markBellRead } from "./bell.server";
 const mocks = vi.hoisted(() => ({
   prisma: {
     notification: { findMany: vi.fn(), count: vi.fn(), updateMany: vi.fn() },
-    program: { findMany: vi.fn() },
     announcement: { findMany: vi.fn() },
     user: { findUnique: vi.fn() },
     announcementReadState: { findUnique: vi.fn(), upsert: vi.fn() },
@@ -13,7 +12,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@/shared/lib/prisma", () => ({ prisma: mocks.prisma }));
 
-const { notification, program, announcement, user, announcementReadState } = mocks.prisma;
+const { notification, announcement, user, announcementReadState } = mocks.prisma;
 const NOW = new Date("2026-10-09T12:00:00Z");
 
 const announcementRow = (id: string, publishedAt: string, extra: Record<string, unknown> = {}) => ({
@@ -33,7 +32,6 @@ beforeEach(() => {
   notification.findMany.mockResolvedValue([]);
   notification.count.mockResolvedValue(0);
   notification.updateMany.mockResolvedValue({ count: 0 });
-  program.findMany.mockResolvedValue([]);
   announcement.findMany.mockResolvedValue([]);
   user.findUnique.mockResolvedValue({ createdAt: new Date("2026-01-01T00:00:00Z"), announcementReadState: null });
   announcementReadState.upsert.mockResolvedValue({});
@@ -80,38 +78,32 @@ describe("bellFeed", () => {
   });
 
   it("leaves out a banned coach's invitations and new programs, in the list and in the unread count", async () => {
-    const invited = (id: string, programSlug: string, readAt: Date | null) => ({
-      id,
-      kind: "program_invited",
-      data: { coachName: "Karim", programTitle: "Force", programSlug },
-      readAt,
-      createdAt: NOW,
-    });
-    notification.findMany.mockResolvedValue([
-      invited("n1", "force-4", null),
-      { ...invited("n2", "cardio-2", null), kind: "program_added" },
-      invited("n3", "souplesse-1", new Date("2026-10-08T11:00:00Z")),
-    ]);
-    notification.count.mockResolvedValue(2);
-    program.findMany.mockResolvedValue([{ slug: "cardio-2" }, { slug: "souplesse-1" }]);
-    const feed = await bellFeed("member-1", "fr", NOW);
-    expect(feed.notifications.map((item) => item.id)).toEqual(["n1"]);
-    expect(feed.unread).toBe(1);
-    const query = program.findMany.mock.calls[0][0];
-    expect(query.where.slug).toEqual({ in: ["force-4", "cardio-2", "souplesse-1"] });
-    expect(query.where.NOT).toEqual({ OR: [{ ownerId: null }, { owner: { is: expect.any(Object) } }] });
-  });
-
-  it("does not look up programs when no notification comes from a coach", async () => {
     await bellFeed("member-1", "fr", NOW);
-    expect(program.findMany).not.toHaveBeenCalled();
+    const [list, count] = [notification.findMany.mock.calls[0][0].where, notification.count.mock.calls[0][0].where];
+    const coachOk = {
+      OR: [
+        { kind: { notIn: ["program_invited", "program_added"] } },
+        { programId: null },
+        {
+          program: {
+            is: { OR: [{ ownerId: null }, { owner: { is: { OR: [{ banned: null }, { banned: false }, { banExpires: { lte: NOW } }] } } }] },
+          },
+        },
+      ],
+    };
+    expect(list.AND).toContainEqual(coachOk);
+    expect(count.AND).toContainEqual(coachOk);
+    // Negated, the owner join drops the bans without an end date (banExpires NULL): the filter must stay positive
+    expect(JSON.stringify(list)).not.toContain("\"NOT\"");
   });
 
   it("keeps the reports and blocks for accounts that are admins now, in the list and in the unread count", async () => {
     await bellFeed("former-admin", "fr", NOW);
     const adminOnly = { OR: [{ kind: { notIn: ["program_reported", "coach_blocked"] } }, { user: { role: "admin" } }] };
-    expect(notification.findMany.mock.calls[0][0].where).toEqual({ userId: "former-admin", ...adminOnly });
-    expect(notification.count.mock.calls[0][0].where).toEqual({ userId: "former-admin", ...adminOnly, readAt: null });
+    expect(notification.findMany.mock.calls[0][0].where).toMatchObject({ userId: "former-admin" });
+    expect(notification.findMany.mock.calls[0][0].where.AND).toContainEqual(adminOnly);
+    expect(notification.count.mock.calls[0][0].where).toMatchObject({ userId: "former-admin", readAt: null });
+    expect(notification.count.mock.calls[0][0].where.AND).toContainEqual(adminOnly);
   });
 
   it("gives the published announcements in the reader's language with their read marks, and counts the unread ones", async () => {

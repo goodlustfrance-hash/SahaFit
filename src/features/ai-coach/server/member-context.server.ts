@@ -4,6 +4,7 @@ import { isLiveCoach } from "./signals.server";
 import type { MemberSnapshot } from "../model/prompts";
 
 import { prisma } from "@/shared/lib/prisma";
+import { notBannedOwnerWhere } from "@/features/programs/lib/banned-owner";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { getAccess } from "@/features/billing/server/access.server";
 
@@ -46,8 +47,9 @@ export async function loadMemberSnapshot(userId: string, locale: string, now = n
       orderBy: { startedAt: "desc" },
       select: { startedAt: true, distanceM: true, manualDistanceM: true, avgPaceSecPerKm: true },
     }),
+    // A banned coach's programs are hidden from the member, so the AI coach does not name them either
     prisma.userProgramEnrollment.findMany({
-      where: { userId, isActive: true, completedAt: null },
+      where: { userId, isActive: true, completedAt: null, program: notBannedOwnerWhere(now) },
       orderBy: { enrolledAt: "desc" },
       take: 3,
       select: {
@@ -178,7 +180,7 @@ export async function loadRecentActivity(userId: string, kind: RecentActivityKin
     }));
   }
   const enrollments = await prisma.userProgramEnrollment.findMany({
-    where: { userId },
+    where: { userId, program: notBannedOwnerWhere(new Date()) },
     orderBy: { enrolledAt: "desc" },
     take,
     select: {

@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { AiSignalKind, AiSignalStatus, Prisma } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
+import { notBannedOwnerWhere } from "@/features/programs/lib/banned-owner";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { getAccess } from "@/features/billing/server/access.server";
 
@@ -29,10 +30,13 @@ const ownerSelect = {
   onboardingPreferences: true,
 } as const;
 
-/** The coaches of a member: owners of the programs the member follows (their own programs aside) who are such coaches. */
-export async function coachesOf(userId: string) {
+/**
+ * The coaches of a member: owners of the programs the member follows (their own programs aside) who are such coaches. A
+ * banned coach is none (App Store rule 1.2): their programs are hidden, and their alerts stop with them.
+ */
+export async function coachesOf(userId: string, now = new Date()) {
   const enrollments = await prisma.userProgramEnrollment.findMany({
-    where: { userId, program: { ownerId: { not: null } } },
+    where: { userId, program: { ownerId: { not: null }, AND: [notBannedOwnerWhere(now)] } },
     select: { program: { select: { owner: { select: ownerSelect } } } },
   });
   const coaches: Array<{ id: string; email: string; name: string; locale: string | null }> = [];
