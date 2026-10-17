@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { Check, Copy, Download, MessageCircle, Share2, Smartphone } from "lucide-react";
 import { useI18n } from "locales/client";
 
-import { isNativeApp } from "@/shared/lib/native/native-app";
+import { useIsNativeApp } from "@/shared/lib/native/use-native-app";
 import { SiteConfig } from "@/shared/config/site-config";
 
 // Only for Android browsers: its texts are never downloaded on an iPhone, a computer or in the apps
@@ -29,22 +29,22 @@ const detectPlatform = (): Platform => {
   return "desktop";
 };
 
-/** Installed: the home-screen web app, or the store app (where the install steps of the website make no sense). */
+/** Installed: the home-screen web app. */
 const isStandalone = () =>
-  isNativeApp() ||
-  window.matchMedia("(display-mode: standalone)").matches ||
-  (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /**
  * Share SahaFit and install it. On an Android phone's browser the Android app (an APK from saha-fit.com/android) comes
- * first, the web app being the other option: in Chrome the GPS stops with the screen. Inside the apps, nothing to install.
+ * first, the web app being the other option: in Chrome the GPS stops with the screen. Inside the apps, nothing to install:
+ * the install section (its texts are the website's, "without any app store") is left out and only the sharing stays.
  */
 export function ShareAppPage() {
   const t = useI18n();
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [platform, setPlatform] = useState<Platform>("desktop");
   const [installed, setInstalled] = useState(false);
-  const [nativeApp, setNativeApp] = useState(false);
+  // Known from the first render when the page is opened from the app's menus (useSyncExternalStore), not one frame later
+  const nativeApp = useIsNativeApp();
   const [installing, setInstalling] = useState(false);
   const [copied, setCopied] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
@@ -55,7 +55,6 @@ export function ShareAppPage() {
   useEffect(() => {
     setPlatform(detectPlatform());
     setInstalled(isStandalone());
-    setNativeApp(isNativeApp());
     setCanNativeShare(typeof navigator.share === "function");
 
     const onPrompt = (event: Event) => {
@@ -118,32 +117,34 @@ export function ShareAppPage() {
 
       {platform === "android" && !nativeApp && <AndroidAppRecommendation />}
 
-      <section className={`${card} mb-5`}>
-        <h2 className="mb-1 flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
-          <Smartphone className="h-5 w-5 text-amber-500" />
-          {t("share_app.install_title")}
-        </h2>
-        <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">{t("share_app.install_subtitle")}</p>
+      {!nativeApp && (
+        <section className={`${card} mb-5`}>
+          <h2 className="mb-1 flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
+            <Smartphone className="h-5 w-5 text-amber-500" />
+            {t("share_app.install_title")}
+          </h2>
+          <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">{t("share_app.install_subtitle")}</p>
 
-        {installed ? (
-          <p className="flex items-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300">
-            <Check className="h-5 w-5" />
-            {t("share_app.installed")}
-          </p>
-        ) : (
-          <>
-            <button className={primaryButton} disabled={!installPrompt || installing} onClick={handleInstall} type="button">
-              <Download className="h-5 w-5" />
-              {installing ? t("share_app.installing") : t("share_app.install_button")}
-            </button>
-            <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              {platform === "ios" && t("share_app.ios_steps")}
-              {platform === "android" && t("share_app.android_steps")}
-              {platform === "desktop" && t("share_app.desktop_steps")}
+          {installed ? (
+            <p className="flex items-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+              <Check className="h-5 w-5" />
+              {t("share_app.installed")}
             </p>
-          </>
-        )}
-      </section>
+          ) : (
+            <>
+              <button className={primaryButton} disabled={!installPrompt || installing} onClick={handleInstall} type="button">
+                <Download className="h-5 w-5" />
+                {installing ? t("share_app.installing") : t("share_app.install_button")}
+              </button>
+              <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                {platform === "ios" && t("share_app.ios_steps")}
+                {platform === "android" && t("share_app.android_steps")}
+                {platform === "desktop" && t("share_app.desktop_steps")}
+              </p>
+            </>
+          )}
+        </section>
+      )}
 
       <section className={card}>
         <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">

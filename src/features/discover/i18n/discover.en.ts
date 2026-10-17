@@ -56,7 +56,7 @@ export const discoverEn = {
   pulse_title: "Your pulse with your phone",
   pulse_text:
     "Put your finger on the camera: SahaFit measures your pulse at rest or after exercise and shows which zone you're training in.",
-  exercises_title: "Nearly 1,000 exercises",
+  exercises_title: "More than 900 exercises",
   exercises_text: "Each one explained step by step, with a video or animated demo.",
   languages_title: "In your language",
   languages_text: "French, English, Spanish, Portuguese, Russian, Chinese and Arabic.",

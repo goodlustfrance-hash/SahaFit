@@ -54,7 +54,7 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
 }
 
 /** A figure that counts up once on screen (written in full for search engines and without JavaScript). */
-function CountUp({ to, prefix = "" }: { to: number; prefix?: string }) {
+function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const locale = useCurrentLocale();
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.8 });
@@ -75,8 +75,8 @@ function CountUp({ to, prefix = "" }: { to: number; prefix?: string }) {
 
   return (
     <span className="tabular-nums" ref={ref}>
-      {prefix}
       {value.toLocaleString(locale)}
+      {suffix}
     </span>
   );
 }
@@ -273,15 +273,15 @@ export function DiscoverPage() {
           <section className="grid grid-cols-2 gap-3 pt-14 md:grid-cols-4">
             {(
               [
-                { value: 1000, prefix: "≈ ", label: "stat_exercises" },
-                { value: 7, prefix: "", label: "stat_languages" },
-                { value: 4, prefix: "", label: "stat_combat" },
-                { value: 3, prefix: "", label: "stat_steps" },
+                { value: 900, suffix: "+", label: "stat_exercises" },
+                { value: 7, suffix: "", label: "stat_languages" },
+                { value: 4, suffix: "", label: "stat_combat" },
+                { value: 3, suffix: "", label: "stat_steps" },
               ] as const
             ).map((figure, index) => (
               <Reveal className="rounded-3xl border border-white/10 bg-white/[0.03] p-5" delay={index * 0.08} key={figure.label}>
                 <p className="text-4xl font-black text-amber-400 sm:text-5xl" dir="ltr">
-                  <CountUp prefix={figure.prefix} to={figure.value} />
+                  <CountUp suffix={figure.suffix} to={figure.value} />
                 </p>
                 <p className="mt-1 text-sm font-semibold text-[#cfc5b8]">{t(`discover.${figure.label}`)}</p>
               </Reveal>
