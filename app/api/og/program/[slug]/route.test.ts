@@ -52,7 +52,7 @@ describe("GET /api/og/program/[slug]", () => {
     mocks.getProgramBySlug.mockResolvedValue(program("c1", `${STORE}/library/cover.jpg`, "/images/coach.png"));
     expect((await preview()).status).toBe(200);
     expect(fetched()).toEqual([expect.stringMatching(/\/images\/coach\.png$/), `${STORE}/library/cover.jpg`]);
-    for (const [, init] of mocks.fetch.mock.calls) expect(init.signal).toBeInstanceOf(AbortSignal);
+    for (const [, init] of mocks.fetch.mock.calls) expect(init).toMatchObject({ signal: expect.any(AbortSignal), redirect: "manual" });
 
     vi.clearAllMocks();
     mocks.getProgramBySlug.mockResolvedValue(program("c1", GENERATOR_COVER, "data:image/png;base64,iVBORw0KGgo="));
@@ -75,6 +75,21 @@ describe("GET /api/og/program/[slug]", () => {
       expect((await preview()).status).toBe(200);
       expect({ image, fetched: fetched() }).toEqual({ image, fetched: [] });
     }
+  });
+
+  it("draws no picture from a redirect answer or a file over 5 MB", async () => {
+    mocks.getProgramBySlug.mockResolvedValue(program("c1", `${STORE}/library/cover.png`, "/images/coach.png"));
+    mocks.fetch.mockImplementation(async (address: string) =>
+      address.endsWith("/sahafit-logo-splash.png")
+        ? new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } })
+        : address.endsWith("/images/coach.png")
+          ? new Response(null, { status: 302, headers: { location: "http://169.254.169.254/" } })
+          : new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png", "content-length": String(6 * 1024 * 1024) } }),
+    );
+    const response = await preview();
+    expect(response.status).toBe(200);
+    expect(fetched()).toHaveLength(2);
+    expect(mocks.fetch.mock.calls.filter(([address]) => (address as string).includes("169.254"))).toEqual([]);
   });
 
   it("fetches a catalogue program's pictures wherever an administrator put them, as before", async () => {

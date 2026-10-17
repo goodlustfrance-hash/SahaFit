@@ -45,7 +45,20 @@ describe("pictures hosted by SahaFit", () => {
     expect(isSitePath("/images/cover.png?redirect=https://evil.example")).toBe(false);
     expect(isSitePath("/images/cover.png#x")).toBe(false);
     expect(isSitePath("/%E0%A4%A")).toBe(false);
-    expect(isSitePath("/apiculture.png")).toBe(true);
+    expect(isSitePath("/images/apiculture.png")).toBe(true);
+  });
+
+  it("refuses a page of the site or a file that is no picture: a page in another language would switch the reader's", () => {
+    for (const image of ["/ar/x", "/zh-CN/programs", "/ar/x.png", "/images/clip.mp4", "/images/", "/apiculture.png", "/manifest.json"]) {
+      expect({ image, accepted: isSitePath(image) }).toEqual({ image, accepted: false });
+    }
+  });
+
+  it("refuses the store's files that are no pictures, the Android app's above all", () => {
+    expect(isBlobStoreUrl(`${STORE}/android/sahafit-1.2.1-9.apk`, HOST)).toBe(false);
+    expect(isBlobStoreUrl(`${STORE}/android/latest.json`, HOST)).toBe(false);
+    expect(isBlobStoreUrl(`${STORE}/android/cover.png`, HOST)).toBe(false);
+    expect(isBlobStoreUrl(`${STORE}/exercises/jab.mp4`, HOST)).toBe(false);
   });
 
   it("knows SahaFit's Blob store only by its exact host, over https, without credentials or port", () => {

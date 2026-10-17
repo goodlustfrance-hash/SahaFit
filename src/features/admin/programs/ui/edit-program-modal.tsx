@@ -17,6 +17,7 @@ import {
   isObjectionableTextRejection,
   objectionableMessage,
 } from "@/features/coach/model/objectionable-text-messages";
+import { useIsAdmin } from "@/features/auth/lib/auth-client";
 
 
 interface EditProgramModalProps {
@@ -58,6 +59,8 @@ export function EditProgramModal({ program, open, onOpenChange }: EditProgramMod
   const router = useRouter();
   const t = useI18n();
   const locale = useCurrentLocale();
+  // Members and coaches may only give pictures hosted by SahaFit (the server refuses the others); admins, any
+  const isAdmin = useIsAdmin();
   const [activeTab, setActiveTab] = useState("fr");
   const [formData, setFormData] = useState({
     title: program.title,
@@ -366,6 +369,7 @@ export function EditProgramModal({ program, open, onOpenChange }: EditProgramMod
                 type="url"
                 value={formData.image}
               />
+              {!isAdmin && <p className="label-text-alt mt-1 text-base-content/70">{programImagesText(locale, "hosted_only")}</p>}
             </div>
           </div>
 
@@ -538,9 +542,10 @@ export function EditProgramModal({ program, open, onOpenChange }: EditProgramMod
                         disabled={isSaving}
                         id={`coach-image-${index}`}
                         onChange={(e) => updateCoach(index, "image", e.target.value)}
-                        placeholder="https://..."
+                        placeholder={isAdmin ? "https://..." : undefined}
                         value={coach.image}
                       />
+                      {!isAdmin && <p className="label-text-alt mt-1 text-base-content/70">{programImagesText(locale, "hosted_only")}</p>}
                     </div>
                     <button className="btn btn-outline btn-sm" disabled={isSaving} onClick={() => removeCoach(index)} type="button">
                       <Trash2 className="h-4 w-4" />

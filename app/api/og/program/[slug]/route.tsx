@@ -19,6 +19,8 @@ const NON_LATIN = new Set(["ru", "zh-CN", "ar"]);
 const DRAWABLE = ["image/png", "image/jpeg", "image/gif"];
 /** A slow host is not waited for: the preview is drawn without its picture */
 const FETCH_TIMEOUT_MS = 3000;
+/** Nor a picture bigger than this (a preview is 1200 × 630) */
+const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
 /**
  * The covers the program generator gives a member's or coach's program (program-generator/model/save-program.ts):
  * photos of the open free-exercise-db dataset on jsDelivr. Fetched for the preview only (an owner cannot pick one), and
@@ -33,7 +35,11 @@ const CACHE_CONTROL = "public, max-age=600, s-maxage=600, stale-while-revalidate
  * draw WebP or AVIF (the Pilates covers, pictures uploaded in those formats): they are turned into PNG first. Only the
  * addresses `fetchable` lets through are fetched.
  */
-async function imageData(source: string | null | undefined, fetchable: (source: string) => boolean): Promise<string | null> {
+async function imageData(
+  source: string | null | undefined,
+  fetchable: (source: string) => boolean,
+  redirect: RequestRedirect,
+): Promise<string | null> {
   if (!source) return null;
   try {
     // A coach logo is stored as a data URL; anything else is fetched, when it may be
@@ -46,10 +52,13 @@ async function imageData(source: string | null | undefined, fetchable: (source: 
     } else {
       if (!fetchable(source)) return null;
       const address = source.startsWith("/") ? `${publicUrl}${source}` : source;
-      const response = await fetch(address, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      // "manual": a redirect answer is no picture, so an allowed address cannot lead the server anywhere else
+      const response = await fetch(address, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), redirect });
       type = (response.headers.get("content-type") ?? "").split(";")[0].trim();
       if (!response.ok || !type.startsWith("image/")) return null;
+      if (Number(response.headers.get("content-length") ?? 0) > MAX_PICTURE_BYTES) return null;
       bytes = Buffer.from(await response.arrayBuffer());
+      if (bytes.length > MAX_PICTURE_BYTES) return null;
     }
     if (DRAWABLE.includes(type)) return `data:${type};base64,${bytes.toString("base64")}`;
     if (type !== "image/webp" && type !== "image/avif") return null;
@@ -76,12 +85,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   // address comes from the owner, and this public route would otherwise call any server for them, its own network's too
   const storeHost = sahafitBlobHost();
   const fetchable = (source: string) => program.ownerId === null || isSahaFitImage(source, storeHost) || GENERATOR_COVER.test(source);
+  const redirect: RequestRedirect = program.ownerId === null ? "follow" : "manual";
   const coach = program.coaches[0] ?? null;
   const coachIsLogo = Boolean(coach?.image.startsWith("data:"));
   const [logo, coachImage, cover] = await Promise.all([
-    imageData("/sahafit-logo-splash.png", fetchable),
-    imageData(coach?.image, fetchable),
-    imageData(program.image, fetchable),
+    imageData("/sahafit-logo-splash.png", fetchable, redirect),
+    imageData(coach?.image, fetchable, redirect),
+    imageData(program.image, fetchable, redirect),
   ]);
   const title = getProgramTitle(program, locale);
 
