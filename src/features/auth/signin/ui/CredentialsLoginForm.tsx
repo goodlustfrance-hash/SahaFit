@@ -56,14 +56,14 @@ export function CredentialsLoginForm({ className, ...props }: React.ComponentPro
         </div>
         <div className="grid gap-6">
           <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("commons.email")}</Label>
             <Input id="email" placeholder="m@example.com" type="email" {...register("email")} aria-invalid={!!errors.email} />
             {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
           </div>
           <div className="grid gap-2">
             <div className="flex items-center">
               <Label htmlFor="password">{t("commons.password")}</Label>
-              <a className="ml-auto text-sm underline-offset-4 hover:underline" href={`/${paths.forgotPassword}`}>
+              <a className="ms-auto text-sm underline-offset-4 hover:underline" href={`/${paths.forgotPassword}`}>
                 {t("commons.password_forgot")}
               </a>
             </div>

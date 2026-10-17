@@ -1841,7 +1841,7 @@ export default {
   },
   bottom_navigation_share: {
     label: "分享",
-    tooltip: "分享并安装应用",
+    tooltip: "分享应用",
   },
   bag_rounds: {
     title: "语音引导回合",

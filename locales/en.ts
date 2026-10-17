@@ -1920,7 +1920,7 @@ export default {
   },
   bottom_navigation_share: {
     label: "Share",
-    tooltip: "Share and install the app",
+    tooltip: "Share the app",
   },
   bag_rounds: {
     title: "Guided rounds",

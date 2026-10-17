@@ -1040,7 +1040,7 @@ export default {
   signin_error_subtitle: "يرجى التحقق من بيانات تسجيل الدخول والمحاولة مرة أخرى.",
   register_title: "إنشاء حساب",
   register_description: "أدخلوا معلوماتكم أدناه لإنشاء حسابكم",
-  register_consent: "بالمتابعة، تؤكدون أنكم تبلغون 18 عامًا أو أكثر وأنكم توافقون على {terms} و{privacy}.",
+  register_consent: "بالمتابعة، تؤكدون أنكم بلغتم 18 عامًا أو أكثر وأنكم توافقون على {terms} و{privacy}.",
   register_consent_terms: "شروط الاستخدام",
   register_consent_privacy: "سياسة الخصوصية",
   password_forgot_title: "هل نسيتم كلمة المرور؟",
@@ -1868,7 +1868,7 @@ export default {
   },
   bottom_navigation_share: {
     label: "مشاركة",
-    tooltip: "مشاركة التطبيق وتثبيته",
+    tooltip: "مشاركة التطبيق",
   },
   bag_rounds: {
     title: "جولات موجّهة",

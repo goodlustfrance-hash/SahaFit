@@ -1891,7 +1891,7 @@ export default {
   },
   bottom_navigation_share: {
     label: "Поделиться",
-    tooltip: "Поделиться и установить приложение",
+    tooltip: "Поделиться приложением",
   },
   bag_rounds: {
     title: "Раунды с подсказками",

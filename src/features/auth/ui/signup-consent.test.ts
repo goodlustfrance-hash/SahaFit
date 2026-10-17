@@ -18,7 +18,8 @@ const { useI18n, I18nClientContext } = await vi.hoisted(async () => {
   const { createI18nClient } = await import("next-international/client");
   return createI18nClient<Record<string, () => Promise<{ default: Record<string, string> }>>>({});
 });
-vi.mock("locales/client", () => ({ useI18n }));
+const currentLocale = vi.hoisted(() => ({ value: "fr" }));
+vi.mock("locales/client", () => ({ useI18n, useCurrentLocale: () => currentLocale.value }));
 
 const locales = { fr, en, es, pt, ru, "zh-CN": zhCN, ar };
 
@@ -30,14 +31,16 @@ const flatten = (messages: object, prefix = ""): Record<string, string> =>
     ),
   );
 
-const html = (locale: keyof typeof locales, className?: string) =>
-  renderToStaticMarkup(
+const html = (locale: keyof typeof locales, className?: string) => {
+  currentLocale.value = locale;
+  return renderToStaticMarkup(
     createElement(
       I18nClientContext.Provider,
       { value: { locale, localeContent: flatten(locales[locale]) } },
       createElement(SignUpConsent, { className }),
     ),
   );
+};
 // A text as the markup escapes it (ex: the apostrophe of "Conditions d'utilisation")
 const escaped = (text: string) => renderToStaticMarkup(createElement(Fragment, null, text));
 const links = (markup: string) =>
@@ -68,8 +71,8 @@ describe.each(Object.keys(locales) as (keyof typeof locales)[])("SignUpConsent i
     expect(links(markup)).toHaveLength(2);
     expect(links(markup)).toEqual(
       expect.arrayContaining([
-        { href: paths.terms, className: linkClassName, label: escaped(messages.register_consent_terms) },
-        { href: paths.privacy, className: linkClassName, label: escaped(messages.register_consent_privacy) },
+        { href: `/${locale}${paths.terms}`, className: linkClassName, label: escaped(messages.register_consent_terms) },
+        { href: `/${locale}${paths.privacy}`, className: linkClassName, label: escaped(messages.register_consent_privacy) },
       ]),
     );
     expect(markup.replace(/<[^>]*>/g, "")).toBe(

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
@@ -18,17 +18,19 @@ interface SignUpConsentProps {
  */
 export function SignUpConsent({ className }: SignUpConsentProps) {
   const t = useI18n();
+  // With the page's language: in the iPhone app, a link without one would follow the phone's language instead
+  const locale = useCurrentLocale();
 
   return (
     <p className={cn("text-muted-foreground text-center text-sm", className)}>
       {t("register_consent", {
         terms: (
-          <Link className={linkClassName} href={paths.terms}>
+          <Link className={linkClassName} href={`/${locale}${paths.terms}`}>
             {t("register_consent_terms")}
           </Link>
         ),
         privacy: (
-          <Link className={linkClassName} href={paths.privacy}>
+          <Link className={linkClassName} href={`/${locale}${paths.privacy}`}>
             {t("register_consent_privacy")}
           </Link>
         ),

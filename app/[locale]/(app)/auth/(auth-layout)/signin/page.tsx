@@ -18,10 +18,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function AuthSignInPage({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
   const { from } = await searchParams;
+  // Side margins on a phone, like the sign-up page (the login modal has its own)
   return (
-    <>
+    <div className="px-4">
       <MembersOnlyNotice from={from} />
       <CredentialsLoginForm />
-    </>
+    </div>
   );
 }

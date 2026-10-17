@@ -1943,7 +1943,7 @@ export default {
   },
   bottom_navigation_share: {
     label: "Partager",
-    tooltip: "Partager et installer l'application",
+    tooltip: "Partager l'application",
   },
   bag_rounds: {
     title: "Rounds guidés",

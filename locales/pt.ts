@@ -1900,7 +1900,7 @@ export default {
   },
   bottom_navigation_share: {
     label: "Compartilhar",
-    tooltip: "Compartilhar e instalar o aplicativo",
+    tooltip: "Compartilhar o aplicativo",
   },
   bag_rounds: {
     title: "Rounds guiados",
