@@ -35,7 +35,7 @@ export const aiCoachEn = {
     provider:
       "Your messages and a summary of your profile and activity are sent to our AI provider, an outside service, to write the answers.",
     signals:
-      "Important signals (pain, injury, discouragement, a bug in the app) are summarised for your coach and the SahaFit team, so they can help you.",
+      "Important signals, such as pain, an injury or low motivation, are summarised for your coach and the SahaFit team, so they can help you. An app bug or a sign of distress goes to the SahaFit team only.",
     history: "You can clear your history at any time.",
     accept: "Got it, let's go",
     later: "Not now",

@@ -35,7 +35,7 @@ export const aiCoachPt = {
     provider:
       "As suas mensagens e um resumo do seu perfil e da sua atividade são enviados ao nosso fornecedor de IA, um serviço externo, para redigir as respostas.",
     signals:
-      "Os sinais importantes (dor, lesão, desânimo, um erro na app) são resumidos para o seu coach e para a equipa SahaFit, para que o possam ajudar.",
+      "Os sinais importantes, como uma dor, uma lesão ou uma quebra de motivação, são resumidos para o seu coach e para a equipa SahaFit, para que o possam ajudar. Um erro na app ou um sinal de angústia só chega à equipa SahaFit.",
     history: "Pode apagar o seu histórico a qualquer momento.",
     accept: "Percebi, vamos começar",
     later: "Agora não",

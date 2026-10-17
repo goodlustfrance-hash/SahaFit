@@ -32,7 +32,7 @@ export const aiCoachEs = {
     provider:
       "Tus mensajes y un resumen de tu perfil y tu actividad se envían a nuestro proveedor de IA, un servicio externo, para redactar las respuestas.",
     signals:
-      "Las señales importantes (dolor, lesión, desánimo, un fallo de la app) se resumen para tu coach y el equipo de SahaFit, para que puedan ayudarte.",
+      "Las señales importantes, como un dolor, una lesión o un bajón de motivación, se resumen para tu coach y el equipo de SahaFit, para que puedan ayudarte. Un fallo de la app o una señal de angustia solo llega al equipo de SahaFit.",
     history: "Puedes borrar tu historial en cualquier momento.",
     accept: "Entendido, empecemos",
     later: "Ahora no",

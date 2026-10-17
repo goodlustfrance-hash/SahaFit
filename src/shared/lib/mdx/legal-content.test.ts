@@ -29,4 +29,9 @@ describe("terms", () => {
     expect(html).toContain("في <bdi dir=\"ltr\">30 N Gould St, Ste R, Sheridan, WY 82801</bdi>،");
     expect(html).toContain("في <bdi dir=\"ltr\">440 N Barranca Ave #4133, Covina, CA 91723</bdi>،");
   });
+
+  it("keeps the postal address of the Arabic privacy policy in one left-to-right piece", async () => {
+    const html = renderToStaticMarkup(createElement(Fragment, null, await getLocalizedMdx("privacy-policy", "ar")));
+    expect(html).toContain("العنوان: <bdi dir=\"ltr\">30 N Gould St, Ste R, Sheridan, WY 82801</bdi>،");
+  });
 });

@@ -3,9 +3,11 @@ import { BELL_ANNOUNCEMENTS_LIMIT, BELL_NOTIFICATIONS_LIMIT, isAnnouncementRead,
 import { markNotificationsRead } from "./notify.server";
 
 import type { Prisma } from "@prisma/client";
+import type { NotificationData } from "../model/notification-kinds";
 import type { BellAnnouncement, BellFeed, BellNotification, MarkReadRequest } from "../model/bell";
 
 import { prisma } from "@/shared/lib/prisma";
+import { notBannedOwnerWhere } from "@/features/programs/lib/banned-owner";
 import { localizeAnnouncement, parseAnnouncementContent, safeImageUrl, safeLinkUrl } from "@/features/announcements/model/announcement";
 
 /**
@@ -39,10 +41,34 @@ export async function bellFeed(userId: string, locale: string | null | undefined
     }),
   ]);
 
+  // A banned coach's invitations and new programs leave the members' bells with the programs themselves (App Store rule
+  // 1.2), and come back with them when the ban ends
+  const coachProgramSlugs = rows.flatMap((row) => {
+    if (row.kind !== "program_invited" && row.kind !== "program_added") return [];
+    const data = parseNotificationData(row.kind, row.data);
+    return data ? [data.programSlug] : [];
+  });
+  const bannedSlugs = new Set(
+    coachProgramSlugs.length === 0
+      ? []
+      : (
+          await prisma.program.findMany({
+            where: { slug: { in: coachProgramSlugs }, NOT: notBannedOwnerWhere(now) },
+            select: { slug: true },
+          })
+        ).map((program) => program.slug),
+  );
+  let hiddenUnread = 0;
+
   const notifications = rows.flatMap((row): BellNotification[] => {
     if (!isNotificationKind(row.kind)) return [];
     const data = parseNotificationData(row.kind, row.data);
     if (!data) return [];
+    const fromCoach = row.kind === "program_invited" || row.kind === "program_added";
+    if (fromCoach && bannedSlugs.has((data as NotificationData<"program_invited">).programSlug)) {
+      if (row.readAt === null) hiddenUnread += 1;
+      return [];
+    }
     return [
       {
         id: row.id,
@@ -79,7 +105,8 @@ export async function bellFeed(userId: string, locale: string | null | undefined
     ];
   });
 
-  return { notifications, announcements, unread: unreadNotifications + announcements.filter((item) => !item.read).length };
+  const unread = Math.max(0, unreadNotifications - hiddenUnread) + announcements.filter((item) => !item.read).length;
+  return { notifications, announcements, unread };
 }
 
 /**
