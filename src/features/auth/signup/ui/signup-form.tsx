@@ -11,6 +11,7 @@ import type { SignUpSchema } from "../schema/signup.schema";
 
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
+import { SignUpConsent } from "@/features/auth/ui/SignUpConsent";
 import { ProviderButton } from "@/features/auth/ui/ProviderButton";
 import { AppleSignInButton } from "@/features/auth/ui/AppleSignInButton";
 import { useSignUp } from "@/features/auth/signup/model/useSignUp";
@@ -178,6 +179,7 @@ export const SignUpForm = () => {
         <AppleSignInButton action="signup" />
         <ProviderButton action="signup" providerId="google" variant="default" />
       </div>
+      <SignUpConsent className="mt-4" />
       
       <div className="mt-4 text-center text-sm">
         {t("commons.already_have_account")}{" "}

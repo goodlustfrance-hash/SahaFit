@@ -1,10 +1,8 @@
-import Link from "next/link";
 import { getI18n } from "locales/server";
 
 import type { Metadata } from "next";
 
 import { pageMetadata } from "@/shared/lib/page-metadata";
-import { paths } from "@/shared/constants/paths";
 import { SignUpForm } from "@/features/auth/signup/ui/signup-form";
 import { MembersOnlyNotice } from "@/features/access/ui/members-only-notice";
 
@@ -31,16 +29,6 @@ export default async function AuthSignUpPage({ searchParams }: { searchParams: P
       </div>
 
       <SignUpForm />
-
-      <div className="text-muted-foreground mt-6 text-center text-sm">
-        <p>
-          {t("register_terms")}{" "}
-          <Link className="font-medium text-primary underline-offset-4 hover:underline" href={paths.privacy}>
-            {t("register_privacy")}
-          </Link>
-          .
-        </p>
-      </div>
     </div>
   );
 }

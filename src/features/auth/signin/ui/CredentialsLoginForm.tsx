@@ -9,6 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
+import { SignUpConsent } from "@/features/auth/ui/SignUpConsent";
 import { ProviderButton } from "@/features/auth/ui/ProviderButton";
 import { AppleSignInButton } from "@/features/auth/ui/AppleSignInButton";
 import { loginSchema, LoginSchema } from "@/features/auth/signin/schema/signin.schema";
@@ -84,6 +85,8 @@ export function CredentialsLoginForm({ className, ...props }: React.ComponentPro
 
       <AppleSignInButton action="signin" className="w-full" />
       <ProviderButton action="signin" className="w-full" providerId="google" variant="outline" />
+      {/* The Apple and Google buttons also create an account in one tap */}
+      <SignUpConsent />
 
       <div className="text-center text-sm">
         {t("commons.dont_have_account")}{" "}
