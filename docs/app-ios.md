@@ -107,8 +107,10 @@ de SahaFit arrivent bien chez Gmail).
 ### 4. App Store Connect : l'application et les accords
 
 1. [appstoreconnect.apple.com](https://appstoreconnect.apple.com) → **Accords, taxes et banques** (Business) →
-   accepte **Paid Apps** (applications payantes), puis remplis le compte bancaire et le formulaire fiscal (pour une LLC
-   américaine : W-9). Sans cet accord, les abonnements ne s'achètent pas, même en test.
+   accepte **Paid Apps** (applications payantes), puis remplis le compte bancaire et le formulaire fiscal.
+   Software4u LLC n'a qu'un associé, qui n'habite pas aux États-Unis : c'est le W-8BEN de l'associé, pas le W-9 que
+   propose App Store Connect (question posée à Apple, dossier 22732811). Tant que l'accord n'est pas **Actif**, aucun
+   achat intégré ne se charge dans l'application, même en test : les prix restent à « — ».
 2. **Apps** → **+** → **Nouvelle app** :
    - Plateformes : **iOS** ;
    - Nom : `SahaFit : muscu, boxe, course` (doit être libre sur l'App Store ; sinon `SahaFit - muscu, boxe, course`) ;

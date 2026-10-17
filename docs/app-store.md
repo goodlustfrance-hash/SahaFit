@@ -12,9 +12,8 @@ Les libellés d'App Store Connect changent parfois un peu : ce guide suit l'inte
 Fichiers prêts :
 
 - `docs/app-store/screenshots/fr-ecran-moyen/` (taille **obligatoire**, 1206 × 2622) et `docs/app-store/screenshots/fr/`
-  (grand écran, 1290 × 2796) : les 8 captures iPhone avec leur légende en français, **à refaire sur l'iPhone** avant
-  l'envoi (§ 4.1). Ne dépose pas les fichiers actuels tels quels : ils montrent une ancienne version de l'application,
-  et la légende de la 05 n'y dit pas encore « (Premium) ».
+  (grand écran, 1290 × 2796) : les 8 captures iPhone avec leur légende en français, prises le 17 octobre 2026 sur
+  l'iPhone avec le build 1.0.0 (5) (§ 4.1).
 - `docs/app-store/listing/<langue>.md` : nom, sous-titre, texte promotionnel, mots-clés et description, en 7 langues.
 - L'icône est dans l'application (`mobile/ios/App/App/Assets.xcassets/AppIcon.appiconset`) : App Store Connect la lit
   dans la version envoyée, rien à déposer.
@@ -116,9 +115,9 @@ visite s'ajouteraient (Données d'utilisation, finalité Analyses).
 
 Onglet **Aperçus d'app et captures d'écran** → **iPhone avec Dynamic Island (écran moyen)** : c'est la seule taille
 obligatoire (1179 × 2556 ou 1206 × 2622). Dépose les 8 fichiers de `docs/app-store/screenshots/fr-ecran-moyen/` dans
-cet ordre, une fois refaits sur l'iPhone (plus bas) : Apple les adapte tout seul aux autres iPhone. Les fichiers de
-`fr/` (1290 × 2796) sont refusés dans cet onglet ; ils vont, si tu veux, dans **iPhone avec Dynamic Island (grand
-écran)**, par « Afficher toutes les tailles dans le gestionnaire des visuels ». L'image d'en-tête (5244 × 2950) de
+cet ordre : Apple les adapte tout seul aux autres iPhone. Les fichiers de `fr/` (1290 × 2796) sont refusés dans cet
+onglet ; ils vont, si tu veux, dans **iPhone avec Dynamic Island (grand écran)**, par « Afficher toutes les tailles
+dans le gestionnaire des visuels ». L'image d'en-tête (5244 × 2950) de
 l'autre onglet est facultative : c'est un visuel créatif (règle 2.3.14), et la 1.0 n'en a pas. Pas d'iPad, d'iPhone Duo
 ni d'Apple Watch : l'application est faite pour l'iPhone seulement.
 
@@ -133,12 +132,12 @@ ni d'Apple Watch : l'application est faite pour l'iPhone seulement.
 | `07-chef-ia.png` | Chef IA : Ton plat en photo, calories et macros |
 | `08-espace-coach.png` | Espace coach : Crée tes programmes, suis tes élèves |
 
-**Les 8 captures sont à refaire sur l'iPhone avant l'envoi.** Celles du dossier sont les écrans de Google Play dans un
-cadre d'iPhone, et ne montrent plus l'application telle qu'elle est (règle 2.3 : les captures montrent l'application
-actuelle) : 06 affiche l'ancien quota du jour du Coach IA (« 59 messages restants aujourd'hui »), la barre du bas n'a
-pas l'onglet Pilates, et 03 et 04 montrent des miniatures YouTube d'autres créateurs. Sur l'iPhone, avec l'application
-installée par TestFlight, connectée au compte de test (§ 4.5) et en français, prends ces 8 écrans (bouton latéral +
-volume haut), puis envoie-les : je les mets dans la même mise en page, avec les légendes ci-dessus.
+**Les 8 captures du dossier sont celles de l'iPhone** (17 octobre 2026, build 1.0.0 (5), application en français) : la
+barre du bas a l'onglet Pilates, le Coach IA affiche le quota du mois, et aucune n'a de miniature YouTube (règle 2.3 :
+les captures montrent l'application actuelle). Dans le cadre, la barre d'état de l'iPhone est remplacée par la même
+partout (9:41). À refaire quand un de ces écrans change : sur l'iPhone, avec l'application installée par
+TestFlight, connectée au compte de test (§ 4.5) et en français, prends les écrans ci-dessous (bouton latéral +
+volume haut), puis envoie-les : ils reprennent la même mise en page, avec les légendes ci-dessus.
 
 | Fichier | Écran à capturer sur l'iPhone |
 |---|---|
@@ -149,7 +148,7 @@ volume haut), puis envoie-les : je les mets dans la même mise en page, avec les
 | `05-course.png` | **Course** → **Course libre** → **Préparer le GPS** : l'écran de préparation, ou une course en cours (distance, allure). Aucune carte qui montre où tu habites |
 | `06-coach-ia.png` | **Coach IA** : une question et sa réponse. À prendre avec le quota du mois : l'en-tête affiche « … messages restants », sans « aujourd'hui » |
 | `07-chef-ia.png` | **Outils** → **Chef IA** : le résultat d'une photo de ton propre plat (calories et macros) |
-| `08-espace-coach.png` | **Profil** → **Espace coach** : le logo et l'envoi d'un programme à un élève |
+| `08-espace-coach.png` | **Programmes** → un programme créé par le compte → onglet **Présentation** : « Envoyer ce programme à un client » et la carte du coach avec son logo (le logo s'ajoute dans **Profil** → **Espace coach**, pour un compte de type Coach) |
 
 Aucune image YouTube sur aucune capture, pas seulement en 03 et 04 : un exercice sans photo montre l'image de sa vidéo
 YouTube (à l'étape **Exercices** du créateur de séance), et un mouvement qui n'a qu'une vidéo montre une image de cette
@@ -197,9 +196,22 @@ dans la 1re colonne.
 | `abonnement-coach` | le même écran, onglet **Coach** |
 | `credits-ia` | avatar → **Profile** → carte **My AI credits**, descendue jusqu'aux 3 packs de **Buy credits** |
 
-Les prix doivent s'afficher. S'il reste un trait « — » à la place, les produits ne sont pas encore prêts côté App
-Store ou RevenueCat : voir [app-ios.md](app-ios.md) (§ 5 et 6) et [credits-ia.md](credits-ia.md) (§ 3 et 4). Capture :
-bouton latéral + volume haut ; envoie-toi les images par e-mail ou par iCloud Photos pour les avoir sur le PC.
+Les prix doivent s'afficher. Un trait « — » à la place de chaque prix, et sous les packs « The App Store credit
+packs could not be loaded », veut dire que l'App Store ne donne aucun produit à l'application (c'était le cas le
+17 octobre 2026 sur le build 1.0.0 (5)). Vérifie, sur ton PC, dans cet ordre :
+
+1. **Accords, taxes et banques** : l'accord **Paid Apps** est **Actif**, avec le compte bancaire et le formulaire
+   fiscal complets. Tant qu'il est « En attente d'infos de l'utilisateur », aucun achat intégré ne se charge, même
+   en test.
+2. **Monétisation** : chaque produit a son prix et sa localisation, et n'est pas en « Métadonnées manquantes ». La
+   capture de vérification en fait partie : tant que les prix ne s'affichent pas, dépose une capture provisoire de
+   l'écran du produit, puis remplace-la par la vraie (celles de ce tableau) avant l'envoi.
+3. **RevenueCat** : les 8 produits iOS sont importés, et les 5 abonnements sont dans l'offering `default`
+   ([app-ios.md](app-ios.md), § 6 ; [credits-ia.md](credits-ia.md), § 3 et 4). **Vercel** : `REVENUECAT_IOS_API_KEY`
+   contient la clé publique Apple (`appl_…`).
+
+Puis, sur l'iPhone, ferme complètement SahaFit et rouvre-la. Capture : bouton latéral + volume haut ; envoie-toi les
+images par e-mail ou par iCloud Photos pour les avoir sur le PC.
 
 **2. Chaque produit, sur ton PC** : App Store Connect → SahaFit → **Monétisation** → **Abonnements** (groupe
 `SahaFit`) pour les 5 abonnements, **Achats intégrés** pour les 3 packs. Ouvre le produit → section **Informations pour
