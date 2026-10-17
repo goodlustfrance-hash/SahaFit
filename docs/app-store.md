@@ -11,8 +11,10 @@ Les libellés d'App Store Connect changent parfois un peu : ce guide suit l'inte
 
 Fichiers prêts :
 
-- `docs/app-store/screenshots/fr-ecran-moyen/` : les 8 captures iPhone à la taille **obligatoire** (1206 × 2622),
-  avec leur légende en français ; `docs/app-store/screenshots/fr/` : les mêmes en grand écran (1290 × 2796).
+- `docs/app-store/screenshots/fr-ecran-moyen/` (taille **obligatoire**, 1206 × 2622) et `docs/app-store/screenshots/fr/`
+  (grand écran, 1290 × 2796) : les 8 captures iPhone avec leur légende en français, **à refaire sur l'iPhone** avant
+  l'envoi (§ 4.1). Ne dépose pas les fichiers actuels tels quels : ils montrent une ancienne version de l'application,
+  et la légende de la 05 n'y dit pas encore « (Premium) ».
 - `docs/app-store/listing/<langue>.md` : nom, sous-titre, texte promotionnel, mots-clés et description, en 7 langues.
 - L'icône est dans l'application (`mobile/ios/App/App/Assets.xcassets/AppIcon.appiconset`) : App Store Connect la lit
   dans la version envoyée, rien à déposer.
@@ -149,6 +151,11 @@ volume haut), puis envoie-les : je les mets dans la même mise en page, avec les
 | `07-chef-ia.png` | **Outils** → **Chef IA** : le résultat d'une photo de ton propre plat (calories et macros) |
 | `08-espace-coach.png` | **Profil** → **Espace coach** : le logo et l'envoi d'un programme à un élève |
 
+Aucune image YouTube sur aucune capture, pas seulement en 03 et 04 : un exercice sans photo montre l'image de sa vidéo
+YouTube (en 02, à l'étape **Exercices**), et un mouvement qui n'a qu'une vidéo montre une image de cette vidéo (en 03,
+dans le minuteur). En 02 et 03, choisis des exercices et des mouvements qui montrent leurs propres photos (ou la tuile
+SahaFit), et refais la capture dès qu'une image de vidéo apparaît, sur n'importe lequel des 8 écrans.
+
 Aucune capture ne montre de prix ni d'offre (règle 2.3.7) : l'écran « Choisis ta formule » ne sert qu'aux captures de
 vérification du § 4.4. Aucune ne nomme Android non plus (règle 2.3.10) : l'accueil n'a plus la ligne « Navigateur ou
 appli Android ».
@@ -167,9 +174,12 @@ appli Android ».
 
 ### 4.3 Build
 
-Section **Build** → **+** → choisis le build `1.0.0 (2)` (ou un plus récent) envoyé par GitHub (ios-release) et testé
-en TestFlight : voir « Build 1.0.0 (2) » dans [app-ios.md](app-ios.md). La question sur le chiffrement ne s'affiche
-pas : l'application déclare déjà qu'elle n'utilise que le chiffrement standard (`ITSAppUsesNonExemptEncryption`).
+Section **Build** → **+** → choisis le build `1.0.0 (4)` (ou un plus récent) envoyé par GitHub (ios-release) et testé
+en TestFlight : voir « Build 1.0.0 (4) ou plus récent » dans [app-ios.md](app-ios.md). **Ne choisis ni `1.0.0 (2)` ni
+`1.0.0 (3)`** : compilés avant le retrait du module des notifications de la version iOS (`ios.includePlugins`), ils le
+contiennent encore, et la phrase des notes « No push notifications on iOS: the module is not in this build » comme la
+ligne 2.5.19 du § 5 seraient fausses. La question sur le chiffrement ne s'affiche pas : l'application déclare déjà
+qu'elle n'utilise que le chiffrement standard (`ITSAppUsesNonExemptEncryption`).
 
 ### 4.4 Achats intégrés et abonnements
 
@@ -266,13 +276,13 @@ Apple répond en général sous 24 à 48 heures.
 | 5.1.1(v) Suppression du compte dans l'application | Profil → Supprimer mon compte ; avec la clé Sign in with Apple, les jetons Apple sont révoqués. |
 | 5.1.2(i) Données envoyées à une IA tierce | Le Coach IA et le Chef IA demandent chacun l'accord du membre avant le premier envoi à notre fournisseur d'IA, un service tiers. Une carte dit ce qui est envoyé, avec un lien vers la politique de confidentialité et deux boutons : « J'ai compris, on commence » ou « Pas maintenant » pour le Coach IA, « J'accepte, on cuisine » ou « Pas maintenant » pour le Chef IA. « Pas maintenant » n'envoie rien, et le serveur n'envoie rien sans cet accord. |
 | 5.2.2 / 5.2.3 Contenu de tiers (vidéos YouTube) | Les vidéos YouTube (démonstrations d'exercices et séances vidéo à suivre) sont lues dans le lecteur officiel intégré de YouTube. Elles sont gratuites pour tous les membres et ne font pas partie de Premium : SahaFit ne fait rien payer pour les voir. |
-| 1.2 Contenu des utilisateurs (programmes des coachs) | Un programme de coach n'est vu que par les membres qu'il invite (invitation acceptée ou lien du coach), jamais dans le catalogue. Un filtre de mots refuse les insultes, en 7 langues, dans les textes des coachs (titres et descriptions des programmes, des semaines et des séances, notes des exercices, nom et consignes des exercices perso, nom du coach à l'inscription par e-mail, à chaque changement et à l'envoi d'un programme), et dans le nom d'un compte créé avec Google (remplacé par son adresse e-mail s'il ne passe pas). Les images d'un programme doivent être déposées sur SahaFit : aucune adresse d'image extérieure. Sur le programme : « Signaler ce programme » (e-mail à `contact@saha-fit.com`, l'admin peut bannir le coach) et « Bloquer <coach> » ; Profil → Coachs bloqués → Débloquer. Contact : `contact@saha-fit.com`, aussi sur la page À propos. Le 2e compte coach du § 4.5 permet à Apple de le voir. |
+| 1.2 Contenu des utilisateurs (programmes des coachs) | Un programme de coach n'est vu que par les membres qu'il invite (invitation acceptée ou lien du coach), jamais dans le catalogue. Un filtre de mots refuse les insultes, en 7 langues, dans les textes des coachs (titres et descriptions des programmes, des semaines et des séances, notes des exercices, nom et consignes des exercices perso, nom du coach à l'inscription par e-mail, à chaque changement et à l'envoi d'un programme), et dans le nom d'un compte créé avec Google (remplacé par son adresse e-mail s'il ne passe pas). La couverture d'un programme et les photos de ses coachs doivent être hébergées par SahaFit (aucune nouvelle adresse d'image extérieure) ; les vidéos et les photos qu'un coach ajoute à ses exercices peuvent, elles, être des liens extérieurs (YouTube, lecteurs vidéo connus, fichiers image ou vidéo), couverts par « Signaler ce programme », « Bloquer <coach> » et l'examen sous 24 h. Sur le programme : « Signaler ce programme » (e-mail à `contact@saha-fit.com`, l'admin peut bannir le coach) et « Bloquer <coach> » ; Profil → Coachs bloqués → Débloquer. Contact : `contact@saha-fit.com`, aussi sur la page À propos. Le 2e compte coach du § 4.5 permet à Apple de le voir. |
 | 1.2 Conditions d'utilisation et modération | Avant toute création de compte (inscription par e-mail, connexion avec Apple ou avec Google), le membre confirme avoir 18 ans ou plus et accepte les conditions d'utilisation : la phrase est sous chaque façon de créer un compte. Les conditions annoncent une tolérance zéro pour les contenus choquants et les utilisateurs abusifs : chaque signalement est examiné sous 24 h, le contenu en cause retiré et le compte de son auteur suspendu ou fermé. Les programmes d'un coach banni disparaissent pour tous les membres (catalogue, « Programmes de mon coach », invitations), et reviennent si le bannissement est levé. Signaler et bloquer : ligne du dessus ; le Coach IA et le Chef IA ont « Signaler » sous chaque réponse. |
 | 1.4.1 Mesures de santé | La mesure du pouls est présentée comme une estimation pour le sport, « pas un appareil médical ». |
 | 2.3 Fiche exacte | La description dit ce que comprend Premium, marque « (Premium) » la course et la mesure du pouls (la légende de la capture 05 aussi), présente les packs de crédits IA comme des achats intégrés facultatifs et les formules Coach comme des abonnements mensuels renouvelés automatiquement. |
 | 2.3.10 Pas d'autre plateforme dans la fiche | Description et captures sans Android ni Google Play. |
 | 2.3.14 Visuels créatifs (*creative assets*) | Aucun visuel créatif n'est utilisé : l'image d'en-tête facultative du § 4.1 n'est pas déposée. S'il en faut un plus tard : lié au contenu de SahaFit, pour tout public, sans référence trompeuse à une autre application, sans promesse invérifiable ni prix. Les captures n'affichent aucun prix non plus (§ 4.1). |
-| 2.5.19 Pas de fonction cachée, dormante ou non documentée | L'espace staff est décrit dans les notes (« STAFF ONLY ») : onglet Admin et avatar → Administration, pour le seul rôle admin donné par l'équipe (pas le compte de test) ; le micro n'y sert qu'à filmer une vidéo d'exercice. Pas de module de notifications dormant : `@capacitor/push-notifications` n'est pas dans la version iOS (`ios.includePlugins` de `capacitor.config.ts`, voir [app-ios.md](app-ios.md)), et les notes le disent. Le contenu change sur le site à tout moment, mais toute nouvelle fonction importante qui arrive dans l'application iPhone part avec une nouvelle version et des notes mises à jour (§ 6, règle 2.3.1(a)). |
+| 2.5.19 Pas de fonction cachée, dormante ou non documentée | L'espace staff est décrit dans les notes (« STAFF ONLY ») : onglet Admin et avatar → Administration, pour le seul rôle admin donné par l'équipe (pas le compte de test) ; le micro n'y sert qu'à filmer une vidéo d'exercice. Pas de module de notifications dormant : `@capacitor/push-notifications` n'est pas dans la version iOS (`ios.includePlugins` de `capacitor.config.ts`, voir [app-ios.md](app-ios.md)) à partir du build 1.0.0 (4) (§ 4.3), et les notes le disent. Le contenu change sur le site à tout moment, mais toute nouvelle fonction importante qui arrive dans l'application iPhone part avec une nouvelle version et des notes mises à jour, et y reste cachée jusqu'à la validation de cette version (§ 6, règle 2.3.1(a)). |
 
 ## 6. Après la sortie
 
@@ -284,3 +294,10 @@ Apple répond en général sous 24 à 48 heures.
   GitHub → ios-release avec un numéro plus haut (`1.0.1`), puis une nouvelle version dans App Store Connect avec ses
   notes (« Nouveautés ») et [app-store/review-notes-en.txt](app-store/review-notes-en.txt) mis à jour pour les décrire,
   collé dans ses Remarques (§ 4.5). Les étapes : « Envoyer une version sur TestFlight » dans [app-ios.md](app-ios.md).
+- Une fonction mise en ligne sur le site arrive tout de suite dans l'application déjà publiée, qui ouvre saha-fit.com
+  en direct. Une nouvelle fonction importante reste donc cachée dans l'application iPhone (user agent `SahaFitApp/ios`)
+  jusqu'à la validation de la version qui la décrit : seul le build envoyé à la vérification la montre, puis elle
+  s'ouvre pour tous les membres iPhone. Le site ne sait pas encore quel build l'ouvre (`SahaFitApp/ios`, sans numéro
+  de version) : tant que ce numéro n'est pas dans le user agent, ou qu'un réglage équivalent n'existe pas sur le
+  serveur, une telle fonction reste cachée pour `SahaFitApp/ios` et ne part pas à la vérification. Le détail :
+  « Quand envoyer une nouvelle version » dans [app-ios.md](app-ios.md).

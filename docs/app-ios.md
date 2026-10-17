@@ -3,9 +3,9 @@
 L'application SahaFit de l'App Store est la même coque Capacitor 8 que sur Android : elle ouvre **saha-fit.com**. Le
 contenu (exercices, programmes, vidéos, annonces) peut changer sur le site à tout moment, mais toute nouvelle fonction
 importante et tout changement de fonctionnement qui arrivent dans l'application iPhone partent avec une nouvelle
-version envoyée à Apple, avec `docs/app-store/review-notes-en.txt` mis à jour pour les décrire (règles 2.5.19 et
-2.3.1(a) d'Apple ; voir « Envoyer une version sur TestFlight » plus bas). Seul ce qu'une page web ne peut pas faire
-passe par des modules natifs :
+version envoyée à Apple, avec `docs/app-store/review-notes-en.txt` mis à jour pour les décrire, et restent cachés dans
+l'application iPhone jusqu'à la validation de cette version (règles 2.5.19 et 2.3.1(a) d'Apple ; voir « Quand envoyer
+une nouvelle version » plus bas). Seul ce qu'une page web ne peut pas faire passe par des modules natifs :
 
 | Fonction | Module | Code |
 |---|---|---|
@@ -18,6 +18,8 @@ passe par des modules natifs :
 
 - Configuration : `capacitor.config.ts` (racine). Projet Xcode : `mobile/ios/App/App.xcodeproj` (identifiant
   `com.software4u.sahafit`, **définitif** une fois l'application publiée). iPhone seulement (pas de version iPad).
+  `ios.includePlugins` y donne les modules compilés dans l'application iPhone : tout nouveau module natif doit y être
+  ajouté aussi, sinon l'application iPhone ne l'aura pas (Android, lui, prend tous ceux de `package.json`).
 - Le site reconnaît l'application à son user agent (`SahaFitApp/ios`) : la page des abonnements montre les offres App
   Store, et le paiement Stripe est refusé (règle 3.1.1 d'Apple).
 - Textes des autorisations (appareil photo, photos, position, micro, mouvements et forme) :
@@ -225,36 +227,52 @@ GitHub → dépôt SahaFit → **Settings** → **Secrets and variables** → **
 
 Il faut un iPhone pour tester : le tien ou celui d'un proche, ajouté comme testeur interne.
 
-Quand envoyer une nouvelle version : pour tout ce qui est natif (modules, icône, autorisations, `capacitor.config.ts`),
-et aussi pour toute nouvelle fonction importante ou tout changement de fonctionnement qui arrive dans l'application
-iPhone, même s'il vient du site (règles 2.5.19 et 2.3.1(a) d'Apple : rien de caché ni de non décrit). Envoie-la comme
-ci-dessus, avec un numéro plus haut (`1.0.1`), et mets à jour `docs/app-store/review-notes-en.txt` pour décrire la
-fonction : c'est le texte des notes pour la vérification ([app-store.md](app-store.md), § 4.5). Le contenu (exercices,
-programmes, vidéos, annonces) peut changer sur le site à tout moment, sans nouvelle version.
+### Quand envoyer une nouvelle version
 
-### Build 1.0.0 (2), à envoyer avant la vérification
+Pour tout ce qui est natif (modules, icône, autorisations, `capacitor.config.ts`), et aussi pour toute nouvelle fonction
+importante ou tout changement de fonctionnement qui arrive dans l'application iPhone, même s'il vient du site (règles
+2.5.19 et 2.3.1(a) d'Apple : rien de caché ni de non décrit). Envoie-la comme ci-dessus, avec un numéro plus haut
+(`1.0.1`), et mets à jour `docs/app-store/review-notes-en.txt` pour décrire la fonction : c'est le texte des notes pour
+la vérification ([app-store.md](app-store.md), § 4.5). Le contenu (exercices, programmes, vidéos, annonces) peut changer
+sur le site à tout moment, sans nouvelle version.
 
-Le build déjà dans TestFlight n'a pas le texte du micro (`NSMicrophoneUsageDescription`, dans `Info.plist` et ses 7
-traductions). Sans lui, iOS ferme l'application dès qu'un admin filme une vidéo depuis l'administration des médias. Ce
-texte est natif : il n'arrive pas avec le site, il faut un nouveau build. La demande de position « Lorsque l'app est
-active » seulement vient du site (`native-location-provider.ts`) : elle marche aussi avec l'ancien build, mais
-vérifie-la sur celui-ci (étape 3).
+**Une fonction mise en ligne sur le site arrive tout de suite dans l'application déjà publiée**, avant toute
+vérification : l'application ouvre saha-fit.com en direct. Une nouvelle fonction importante reste donc cachée dans
+l'application iPhone (user agent `SahaFitApp/ios`) tant que la version qui la décrit n'est pas validée par Apple : seul
+le build envoyé à la vérification la montre, puis elle s'ouvre pour tous les membres iPhone une fois la version
+validée. Pour cela, le site doit savoir quel build l'ouvre, et il ne le sait pas encore : le user agent est
+`SahaFitApp/ios`, sans numéro de version (`appendUserAgent` de `capacitor.config.ts`). Il faut d'abord y ajouter le
+numéro de version (par exemple `SahaFitApp/ios/1.0.1`, dans un nouveau build), ou un réglage équivalent sur le serveur
+(par exemple la fonction ouverte au seul compte de test pendant la vérification). D'ici là, une nouvelle fonction
+importante reste cachée pour `SahaFitApp/ios`, sans exception, et ne peut pas partir à la vérification.
 
-1. **Sur ton PC**, une fois ces changements sur `main` : GitHub → **Actions** → **ios-release** → **Run workflow** →
-   branche `main`, version `1.0.0` → **Run workflow**. Le numéro de build est le numéro de l'exécution du workflow :
-   `1.0.0 (2)` pour la 2e, plus haut si une exécution a échoué entre-temps.
+### Build 1.0.0 (4) ou plus récent, à envoyer avant la vérification
+
+Ces changements natifs n'arrivent pas avec le site : il faut un build compilé après leur arrivée sur `main`.
+
+- Le texte du micro (`NSMicrophoneUsageDescription`, dans `Info.plist` et ses 7 traductions) : sans lui, iOS ferme
+  l'application dès qu'un admin filme une vidéo depuis l'administration des médias.
+- Le compteur de pas (`@capgo/capacitor-pedometer`) et son texte `NSMotionUsageDescription` : sans eux, le build garde
+  l'estimation des pas, qui s'arrête écran verrouillé.
+- Le retrait du module des notifications de la version iOS (`ios.includePlugins`, « Notifications (plus tard) » en
+  bas) : un build plus ancien contient encore `@capacitor/push-notifications`, et la phrase des notes « No push
+  notifications on iOS: the module is not in this build » serait fausse (règle 2.5.19).
+
+**Ne choisis ni le build 1.0.0 (2) ni le 1.0.0 (3)**, déjà dans TestFlight : ils ont été compilés avant le compteur de
+pas et avant le retrait du module des notifications. Le build à envoyer est un nouveau build compilé après, donc
+1.0.0 (4) ou plus haut. La demande de position « Lorsque l'app est active » seulement vient du site
+(`native-location-provider.ts`) : elle marche aussi avec les anciens builds, mais vérifie-la sur celui-ci (étape 3).
+
+1. **Sur ton PC**, une fois ces trois changements sur `main` (dans `capacitor.config.ts` de `main`, la liste
+   `ios.includePlugins` existe et n'a pas `@capacitor/push-notifications`) : GitHub → **Actions** → **ios-release** →
+   **Run workflow** → branche `main`, version `1.0.0` → **Run workflow**. Le numéro de build est le numéro de
+   l'exécution du workflow : `1.0.0 (4)` pour la 4e, plus haut si une exécution a échoué entre-temps.
 2. **Sur ton PC**, App Store Connect → SahaFit → **TestFlight** : attends que le nouveau build soit traité, puis
    coche-le pour le groupe `Équipe`.
 3. **Sur l'iPhone** : supprime l'application, puis installe ce build depuis **TestFlight**. La réinstallation efface
    les réponses déjà données aux autorisations et le choix de langue : iOS repose ses questions, et tu testes le
    premier lancement. Refais toute la liste ci-dessous sur ce build, en particulier « Course » et « Langue ».
-4. C'est ce build que tu choisis au § 4.3 de [app-store.md](app-store.md).
-
-Le compteur de pas (`@capgo/capacitor-pedometer`) et son texte `NSMotionUsageDescription` sont natifs eux aussi : un
-build compilé avant leur arrivée sur `main` garde l'estimation des pas, qui s'arrête écran verrouillé. Envoie un build
-compilé après, et vérifie « Course » ci-dessous. De même, le retrait du module des notifications de la version iOS
-(`ios.includePlugins`, « Notifications (plus tard) » en bas) ne vaut que pour un build compilé après ce changement : les
-builds plus anciens contiennent encore le module.
+4. C'est ce build que tu choisis au § 4.3 de [app-store.md](app-store.md), jamais 1.0.0 (2) ni (3).
 
 ## À vérifier sur l'iPhone avant d'envoyer à Apple
 
@@ -291,18 +309,25 @@ builds plus anciens contiennent encore le module.
 
 L'application iPhone n'en a pas, et le module des notifications (`@capacitor/push-notifications`, celui d'Android)
 n'est pas dans la version iOS : la liste `ios.includePlugins` de `capacitor.config.ts` donne les modules compilés dans
-l'application iPhone, et il n'y est pas. Rien de dormant dans le build envoyé à Apple (règle 2.5.19), et les notes pour
-la vérification le disent (« No push notifications on iOS »). Le site, lui, ne propose les notifications natives que si
+l'application iPhone, et il n'y est pas. Rien de dormant dans le build envoyé à Apple (règle 2.5.19), à condition
+qu'il soit compilé après ce changement (« Build 1.0.0 (4) ou plus récent » plus haut), et les notes pour la
+vérification le disent (« No push notifications on iOS »). Le site, lui, ne propose les notifications natives que si
 l'application dit `SahaFitPush/fcm`, ce que la version iPhone ne fait pas.
 
 Pour les ajouter plus tard :
 
 1. Remets `@capacitor/push-notifications` dans `ios.includePlugins` (`capacitor.config.ts`).
-2. Clé APNs (Keys → Apple Push Notifications service) déposée dans Firebase, module Firebase Messaging dans
+2. Remets dans `mobile/ios/App/App/AppDelegate.swift` les deux fonctions qui passent le jeton de l'iPhone au module,
+   retirées avec lui : `didRegisterForRemoteNotificationsWithDeviceToken` (elle envoie
+   `.capacitorDidRegisterForRemoteNotifications`) et `didFailToRegisterForRemoteNotificationsWithError` (elle envoie
+   `.capacitorDidFailToRegisterForRemoteNotifications`). Sans elles, le module ne reçoit jamais le jeton et
+   l'inscription échoue sans message. Puis `pnpm mobile:sync:ios`, et commite le
+   `mobile/ios/App/CapApp-SPM/Package.swift` qu'il régénère (le module y revient).
+3. Clé APNs (Keys → Apple Push Notifications service) déposée dans Firebase, module Firebase Messaging dans
    l'application (il transforme le jeton Apple en jeton FCM, celui que le serveur utilise), fichier
    `GoogleService-Info.plist`, capacité Push Notifications sur l'identifiant, mode d'arrière-plan
    `remote-notification`, puis `SahaFitPush/fcm` dans le user agent iOS.
-3. Décris les notifications dans `docs/app-store/review-notes-en.txt` (à la place de « No push notifications on
+4. Décris les notifications dans `docs/app-store/review-notes-en.txt` (à la place de « No push notifications on
    iOS ») et envoie une nouvelle version (« Envoyer une version sur TestFlight »).
 
 Sans le module, l'e-mail « Missing Push Notification Entitlement » qu'Apple envoyait après chaque envoi ne devrait plus
