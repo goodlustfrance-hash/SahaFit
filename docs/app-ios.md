@@ -239,12 +239,14 @@ sur le site à tout moment, sans nouvelle version.
 **Une fonction mise en ligne sur le site arrive tout de suite dans l'application déjà publiée**, avant toute
 vérification : l'application ouvre saha-fit.com en direct. Une nouvelle fonction importante reste donc cachée dans
 l'application iPhone (user agent `SahaFitApp/ios`) tant que la version qui la décrit n'est pas validée par Apple : seul
-le build envoyé à la vérification la montre, puis elle s'ouvre pour tous les membres iPhone une fois la version
-validée. Pour cela, le site doit savoir quel build l'ouvre, et il ne le sait pas encore : le user agent est
-`SahaFitApp/ios`, sans numéro de version (`appendUserAgent` de `capacitor.config.ts`). Il faut d'abord y ajouter le
-numéro de version (par exemple `SahaFitApp/ios/1.0.1`, dans un nouveau build), ou un réglage équivalent sur le serveur
-(par exemple la fonction ouverte au seul compte de test pendant la vérification). D'ici là, une nouvelle fonction
-importante reste cachée pour `SahaFitApp/ios`, sans exception, et ne peut pas partir à la vérification.
+le build envoyé à la vérification la montre, puis les builds suivants, installés par les membres une fois la version
+validée. Le site sait quel build l'ouvre : à partir du build 1.0.0 (4), ios-release ajoute son numéro de build au
+user agent (`SahaFitApp/ios SahaFitBuild/4`, variable `SAHAFIT_IOS_BUILD` de `capacitor.config.ts`) ; les builds (2)
+et (3) n'en ont pas. Côté code, la nouvelle fonction ne s'affiche que si `iosBuildAtLeast(userAgent, N)` le permet
+(`src/shared/lib/native/store-app.ts`), avec N le numéro du build envoyé à la vérification : toujours sur le site et
+dans l'application Android, et dans l'application iPhone à partir du build N seulement. Le numéro N est celui de
+l'exécution d'ios-release qui a produit ce build (le résumé de l'exécution et TestFlight l'affichent). Après la
+validation, les membres iPhone la voient en mettant l'application à jour.
 
 ### Build 1.0.0 (4) ou plus récent, à envoyer avant la vérification
 

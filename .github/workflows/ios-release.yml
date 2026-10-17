@@ -54,7 +54,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The build number also goes into the app's user agent ("SahaFitBuild/<n>", capacitor.config.ts)
       - name: Sync the web assets and plugins
+        env:
+          SAHAFIT_IOS_BUILD: ${{ github.run_number }}
         run: pnpm mobile:sync:ios
 
       # Each upload to App Store Connect needs a higher build number: this run's number

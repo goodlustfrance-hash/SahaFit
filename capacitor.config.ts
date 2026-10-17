@@ -19,6 +19,12 @@ import type { CapacitorConfig } from "@capacitor/cli";
  */
 /** Read when `cap sync` runs (from the repository root). */
 const hasFirebase = existsSync("mobile/android/app/google-services.json");
+/**
+ * The iPhone build number (CURRENT_PROJECT_VERSION), given by the ios-release workflow to its `cap sync ios`: the site
+ * reads it in the user agent ("SahaFitBuild/4") to keep a new feature for the build that Apple reviews
+ * (src/shared/lib/native/store-app.ts, docs/app-ios.md). Without it (local syncs, the build check), no number.
+ */
+const iosBuild = /^\d+$/.test(process.env.SAHAFIT_IOS_BUILD ?? "") ? process.env.SAHAFIT_IOS_BUILD : undefined;
 
 const config: CapacitorConfig = {
   appId: "com.software4u.sahafit",
@@ -38,7 +44,7 @@ const config: CapacitorConfig = {
   ios: {
     path: "mobile/ios",
     // No "SahaFitPush/fcm": the iOS build has no Firebase Messaging yet, so the site offers no native push (docs/app-ios.md)
-    appendUserAgent: "SahaFitApp/ios",
+    appendUserAgent: iosBuild ? `SahaFitApp/ios SahaFitBuild/${iosBuild}` : "SahaFitApp/ios",
     // The plugins of package.json minus @capacitor/push-notifications: no switched-off push module in the binary
     // (App Store guideline 2.5.19). A new plugin must be listed here too, or the iOS build leaves it out
     // (src/shared/lib/native/capacitor-config.test.ts fails).
