@@ -4,8 +4,9 @@ name: ios
 # Nothing to install from it (an iPhone only takes signed apps): the build for TestFlight and the App Store is
 # ios-release, described in docs/app-ios.md. macOS minutes count ten times on a private repository, hence the paths.
 on:
+  # main only: the work branches are pushed to main too, and a second build of the same commit costs minutes
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
     paths:
       - "capacitor.config.ts"
       - "mobile/ios/**"

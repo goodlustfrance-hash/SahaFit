@@ -4,8 +4,9 @@ name: android
 # ("Artifacts" → sahafit-android-debug) and install on a phone. The APK members install from saha-fit.com/android is
 # built and published by android-release (docs/app-android.md).
 on:
+  # main only: the work branches are pushed to main too, and a second build of the same commit costs minutes
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
     paths:
       - "capacitor.config.ts"
       - "mobile/**"
