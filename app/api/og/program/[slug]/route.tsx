@@ -4,7 +4,8 @@ import type { Locale } from "locales/types";
 
 import { SiteConfig } from "@/shared/config/site-config";
 import { getProgramTitle } from "@/features/programs/lib/translations-mapper";
-import { isSahaFitImage, isSitePath } from "@/features/programs/lib/sahafit-image";
+import { isSahaFitImage } from "@/features/programs/lib/sahafit-image";
+import { sahafitBlobHost } from "@/features/programs/lib/blob-store-host.server";
 import { getProgramBySlug } from "@/features/programs/actions/get-program-by-slug.action";
 
 export const runtime = "nodejs";
@@ -18,17 +19,24 @@ const NON_LATIN = new Set(["ru", "zh-CN", "ar"]);
 const DRAWABLE = ["image/png", "image/jpeg", "image/gif"];
 /** A slow host is not waited for: the preview is drawn without its picture */
 const FETCH_TIMEOUT_MS = 3000;
+/**
+ * The covers the program generator gives a member's or coach's program (program-generator/model/save-program.ts):
+ * photos of the open free-exercise-db dataset on jsDelivr. Fetched for the preview only (an owner cannot pick one), and
+ * only from that folder: no other file of the CDN, no dot segment, query or encoded character.
+ */
+const GENERATOR_COVER = /^https:\/\/cdn\.jsdelivr\.net\/gh\/yuhonas\/free-exercise-db@main\/exercises\/[\w-]+\/\d+\.jpg$/;
+/** A banned coach's program stops being previewed within a quarter of an hour (404 once the cached image expires) */
+const CACHE_CONTROL = "public, max-age=600, s-maxage=600, stale-while-revalidate=300";
 
 /**
  * An image as a data URL (fetched here, so a missing one leaves a gap instead of failing the preview). next/og cannot
- * draw WebP or AVIF (the Pilates covers, pictures uploaded in those formats): they are turned into PNG first. Only
- * SahaFit's own pictures are fetched (sahafit-image.ts): the address comes from the program's owner, and anything else
- * would make this public route call any server for them, the ones of its own network included.
+ * draw WebP or AVIF (the Pilates covers, pictures uploaded in those formats): they are turned into PNG first. Only the
+ * addresses `fetchable` lets through are fetched.
  */
-async function imageData(source: string | null | undefined): Promise<string | null> {
+async function imageData(source: string | null | undefined, fetchable: (source: string) => boolean): Promise<string | null> {
   if (!source) return null;
   try {
-    // A coach logo is stored as a data URL; anything else is fetched, when SahaFit hosts it
+    // A coach logo is stored as a data URL; anything else is fetched, when it may be
     const inline = source.match(/^data:(image\/[\w+.-]+);base64,(.*)$/);
     let type: string;
     let bytes: Buffer;
@@ -36,8 +44,8 @@ async function imageData(source: string | null | undefined): Promise<string | nu
       type = inline[1];
       bytes = Buffer.from(inline[2], "base64");
     } else {
-      if (!isSahaFitImage(source)) return null;
-      const address = isSitePath(source) ? `${publicUrl}${source}` : source;
+      if (!fetchable(source)) return null;
+      const address = source.startsWith("/") ? `${publicUrl}${source}` : source;
       const response = await fetch(address, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       type = (response.headers.get("content-type") ?? "").split(";")[0].trim();
       if (!response.ok || !type.startsWith("image/")) return null;
@@ -63,12 +71,17 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const program = await getProgramBySlug(slug);
   if (!program) return new Response("Not found", { status: 404 });
 
+  // A catalogue program (no owner) is edited by the administrators only: its pictures are fetched wherever they are, as
+  // before. A member's or coach's: SahaFit's own (sahafit-image.ts) and the generator's covers, nothing else. Their
+  // address comes from the owner, and this public route would otherwise call any server for them, its own network's too
+  const storeHost = sahafitBlobHost();
+  const fetchable = (source: string) => program.ownerId === null || isSahaFitImage(source, storeHost) || GENERATOR_COVER.test(source);
   const coach = program.coaches[0] ?? null;
   const coachIsLogo = Boolean(coach?.image.startsWith("data:"));
   const [logo, coachImage, cover] = await Promise.all([
-    imageData("/sahafit-logo-splash.png"),
-    imageData(coach?.image),
-    imageData(program.image),
+    imageData("/sahafit-logo-splash.png", fetchable),
+    imageData(coach?.image, fetchable),
+    imageData(program.image, fetchable),
   ]);
   const title = getProgramTitle(program, locale);
 
@@ -123,6 +136,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
         )}
       </div>
     ),
-    { width: 1200, height: 630, headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400" } },
+    { width: 1200, height: 630, headers: { "Cache-Control": CACHE_CONTROL } },
   );
 }

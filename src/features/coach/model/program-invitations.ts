@@ -110,7 +110,8 @@ export interface AnsweredInvitation {
 const answeredFields = { id: true, programId: true, coachId: true, program: { select: { slug: true, title: true } } } as const;
 
 /**
- * The person accepts: they are enrolled in the program (once) and the invitation goes. Only theirs can be answered.
+ * The person accepts: they are enrolled in the program (once) and the invitation goes. Only theirs can be answered, and
+ * not while the program's coach is banned (as enrollInProgram: nobody joins it until the ban ends; the invitation waits).
  * `answered` is null when another request answered the same invitation at the same moment (a double tap): only the
  * request that removed it tells the coach.
  */
@@ -120,7 +121,7 @@ export async function acceptProgramInvitation(
   invitationId: string,
 ): Promise<{ status: "accepted"; programId: string; answered: AnsweredInvitation | null } | { status: "not_found" }> {
   const invitation = await db.programInvitation.findFirst({
-    where: { id: invitationId, email: normalizeEmail(user.email) },
+    where: { id: invitationId, email: normalizeEmail(user.email), program: notBannedOwnerWhere(new Date()) },
     select: answeredFields,
   });
   if (!invitation) return { status: "not_found" };

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/shared/lib/prisma";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { notBannedOwnerWhere } from "@/features/programs/lib/banned-owner";
 import { programSessionGate } from "@/features/billing/server/program-access.server";
 
 export async function POST(request: NextRequest) {
@@ -20,9 +21,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    // Verify enrollment belongs to user
+    // Verify enrollment belongs to user. A banned coach's program is not found, as on the web
     const enrollment = await prisma.userProgramEnrollment.findFirst({
-      where: { id: enrollmentId, userId },
+      where: { id: enrollmentId, userId, program: notBannedOwnerWhere(new Date()) },
       include: { program: true },
     });
 

@@ -3,6 +3,8 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
+import { notBannedOwnerWhere } from "../lib/banned-owner";
+
 import { prisma } from "@/shared/lib/prisma";
 import { programSessionGate } from "@/features/billing/server/program-access.server";
 import { auth } from "@/features/auth/lib/better-auth";
@@ -22,11 +24,12 @@ export async function startProgramSession(enrollmentId: string, sessionId: strin
     throw new Error("User not found");
   }
 
-  // Verify enrollment belongs to user
+  // Verify enrollment belongs to user. A banned coach's program is not found, as on its page: its sessions stay hidden
   const enrollment = await prisma.userProgramEnrollment.findFirst({
     where: {
       id: enrollmentId,
       userId,
+      program: notBannedOwnerWhere(new Date()),
     },
     include: {
       program: true,

@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { IMAGE_NOT_HOSTED_REJECTION, isBlobStoreUrl, isImageNotHostedRejection, isSahaFitImage, isSitePath } from "./sahafit-image";
 
-const STORE = "https://abc123xyz.public.blob.vercel-storage.com";
+const HOST = "abc123xyz.public.blob.vercel-storage.com";
+const STORE = `https://${HOST}`;
 
 describe("pictures hosted by SahaFit", () => {
-  it("accepts the site's own files and the Blob store's", () => {
+  it("accepts the site's own files and SahaFit's Blob store's", () => {
     for (const image of [
       "/images/pilates/cover.webp",
       "/images/emojis/SahaFitBiceps.png",
@@ -13,7 +14,7 @@ describe("pictures hosted by SahaFit", () => {
       `${STORE}/library/cover-3Fq9x.jpg`,
       `${STORE}/exercises/jab-abc.webp?download=1`,
     ]) {
-      expect({ image, accepted: isSahaFitImage(image) }).toEqual({ image, accepted: true });
+      expect({ image, accepted: isSahaFitImage(image, HOST) }).toEqual({ image, accepted: true });
     }
   });
 
@@ -31,7 +32,7 @@ describe("pictures hosted by SahaFit", () => {
       "images/cover.png",
       "",
     ]) {
-      expect({ image, accepted: isSahaFitImage(image) }).toEqual({ image, accepted: false });
+      expect({ image, accepted: isSahaFitImage(image, HOST) }).toEqual({ image, accepted: false });
     }
   });
 
@@ -47,15 +48,23 @@ describe("pictures hosted by SahaFit", () => {
     expect(isSitePath("/apiculture.png")).toBe(true);
   });
 
-  it("knows the Blob store only by its exact host, over https, without credentials or port", () => {
-    expect(isBlobStoreUrl(`${STORE}/library/x.png`)).toBe(true);
-    expect(isBlobStoreUrl("http://abc123xyz.public.blob.vercel-storage.com/library/x.png")).toBe(false);
-    expect(isBlobStoreUrl("https://abc123xyz.public.blob.vercel-storage.com.evil.example/x.png")).toBe(false);
-    expect(isBlobStoreUrl("https://public.blob.vercel-storage.com/x.png")).toBe(false);
-    expect(isBlobStoreUrl("https://a.b.public.blob.vercel-storage.com/x.png")).toBe(false);
-    expect(isBlobStoreUrl("https://user:pass@abc123xyz.public.blob.vercel-storage.com/x.png")).toBe(false);
-    expect(isBlobStoreUrl("https://abc123xyz.public.blob.vercel-storage.com:8443/x.png")).toBe(false);
-    expect(isBlobStoreUrl(`${STORE}/`)).toBe(false);
+  it("knows SahaFit's Blob store only by its exact host, over https, without credentials or port", () => {
+    expect(isBlobStoreUrl(`${STORE}/library/x.png`, HOST)).toBe(true);
+    expect(isBlobStoreUrl("https://ABC123XYZ.public.blob.vercel-storage.com/library/x.png", HOST)).toBe(true);
+    expect(isBlobStoreUrl("http://abc123xyz.public.blob.vercel-storage.com/library/x.png", HOST)).toBe(false);
+    expect(isBlobStoreUrl("https://abc123xyz.public.blob.vercel-storage.com.evil.example/x.png", HOST)).toBe(false);
+    expect(isBlobStoreUrl("https://public.blob.vercel-storage.com/x.png", HOST)).toBe(false);
+    expect(isBlobStoreUrl("https://a.abc123xyz.public.blob.vercel-storage.com/x.png", HOST)).toBe(false);
+    expect(isBlobStoreUrl("https://user:pass@abc123xyz.public.blob.vercel-storage.com/x.png", HOST)).toBe(false);
+    expect(isBlobStoreUrl("https://abc123xyz.public.blob.vercel-storage.com:8443/x.png", HOST)).toBe(false);
+    expect(isBlobStoreUrl(`${STORE}/`, HOST)).toBe(false);
+  });
+
+  it("refuses another Vercel account's store (anybody can open one), and every store while SahaFit's is not set up", () => {
+    expect(isSahaFitImage("https://otherstore.public.blob.vercel-storage.com/library/x.png", HOST)).toBe(false);
+    expect(isSahaFitImage("https://abc123xy.public.blob.vercel-storage.com/library/x.png", HOST)).toBe(false);
+    expect(isSahaFitImage(`${STORE}/library/x.png`, null)).toBe(false);
+    expect(isSahaFitImage("/images/pilates/cover.webp", null)).toBe(true);
   });
 
   it("recognises the refusal a program save returns, and nothing else", () => {

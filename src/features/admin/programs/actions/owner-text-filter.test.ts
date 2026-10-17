@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
+vi.mock("@/env", () => ({ env: {} }));
 vi.mock("@/features/auth/lib/better-auth", () => ({ auth: { api: { getSession: mocks.getSession } } }));
 vi.mock("@/shared/lib/prisma", () => ({
   prisma: {

@@ -2,11 +2,10 @@
  * Pictures hosted by SahaFit: a file of the site ("/images/…") or of its Vercel Blob store (the admin's media uploads).
  * The only new ones a member or a coach may give their program (its cover, a coach's photo), and the only ones its link
  * preview fetches: any other address would be shown to the members who follow the program without anybody checking it,
- * and fetched by the server for the preview (an address of its own network, a slow host).
+ * and fetched by the server for the preview (an address of its own network, a slow host). The store's host is read on
+ * the server from its token (blob-store-host.server.ts) and passed in, so this file stays usable in the browser.
  */
 
-// One store: <store id>.public.blob.vercel-storage.com, never a look-alike (as android-app/model/latest-release.ts)
-const BLOB_HOST = /^[a-z0-9-]+\.public\.blob\.vercel-storage\.com$/i;
 // Any origin: only whether the path stays on it once resolved matters
 const SITE = "https://site.invalid";
 
@@ -24,20 +23,24 @@ export function isSitePath(value: string): boolean {
   }
 }
 
-/** An https address of a file of a Vercel Blob store, without credentials or port. */
-export function isBlobStoreUrl(value: string): boolean {
+/**
+ * An https address of a file of SahaFit's Blob store, `storeHost` (sahafitBlobHost()), without credentials or port.
+ * Any other store is anybody's: every Vercel account has its own under *.public.blob.vercel-storage.com.
+ */
+export function isBlobStoreUrl(value: string, storeHost: string | null): boolean {
+  if (!storeHost) return false;
   try {
     const url = new URL(value);
     return (
-      url.protocol === "https:" && BLOB_HOST.test(url.hostname) && !url.port && !url.username && !url.password && url.pathname.length > 1
+      url.protocol === "https:" && url.hostname === storeHost && !url.port && !url.username && !url.password && url.pathname.length > 1
     );
   } catch {
     return false;
   }
 }
 
-export function isSahaFitImage(value: string): boolean {
-  return isSitePath(value) || isBlobStoreUrl(value);
+export function isSahaFitImage(value: string, storeHost: string | null): boolean {
+  return isSitePath(value) || isBlobStoreUrl(value, storeHost);
 }
 
 /**

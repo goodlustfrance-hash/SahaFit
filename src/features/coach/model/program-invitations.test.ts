@@ -127,6 +127,24 @@ describe("programs a coach sends", () => {
     expect(declines.filter(Boolean)).toHaveLength(1);
   });
 
+  it("enrolls nobody in the program of a coach banned since the invitation was sent, and keeps the invitation", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-17T10:00:00Z"));
+    const { db, invitations, enrollments, participants } = fakeDb();
+    await recordProgramInvitation(db, { email: "amina@example.com", programId: "p1", coachId: "c1" });
+    // What the database answers for it: the banned coach's program does not pass the filter
+    const findFirst = vi.spyOn(db.programInvitation, "findFirst").mockResolvedValueOnce(null);
+    expect(await acceptProgramInvitation(db, { id: "u1", email: "Amina@example.com" }, "inv1")).toEqual({ status: "not_found" });
+    expect((findFirst.mock.calls[0][0] as any).where).toEqual({
+      id: "inv1",
+      email: "amina@example.com",
+      program: notBannedOwnerWhere(new Date("2026-10-17T10:00:00Z")),
+    });
+    expect(enrollments).toEqual([]);
+    expect(participants.size).toBe(0);
+    expect(invitations.map((row) => row.id)).toEqual(["inv1"]);
+  });
+
   it("lets nobody answer an invitation sent to another address", async () => {
     const { db, invitations, enrollments } = fakeDb();
     await recordProgramInvitation(db, { email: "amina@example.com", programId: "p1", coachId: "c1" });

@@ -3,6 +3,7 @@ import { UserRole } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
 import { isSahaFitImage } from "@/features/programs/lib/sahafit-image";
+import { sahafitBlobHost } from "@/features/programs/lib/blob-store-host.server";
 import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { auth } from "@/features/auth/lib/better-auth";
 
@@ -112,5 +113,7 @@ export function rejectsOwnerText(user: { role?: string | null }, texts: Array<st
  * (sahafit-image.ts); any other address refuses the save. An administrator's are not checked.
  */
 export function rejectsOwnerImages(user: { role?: string | null }, images: string[], stored: string[]): boolean {
-  return user.role !== UserRole.admin && images.some((image) => image !== "" && !stored.includes(image) && !isSahaFitImage(image));
+  if (user.role === UserRole.admin) return false;
+  const storeHost = sahafitBlobHost();
+  return images.some((image) => image !== "" && !stored.includes(image) && !isSahaFitImage(image, storeHost));
 }

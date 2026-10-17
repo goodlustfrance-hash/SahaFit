@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+// SahaFit's Blob store: abc123xyz.public.blob.vercel-storage.com
+vi.mock("@/env", () => ({ env: { BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_abc123xyz_s3cr3t" } }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 vi.mock("@/features/auth/lib/better-auth", () => ({ auth: { api: { getSession: mocks.getSession } } }));
 vi.mock("@/shared/lib/prisma", () => {
@@ -32,6 +34,8 @@ import { IMAGE_NOT_HOSTED_REJECTION } from "@/features/programs/lib/sahafit-imag
 const COVER = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Squat/0.jpg";
 const LOGO = "data:image/png;base64,iVBORw0KGgo=";
 const STORE = "https://abc123xyz.public.blob.vercel-storage.com";
+/** Any Vercel account's own store */
+const OTHER_STORE = "https://otherstore.public.blob.vercel-storage.com";
 
 const signedIn = (role: "admin" | "user") =>
   mocks.getSession.mockResolvedValue({ user: { id: role === "admin" ? "admin" : "coach", role } });
@@ -92,6 +96,7 @@ describe("the pictures of a program edited by its owner", () => {
     signedIn("user");
     await expect(updateProgram("p1", form("https://evil.example/pixel.png", LOGO))).resolves.toEqual(IMAGE_NOT_HOSTED_REJECTION);
     await expect(updateProgram("p1", form(COVER, "http://169.254.169.254/latest/meta-data/"))).resolves.toEqual(IMAGE_NOT_HOSTED_REJECTION);
+    await expect(updateProgram("p1", form(`${OTHER_STORE}/library/pixel.png`, LOGO))).resolves.toEqual(IMAGE_NOT_HOSTED_REJECTION);
     expect(mocks.programUpdate).not.toHaveBeenCalled();
     expect(mocks.coachCreateMany).not.toHaveBeenCalled();
   });
@@ -123,6 +128,7 @@ describe("the owner's pictures rule", () => {
     expect(rejectsOwnerImages({ role: null }, ["/images/x.png", `${STORE}/library/x.png`], [])).toBe(false);
     expect(rejectsOwnerImages({ role: "user" }, [COVER], [])).toBe(true);
     expect(rejectsOwnerImages({ role: "user" }, [LOGO], [])).toBe(true);
+    expect(rejectsOwnerImages({ role: "user" }, [`${OTHER_STORE}/library/x.png`], [])).toBe(true);
     expect(rejectsOwnerImages({ role: "admin" }, ["https://evil.example/x.png"], [])).toBe(false);
   });
 });
