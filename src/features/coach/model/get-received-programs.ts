@@ -5,6 +5,7 @@ import { ProgramVisibility } from "@prisma/client";
 import type { PublicProgram } from "@/features/programs/actions/get-public-programs.action";
 
 import { prisma } from "@/shared/lib/prisma";
+import { notBannedOwnerWhere } from "@/features/programs/lib/banned-owner";
 
 
 export interface ReceivedProgram extends PublicProgram {
@@ -20,6 +21,7 @@ export async function getReceivedPrograms(userId: string): Promise<ReceivedProgr
         program: {
           ownerId: { not: null },
           NOT: { ownerId: userId },
+          AND: [notBannedOwnerWhere(new Date())],
         },
       },
       include: {

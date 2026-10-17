@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/shared/lib/prisma";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { notBannedOwnerWhere } from "@/features/programs/lib/banned-owner";
 import { notifyInvitationAnswered } from "@/features/coach/server/coach-notifications.server";
 import { normalizeEmail } from "@/features/coach/model/program-invitations";
 import { programEnrollGate } from "@/features/billing/server/program-access.server";
@@ -18,8 +19,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
 
     const userId = session.user.id;
 
+    // A banned coach's program is not found, as on its page
     const program = await prisma.program.findUnique({
-      where: { slug },
+      where: { slug, AND: [notBannedOwnerWhere(new Date())] },
       select: { id: true, slug: true, title: true, participantCount: true, ownerId: true, level: true },
     });
 

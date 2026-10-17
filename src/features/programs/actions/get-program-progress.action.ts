@@ -2,6 +2,8 @@
 
 import { headers } from "next/headers";
 
+import { notBannedOwnerWhere } from "../lib/banned-owner";
+
 import { prisma } from "@/shared/lib/prisma";
 import { auth } from "@/features/auth/lib/better-auth";
 
@@ -26,6 +28,7 @@ export async function getProgramProgress(programId: string) {
         userId,
         programId,
       },
+      program: notBannedOwnerWhere(new Date()),
     },
     include: {
       sessionProgress: {

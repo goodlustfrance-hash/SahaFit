@@ -3,6 +3,7 @@ import { ProgramVisibility } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
+import { notBannedOwnerWhere } from "@/features/programs/lib/banned-owner";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         OR: [{ slug }, { slugEn: slug }, { slugEs: slug }, { slugPt: slug }, { slugRu: slug }, { slugZhCn: slug }],
         visibility: ProgramVisibility.PUBLISHED,
         isActive: true,
+        AND: [notBannedOwnerWhere(new Date())],
       },
       select: { id: true },
     });

@@ -4,6 +4,7 @@ import type { Locale } from "locales/types";
 
 import { SiteConfig } from "@/shared/config/site-config";
 import { getProgramTitle } from "@/features/programs/lib/translations-mapper";
+import { isSahaFitImage, isSitePath } from "@/features/programs/lib/sahafit-image";
 import { getProgramBySlug } from "@/features/programs/actions/get-program-by-slug.action";
 
 export const runtime = "nodejs";
@@ -15,15 +16,19 @@ const NON_LATIN = new Set(["ru", "zh-CN", "ar"]);
 
 /** Picture formats the preview renderer (next/og) can draw */
 const DRAWABLE = ["image/png", "image/jpeg", "image/gif"];
+/** A slow host is not waited for: the preview is drawn without its picture */
+const FETCH_TIMEOUT_MS = 3000;
 
 /**
  * An image as a data URL (fetched here, so a missing one leaves a gap instead of failing the preview). next/og cannot
- * draw WebP or AVIF (the Pilates covers, pictures uploaded in those formats): they are turned into PNG first.
+ * draw WebP or AVIF (the Pilates covers, pictures uploaded in those formats): they are turned into PNG first. Only
+ * SahaFit's own pictures are fetched (sahafit-image.ts): the address comes from the program's owner, and anything else
+ * would make this public route call any server for them, the ones of its own network included.
  */
 async function imageData(source: string | null | undefined): Promise<string | null> {
   if (!source) return null;
   try {
-    // A coach logo is stored as a data URL; anything else is fetched
+    // A coach logo is stored as a data URL; anything else is fetched, when SahaFit hosts it
     const inline = source.match(/^data:(image\/[\w+.-]+);base64,(.*)$/);
     let type: string;
     let bytes: Buffer;
@@ -31,7 +36,9 @@ async function imageData(source: string | null | undefined): Promise<string | nu
       type = inline[1];
       bytes = Buffer.from(inline[2], "base64");
     } else {
-      const response = await fetch(source.startsWith("/") ? `${publicUrl}${source}` : source);
+      if (!isSahaFitImage(source)) return null;
+      const address = isSitePath(source) ? `${publicUrl}${source}` : source;
+      const response = await fetch(address, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       type = (response.headers.get("content-type") ?? "").split(";")[0].trim();
       if (!response.ok || !type.startsWith("image/")) return null;
       bytes = Buffer.from(await response.arrayBuffer());

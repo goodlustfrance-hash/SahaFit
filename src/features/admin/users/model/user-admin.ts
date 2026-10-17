@@ -107,6 +107,14 @@ export function isBanActive({ banned, banExpires }: BanFields, now: Date): boole
   return Boolean(banned) && (!banExpires || banExpires.getTime() > now.getTime());
 }
 
+/**
+ * The accounts isBanActive() lets through, as a query: never banned or the ban has ended. `banned` is nullable and
+ * `{ banned: { not: true } }` would leave the NULL rows out (SQL), hence the three cases.
+ */
+export function notBannedWhere(now: Date): Prisma.UserWhereInput {
+  return { OR: [{ banned: null }, { banned: false }, { banExpires: { lte: now } }] };
+}
+
 /** Filters of the users list. */
 export const USER_FILTERS = ["all", "new", "admins", "coaches", "premium", "banned", "unverified"] as const;
 export type UserFilter = (typeof USER_FILTERS)[number];

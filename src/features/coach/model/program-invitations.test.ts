@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   acceptProgramInvitation,
@@ -7,6 +7,8 @@ import {
   pendingInvitationsFor,
   recordProgramInvitation,
 } from "./program-invitations";
+
+import { notBannedOwnerWhere } from "@/features/programs/lib/banned-owner";
 
 /** The programs the fake invitations point to (their slug and title, as the invitation's `program` relation gives them) */
 const PROGRAMS: Record<string, { slug: string; title: string }> = {
@@ -134,7 +136,13 @@ describe("programs a coach sends", () => {
     expect(invitations).toHaveLength(1);
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("lists the invitations to the member's address, for programs still offered that they do not follow, from coaches not blocked", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-17T10:00:00Z"));
     let query: any;
     const db = {
       programInvitation: {
@@ -157,7 +165,13 @@ describe("programs a coach sends", () => {
     expect(query.where).toEqual({
       email: "amina@example.com",
       programId: "p1",
-      program: { visibility: "PUBLISHED", isActive: true, enrollments: { none: { userId: "u1" } } },
+      program: {
+        visibility: "PUBLISHED",
+        isActive: true,
+        enrollments: { none: { userId: "u1" } },
+        // Nor a program of a coach banned since
+        AND: [notBannedOwnerWhere(new Date("2026-10-17T10:00:00Z"))],
+      },
       coach: { blockedBy: { none: { memberId: "u1" } } },
     });
     expect(pending.map((invitation) => [invitation.id, invitation.coachId, invitation.coachName, invitation.program.title])).toEqual([

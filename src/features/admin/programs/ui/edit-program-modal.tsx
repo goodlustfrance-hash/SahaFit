@@ -10,6 +10,8 @@ import { PROGRAM_CATEGORIES } from "../model/program-categories";
 import { updateProgram } from "../actions/update-program.action";
 
 import { allEquipmentValues, getEquipmentTranslation } from "@/shared/lib/workout-session/equipments";
+import { isImageNotHostedRejection } from "@/features/programs/lib/sahafit-image";
+import { programImagesText } from "@/features/programs/i18n/program-images-texts";
 import {
   OBJECTIONABLE_TEXT,
   isObjectionableTextRejection,
@@ -89,6 +91,11 @@ export function EditProgramModal({ program, open, onOpenChange }: EditProgramMod
       const updated = await updateProgram(program.id, formData);
       if (isObjectionableTextRejection(updated)) {
         alert(objectionableMessage(OBJECTIONABLE_TEXT, locale));
+        return;
+      }
+      // A member's or coach's picture from another site (an administrator's are not checked)
+      if (isImageNotHostedRejection(updated)) {
+        alert(programImagesText(locale, "not_hosted"));
         return;
       }
       setActiveTab("fr");

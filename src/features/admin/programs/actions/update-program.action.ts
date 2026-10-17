@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { ProgramLevel, ExerciseAttributeValueEnum } from "@prisma/client";
 
-import { assertCanEditProgram, inEveryLanguage, rejectsOwnerText } from "../lib/program-permissions";
+import { assertCanEditProgram, inEveryLanguage, rejectsOwnerImages, rejectsOwnerText } from "../lib/program-permissions";
 
 import { generateSlug } from "@/shared/lib/slug";
 import { prisma } from "@/shared/lib/prisma";
+import { IMAGE_NOT_HOSTED_REJECTION } from "@/features/programs/lib/sahafit-image";
 import { OBJECTIONABLE_TEXT_REJECTION } from "@/features/coach/model/objectionable-text-messages";
 import { isPremiumProgram } from "@/features/billing/model/program-premium";
 
@@ -67,8 +68,13 @@ export async function updateProgram(programId: string, data: UpdateProgramData) 
         titlePt: true,
         titleRu: true,
         titleZhCn: true,
+        image: true,
+        coaches: { select: { image: true } },
       },
     });
+    const stored = [current.image, ...current.coaches.map((coach) => coach.image)];
+    if (rejectsOwnerImages(user, [data.image, ...data.coaches.map((coach) => coach.image)], stored)) return IMAGE_NOT_HOSTED_REJECTION;
+
     const slugFor = (title: string, previousTitle: string, previousSlug: string) =>
       current.ownerId === null || title === previousTitle ? previousSlug : `${generateSlug(title).slice(0, 60)}-${programId.slice(0, 8)}`;
     const slug = slugFor(data.title, current.title, current.slug);

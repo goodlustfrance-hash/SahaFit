@@ -3,6 +3,8 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
+import { notBannedOwnerWhere } from "../lib/banned-owner";
+
 import { prisma } from "@/shared/lib/prisma";
 import { setupAnalytics } from "@/shared/lib/analytics/server";
 import { LogEvents } from "@/shared/lib/analytics/events";
@@ -45,9 +47,10 @@ export async function enrollInProgram(programId: string, { acceptCoach = false }
     return { enrollment: existingEnrollment, isNew: false, locked: null, coachName: null };
   }
 
-  // Premium catalogue program, or a coach without a free seat: returned (a thrown message would not reach the client)
+  // Premium catalogue program, or a coach without a free seat: returned (a thrown message would not reach the client).
+  // A banned coach's program is not found, as on its page.
   const program = await prisma.program.findUnique({
-    where: { id: programId },
+    where: { id: programId, AND: [notBannedOwnerWhere(new Date())] },
     select: { ownerId: true, level: true, owner: { select: { firstName: true, lastName: true, name: true } } },
   });
   if (!program) throw new Error("Program not found");

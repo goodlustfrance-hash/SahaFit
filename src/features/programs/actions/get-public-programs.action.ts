@@ -2,6 +2,8 @@
 
 import { ProgramVisibility } from "@prisma/client";
 
+import { notBannedOwnerWhere } from "../lib/banned-owner";
+
 import { prisma } from "@/shared/lib/prisma";
 import { isPremiumProgram } from "@/features/billing/model/program-premium";
 
@@ -57,6 +59,7 @@ export async function getPublicPrograms(ownerId: string | null = null): Promise<
         visibility: ProgramVisibility.PUBLISHED,
         isActive: true,
         ownerId,
+        AND: [notBannedOwnerWhere(new Date())],
       },
       include: {
         weeks: {

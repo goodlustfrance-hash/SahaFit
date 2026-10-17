@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { UserRole } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
+import { isSahaFitImage } from "@/features/programs/lib/sahafit-image";
 import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { auth } from "@/features/auth/lib/better-auth";
 
@@ -103,4 +104,13 @@ export function inEveryLanguage(data: object, ...fields: string[]): string[] {
  */
 export function rejectsOwnerText(user: { role?: string | null }, texts: Array<string | null | undefined>): boolean {
   return user.role !== UserRole.admin && findObjectionableText(...texts) !== null;
+}
+
+/**
+ * The pictures of a program (its cover, its coaches' photos) are shown to the members who follow it too: an owner keeps
+ * the ones it has (the generator's covers, the coach's logo), leaves one empty, or picks one hosted by SahaFit
+ * (sahafit-image.ts); any other address refuses the save. An administrator's are not checked.
+ */
+export function rejectsOwnerImages(user: { role?: string | null }, images: string[], stored: string[]): boolean {
+  return user.role !== UserRole.admin && images.some((image) => image !== "" && !stored.includes(image) && !isSahaFitImage(image));
 }

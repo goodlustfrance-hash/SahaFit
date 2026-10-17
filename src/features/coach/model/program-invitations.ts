@@ -2,6 +2,8 @@ import { ProgramVisibility } from "@prisma/client";
 
 import type { PrismaClient } from "@prisma/client";
 
+import { notBannedOwnerWhere } from "@/features/programs/lib/banned-owner";
+
 /**
  * A coach sends a program to an e-mail address: the invitation waits until the person answers it, whether the address
  * already has an account or not. Accepting enrolls them; declining forgets the invitation. Nobody becomes a member's
@@ -62,9 +64,9 @@ export interface PendingInvitation {
 }
 
 /**
- * The invitations waiting for this person's answer, newest first: sent to their address, for a program still offered,
- * that they do not follow yet, by a coach they did not block (coach-blocks.ts). `programId` narrows them to one program
- * (its page).
+ * The invitations waiting for this person's answer, newest first: sent to their address, for a program still offered
+ * (its owner not banned either), that they do not follow yet, by a coach they did not block (coach-blocks.ts).
+ * `programId` narrows them to one program (its page).
  */
 export async function pendingInvitationsFor(
   db: Pick<PrismaClient, "programInvitation">,
@@ -75,7 +77,12 @@ export async function pendingInvitationsFor(
     where: {
       email: normalizeEmail(user.email),
       ...(programId ? { programId } : {}),
-      program: { visibility: ProgramVisibility.PUBLISHED, isActive: true, enrollments: { none: { userId: user.id } } },
+      program: {
+        visibility: ProgramVisibility.PUBLISHED,
+        isActive: true,
+        enrollments: { none: { userId: user.id } },
+        AND: [notBannedOwnerWhere(new Date())],
+      },
       coach: { blockedBy: { none: { memberId: user.id } } },
     },
     select: {

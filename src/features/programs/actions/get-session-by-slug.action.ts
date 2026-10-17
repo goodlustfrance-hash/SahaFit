@@ -3,6 +3,8 @@
 import { Locale } from "locales/types";
 import { ProgramVisibility } from "@prisma/client";
 
+import { notBannedOwnerWhere } from "../lib/banned-owner";
+
 import { getLocaleSuffix } from "@/shared/types/i18n.types";
 import { prisma } from "@/shared/lib/prisma";
 import { SessionDetailResponse } from "@/entities/program/types/program.types";
@@ -37,6 +39,7 @@ export async function getSessionBySlug(
             ],
             visibility: ProgramVisibility.PUBLISHED,
             isActive: true,
+            AND: [notBannedOwnerWhere(new Date())],
           },
         },
       },

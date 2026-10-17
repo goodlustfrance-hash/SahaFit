@@ -27,6 +27,7 @@ vi.mock("@/shared/lib/prisma", () => ({
   },
 }));
 
+import { notBannedOwnerWhere } from "../lib/banned-owner";
 import { enrollInProgram } from "./enroll-program.action";
 
 const member = { id: "u1", email: "Amina@example.com", firstName: "Amina", lastName: "K", name: "amina" };
@@ -68,6 +69,13 @@ describe("a member joins a program from its page", () => {
 
     expect(mocks.invitationDeleteMany).not.toHaveBeenCalled();
     expect(mocks.notifyInvitationAnswered).not.toHaveBeenCalled();
+  });
+
+  it("does not find the program of a banned coach: nobody joins it until the ban ends", async () => {
+    mocks.programFindUnique.mockResolvedValueOnce(null);
+    await expect(enrollInProgram("p1", { acceptCoach: true })).rejects.toThrow("Program not found");
+    expect(mocks.programFindUnique.mock.calls[0][0].where).toEqual({ id: "p1", AND: [notBannedOwnerWhere(expect.any(Date))] });
+    expect(mocks.enrollmentCreate).not.toHaveBeenCalled();
   });
 
   it("tells no coach for a catalogue program", async () => {

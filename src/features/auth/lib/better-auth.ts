@@ -19,6 +19,7 @@ import { OBJECTIONABLE_NAME } from "@/features/coach/model/objectionable-text-me
 import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { resolveAccess } from "@/features/billing/model/access";
 import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
+import { acceptableSignUpName } from "@/features/auth/lib/sign-up-name";
 import { createPasswordHasher, upgradeLegacyPasswordOnSignIn } from "@/features/auth/lib/password-hash";
 import { CLOSED_AUTH_PATHS, LIVE_SESSION_PATHS } from "@/features/auth/lib/auth-paths";
 import { keptOnboardingCallback } from "@/features/auth/lib/app-google-handoff";
@@ -179,8 +180,9 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // Only one of the site's languages is stored (a sign-up form, Google's profile claim "en-GB"...)
-        before: async (user) => ({ data: { ...user, locale: siteLocale((user as { locale?: unknown }).locale) } }),
+        // Only one of the site's languages is stored (a sign-up form, Google's profile claim "en-GB"...). The names go
+        // through the word filter that update.before applies: Google's are copied as they are (sign-up-name.ts)
+        before: async (user) => ({ data: { ...acceptableSignUpName(user), locale: siteLocale((user as { locale?: unknown }).locale) } }),
         after: async (user, context) => {
           // Programs a coach sent to this address wait as invitations the member answers in their programs
           // (program-invitations.ts): nothing is enrolled here.

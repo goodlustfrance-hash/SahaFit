@@ -2,6 +2,8 @@
 
 import { ExerciseAttributeValueEnum, ProgramLevel, ProgramVisibility } from "@prisma/client";
 
+import { notBannedOwnerWhere } from "../lib/banned-owner";
+
 import { prisma } from "@/shared/lib/prisma";
 import { exerciseBlockOf } from "@/features/program-generator/model/exercise-blocks";
 import { isPremiumProgram } from "@/features/billing/model/program-premium";
@@ -103,6 +105,7 @@ export async function getProgramBySlug(slug: string): Promise<ProgramDetail | nu
         OR: [{ slug }, { slugEn: slug }, { slugEs: slug }, { slugPt: slug }, { slugRu: slug }, { slugZhCn: slug }],
         visibility: ProgramVisibility.PUBLISHED,
         isActive: true,
+        AND: [notBannedOwnerWhere(new Date())],
       },
       include: {
         coaches: {

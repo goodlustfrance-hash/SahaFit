@@ -3,6 +3,8 @@
 import { headers } from "next/headers";
 import { ProgramVisibility } from "@prisma/client";
 
+import { notBannedOwnerWhere } from "../lib/banned-owner";
+
 import { prisma } from "@/shared/lib/prisma";
 import { auth } from "@/features/auth/lib/better-auth";
 
@@ -27,6 +29,7 @@ export async function getProgramProgressBySlug(slug: string) {
       OR: [{ slug }, { slugEn: slug }, { slugEs: slug }, { slugPt: slug }, { slugRu: slug }, { slugZhCn: slug }],
       visibility: ProgramVisibility.PUBLISHED,
       isActive: true,
+      AND: [notBannedOwnerWhere(new Date())],
     },
     select: {
       id: true,
