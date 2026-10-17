@@ -5,8 +5,8 @@ import type { CapacitorConfig } from "@capacitor/cli";
 /**
  * The SahaFit apps (Capacitor): the iPhone app is in the App Store, the Android app is installed from saha-fit.com (an
  * APK, page /android). Both open the live site (saha-fit.com): the pages, Server Actions and sign-in are the website's,
- * and the native plugins (GPS in the background, push, App Store purchases on iOS, the Chrome tab of the Google sign-in
- * and of Stripe on Android) are reached from those pages through the Capacitor bridge
+ * and the native plugins (GPS in the background, App Store purchases on iOS, the Chrome tab of the Google sign-in and
+ * of Stripe on Android, push on Android only for now) are reached from those pages through the Capacitor bridge
  * (src/shared/lib/native/native-app.ts).
  * - `SAHAFIT_APP_URL` (optional) points a development build at another server.
  * - errorPath: public/offline.html, copied into mobile/www by `pnpm mobile:sync`, shown when the very first load fails
@@ -39,6 +39,17 @@ const config: CapacitorConfig = {
     path: "mobile/ios",
     // No "SahaFitPush/fcm": the iOS build has no Firebase Messaging yet, so the site offers no native push (docs/app-ios.md)
     appendUserAgent: "SahaFitApp/ios",
+    // The plugins of package.json minus @capacitor/push-notifications: no switched-off push module in the binary
+    // (App Store guideline 2.5.19). A new plugin must be listed here too, or the iOS build leaves it out.
+    includePlugins: [
+      "@capacitor-community/text-to-speech",
+      "@capacitor/app",
+      "@capacitor/browser",
+      "@capgo/background-geolocation",
+      "@capgo/capacitor-pedometer",
+      "@capgo/capacitor-social-login",
+      "@revenuecat/purchases-capacitor",
+    ],
     // The page draws under the status bar and the home indicator and keeps clear of them with env(safe-area-inset-*)
     contentInset: "never",
     backgroundColor: "#0f0f10",
