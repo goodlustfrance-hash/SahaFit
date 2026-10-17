@@ -20,6 +20,13 @@ describe("terms", () => {
   it("renders the Arabic text itself, not the English one marked left to right", async () => {
     const html = renderToStaticMarkup(createElement(Fragment, null, await getLocalizedMdx("terms", "ar")));
     expect(html).toContain("<h1>شروط الاستخدام – SahaFit</h1>");
-    expect(html).not.toContain("dir=\"ltr\"");
+    expect(html).not.toContain("lang=\"en\"");
+  });
+
+  it("keeps each Latin postal address of the Arabic terms in one left-to-right piece, street number first", async () => {
+    // Left bare in the rtl paragraph, the leading number would show after the postcode
+    const html = renderToStaticMarkup(createElement(Fragment, null, await getLocalizedMdx("terms", "ar")));
+    expect(html).toContain("في <bdi dir=\"ltr\">30 N Gould St, Ste R, Sheridan, WY 82801</bdi>،");
+    expect(html).toContain("في <bdi dir=\"ltr\">440 N Barranca Ave #4133, Covina, CA 91723</bdi>،");
   });
 });
