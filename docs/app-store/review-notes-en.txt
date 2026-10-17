@@ -1,47 +1,48 @@
 DEMO ACCOUNT
-Sign in with the email and password above (avatar, top right > Login). Our team granted this account Premium and a Coach plan, so every feature opens without buying.
+Avatar (top right) > Login with the e-mail and password above. Our team gave it Premium and a Coach plan: nothing to buy.
+Language: the iPhone's, or "ENG" left of the avatar.
 
-LANGUAGE
-The app follows the iPhone's language. To change it: the code just left of the avatar ("ENG" in English), on every page.
+HOW THE APP WORKS
+Screens load from saha-fit.com, where we update content (exercises, programs, videos, news); new features are submitted in an app update, described in its review notes.
 
 WITHOUT AN ACCOUNT
-HIIT/Tabata timer, Pilates and Combat techniques, beginner bag or shadow rounds, custom workout (first 3 exercises), 4 calculators. What saves personal data or is tied to the account (history, runs, programs, AI, purchases) needs a free account: "Sign in with Apple" creates it in one tap.
+HIIT/Tabata timer, Pilates and Combat techniques, beginner rounds, custom workout (3 exercises), 4 calculators. History, runs, programs, AI and purchases need a free account.
 
 WHERE THINGS ARE
 - Bottom bar: Home, Programs, Run, Combat, Pilates, Tools.
-- Avatar menu: AI Coach, My subscription, Profile, My runs.
-- Custom workout: Home > Build my workout > Equipment > Muscles > Exercises > Start Workout.
-- HIIT/Tabata: Tools > Cardio HIIT / Tabata > Start.
-- Combat drills: Combat > Guided bag or shadow rounds > Start.
-- Programs: Programs > open one > Sessions > Start session.
-- Coach tools: Programs > Generate my program (or Create a blank program). On a program you created: About > Send this program to a client. Profile > Coach area.
+- Avatar: AI Coach, My subscription, Profile, My runs, Statistics, Share.
+- Bell: notifications, release notes, our news (e-mail opt-in: Profile).
+- Workouts: Home > Build my workout; Tools > Cardio HIIT / Tabata; Combat > Guided bag or shadow rounds; Programs > open one > Sessions.
+- Pulse: Tools > Heart Rate Zones > Measure your pulse > At rest > Measure with the camera ("An estimate for training, not a medical device").
+- Coach: Programs > Generate my program (or Create a blank program) > About > Send this program to a client; Profile > Coach area > "Alerts from my students".
+
+STAFF ONLY
+Admin role (set by our team, not the demo account): Admin tab and avatar > Administration (members, exercise media, programs, news, AI settings and alerts, website sales). The microphone is used only there, to film exercise videos.
 
 AI COACH AND AI CHEF
-Nothing is sent to our outside AI provider before the user accepts a consent card that says what is sent, with a link to the privacy policy:
-- AI Coach (avatar menu or Tools): "Meet your AI coach" > "Got it, let's go" or "Not now".
+Nothing reaches our outside AI provider until a consent card (what is sent, privacy policy) is accepted:
+- AI Coach (avatar or Tools): "Meet your AI coach" > "Got it, let's go" or "Not now".
 - AI Chef (Tools): "Before you cook with the AI Chef" > "I agree, let's cook" or "Not now".
-"Not now" sends nothing. Each AI answer has a "Report" link.
+"Not now" sends nothing. Each AI answer has a "Report" link. Pain, injury or low motivation in chats is summarised for the member's coach and our team; distress or an app bug goes to our team only.
 
 IN-APP PURCHASE ONLY
-Digital purchases in the app use In-App Purchase only; our server refuses web checkout from the app. Testable with a Sandbox Apple Account.
-- 5 auto-renewable subscriptions: avatar > My subscription ("Choose your plan") > Athlete or Coach tab. "Restore my purchases" is in the "My subscription" box at the top.
+Our server refuses web checkout from the app. Testable in Sandbox.
+- 5 auto-renewable subscriptions: avatar > My subscription > Athlete or Coach; "Restore my purchases" at the top.
 - 3 consumable AI credit packs (100, 300, 1,000): avatar > Profile > My AI credits > Buy credits.
-During a free trial: 30 AI Coach messages and 10 AI Chef uses (then 100 and 30 a month).
 
 BACKGROUND LOCATION
-Used only to record a run the user starts: Run > Free run > Get GPS ready > Start. It keeps distance, pace and route complete with the screen locked (blue location indicator) and stops when the run is finished or cancelled; the GPS warm-up turns itself off if the run is never started. "Allow While Using App" is enough: the app never asks for "Always". Test: start a run, lock the phone 2 minutes, unlock, hold Finish.
+Only for a run the user starts (Run > Free run > Get GPS ready > Start) until Finish or Cancel (blue indicator); GPS warm-up stops if none starts. Asks only "Allow While Using App". Test: start, lock 2 min, unlock, hold Finish.
 
-PULSE
-Tools > Heart Rate Zones > Measure your pulse > At rest > Measure with the camera (fingertip on the rear camera and flash). Labelled "An estimate for training, not a medical device"; never a diagnosis. Alternatives: "No camera: tap your pulse", or type the value.
+TERMS AND MODERATION
+Before any account is created (e-mail, Apple or Google), the user confirms being 18+ and accepts the Terms of Use: zero tolerance for objectionable content and abusive users. Every report is reviewed within 24 h: offending content removed, its author's account suspended or closed. A banned coach's programs disappear for every member.
 
 COACH PROGRAMS (user content)
-Never in the public catalogue: a member sees one only after a coach's invitation or link. Coach texts go through a word filter in the app's 7 languages. On such a program, About > "Report this program" (e-mailed to our team, which can ban the coach) and "Block <coach name>". Unblock: Profile > Blocked coaches. To check: Programs > Programs from my coach > the program our second test coach sent to this account.
+Only seen after a coach's invitation or link, never in the catalogue. Coach texts and new account names pass a word filter in 7 languages; program images must be uploaded to SahaFit (no outside image links). On one: About > "Report this program" and "Block <coach name>" (unblock: Profile > Blocked coaches). Test: Programs > Programs from my coach > our second test coach's program.
 
 ACCOUNT
-- Sign in with Apple: avatar > Login > "Sign in with Apple" (above Google); "Sign up with Apple" on Register.
-- Deletion: avatar > Profile > bottom > Delete my account > type the account e-mail > Delete permanently. Please test it on a new Sign in with Apple account so this demo account stays available.
+- Sign in with Apple: avatar > Login, above Google (Google opens a Safari sheet); "Sign up with Apple" on Register.
+- Deletion: avatar > Profile > Delete my account > type the e-mail > Delete permanently (please test on a new account).
+- Contact: contact@saha-fit.com
 
 NATIVE iOS FEATURES
-Run recording with the screen locked (background location), StoreKit purchases and restore, native Sign in with Apple, camera and flash pulse measure, camera and photo library for the AI Chef, step counting during runs, iOS share sheet and saving the run map to Photos, status bar following the theme, bundled offline screen.
-
-Contact: contact@saha-fit.com
+Locked-screen runs (background location), step counting (Motion), StoreKit purchases, Sign in with Apple, camera (pulse with flash, AI Chef), photo library, spoken cues (iOS voices), share sheet, Save to Photos, offline screen. No push notifications on iOS: the module is not in this build.

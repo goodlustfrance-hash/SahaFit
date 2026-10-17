@@ -15,7 +15,7 @@ SahaFit is your coach in your pocket: strength training, HIIT, combat sports, ru
 CUSTOM WORKOUT IN 3 STEPS
 Choose your equipment, then the muscles to work: SahaFit builds your workout. Every exercise comes with its demo, and you log your sets (reps, load or time) as you train. Your history keeps everything, and you can restart a past workout in one tap.
 
-NEARLY 1,000 EXERCISES
+MORE THAN 900 EXERCISES
 An exercise library with the muscles worked, step-by-step instructions and hundreds of video demos.
 
 GUIDED HIIT AND TABATA

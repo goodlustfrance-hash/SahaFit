@@ -15,7 +15,7 @@ SahaFit, c'est ton coach dans la poche : musculation, HIIT, sports de combat, co
 SÉANCE SUR MESURE EN 3 ÉTAPES
 Choisis ton matériel, puis les muscles à travailler : SahaFit compose ta séance. Chaque exercice a sa démonstration, et tu notes tes séries (répétitions, charge ou durée) au fil de l'entraînement. Ton historique garde tout, et tu peux relancer une ancienne séance en un geste.
 
-PRÈS DE 1 000 EXERCICES
+PLUS DE 900 EXERCICES
 Une bibliothèque d'exercices avec les muscles travaillés, les consignes pas à pas et des centaines de démonstrations vidéo.
 
 HIIT ET TABATA GUIDÉS

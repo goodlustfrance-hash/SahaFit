@@ -15,7 +15,7 @@ O SahaFit é o seu treinador no bolso: musculação, HIIT, desportos de combate,
 TREINO À MEDIDA EM 3 PASSOS
 Escolha o seu equipamento e depois os músculos a trabalhar: o SahaFit monta o seu treino. Cada exercício tem a sua demonstração, e vai registando as suas séries (repetições, carga ou duração) ao longo do treino. O seu histórico guarda tudo, e pode repetir um treino anterior com um só toque.
 
-PERTO DE 1000 EXERCÍCIOS
+MAIS DE 900 EXERCÍCIOS
 Uma biblioteca de exercícios com os músculos trabalhados, instruções passo a passo e centenas de demonstrações em vídeo.
 
 HIIT E TABATA GUIADOS

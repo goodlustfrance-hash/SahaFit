@@ -33,7 +33,7 @@ Fichiers prêts :
 
 | Étape | Question | Réponse |
 |---|---|---|
-| 1 | Contrôle parental, Validation de l'âge | Non, Non (l'inscription ne vérifie pas l'âge) |
+| 1 | Contrôle parental, Validation de l'âge | Non, Non (à l'inscription, le membre confirme avoir 18 ans ou plus, mais l'âge n'est pas vérifié) |
 | 1 | Accès au Web sans restrictions | Non (seul saha-fit.com s'ouvre dans l'app, les autres liens partent dans Safari) |
 | 1 | Contenu généré par les utilisateurs | **Oui** (programmes, photos et vidéos des coachs vus par leurs élèves ; « Signaler ce programme » et « Bloquer ce coach » existent) |
 | 1 | Réseaux sociaux, Réseaux sociaux désactivés avant 13 ans, Messagerie et chat, Publicité | Non à tout (pas de fil, pas de messages entre membres, pas de publicité) |
@@ -114,10 +114,11 @@ visite s'ajouteraient (Données d'utilisation, finalité Analyses).
 
 Onglet **Aperçus d'app et captures d'écran** → **iPhone avec Dynamic Island (écran moyen)** : c'est la seule taille
 obligatoire (1179 × 2556 ou 1206 × 2622). Dépose les 8 fichiers de `docs/app-store/screenshots/fr-ecran-moyen/` dans
-cet ordre : Apple les adapte tout seul aux autres iPhone. Les fichiers de `fr/` (1290 × 2796) sont refusés dans cet
-onglet ; ils vont, si tu veux, dans **iPhone avec Dynamic Island (grand écran)**, par « Afficher toutes les tailles
-dans le gestionnaire des visuels ». L'image d'en-tête (5244 × 2950) de l'autre onglet est facultative. Pas d'iPad,
-d'iPhone Duo ni d'Apple Watch : l'application est faite pour l'iPhone seulement.
+cet ordre, une fois refaits sur l'iPhone (plus bas) : Apple les adapte tout seul aux autres iPhone. Les fichiers de
+`fr/` (1290 × 2796) sont refusés dans cet onglet ; ils vont, si tu veux, dans **iPhone avec Dynamic Island (grand
+écran)**, par « Afficher toutes les tailles dans le gestionnaire des visuels ». L'image d'en-tête (5244 × 2950) de
+l'autre onglet est facultative : c'est un visuel créatif (règle 2.3.14), et la 1.0 n'en a pas. Pas d'iPad, d'iPhone Duo
+ni d'Apple Watch : l'application est faite pour l'iPhone seulement.
 
 | Fichier | Légende |
 |---|---|
@@ -125,15 +126,32 @@ d'iPhone Duo ni d'Apple Watch : l'application est faite pour l'iPhone seulement.
 | `02-seance-sur-mesure.png` | Séance sur mesure : Ta séance prête en 3 étapes |
 | `03-hiit-tabata.png` | HIIT & Tabata : Un minuteur qui te guide à la voix |
 | `04-combat.png` | Sports de combat : Techniques en vidéo, rounds à la voix |
-| `05-course.png` | Course au GPS : Ta course suivie même sans réseau |
+| `05-course.png` | Course au GPS (Premium) : Ta course suivie même sans réseau |
 | `06-coach-ia.png` | Coach IA : Pose ta question, ton coach répond |
 | `07-chef-ia.png` | Chef IA : Ton plat en photo, calories et macros |
 | `08-espace-coach.png` | Espace coach : Crée tes programmes, suis tes élèves |
 
-Ce sont les mêmes écrans que sur Google Play, dans un cadre d'iPhone, avec une barre d'état d'iPhone. La ligne
-« Navigateur ou appli Android » de l'accueil a été retirée : Apple refuse toute mention d'Android dans la fiche. Une
-fois l'application installée en TestFlight, des captures prises sur l'iPhone lui-même seront encore plus justes :
-envoie-les, je les mets dans la même mise en page.
+**Les 8 captures sont à refaire sur l'iPhone avant l'envoi.** Celles du dossier sont les écrans de Google Play dans un
+cadre d'iPhone, et ne montrent plus l'application telle qu'elle est (règle 2.3 : les captures montrent l'application
+actuelle) : 06 affiche l'ancien quota du jour du Coach IA (« 59 messages restants aujourd'hui »), la barre du bas n'a
+pas l'onglet Pilates, et 03 et 04 montrent des miniatures YouTube d'autres créateurs. Sur l'iPhone, avec l'application
+installée par TestFlight, connectée au compte de test (§ 4.5) et en français, prends ces 8 écrans (bouton latéral +
+volume haut), puis envoie-les : je les mets dans la même mise en page, avec les légendes ci-dessus.
+
+| Fichier | Écran à capturer sur l'iPhone |
+|---|---|
+| `01-accueil.png` | Onglet **Accueil**, le haut de la page ; la barre du bas montre les 6 onglets, Pilates compris |
+| `02-seance-sur-mesure.png` | Accueil → **Créer ma séance** → matériel, puis muscles → étape **Exercices** : les exercices proposés |
+| `03-hiit-tabata.png` | **Outils** → **Cardio HIIT / Tabata** → **Démarrer** : le minuteur en marche. Pas la page d'avant, dont « Les mouvements en images » montre des miniatures YouTube |
+| `04-combat.png` | **Combat** → **Rounds guidés au sac ou en shadow** → **Commencer** : un round en cours. Pas la liste des techniques, faite de miniatures YouTube |
+| `05-course.png` | **Course** → **Course libre** → **Préparer le GPS** → **Démarrer** : une course en cours (distance, allure, tracé) |
+| `06-coach-ia.png` | **Coach IA** : une question et sa réponse. À prendre avec le quota du mois : l'en-tête affiche « … messages restants », sans « aujourd'hui » |
+| `07-chef-ia.png` | **Outils** → **Chef IA** : le résultat d'une photo de ton propre plat (calories et macros) |
+| `08-espace-coach.png` | **Profil** → **Espace coach** : le logo et l'envoi d'un programme à un élève |
+
+Aucune capture ne montre de prix ni d'offre (règle 2.3.7) : l'écran « Choisis ta formule » ne sert qu'aux captures de
+vérification du § 4.4. Aucune ne nomme Android non plus (règle 2.3.10) : l'accueil n'a plus la ligne « Navigateur ou
+appli Android ».
 
 ### 4.2 Textes
 
@@ -216,9 +234,11 @@ Puis, sur ton PC, dans App Store Connect (version 1.0 → **Informations pour la
 - **Connexion requise** : coché. Nom d'utilisateur : l'adresse du compte. Mot de passe : tape-le toi-même dans App Store
   Connect (ne le colle jamais dans une conversation).
 - Coordonnées : ton nom, ton téléphone, `contact@saha-fit.com`.
-- **Remarques** (en anglais) : colle tout le contenu de [app-store/review-notes-en.txt](app-store/review-notes-en.txt),
-  tel quel (moins de 4 000 caractères, la limite d'Apple). Les notes parlent du 2e compte coach : fais l'étape 2
-  ci-dessus avant l'envoi, ou retire la dernière phrase de « COACH PROGRAMS ».
+- **Remarques** (en anglais) : le champ est limité à **4 000 caractères**. Le texte à coller, tel quel, est
+  [app-store/review-notes-en.txt](app-store/review-notes-en.txt) : il tient dans cette limite. Si tu le modifies,
+  garde-le sous 3 900 caractères, pour rester sous 4 000 même si App Store Connect compte chaque retour à la ligne
+  pour 2. Les notes parlent du 2e compte coach : fais l'étape 2 ci-dessus avant l'envoi, ou retire la dernière phrase
+  de « COACH PROGRAMS ».
 
 - Pièce jointe : facultative. Si Apple demande comment la position est utilisée en arrière-plan, envoie une vidéo de
   l'iPhone, comme pour Google. Filme-le avec un autre appareil (l'enregistrement de l'écran d'iOS s'arrête au
@@ -246,14 +266,21 @@ Apple répond en général sous 24 à 48 heures.
 | 5.1.1(v) Suppression du compte dans l'application | Profil → Supprimer mon compte ; avec la clé Sign in with Apple, les jetons Apple sont révoqués. |
 | 5.1.2(i) Données envoyées à une IA tierce | Le Coach IA et le Chef IA demandent chacun l'accord du membre avant le premier envoi à notre fournisseur d'IA, un service tiers. Une carte dit ce qui est envoyé, avec un lien vers la politique de confidentialité et deux boutons : « J'ai compris, on commence » ou « Pas maintenant » pour le Coach IA, « J'accepte, on cuisine » ou « Pas maintenant » pour le Chef IA. « Pas maintenant » n'envoie rien, et le serveur n'envoie rien sans cet accord. |
 | 5.2.2 / 5.2.3 Contenu de tiers (vidéos YouTube) | Les vidéos YouTube (démonstrations d'exercices et séances vidéo à suivre) sont lues dans le lecteur officiel intégré de YouTube. Elles sont gratuites pour tous les membres et ne font pas partie de Premium : SahaFit ne fait rien payer pour les voir. |
-| 1.2 Contenu des utilisateurs (programmes des coachs) | Un programme de coach n'est vu que par les membres qu'il invite (invitation acceptée ou lien du coach), jamais dans le catalogue. Un filtre de mots refuse les insultes, en 7 langues, dans les textes des coachs (titres et descriptions des programmes, des semaines et des séances, notes des exercices, nom et consignes des exercices perso, nom du coach à l'inscription par e-mail, à chaque changement et à l'envoi d'un programme). Sur le programme : « Signaler ce programme » (e-mail à `contact@saha-fit.com`, l'admin peut bannir le coach) et « Bloquer <coach> » ; Profil → Coachs bloqués → Débloquer. Contact : `contact@saha-fit.com`, aussi sur la page À propos. Le 2e compte coach du § 4.5 permet à Apple de le voir. |
+| 1.2 Contenu des utilisateurs (programmes des coachs) | Un programme de coach n'est vu que par les membres qu'il invite (invitation acceptée ou lien du coach), jamais dans le catalogue. Un filtre de mots refuse les insultes, en 7 langues, dans les textes des coachs (titres et descriptions des programmes, des semaines et des séances, notes des exercices, nom et consignes des exercices perso, nom du coach à l'inscription par e-mail, à chaque changement et à l'envoi d'un programme), et dans le nom d'un compte créé avec Google (remplacé par son adresse e-mail s'il ne passe pas). Les images d'un programme doivent être déposées sur SahaFit : aucune adresse d'image extérieure. Sur le programme : « Signaler ce programme » (e-mail à `contact@saha-fit.com`, l'admin peut bannir le coach) et « Bloquer <coach> » ; Profil → Coachs bloqués → Débloquer. Contact : `contact@saha-fit.com`, aussi sur la page À propos. Le 2e compte coach du § 4.5 permet à Apple de le voir. |
+| 1.2 Conditions d'utilisation et modération | Avant toute création de compte (inscription par e-mail, connexion avec Apple ou avec Google), le membre confirme avoir 18 ans ou plus et accepte les conditions d'utilisation : la phrase est sous chaque façon de créer un compte. Les conditions annoncent une tolérance zéro pour les contenus choquants et les utilisateurs abusifs : chaque signalement est examiné sous 24 h, le contenu en cause retiré et le compte de son auteur suspendu ou fermé. Les programmes d'un coach banni disparaissent pour tous les membres (catalogue, « Programmes de mon coach », invitations), et reviennent si le bannissement est levé. Signaler et bloquer : ligne du dessus ; le Coach IA et le Chef IA ont « Signaler » sous chaque réponse. |
 | 1.4.1 Mesures de santé | La mesure du pouls est présentée comme une estimation pour le sport, « pas un appareil médical ». |
-| 2.3 Fiche exacte | La description dit ce que comprend Premium, marque « (Premium) » la course et la mesure du pouls, présente les packs de crédits IA comme des achats intégrés facultatifs et les formules Coach comme des abonnements mensuels renouvelés automatiquement. |
+| 2.3 Fiche exacte | La description dit ce que comprend Premium, marque « (Premium) » la course et la mesure du pouls (la légende de la capture 05 aussi), présente les packs de crédits IA comme des achats intégrés facultatifs et les formules Coach comme des abonnements mensuels renouvelés automatiquement. |
 | 2.3.10 Pas d'autre plateforme dans la fiche | Description et captures sans Android ni Google Play. |
+| 2.3.14 Visuels créatifs (*creative assets*) | Aucun visuel créatif n'est utilisé : l'image d'en-tête facultative du § 4.1 n'est pas déposée. S'il en faut un plus tard : lié au contenu de SahaFit, pour tout public, sans référence trompeuse à une autre application, sans promesse invérifiable ni prix. Les captures n'affichent aucun prix non plus (§ 4.1). |
+| 2.5.19 Pas de fonction cachée, dormante ou non documentée | L'espace staff est décrit dans les notes (« STAFF ONLY ») : onglet Admin et avatar → Administration, pour le seul rôle admin donné par l'équipe (pas le compte de test) ; le micro n'y sert qu'à filmer une vidéo d'exercice. Pas de module de notifications dormant : `@capacitor/push-notifications` n'est pas dans la version iOS (`ios.includePlugins` de `capacitor.config.ts`, voir [app-ios.md](app-ios.md)), et les notes le disent. Le contenu change sur le site à tout moment, mais toute nouvelle fonction importante qui arrive dans l'application iPhone part avec une nouvelle version et des notes mises à jour (§ 6, règle 2.3.1(a)). |
 
 ## 6. Après la sortie
 
-- Les pages du site qui parlent de « l'appli Android » (Découvrir : étape 1 et ligne de confiance, dans
-  `src/features/discover/i18n/`) peuvent alors dire « l'appli iPhone et Android ».
-- Une nouvelle version ne se fait que pour ce qui est natif : GitHub → ios-release avec un numéro plus haut (`1.0.1`),
-  puis une nouvelle version dans App Store Connect avec ses notes (« Nouveautés »).
+- Rien à changer sur la page Découvrir : son étape 1 et sa ligne de confiance (`src/features/discover/i18n/`) disent
+  déjà « l'appli mobile », dans les 7 langues, sans nommer Android ni l'iPhone.
+- Le contenu (exercices, programmes, vidéos, annonces) peut changer sur le site à tout moment. Mais toute nouvelle
+  fonction importante et tout changement de fonctionnement qui arrivent dans l'application iPhone partent avec une
+  nouvelle version envoyée à Apple, même s'ils viennent du site (règles 2.5.19 et 2.3.1(a)), comme ce qui est natif :
+  GitHub → ios-release avec un numéro plus haut (`1.0.1`), puis une nouvelle version dans App Store Connect avec ses
+  notes (« Nouveautés ») et [app-store/review-notes-en.txt](app-store/review-notes-en.txt) mis à jour pour les décrire,
+  collé dans ses Remarques (§ 4.5). Les étapes : « Envoyer une version sur TestFlight » dans [app-ios.md](app-ios.md).

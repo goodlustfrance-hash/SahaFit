@@ -23,7 +23,7 @@ SahaFit es tu entrenador en el bolsillo: musculación, HIIT, deportes de combate
 SESIÓN A MEDIDA EN 3 PASOS
 Elige tu material y luego los músculos que quieres trabajar: SahaFit crea tu sesión. Cada ejercicio tiene su demostración, y apuntas tus series (repeticiones, carga o duración) a medida que entrenas. Tu historial lo guarda todo, y puedes repetir una sesión anterior con un solo toque.
 
-CASI 1000 EJERCICIOS
+MÁS DE 900 EJERCICIOS
 Una biblioteca de ejercicios con los músculos trabajados, las instrucciones paso a paso y cientos de demostraciones en vídeo.
 
 HIIT Y TABATA GUIADOS
