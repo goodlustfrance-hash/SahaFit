@@ -40,7 +40,8 @@ const config: CapacitorConfig = {
     // No "SahaFitPush/fcm": the iOS build has no Firebase Messaging yet, so the site offers no native push (docs/app-ios.md)
     appendUserAgent: "SahaFitApp/ios",
     // The plugins of package.json minus @capacitor/push-notifications: no switched-off push module in the binary
-    // (App Store guideline 2.5.19). A new plugin must be listed here too, or the iOS build leaves it out.
+    // (App Store guideline 2.5.19). A new plugin must be listed here too, or the iOS build leaves it out
+    // (src/shared/lib/native/capacitor-config.test.ts fails).
     includePlugins: [
       "@capacitor-community/text-to-speech",
       "@capacitor/app",
