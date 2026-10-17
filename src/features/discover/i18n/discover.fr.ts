@@ -56,7 +56,7 @@ export const discoverFr = {
   pulse_text:
     "Pose le doigt sur la caméra : SahaFit mesure ton pouls au repos ou après l'effort et te montre dans quelle zone tu t'entraînes.",
   exercises_title: "Plus de 900 exercices",
-  exercises_text: "Chacun expliqué pas à pas, avec une démonstration en vidéo ou en animation.",
+  exercises_text: "Expliqués pas à pas, avec des centaines de démonstrations en vidéo.",
   languages_title: "Dans ta langue",
   languages_text: "Français, anglais, espagnol, portugais, russe, chinois et arabe.",
   screens_eyebrow: "Aperçu",

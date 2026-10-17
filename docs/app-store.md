@@ -128,7 +128,7 @@ ni d'Apple Watch : l'application est faite pour l'iPhone seulement.
 | `02-seance-sur-mesure.png` | Séance sur mesure : Ta séance prête en 3 étapes |
 | `03-hiit-tabata.png` | HIIT & Tabata : Un minuteur qui te guide à la voix |
 | `04-combat.png` | Sports de combat : Techniques en vidéo, rounds à la voix |
-| `05-course.png` | Course au GPS (Premium) : Ta course suivie même sans réseau |
+| `05-course.png` | Course au GPS (Premium) : Ta course suivie, écran verrouillé |
 | `06-coach-ia.png` | Coach IA : Pose ta question, ton coach répond |
 | `07-chef-ia.png` | Chef IA : Ton plat en photo, calories et macros |
 | `08-espace-coach.png` | Espace coach : Crée tes programmes, suis tes élèves |
@@ -143,18 +143,18 @@ volume haut), puis envoie-les : je les mets dans la même mise en page, avec les
 | Fichier | Écran à capturer sur l'iPhone |
 |---|---|
 | `01-accueil.png` | Onglet **Accueil**, le haut de la page ; la barre du bas montre les 6 onglets, Pilates compris |
-| `02-seance-sur-mesure.png` | Accueil → **Créer ma séance** → matériel, puis muscles → étape **Exercices** : les exercices proposés |
+| `02-seance-sur-mesure.png` | Accueil → **Créer ma séance** : l'étape 1, la grille du matériel (ses icônes sont celles de SahaFit) |
 | `03-hiit-tabata.png` | **Outils** → **Cardio HIIT / Tabata** → **Démarrer** : le minuteur en marche. Pas la page d'avant, dont « Les mouvements en images » montre des miniatures YouTube |
 | `04-combat.png` | **Combat** → **Rounds guidés au sac ou en shadow** → **Commencer** : un round en cours. Pas la liste des techniques, faite de miniatures YouTube |
-| `05-course.png` | **Course** → **Course libre** → **Préparer le GPS** → **Démarrer** : une course en cours (distance, allure, tracé) |
+| `05-course.png` | **Course** → **Course libre** → **Préparer le GPS** : l'écran de préparation, ou une course en cours (distance, allure). Aucune carte qui montre où tu habites |
 | `06-coach-ia.png` | **Coach IA** : une question et sa réponse. À prendre avec le quota du mois : l'en-tête affiche « … messages restants », sans « aujourd'hui » |
 | `07-chef-ia.png` | **Outils** → **Chef IA** : le résultat d'une photo de ton propre plat (calories et macros) |
 | `08-espace-coach.png` | **Profil** → **Espace coach** : le logo et l'envoi d'un programme à un élève |
 
 Aucune image YouTube sur aucune capture, pas seulement en 03 et 04 : un exercice sans photo montre l'image de sa vidéo
-YouTube (en 02, à l'étape **Exercices**), et un mouvement qui n'a qu'une vidéo montre une image de cette vidéo (en 03,
-dans le minuteur). En 02 et 03, choisis des exercices et des mouvements qui montrent leurs propres photos (ou la tuile
-SahaFit), et refais la capture dès qu'une image de vidéo apparaît, sur n'importe lequel des 8 écrans.
+YouTube (à l'étape **Exercices** du créateur de séance), et un mouvement qui n'a qu'une vidéo montre une image de cette
+vidéo (en 03, dans le minuteur). En 03, attends un mouvement qui montre sa propre photo (ou la tuile SahaFit), et refais
+la capture dès qu'une image de vidéo apparaît, sur n'importe lequel des 8 écrans.
 
 Aucune capture ne montre de prix ni d'offre (règle 2.3.7) : l'écran « Choisis ta formule » ne sert qu'aux captures de
 vérification du § 4.4. Aucune ne nomme Android non plus (règle 2.3.10) : l'accueil n'a plus la ligne « Navigateur ou
@@ -297,7 +297,7 @@ Apple répond en général sous 24 à 48 heures.
 - Une fonction mise en ligne sur le site arrive tout de suite dans l'application déjà publiée, qui ouvre saha-fit.com
   en direct. Une nouvelle fonction importante reste donc cachée dans l'application iPhone (user agent `SahaFitApp/ios`)
   jusqu'à la validation de la version qui la décrit : seul le build envoyé à la vérification la montre, puis elle
-  s'ouvre pour tous les membres iPhone. Le site ne sait pas encore quel build l'ouvre (`SahaFitApp/ios`, sans numéro
-  de version) : tant que ce numéro n'est pas dans le user agent, ou qu'un réglage équivalent n'existe pas sur le
-  serveur, une telle fonction reste cachée pour `SahaFitApp/ios` et ne part pas à la vérification. Le détail :
-  « Quand envoyer une nouvelle version » dans [app-ios.md](app-ios.md).
+  s'ouvre pour les membres iPhone qui ont mis l'application à jour. Le site reconnaît le build à son user agent
+  (`SahaFitBuild/<numéro>`, à partir du build 1.0.0 (4)) : la fonction passe par `iosBuildAtLeast`
+  (`src/shared/lib/native/store-app.ts`). Le détail : « Quand envoyer une nouvelle version » dans
+  [app-ios.md](app-ios.md).

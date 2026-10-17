@@ -53,7 +53,7 @@ Les 8 captures sont prêtes dans `docs/play-store/screenshots/fr/`, dans l'ordre
 | `02-seance-sur-mesure.png` | Séance sur mesure : Ta séance prête en 3 étapes |
 | `03-hiit-tabata.png` | HIIT & Tabata : Un minuteur qui te guide à la voix |
 | `04-combat.png` | Sports de combat : Techniques en vidéo, rounds à la voix |
-| `05-course.png` | Course au GPS : Ta course suivie même sans réseau |
+| `05-course.png` | Course au GPS (Premium) : Ta course suivie, écran verrouillé |
 | `06-coach-ia.png` | Coach IA : Pose ta question, ton coach répond |
 | `07-chef-ia.png` | Chef IA : Ton plat en photo, calories et macros |
 | `08-espace-coach.png` | Espace coach : Crée tes programmes, suis tes élèves |

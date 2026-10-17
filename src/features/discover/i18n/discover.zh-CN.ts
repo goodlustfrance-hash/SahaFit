@@ -58,7 +58,7 @@ export const discoverZhCn = {
   pulse_title: "用手机测脉搏",
   pulse_text: "把手指放在摄像头上：SahaFit 会测量你静息时或运动后的脉搏，并告诉你正在哪个心率区间训练。",
   exercises_title: "超过 900 个训练动作",
-  exercises_text: "每个动作都有分步讲解，并配有视频或动画示范。",
+  exercises_text: "分步讲解，配有数百个视频示范。",
   languages_title: "支持你的语言",
   languages_text: "法语、英语、西班牙语、葡萄牙语、俄语、中文和阿拉伯语。",
   screens_eyebrow: "预览",
