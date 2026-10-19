@@ -5,7 +5,7 @@ import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
  * never receives the download in its HTML, Apple guidelines 3.1.1 and 4.x).
  * - android-app: the Android app itself (it shows its installed version and the update check, not the download);
  * - ios-app: the iPhone app (sent back to the home page: nothing about the APK);
- * - iphone: Safari on an iPhone or an iPad (told that the iPhone app comes on the App Store);
+ * - iphone: Safari on an iPhone or an iPad (pointed to saha-fit.com/iphone: SahaFit in Safari, on the home screen);
  * - android: a browser on an Android phone (the download and its install steps);
  * - desktop: anything else (the download, and a hint to open the page on the phone).
  */

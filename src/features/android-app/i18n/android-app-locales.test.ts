@@ -35,7 +35,7 @@ describe.each([
 });
 
 describe("Android texts", () => {
-  it("never links iPhone visitors anywhere (Apple guideline 3.1.1: no way out of the App Store)", () => {
+  it("keeps addresses out of the iPhone note (the page links to saha-fit.com/iphone itself)", () => {
     for (const [locale, messages] of Object.entries(ANDROID_PAGE_TEXTS)) {
       expect({ locale, link: /https?:|www\.|apps\.apple|saha-fit\.com/i.test(messages.iphone_note) }).toEqual({ locale, link: false });
     }

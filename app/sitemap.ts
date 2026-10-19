@@ -120,6 +120,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
 
+    // SahaFit in Safari on an iPhone, added to the home screen
+    ...locales.map((locale) => ({
+      url: `${baseUrl}/${locale}${paths.iphone}`,
+      lastModified: currentDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+
     // About pages for all locales
     ...locales.map((locale) => ({
       url: `${baseUrl}/${locale}/about`,

@@ -186,7 +186,14 @@ export function AndroidDownloadPage({ locale, release, unavailable = false, visi
         </div>
 
         <div className="mx-auto mt-8 max-w-xl space-y-4">
-          {visitor === "iphone" && <Note icon={Smartphone}>{t.iphone_note}</Note>}
+          {visitor === "iphone" && (
+            <Note icon={Smartphone}>
+              {t.iphone_note}{" "}
+              <a className="font-semibold text-amber-300 underline" href={`/${locale}${paths.iphone}`}>
+                {t.iphone_link}
+              </a>
+            </Note>
+          )}
           {inApp && <InstalledAppPanel release={release} />}
           {!inApp &&
             (release ? (

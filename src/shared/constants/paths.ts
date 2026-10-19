@@ -14,4 +14,6 @@ export const paths = {
   programs: "/programs",
   /** Download page of the Android app (an APK from saha-fit.com: there is no Google Play listing). */
   androidApp: "/android",
+  /** SahaFit in Safari on an iPhone, added to the home screen (never shown in the iPhone app). */
+  iphone: "/iphone",
 } as const;
