@@ -223,7 +223,8 @@ Les onglets de la console, sur l'ordinateur :
   (affiché sur la page publique). Puis **SAVE**.
 - **SCREENSHOTS** (langue **French**) : les 8 captures `docs/play-store/screenshots/fr/01-accueil.png` à
   `08-espace-coach.png` (1080 × 1920), dans l'ordre ; la bannière `docs/play-store/feature-graphic.png`, qui doit faire
-  exactement 1024 × 500 (sinon « Width must be 1024. Height must be 500 ») ; la vidéo YouTube sous la forme
+  exactement 1024 × 500 (sinon « Width must be 1024. Height must be 500 ») ; la vidéo YouTube, seulement une vidéo de
+  SahaFit ou de Software4u (jamais celle d'un autre créateur), sous la forme
   `https://www.youtube.com/watch?v=<code de 11 caractères>` (une adresse `/shorts/…` est refusée : « Youtube URL has
   not YoutubeID »), puis **INSERT VIDEO**. Les images restent « Pending approval » jusqu'à la vérification.
 - **DESCRIPTIONS** : une langue à la fois (**Select language**, puis le bouton **SAVE <LANGUE> DESCRIPTION** en haut à
@@ -238,6 +239,13 @@ Les onglets de la console, sur l'ordinateur :
 
 Puis **SUBMIT FOR REVIEW** (bouton jaune, en haut à droite). La réponse arrive par e-mail et dans l'onglet
 **Notifications** de la console.
+
+Premier envoi refusé le 19 octobre 2026 : « your app doesn't meet the minimum quality standards », sans autre détail.
+Les captures envoyées étaient celles du 3 octobre, avec des miniatures YouTube d'autres créateurs et des écrans
+dépassés : elles ont été refaites (`docs/play-store/screenshots/fr/`, 17 octobre). Pour renvoyer : **Apps** → SahaFit
+→ **Edit** → onglet **SCREENSHOTS** : supprime les 8 anciennes images, dépose les nouvelles dans l'ordre, vérifie la
+vidéo, puis **SUBMIT FOR REVIEW**. La même version 1.2.1 convient : un nouvel APK n'est utile que si Uptodown signale
+un problème dans l'application (même package, versionCode plus haut).
 
 ### À chaque nouvelle version
 
