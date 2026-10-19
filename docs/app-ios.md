@@ -110,9 +110,11 @@ de SahaFit arrivent bien chez Gmail).
    accepte **Paid Apps** (applications payantes), puis remplis le compte bancaire et le formulaire fiscal. Apple ne
    termine le traitement du compte bancaire qu'une fois le formulaire fiscal envoyé, et ne propose que le W-9 à une
    LLC américaine (dossier 22732811). Software4u LLC n'a qu'un associé, qui n'habite pas aux États-Unis : tant que la
-   LLC est transparente (*disregarded entity*), le W-9 ne peut pas être signé. Choix retenu le 19 octobre 2026 : la
-   LLC choisit d'être imposée comme une société (formulaire 8832 de l'IRS, préparé avec un comptable), puis remplit le
-   W-9 en « Limited Liability Company - Corporation » avec son EIN. Tant que l'accord n'est pas **Actif**, aucun achat
+   LLC est transparente (*disregarded entity*), le W-9 ne peut pas être signé : ne l'envoie pas tel quel. La seule
+   issue connue, imposer la LLC comme une société (formulaire 8832 de l'IRS) puis remplir le W-9 en « Limited Liability
+   Company - Corporation », demande un comptable américain : écartée le 19 octobre 2026. En attendant la réponse
+   d'Apple, l'application iPhone attend, et SahaFit se vend sur le site (saha-fit.com/iphone explique comment l'ajouter
+   à l'écran d'accueil depuis Safari) et dans l'application Android. Tant que l'accord n'est pas **Actif**, aucun achat
    intégré ne se charge dans l'application, même en test : les prix restent à « — ».
 2. **Apps** → **+** → **Nouvelle app** :
    - Plateformes : **iOS** ;

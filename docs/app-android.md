@@ -5,8 +5,9 @@ et la connexion restent celles du site, donc chaque mise en ligne du site met au
 fonctions qu'une page web ne peut pas faire passent par des modules natifs.
 
 **Elle n'est plus sur Google Play** : Google a résilié le compte développeur, et c'est définitif. L'application se
-télécharge sur **[saha-fit.com/android](https://saha-fit.com/android)** (un fichier APK signé par SahaFit) et sur
-**Uptodown** (le même fichier, voir « Uptodown »), plus tard peut-être aussi sur le Galaxy Store de Samsung.
+télécharge sur **[saha-fit.com/android](https://saha-fit.com/android)** (un fichier APK signé par SahaFit). Elle a
+été proposée à **Uptodown** (le même fichier, voir « Uptodown » : refusée, puis bloquée le 19 octobre 2026), plus tard
+peut-être aussi au Galaxy Store de Samsung.
 
 > **Ne jamais recréer de compte Google Play Console**, ni personnel ni organisation : les règles de Google interdisent
 > d'en ouvrir un nouveau après une résiliation, et Google ferme aussi les comptes qu'il relie à un compte résilié.
@@ -197,9 +198,9 @@ Android ne revient jamais à une version plus ancienne : pour retirer une mauvai
 
 ## Uptodown
 
-SahaFit est aussi publiée sur **Uptodown** (console : [uptodown.dev](https://uptodown.dev), fiche au nom de la société
-américaine). C'est gratuit, sans SDK ni moyen de paiement imposé (Stripe reste tel quel), et c'est le
-**même APK** que saha-fit.com, sans rien changer. Uptodown vérifie la signature du développeur : une copie installée
+SahaFit a été proposée à **Uptodown** (console : [uptodown.dev](https://uptodown.dev), fiche au nom de la société
+américaine) ; elle n'y est pas publiée (voir « Package bloqué », plus bas). C'est gratuit, sans SDK ni moyen de
+paiement imposé (Stripe reste tel quel), et c'est le **même APK** que saha-fit.com, sans rien changer. Uptodown vérifie la signature du développeur : une copie installée
 depuis Uptodown se met à jour avec l'APK du site, et l'inverse (même fichier, même clé). Le client Uptodown et le
 bandeau de l'application proposeront parfois la même mise à jour : c'est sans danger. Première version envoyée en
 vérification le 16 octobre 2026 : 1.2.1 (versionCode 9).
@@ -246,6 +247,24 @@ dépassés : elles ont été refaites (`docs/play-store/screenshots/fr/`, 17 oct
 → **Edit** → onglet **SCREENSHOTS** : supprime les 8 anciennes images, dépose les nouvelles dans l'ordre, vérifie la
 vidéo, puis **SUBMIT FOR REVIEW**. La même version 1.2.1 convient : un nouvel APK n'est utile que si Uptodown signale
 un problème dans l'application (même package, versionCode plus haut).
+
+### Package bloqué
+
+Le 19 octobre 2026, le renvoi a été refusé par la console elle-même : « Packagename com.software4u.sahafit is
+blocked. » La notification (onglet **Notifications**) ne dit rien de plus que l'e-mail de refus. Uptodown ne documente
+pas ce message : d'après son aide, une application refusée reste modifiable et peut être renvoyée, donc le blocage va
+au-delà d'un refus ordinaire, et seul son support peut dire pourquoi et le lever. Rien ne le relie à la résiliation du
+compte Google Play.
+
+- Écrire au support depuis la console : **Contact Us** (en bas du menu), ticket de type « Issue » s'il est proposé, en
+  anglais, avec la capture du message rouge. Demander pourquoi le package est bloqué et quoi changer pour une nouvelle
+  vérification, et rappeler les fonctions natives (GPS et pas écran verrouillé, annonces vocales, notifications) :
+  Uptodown refuse aussi les « low-quality webviews », les applications qui ne font qu'afficher un site. La réponse
+  arrive à l'adresse du profil développeur, sans délai promis.
+- En attendant : ne pas recliquer sur **SUBMIT FOR REVIEW**, ne pas créer d'autre compte Uptodown, ne pas changer le
+  package. Les règles d'Uptodown ferment définitivement le compte de qui contourne leurs critères, et un autre package
+  serait une autre application, sur laquelle les téléphones déjà équipés ne se mettent pas à jour.
+- L'APK de saha-fit.com n'est pas concerné.
 
 ### À chaque nouvelle version
 
