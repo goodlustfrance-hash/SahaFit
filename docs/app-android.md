@@ -283,6 +283,27 @@ Après une exécution d'android-release publiée (« Publier une version » plus
    lignes sur ce qui change pour les membres, puis **SAVE <LANGUE> NOVELTIES**. Enfin **SAVE FILE INFORMATION**.
 5. **SUBMIT FOR REVIEW** en haut à droite.
 
+## Galaxy Store (Samsung)
+
+Pas encore inscrite. Samsung demande le statut de vendeur commercial (*commercial seller*) même pour une application
+gratuite, et pour une application Android un compte **Corporate Seller** (une société, même à un seul associé :
+Software4u LLC, avec son numéro D-U-N-S). Un numéro D-U-N-S ne sert qu'à un seul compte Seller Portal.
+
+Le pays du compte vendeur n'est pas choisi dans le Seller Portal : il vient du compte Samsung, qui le fixe tout seul
+d'après l'endroit où l'on se connecte. Le compte Samsung de la société (adresse de la société) a ainsi été créé le
+19 octobre 2026 avec **Morocco**, grisé sur le formulaire d'inscription (étape 2, « Basic Information »). Or Samsung
+exige, pour le statut commercial, une banque dans le même pays que le compte vendeur, et la banque de la LLC est
+américaine. Une fois le compte vendeur créé, le pays ne change plus qu'en supprimant ce compte puis en se réinscrivant,
+et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
+
+- Ne pas cliquer sur **Confirm** avant la réponse écrite de Samsung : quel pays pour une société américaine dont le
+  dirigeant vit au Maroc, et quels documents. Demande à envoyer depuis le lien **Support** en bas des pages du Seller
+  Portal, ou depuis account.samsung.com (profil → **Contact us**).
+- Jamais de VPN ni de fausse adresse pour obtenir un autre pays : Samsung contrôle les papiers (il demande parfois
+  une preuve de résidence) et peut fermer le compte.
+- Ne pas supprimer ni recréer le compte Samsung sans la réponse de Samsung (des développeurs n'ont pas pu réutiliser
+  la même adresse).
+
 ## Correctif du module de pas
 
 **Pourquoi** : deux défauts, côté Android.
