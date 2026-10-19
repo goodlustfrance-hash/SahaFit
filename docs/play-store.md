@@ -58,15 +58,14 @@ Les 8 captures sont prêtes dans `docs/play-store/screenshots/fr/`, dans l'ordre
 | `07-chef-ia.png` | Chef IA : Ton plat en photo, calories et macros |
 | `08-espace-coach.png` | Espace coach : Crée tes programmes, suis tes élèves |
 
-Les images actuelles datent d'avant le 17 octobre 2026 : la 05 y dit encore « Ta course suivie même sans réseau », sans
-« (Premium) », la 06 montre l'ancien quota du jour du Coach IA, la barre du bas n'a pas l'onglet Pilates, et 03 et 04
-montrent des miniatures YouTube d'autres créateurs. Elles seront refaites à partir des captures prises sur l'iPhone
-pour l'App Store ([app-store.md](app-store.md), § 4.1), avant tout nouvel envoi (Uptodown compris).
-
-Elles viennent de captures de l'application prises le 3 octobre 2026. Elles ont été placées dans un cadre de téléphone,
-sans la barre d'état du téléphone ni l'onglet Admin. Google refuse une image plus de deux fois plus haute que large ;
+Elles viennent des captures du 17 octobre 2026 (les mêmes que pour l'App Store, [app-store.md](app-store.md), § 4.1) :
+ce sont les pages du site, que l'application Android affiche à l'identique. Elles sont placées dans un cadre de
+téléphone Android, avec une barre d'état neutre (10:00) et sans l'onglet Admin. Aucune n'affiche de miniature YouTube
+ni de contenu d'un autre créateur : Uptodown refuse une fiche qui montre un contenu sans les droits, et les captures
+d'avant (3 octobre) en montraient en 03 et 04. Google refuse une image plus de deux fois plus haute que large ;
 celles-ci font 9:16. Pour les refaire après un changement d'écran, prends de nouvelles captures sur le téléphone, en
-français, et envoie-les pour la même mise en page.
+français, et envoie-les pour la même mise en page : jamais un écran avec des miniatures YouTube (la liste des
+techniques de combat, « Les mouvements en images » du HIIT).
 
 ## 2. Paramètres de la fiche (Développer la présence sur le Store → Paramètres du Store)
 
