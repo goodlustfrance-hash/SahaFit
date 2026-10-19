@@ -308,7 +308,9 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   compte Business « Software4u LLC » créé le 19 octobre 2026 (pays de la société : United States). En navigation
   privée, autoriser les cookies tiers (l'œil barré de la barre d'adresse), sinon l'inscription finit sur « Internal
   Server Error ». Le lien **Support** du Seller Portal et **Nous contacter** du compte Samsung mènent au service client
-  des téléphones (Afrique du Nord), qui ne traite pas le Galaxy Store.
+  des téléphones (Afrique du Nord), qui ne traite pas le Galaxy Store. Question publiée le 19 octobre 2026 dans la
+  rubrique **Galaxy Store Seller Portal** du forum (compte « SahaFitDev », sans nom de société ni numéro) : « Country/
+  Region for a Corporate Seller: US company, owner living in Morocco ».
 
 ## Correctif du module de pas
 
