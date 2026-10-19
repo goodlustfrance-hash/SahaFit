@@ -200,10 +200,10 @@ Android ne revient jamais à une version plus ancienne : pour retirer une mauvai
 
 SahaFit a été proposée à **Uptodown** (console : [uptodown.dev](https://uptodown.dev), fiche au nom de la société
 américaine) ; elle n'y est pas publiée (voir « Package bloqué », plus bas). C'est gratuit, sans SDK ni moyen de
-paiement imposé (Stripe reste tel quel), et c'est le **même APK** que saha-fit.com, sans rien changer. Uptodown vérifie la signature du développeur : une copie installée
-depuis Uptodown se met à jour avec l'APK du site, et l'inverse (même fichier, même clé). Le client Uptodown et le
-bandeau de l'application proposeront parfois la même mise à jour : c'est sans danger. Première version envoyée en
-vérification le 16 octobre 2026 : 1.2.1 (versionCode 9).
+paiement imposé (Stripe reste tel quel), et c'est le **même APK** que saha-fit.com, sans rien changer. Uptodown
+vérifie la signature du développeur : une copie installée depuis Uptodown se met à jour avec l'APK du site, et
+l'inverse (même fichier, même clé). Le client Uptodown et le bandeau de l'application proposeront parfois la même mise
+à jour : c'est sans danger. Première version envoyée en vérification le 16 octobre 2026 : 1.2.1 (versionCode 9).
 
 - Une version oubliée sur Uptodown n'empêche rien : l'application lit la dernière version sur saha-fit.com, donc les
   membres venus d'Uptodown voient le bandeau et l'écran bloquant comme les autres. Seule la page Uptodown reste en
