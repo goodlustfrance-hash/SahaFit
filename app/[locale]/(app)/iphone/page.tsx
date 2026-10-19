@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { getSessionCookie } from "better-auth/cookies";
 
 import type { Metadata } from "next";
 
@@ -9,7 +10,6 @@ import { IphonePage } from "@/features/iphone-web/ui/iphone-page";
 import { iphonePageTexts } from "@/features/iphone-web/i18n/iphone-page-texts";
 import { NotInIosApp } from "@/features/android-app/ui/not-in-ios-app";
 import { downloadPageVisitor } from "@/features/android-app/model/visitor";
-import { serverAuth } from "@/entities/user/model/get-server-session-user";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -28,13 +28,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  */
 export default async function IphoneRoute({ params }: PageProps) {
   const { locale } = await params;
-  const visitor = downloadPageVisitor((await headers()).get("user-agent"));
+  const requestHeaders = await headers();
+  const visitor = downloadPageVisitor(requestHeaders.get("user-agent"));
   if (visitor === "ios-app") redirect(`/${locale}`);
-  const user = await serverAuth();
+  // The session cookie only, like the home page: no database call on a public page, and a stale cookie only shows "Ouvrir SahaFit"
+  // A plain Headers: better-auth does not read Next's read-only headers object
+  const signedIn = Boolean(getSessionCookie(new Headers(requestHeaders)));
 
   return (
     <NotInIosApp homeHref={`/${locale}`}>
-      <IphonePage locale={locale} signedIn={user !== null} visitor={visitor} />
+      <IphonePage locale={locale} signedIn={signedIn} visitor={visitor} />
     </NotInIosApp>
   );
 }

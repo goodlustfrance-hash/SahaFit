@@ -96,7 +96,8 @@ export function IphonePage({ locale, visitor, signedIn }: IphonePageProps) {
             }}
           />
           {visitor === "desktop" && <Note icon={Monitor}>{t.desktop_note}</Note>}
-          {(visitor === "android" || visitor === "android-app") && (
+          {/* Not inside the Android app, which already has the GPS that keeps going with the screen off */}
+          {visitor === "android" && (
             <Note icon={Download}>
               <p>{t.android_note}</p>
               <Link className="mt-1 inline-block font-semibold text-amber-300 underline" href={`/${locale}${paths.androidApp}`}>
@@ -123,8 +124,8 @@ export function IphonePage({ locale, visitor, signedIn }: IphonePageProps) {
                   {index + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="flex items-center gap-2 font-bold text-[#f7f1e8]">
-                    <Icon aria-hidden className="h-5 w-5 flex-none text-amber-300" />
+                  <h3 className="flex items-start gap-2 font-bold text-[#f7f1e8]">
+                    <Icon aria-hidden className="mt-0.5 h-5 w-5 flex-none text-amber-300" />
                     <span className="min-w-0">{title}</span>
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-[#f7f1e8]/70">{text}</p>

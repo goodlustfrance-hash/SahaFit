@@ -32,9 +32,11 @@ describe("saha-fit.com/iphone", () => {
   });
 
   it("points Android visitors to the Android app and computers to the phone", () => {
-    for (const visitor of ["android", "android-app"] as const) expect(render({ locale: "fr", visitor, signedIn: false })).toContain("href=\"/fr/android\"");
+    expect(render({ locale: "fr", visitor: "android", signedIn: false })).toContain("href=\"/fr/android\"");
+    // Inside the Android app: no "install the Android app instead"
+    expect(render({ locale: "fr", visitor: "android-app", signedIn: false })).not.toContain("href=\"/fr/android\"");
     const desktop = render({ locale: "fr", visitor: "desktop", signedIn: false });
-    expect(desktop).toContain("Sur ordinateur ?");
+    expect(desktop).toContain("Sur ordinateur\u00a0?");
     expect(desktop).not.toContain("href=\"/fr/android\"");
     expect(render({ locale: "fr", visitor: "iphone", signedIn: false })).not.toContain("href=\"/fr/android\"");
   });

@@ -20,10 +20,11 @@ describe("iphone_page texts", () => {
     }
   });
 
-  it("speaks to the member with tu in French, a non-breaking space inside « »", () => {
+  it("speaks to the member with tu in French, a non-breaking space inside « » and before : ! ? ;", () => {
     for (const text of Object.values(IPHONE_PAGE_TEXTS.fr)) {
       expect({ text, formal: /\b(vous|votre|vos)\b/i.test(text) }).toEqual({ text, formal: false });
-      expect({ text, breakable: /« | »/.test(text) }).toEqual({ text, breakable: false });
+      // Typography of the site: a quote mark or a high punctuation mark never starts a line alone
+      expect({ text, breakable: /« | »| [:!?;]/.test(text) }).toEqual({ text, breakable: false });
     }
   });
 
@@ -42,10 +43,10 @@ describe("iphone_page texts", () => {
   it("quotes Safari's own buttons in each language", () => {
     const buttons: Record<string, RegExp[]> = {
       fr: [/«\u00a0Partager\u00a0»/, /«\u00a0Sur l'écran d'accueil\u00a0»/, /«\u00a0Ajouter\u00a0»/],
-      en: [/"Share"/, /"Add to Home Screen"/, /"Add"/],
+      en: [/“Share”/, /“Add to Home Screen”/, /“Add”/],
       es: [/«Compartir»/, /«Añadir a pantalla de inicio»/, /«Añadir»/],
       pt: [/«Partilhar»/, /«Adicionar ao ecrã principal»/, /«Adicionar»/],
-      ru: [/«Поделиться»/, /«На экран «Домой»»/, /«Добавить»/],
+      ru: [/«Поделиться»/, /«На экран „Домой“»/, /«Добавить»/],
       "zh-CN": [/“共享”/, /“添加到主屏幕”/, /“添加”/],
       ar: [/«مشاركة»/, /«إضافة إلى الشاشة الرئيسية»/, /«إضافة»/],
     };

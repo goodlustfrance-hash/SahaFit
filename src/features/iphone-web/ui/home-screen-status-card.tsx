@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Check, CircleCheck, Compass, Copy } from "lucide-react";
 
@@ -48,9 +48,16 @@ export function HomeScreenStatusCard({ homeHref, texts }: { homeHref: string; te
   const status = useSyncExternalStore(subscribe, currentStatus, () => null);
   const [copied, setCopied] = useState(false);
 
+  // "Lien copié !" for 2 seconds, then the button again
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   const copy = () => {
     void navigator.clipboard
-      ?.writeText(window.location.href)
+      .writeText(window.location.href)
       .then(() => setCopied(true))
       .catch(() => setCopied(false));
   };
@@ -58,8 +65,8 @@ export function HomeScreenStatusCard({ homeHref, texts }: { homeHref: string; te
   if (status === "installed") {
     return (
       <div className={`${card} border-emerald-400/40 bg-emerald-500/10`} role="status">
-        <p className="flex items-center justify-center gap-2 text-lg font-black uppercase tracking-wide text-emerald-300">
-          <CircleCheck aria-hidden className="h-5 w-5 flex-none" />
+        <p className="flex items-start justify-center gap-2 text-lg font-black uppercase tracking-wide text-emerald-300">
+          <CircleCheck aria-hidden className="mt-1 h-5 w-5 flex-none" />
           {texts.installed_title}
         </p>
         <p className="mt-2 text-sm leading-relaxed text-[#f7f1e8]/80">{texts.installed_text}</p>
@@ -73,15 +80,22 @@ export function HomeScreenStatusCard({ homeHref, texts }: { homeHref: string; te
   if (status === "other-browser") {
     return (
       <div className={`${card} border-amber-400/40 bg-amber-400/10`} role="status">
-        <p className="flex items-center justify-center gap-2 text-lg font-black uppercase tracking-wide text-amber-300">
-          <Compass aria-hidden className="h-5 w-5 flex-none" />
+        <p className="flex items-start justify-center gap-2 text-lg font-black uppercase tracking-wide text-amber-300">
+          <Compass aria-hidden className="mt-1 h-5 w-5 flex-none" />
           {texts.other_browser_title}
         </p>
         <p className="mt-2 text-sm leading-relaxed text-[#f7f1e8]/80">{texts.other_browser_text}</p>
-        <button className={`${button} border-2 border-amber-400/50 text-amber-200 hover:bg-amber-400/10`} onClick={copy} type="button">
-          {copied ? <Check aria-hidden className="h-5 w-5 flex-none" /> : <Copy aria-hidden className="h-5 w-5 flex-none" />}
-          {copied ? texts.copied : texts.copy_button}
-        </button>
+        {/* The address to select by hand, when this browser has no clipboard or refuses it (read on the client only: the
+            server snapshot is null, so this card never renders on the server) */}
+        <code className="mt-3 block select-all rounded-lg bg-white/10 px-3 py-2 font-mono text-sm text-amber-200 [overflow-wrap:anywhere]" dir="ltr">
+          {window.location.host + window.location.pathname}
+        </code>
+        {"clipboard" in navigator && (
+          <button className={`${button} border-2 border-amber-400/50 text-amber-200 hover:bg-amber-400/10`} onClick={copy} type="button">
+            {copied ? <Check aria-hidden className="h-5 w-5 flex-none" /> : <Copy aria-hidden className="h-5 w-5 flex-none" />}
+            {copied ? texts.copied : texts.copy_button}
+          </button>
+        )}
       </div>
     );
   }
