@@ -236,6 +236,11 @@ avec sa propre clé : garder cet e-mail.
   « Publish on saha-fit.com » (APK signé, seulement dans les Artifacts), et téléverser cet `app-release.apk`. Cette
   exécution consomme un numéro (versionCode) : la version publiée suivante a un numéro plus haut, sans conséquence. Ne
   pas distribuer cet APK de preuve. La clé et son mot de passe ne sont jamais demandés.
+- Fait le 21 octobre 2026 : `com.software4u.sahafit` demandé avec l'empreinte SHA-256 `18:23:46…FA:90` (par « une autre
+  méthode », avec justification) ; APK de preuve venu d'android-release n° 10 (1.2.1, versionCode 10, non publié, branche
+  `claude/happy-planck-3p4eec`). État dans l'ADC : « En cours d'examen ». La prochaine version publiée aura le
+  versionCode 11 ou plus. Une fois le package « Enregistré », le fichier `adi-registration.properties` peut rester (il
+  n'est pas secret).
 
 ## Uptodown
 
