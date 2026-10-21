@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { Crown, Lock, X } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
+import { countUsage } from "@/features/usage/lib/count-usage";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 /** The follow-along video sessions are free for every member: they have no lock. */
@@ -44,6 +46,10 @@ export function PremiumLockCard({
 }) {
   const t = useI18n();
   const locale = useCurrentLocale();
+  // Anonymous count of the locked offers seen, by feature: once per card shown (a dialog shows a new card each time)
+  useEffect(() => {
+    countUsage("paywall", feature);
+  }, [feature]);
   return (
     <div
       className={cn(
