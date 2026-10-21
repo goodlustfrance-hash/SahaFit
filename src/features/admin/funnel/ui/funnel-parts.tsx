@@ -1,3 +1,5 @@
+import { OTHERS_ROW } from "../model/usage-totals";
+
 import type { ReactNode } from "react";
 import type { UsageLabelCount } from "../model/usage-totals";
 import type { FunnelCount } from "../model/member-funnel";
@@ -9,6 +11,9 @@ const decimal = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 
 export const formatCount = (count: number) => integer.format(count);
 export const formatPercent = (percent: number | null) => (percent === null ? "—" : `${decimal.format(percent)} %`);
+
+/** The row that sums the labels not shown one by one (foldLabels, usage-totals.ts). */
+export const OTHERS_ROW_LABEL = "Autres";
 
 export function FunnelSection({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
   return (
@@ -40,7 +45,7 @@ export function FunnelStepRow({ label, value, hint }: { label: string; value: Fu
   );
 }
 
-/** A counter of the website by label (source, method, feature), the largest first. */
+/** A counter of the website by label (source, method, feature), the largest first, then the "Autres" row if any. */
 export function CounterList({
   title,
   rows,
@@ -65,7 +70,9 @@ export function CounterList({
         <ul className="mt-2 space-y-1 text-sm">
           {rows.map((row) => (
             <li className="flex min-w-0 items-baseline justify-between gap-3" key={row.label}>
-              <span className="min-w-0 truncate">{labels[row.label] ?? (row.label || "(aucune)")}</span>
+              <span className="min-w-0 truncate">
+                {row.label === OTHERS_ROW ? OTHERS_ROW_LABEL : (labels[row.label] ?? (row.label || "(aucune)"))}
+              </span>
               <span className="flex-none tabular-nums">{formatCount(row.count)}</span>
             </li>
           ))}

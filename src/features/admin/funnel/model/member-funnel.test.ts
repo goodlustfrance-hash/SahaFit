@@ -74,6 +74,58 @@ describe("memberActivities", () => {
     });
     expect(activities.map((activity) => `${activity.kind}:${activity.userId}`)).toEqual(["workout:u1", "run:u2", "program:u1", "program:u3"]);
   });
+
+  it("counts a program session and its workout uploaded after the completion once, as a program dated at the earlier", () => {
+    const activities = memberActivities({
+      workouts: [
+        // The session's workout, saved on the server after the completion: linked to nothing
+        { id: "1729500000000", userId: "u1", endedAt: at("2026-10-01T09:59:50Z"), inProgram: false },
+        { id: "1729600000000", userId: "u1", endedAt: at("2026-10-02T18:00:00Z"), inProgram: false },
+      ],
+      runs: [],
+      programSessions: [{ userId: "u1", completedAt: at("2026-10-01T10:00:00Z"), workoutSessionId: null }],
+    });
+    expect(activities).toEqual([
+      { kind: "workout", userId: "u1", at: at("2026-10-02T18:00:00Z"), workoutId: "1729600000000", inProgram: false },
+      { kind: "program", userId: "u1", at: at("2026-10-01T09:59:50Z") },
+    ]);
+    // One activity on Oct 1, as a program; the next day's workout is the return
+    const first = firstActivities(activities).get("u1");
+    expect(first?.first.kind).toBe("program");
+    expect(first && activityModule(first.first)).toBe("program");
+  });
+
+  it("merges within 10 minutes either side, the same member only, each workout once, never a linked one", () => {
+    const activities = memberActivities({
+      workouts: [
+        { id: "late", userId: "u1", endedAt: at("2026-10-01T10:10:00Z"), inProgram: false },
+        { id: "too-early", userId: "u1", endedAt: at("2026-10-03T09:49:59Z"), inProgram: false },
+        { id: "other-member", userId: "u2", endedAt: at("2026-10-04T10:00:00Z"), inProgram: false },
+        // Already a program session's workout: never the workout of another session
+        { id: "linked", userId: "u1", endedAt: at("2026-10-05T10:00:00Z"), inProgram: true },
+      ],
+      runs: [],
+      programSessions: [
+        { userId: "u1", completedAt: at("2026-10-01T10:00:00Z"), workoutSessionId: null },
+        // A second session in the same window: the workout is already taken
+        { userId: "u1", completedAt: at("2026-10-01T10:05:00Z"), workoutSessionId: null },
+        { userId: "u1", completedAt: at("2026-10-03T10:00:00Z"), workoutSessionId: null },
+        { userId: "u1", completedAt: at("2026-10-04T10:00:00Z"), workoutSessionId: null },
+        { userId: "u1", completedAt: at("2026-10-05T10:00:00Z"), workoutSessionId: "linked" },
+        { userId: "u1", completedAt: at("2026-10-05T10:02:00Z"), workoutSessionId: null },
+      ],
+    });
+    expect(activities.map((activity) => `${activity.kind}:${activity.userId}@${activity.at.toISOString()}`)).toEqual([
+      "workout:u1@2026-10-03T09:49:59.000Z",
+      "workout:u2@2026-10-04T10:00:00.000Z",
+      "workout:u1@2026-10-05T10:00:00.000Z",
+      "program:u1@2026-10-01T10:00:00.000Z",
+      "program:u1@2026-10-01T10:05:00.000Z",
+      "program:u1@2026-10-03T10:00:00.000Z",
+      "program:u1@2026-10-04T10:00:00.000Z",
+      "program:u1@2026-10-05T10:02:00.000Z",
+    ]);
+  });
 });
 
 describe("firstActivities", () => {

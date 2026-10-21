@@ -7,7 +7,7 @@ import { prisma } from "@/shared/lib/prisma";
 import { pageMetadata } from "@/shared/lib/page-metadata";
 import { storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
 import { CountUsageOnMount } from "@/features/usage/ui/count-usage-on-mount";
-import { DIRECT_LABEL } from "@/features/usage/model/usage-events";
+import { offersViewLabel } from "@/features/usage/model/usage-events";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { countStudents } from "@/features/coach/model/coach-seats";
 import { SubscriptionScreen } from "@/features/billing/ui/subscription-screen";
@@ -80,6 +80,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps) {
   const isCoach = parseFitnessProfile(record?.onboardingPreferences).accountType === "coach";
   const wanted = isPlanKey(query.plan) ? PLANS[query.plan] : null;
   const initialTab = query.tab === "coach" || wanted?.audience === "coach" || (query.tab !== "athlete" && isCoach) ? "coach" : "athlete";
+  const offersLabel = offersViewLabel(query);
   const subscription = access.subscription
     ? {
         plan: access.subscription.plan,
@@ -94,8 +95,9 @@ export default async function SubscriptionPage({ searchParams }: PageProps) {
 
   return (
     <>
-      {/* Anonymous count of the offers page by the lock it was opened from (?from=), on the website only */}
-      <CountUsageOnMount event="offers" label={typeof query.from === "string" && query.from ? query.from : DIRECT_LABEL} />
+      {/* Anonymous count of the offers page by the lock it was opened from (?from=), on the website only; a return from
+          Stripe Checkout or from the billing portal is not a new view */}
+      {offersLabel !== null && <CountUsageOnMount event="offers" label={offersLabel} />}
       <SubscriptionScreen
         checkout={checkout}
         initialInterval={wanted?.interval === "month" ? "month" : "year"}

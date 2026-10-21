@@ -104,7 +104,8 @@ export async function createPortalUrl(stripe: Stripe, userId: string, locale: st
   const configuration = await findPortalConfiguration(stripe);
   const session = await stripe.billingPortal.sessions.create({
     customer,
-    return_url: options.returnToApp ? appReturnPageUrl(appUrl(), locale, "portal") : subscriptionPageUrl(locale),
+    // ?from=portal: the offers page counts no new view on the way back (offersViewLabel)
+    return_url: options.returnToApp ? appReturnPageUrl(appUrl(), locale, "portal") : subscriptionPageUrl(locale, "?from=portal"),
     locale: stripeLocale(locale),
     ...(configuration ? { configuration } : {}),
   });

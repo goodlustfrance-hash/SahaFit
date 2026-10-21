@@ -33,7 +33,7 @@ export const aiCoachEn = {
     not_doctor: "It isn't a doctor: its advice never replaces a medical opinion.",
     data: "To personalise its answers, it uses your profile and your activity: age, weight, goals, workouts, runs and programs.",
     provider:
-      "Your messages and a summary of your profile and activity are sent to our AI provider, an outside service, to write the answers.",
+      "Your messages, a summary of your profile and activity, and the country you are connecting from (so the coach can give its emergency numbers) are sent to our AI provider, an outside service, to write the answers.",
     signals:
       "Important signals, such as pain, an injury or low motivation, are summarised for the SahaFit team, and for your coach if you have one. An app bug or a sign of distress goes to the SahaFit team only.",
     not_live:

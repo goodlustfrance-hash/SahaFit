@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { VIDEO_ROUTINES } from "../model/video-routines";
 import { HIIT_MOVE_KEYS } from "../model/hiit-moves";
 import { hiitZhCn } from "./hiit.zh-CN";
 import { hiitRu } from "./hiit.ru";
@@ -120,14 +121,30 @@ describe("hiit namespace in Portuguese", () => {
   });
 });
 
+// Weight-loss and fat-burning promises in every language of the site, the YouTube titles' "perte de gras",
+// "brûle-graisses" and "Fat Burning" included
+const WEIGHT_LOSS = /perte de (poids|gras)|perdre du poids|weight[- ]loss|lose weight|perder peso|похуд|减重|减脂|فقدان الوزن/i;
+const FAT_BURNING = /graisse|\bgras\b|\bfat\b|br[uû]le|\bburn|grasa|gordura|жиросжиг|燃脂|الدهون/i;
+const promisesWeightLoss = (text: string) => WEIGHT_LOSS.test(text) || FAT_BURNING.test(text);
+
 describe.each(Object.entries({ en: hiitEn, ...OTHERS }))("hiit video sessions in %s", (locale, messages) => {
   it("promise neither weight loss nor fat burning: cardio to follow with a coach on video", () => {
-    const weightLoss = /perte de poids|perdre du poids|weight[- ]loss|lose weight|perder peso|похуд|减重|减脂|فقدان الوزن/i;
-    const fatBurning = /graisse|\bfat\b|grasa|gordura|жиросжиг|燃脂|الدهون/i;
-    const claims = { test: (text: string) => weightLoss.test(text) || fatBurning.test(text) };
     const found = flatEntries(messages.videos)
-      .filter(([, text]) => claims.test(text))
+      .filter(([, text]) => promisesWeightLoss(text))
       .map(([key]) => key);
     expect({ locale, found }).toEqual({ locale, found: [] });
+  });
+});
+
+describe("hiit follow-along video titles", () => {
+  it("promise neither weight loss nor fat burning either: each one is a card heading and a player title, in every language", () => {
+    const found = VIDEO_ROUTINES.filter((routine) => promisesWeightLoss(routine.title)).map((routine) => routine.title);
+    expect(found).toEqual([]);
+  });
+
+  it("catches the promises the published titles made", () => {
+    for (const title of ["20MIN CARDIO BRÛLE-GRAISSES EXPRESS !", "Perte de gras, tonification", "HIIT BRULE GRAISSE", "15 Minute Fat Burning TABATA"]) {
+      expect({ title, caught: promisesWeightLoss(title) }).toEqual({ title, caught: true });
+    }
   });
 });

@@ -63,8 +63,10 @@ Tout le reste va dans le gestionnaire de mots de passe.
 
 1. **Payer ce qui arrive à échéance**, surtout : Vercel, Neon, le nom de domaine saha-fit.com (avant le 23 août 2027),
    l'adhésion Apple Developer, les crédits des fournisseurs d'IA.
-2. **Lire les e-mails** de la boîte principale : alertes de Better Stack, de GitHub (sauvegarde en rouge), de Stripe,
-   d'Apple.
+2. **Lire les e-mails** de la boîte principale : alertes de Better Stack, de GitHub, de Stripe, d'Apple. Un e-mail de
+   GitHub sur **db-backup** en échec veut dire que la sauvegarde du dimanche n'a pas été faite (un secret manque, la
+   base n'a pas répondu) ou ne se remet pas en place : le transmettre au développeur. L'absence d'e-mail ne prouve pas
+   qu'une sauvegarde existe : voir la vérification de la partie 5.
 3. **Ne rien supprimer** : aucun compte, aucune base, aucune branche Neon, aucun secret, aucun projet Vercel.
 4. **Ne pas changer le code ni les réglages** sans le développeur.
 5. **Répondre aux membres** (contact@saha-fit.com) : une réponse courte suffit (« le service continue, réponse
@@ -76,6 +78,10 @@ Tout le reste va dans le gestionnaire de mots de passe.
 
 - Les dates d'échéance du tableau sont-elles à jour ?
 - La carte qui paie les services est-elle encore valable ?
-- La dernière sauvegarde du dimanche est-elle verte (GitHub → Actions → db-backup) ?
+- La sauvegarde du dimanche existe-t-elle vraiment ? GitHub → **Actions** → **db-backup** → l'exécution du dernier
+  dimanche (marquée *Scheduled*) : en bas de sa page, un artefact `sahafit-db-AAAA-MM-JJ` à la date de ce dimanche, et
+  dans son résumé le nombre de tables et les lignes de `user`, `workout_sessions`… (jamais zéro). Une exécution verte
+  ne suffit pas : sans artefact ni ces nombres, rien n'a été sauvegardé. Pas d'exécution ce dimanche-là : prévenir le
+  développeur.
 - Les codes de secours de chaque compte sont-ils bien dans le gestionnaire de mots de passe ?
 - La personne de confiance sait-elle toujours où trouver ce document et le gestionnaire ?

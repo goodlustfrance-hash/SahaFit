@@ -1,14 +1,15 @@
 /**
- * Follow-along workout videos of the /hiit/videos page ("Séances vidéo perte de poids"): complete sessions on YouTube that
+ * Follow-along workout videos of the /hiit/videos page ("Séances vidéo cardio"): complete sessions on YouTube that
  * the user does along with the coach, as a complement to the interval timer. Pure data, no React: tests and the page import it.
  *
  * Every video was found by web search on 2026-09-24 and accepted by at least 2 of 3 independent reviewers (one complete
  * follow-along session of its category, established fitness channel, no misleading weight-loss promise, regular video),
  * and its id was confirmed in search results. The French sessions added next (the app shows French first; the others
  * play with subtitles in the page language) were proposed by one search and confirmed by a second, independent one.
- * Titles are the published ones, shortened (emojis, channel names and weight promises left out). The videos are not
- * validated by a coach and nobody watched them in full; `pnpm run videos:check` also checks them (private, deleted,
- * blocked in France or not embeddable: remove them here then).
+ * Titles are the published ones, shortened (emojis, channel names, weight-loss and fat-burning promises left out: they
+ * are the card headings and the player titles). The videos are not validated by a coach and nobody watched them in
+ * full; `pnpm run videos:check` also checks them (private, deleted, blocked in France or not embeddable: remove them
+ * here then).
  */
 
 import { youtubeCaptionParams } from "@/shared/lib/youtube";
@@ -23,7 +24,7 @@ export interface VideoRoutine {
   /** YouTube video id (11 characters). */
   videoId: string;
   category: VideoRoutineCategory;
-  /** Title as published on YouTube. */
+  /** Title as published on YouTube, shortened, without any weight-loss or fat-burning promise (card heading, player title). */
   title: string;
   channel: string;
   language: VideoRoutineLanguage;
@@ -39,7 +40,7 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
   {
     videoId: "rBzfjaUZNNw",
     category: "hiit",
-    title: "20MIN CARDIO BRÛLE-GRAISSES EXPRESS ! Perte de gras, tonification, rapide",
+    title: "20MIN CARDIO EXPRESS ! Tonification, rapide",
     channel: "Sissy Mua",
     language: "fr",
     minutes: 20,
@@ -49,7 +50,7 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
   {
     videoId: "H5TD8_PKL1c",
     category: "hiit",
-    title: "20 minutes cardio brûle-graisse intensif ! (sans matériel à la maison)",
+    title: "20 minutes cardio intensif ! (sans matériel à la maison)",
     channel: "Tibo InShape",
     language: "fr",
     minutes: 20,
@@ -59,7 +60,7 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
   {
     videoId: "mxhw3-x4xL4",
     category: "hiit",
-    title: "HIIT BRULE GRAISSE INTENSE 20 MIN - DEBUTANT",
+    title: "HIIT INTENSE 20 MIN - DEBUTANT",
     channel: "FlashFitHome",
     language: "fr",
     minutes: 20,
@@ -90,7 +91,7 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
   {
     videoId: "mw_t8kj9qRw",
     category: "tabata",
-    title: "20 MIN CARDIO TABATA EXPRESS ! Brûle-graisses intense",
+    title: "20 MIN CARDIO TABATA EXPRESS ! Intense",
     channel: "Sissy Mua",
     language: "fr",
     minutes: 20,
@@ -100,7 +101,7 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
   {
     videoId: "1jiATS9Ztvc",
     category: "tabata",
-    title: "20 MIN HIIT BRULE GRAISSE INTENSE TABATA FULL BODY",
+    title: "20 MIN HIIT INTENSE TABATA FULL BODY",
     channel: "FlashFitHome",
     language: "fr",
     minutes: 20,
@@ -120,7 +121,7 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
   {
     videoId: "dRngqiyLQ3Y",
     category: "tabata",
-    title: "15 Minute Fat Burning TABATA Workout",
+    title: "15 Minute TABATA Workout",
     channel: "The Body Coach TV (Joe Wicks)",
     language: "en",
     minutes: 15,
@@ -131,7 +132,7 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
   {
     videoId: "pWy74K1LZvM",
     category: "low_impact",
-    title: "CARDIO BRULE GRAISSE SANS SAUT 20 MIN - CARDIO DEBUTANT",
+    title: "CARDIO SANS SAUT 20 MIN - CARDIO DEBUTANT",
     channel: "FlashFitHome",
     language: "fr",
     minutes: 20,
@@ -141,7 +142,7 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
   {
     videoId: "MeAInLOJXsk",
     category: "low_impact",
-    title: "CARDIO BRULE GRAISSE SANS SAUT 25 MIN - SANS IMPACT",
+    title: "CARDIO SANS SAUT 25 MIN - SANS IMPACT",
     channel: "FlashFitHome",
     language: "fr",
     minutes: 25,
@@ -233,7 +234,7 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
   {
     videoId: "UumdlbN_gug",
     category: "full_body",
-    title: "25 MIN HIIT BRULE GRAISSE COMPLET CARDIO RENFO SANS MATERIEL",
+    title: "25 MIN HIIT COMPLET CARDIO RENFO SANS MATERIEL",
     channel: "FlashFitHome",
     language: "fr",
     minutes: 25,
@@ -274,7 +275,7 @@ export const VIDEO_ROUTINES: readonly VideoRoutine[] = [
   {
     videoId: "aAtHycAFzBo",
     category: "express",
-    title: "10MIN CARDIO EXPRESS BRÛLE-GRAISSES ! Rapide, sans matériel, intense",
+    title: "10MIN CARDIO EXPRESS ! Rapide, sans matériel, intense",
     channel: "Sissy Mua",
     language: "fr",
     minutes: 10,

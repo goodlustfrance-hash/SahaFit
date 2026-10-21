@@ -60,10 +60,10 @@ The camera image is analyzed **only on your phone**: no photo or video is sent o
 
 ### The AI Coach (optional)
 
-- **What is sent**: your messages, and a summary of your profile and your activity (first name, age, sex, height, weight, level, goals, workouts, runs, programs followed and your coach's name). This information is sent to our artificial intelligence provider to write the replies, then to analyze each exchange.
+- **What is sent**: your messages, and a summary of your profile and your activity (first name, age, sex, height, weight, level, goals, workouts, runs, programs followed and your coach's name), and the country of your connection. This information is sent to our artificial intelligence provider to write the replies, then to analyze each exchange.
 - **What we keep**: your conversations, and a short follow-up memory (summary, reported injuries or pain, motivation), until you clear your history or delete your account.
 - **Alerts**: the analysis may create an alert (pain, injury, low motivation, diet slip, session feedback, frustration, distress, technical problem) with a summary and a short excerpt of your words. The SahaFit team sees all alerts. Your coach sees them too, except distress and technical problem alerts, but only if you have **accepted their invitation** to follow their program and they have an active coach plan. Important alerts may be sent to them by email or notification. Alerts already created are kept until your account is deleted.
-- **The country of your connection**: our host (Vercel) gives it at the time of each request. It is used only to show the emergency numbers of that country in the AI Coach, and it is not stored.
+- **The country of your connection**: our host (Vercel) gives it at the time of each request. It is used only for the emergency numbers of that country: the AI Coach shows them, and the country is sent with each message to our artificial intelligence provider so the coach can give them to you in its replies. SahaFit does not store it.
 - **Legal basis**: your explicit consent, given before your first message.
 
 The AI Coach is not a doctor: its answers do not replace medical advice.
@@ -115,7 +115,7 @@ We only share your data with the providers the service needs. They act on our be
 
 - **Vercel**: hosting of the website and the app.
 - **Neon**: database.
-- **GitHub** (Microsoft): hosting of an encrypted copy of the database, made every week and erased within 30 days.
+- **GitHub** (Microsoft): makes a copy of the database on its servers every week, checks that it can be restored and keeps it encrypted; each copy is erased within 30 days.
 - **Our artificial intelligence provider** (AI Coach, AI Chef): depending on the service in use at the time of your request, Anthropic, OpenAI, Google (Gemini), Mistral AI (European Union) or OpenRouter, which passes the request on to the provider of the chosen model.
 - **Stripe**: payments on the website and in the Android app.
 - **Google**: sign-in with Google, notifications (Firebase Cloud Messaging), YouTube videos, fonts, team email.

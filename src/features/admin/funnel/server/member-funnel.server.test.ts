@@ -87,10 +87,43 @@ describe("getMemberFunnel", () => {
     // No first workout: no exercise read
     expect(mocks.workoutSessionExercise.findMany).not.toHaveBeenCalled();
   });
+
+  it("keeps every row of a batch, however many it returns", async () => {
+    mocks.user.findMany.mockResolvedValue([{ id: "a", emailVerified: true, onboardingPreferences: null }]);
+    // Far more rows than push(...rows) takes as arguments
+    const workouts = Array.from({ length: 200_000 }, (_, i) => ({
+      id: `hiit-${1729500000000 + i}`,
+      userId: "a",
+      endedAt: new Date(Date.UTC(2026, 9, 1) + i * 1000),
+      userSessionProgress: null,
+    }));
+    mocks.workoutSession.findMany.mockResolvedValue(workouts);
+    const summary = await getMemberFunnel(start);
+    expect(summary.steps.activity.count).toBe(1);
+    expect(summary.steps.returned.count).toBe(1);
+  });
+
+  it("counts a program session whose workout was uploaded after the completion once, as a program", async () => {
+    mocks.user.findMany.mockResolvedValue([{ id: "a", emailVerified: true, onboardingPreferences: null }]);
+    // The workout is linked to no session (it came after the completion), the session has no workout
+    mocks.workoutSession.findMany.mockResolvedValue([
+      { id: "1729500000000", userId: "a", endedAt: at("2026-10-01T09:59:50Z"), userSessionProgress: null },
+    ]);
+    mocks.userSessionProgress.findMany.mockResolvedValue([
+      { completedAt: at("2026-10-01T10:00:00Z"), workoutSessionId: null, enrollment: { userId: "a" } },
+    ]);
+    const summary = await getMemberFunnel(start);
+    expect(summary.steps.activity.count).toBe(1);
+    expect(summary.steps.returned.count).toBe(0);
+    const firsts = Object.fromEntries(summary.modules.map((row) => [row.module, row.first.count]));
+    expect(firsts).toMatchObject({ program: 1, builder: 0 });
+    // A program's workout: its exercises are not needed
+    expect(mocks.workoutSessionExercise.findMany).not.toHaveBeenCalled();
+  });
 });
 
 describe("getUsageTotals", () => {
-  it("sums the counters of the period by event and label", async () => {
+  it("sums the counters of the period by event and label, the largest first", async () => {
     mocks.usageCounter.groupBy.mockResolvedValue([
       { event: "visit", label: "direct", _sum: { count: 7 } },
       { event: "signup", label: "email", _sum: { count: null } },
@@ -99,7 +132,9 @@ describe("getUsageTotals", () => {
       { event: "visit", label: "direct", count: 7 },
       { event: "signup", label: "email", count: 0 },
     ]);
-    expect(mocks.usageCounter.groupBy.mock.calls[0]).toMatchObject([{ by: ["event", "label"], where: { day: { gte: start } } }]);
+    expect(mocks.usageCounter.groupBy.mock.calls[0]).toMatchObject([
+      { by: ["event", "label"], where: { day: { gte: start } }, _sum: { count: true }, orderBy: { _sum: { count: "desc" } } },
+    ]);
   });
 
   it("is null while the table does not exist", async () => {

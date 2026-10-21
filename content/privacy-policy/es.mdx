@@ -60,10 +60,10 @@ La imagen de la cámara se analiza **únicamente en tu móvil**: no se envía ni
 
 ### El Coach IA (opcional)
 
-- **Lo que se envía**: tus mensajes y un resumen de tu perfil y de tu actividad (nombre, edad, sexo, altura, peso, nivel, objetivos, sesiones, carreras, programas seguidos y el nombre de tu entrenador). Esta información se envía a nuestro proveedor de inteligencia artificial para redactar las respuestas y, después, para analizar cada intercambio.
+- **Lo que se envía**: tus mensajes y un resumen de tu perfil y de tu actividad (nombre, edad, sexo, altura, peso, nivel, objetivos, sesiones, carreras, programas seguidos y el nombre de tu entrenador) y el país de tu conexión. Esta información se envía a nuestro proveedor de inteligencia artificial para redactar las respuestas y, después, para analizar cada intercambio.
 - **Lo que conservamos**: tus conversaciones y una breve memoria de seguimiento (resumen, lesiones o dolores mencionados, motivación), hasta que borres tu historial o elimines tu cuenta.
 - **Las alertas**: el análisis puede crear una alerta (dolor, lesión, bajón de motivación, desliz alimentario, opinión sobre la sesión, frustración, angustia, problema técnico) con un resumen y un breve extracto de tus palabras. El equipo de SahaFit ve todas las alertas. Tu entrenador también las ve, salvo las de angustia y de problema técnico, pero solo si has **aceptado su invitación** a seguir su programa y tiene un plan para entrenadores activo. Las alertas importantes pueden enviársele por correo electrónico o por notificación. Las alertas ya creadas se conservan hasta que elimines tu cuenta.
-- **El país de tu conexión**: nuestro proveedor de alojamiento (Vercel) lo indica en el momento de cada solicitud. Solo sirve para mostrar los números de emergencia de ese país en el Coach IA, y no se guarda.
+- **El país de tu conexión**: nuestro proveedor de alojamiento (Vercel) lo indica en el momento de cada solicitud. Solo sirve para los números de emergencia de ese país: el Coach IA los muestra, y el país se envía con cada mensaje a nuestro proveedor de inteligencia artificial para que el coach pueda dártelos en sus respuestas. SahaFit no lo guarda.
 - **Base jurídica**: tu consentimiento explícito, dado antes de tu primer mensaje.
 
 El Coach IA no es un médico: sus respuestas no sustituyen una opinión médica.
@@ -115,7 +115,7 @@ Solo compartimos tus datos con los proveedores necesarios para el servicio. Act�
 
 - **Vercel**: alojamiento del sitio web y de la aplicación.
 - **Neon**: base de datos.
-- **GitHub** (Microsoft): alojamiento de una copia cifrada de la base de datos, hecha cada semana y borrada en un plazo de 30 días.
+- **GitHub** (Microsoft): hace cada semana una copia de la base de datos en sus servidores, comprueba que se puede restaurar y la guarda cifrada; cada copia se borra en un plazo de 30 días.
 - **Nuestro proveedor de inteligencia artificial** (Coach IA, Chef IA): según el servicio activo en el momento de tu solicitud, Anthropic, OpenAI, Google (Gemini), Mistral AI (Unión Europea) u OpenRouter, que transmite la solicitud al proveedor del modelo elegido.
 - **Stripe**: pagos en el sitio web y en la aplicación de Android.
 - **Google**: inicio de sesión con Google, notificaciones (Firebase Cloud Messaging), vídeos de YouTube, tipos de letra, correo del equipo.

@@ -4,7 +4,8 @@ name: db-backup
 # technical backups are deleted within 30 days), then restored into a throwaway Postgres in the same run to prove that
 # it restores. Needs two repository secrets: BACKUP_DATABASE_URL (Neon's direct connection string, the host without
 # "-pooler") and BACKUP_PASSPHRASE (kept in a password manager: without it the backups cannot be opened). Without them
-# the run ends green with a notice. Download, decrypt and restore: docs/securite-production.md.
+# the Sunday run fails, so GitHub e-mails the owner, and a run started by hand ends green with a notice. Download,
+# decrypt and restore: docs/securite-production.md.
 on:
   schedule:
     # Sundays 03:17 UTC: a quiet hour, off the top of the hour when GitHub delays scheduled runs
@@ -29,17 +30,29 @@ jobs:
       run:
         shell: bash
     steps:
+      # A secret deleted or emptied must not leave the owner with no backups and green runs: the Sunday run fails, so
+      # GitHub e-mails the owner; a run started by hand only says so
       - name: Check the secrets
         id: secrets
         env:
           BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          EVENT: ${{ github.event_name }}
         run: |
           missing=""
           [ -n "$BACKUP_DATABASE_URL" ] || missing="BACKUP_DATABASE_URL"
           [ -n "$BACKUP_PASSPHRASE" ] || missing="${missing:+$missing and }BACKUP_PASSPHRASE"
           if [ -n "$missing" ]; then
-            echo "::notice::No backup this time: the $missing secret is missing. Add it in GitHub > the repository > Settings > Secrets and variables > Actions > New repository secret (docs/securite-production.md, 'Sauvegarde de la base')."
+            case "$missing" in
+              *" and "*) what="the $missing secrets are missing. Add them" ;;
+              *) what="the $missing secret is missing. Add it" ;;
+            esac
+            how="in GitHub > the repository > Settings > Secrets and variables > Actions > New repository secret, then run db-backup by hand (docs/securite-production.md, 'Sauvegarde de la base')."
+            if [ "$EVENT" = "schedule" ]; then
+              echo "::error::No backup this week: $what $how"
+              exit 1
+            fi
+            echo "::notice::No backup this time: $what $how"
             echo "ready=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -52,6 +65,7 @@ jobs:
       # its host and password are masked in the logs. A pooled host ("-pooler") is switched to the direct one, which
       # pg_dump needs (Neon's pooler cannot keep the session settings pg_dump relies on).
       - name: Prepare the connection
+        id: connection
         if: steps.secrets.outputs.ready == 'true'
         env:
           BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
@@ -83,13 +97,27 @@ jobs:
               print("::notice::BACKUP_DATABASE_URL is the pooled connection (-pooler): the backup uses the direct host instead.")
 
           params = dict(parse_qsl(parts.query))
+          # Neon's own string asks for sslmode=require. verify-ca and verify-full check the server's certificate against
+          # sslrootcert: "system" becomes this machine's list of authorities (libpq before 16 does not know "system",
+          # and the Postgres image may have none), which the steps below lend to the container read-only. Without
+          # sslrootcert, libpq would look for ~/.postgresql/root.crt, missing in the container: require is used instead
+          sslmode = params.get("sslmode", "require")
+          rootcert = params.get("sslrootcert", "")
+          if rootcert == "system":
+              rootcert = "/etc/ssl/certs/ca-certificates.crt"
+          if rootcert and not (rootcert.startswith("/") and ":" not in rootcert and os.path.isfile(rootcert)):
+              fail("BACKUP_DATABASE_URL's sslrootcert names a file GitHub's machine does not have: use sslrootcert=system, or Neon's own string (sslmode=require)")
+          if sslmode in ("verify-ca", "verify-full") and not rootcert:
+              print(f"::notice::BACKUP_DATABASE_URL asks for sslmode={sslmode} without sslrootcert: the backup uses sslmode=require, the encrypted connection of Neon's own string.")
+              sslmode = "require"
           values = {
               "PGHOST": direct,
               "PGPORT": str(port or 5432),
               "PGUSER": unquote(parts.username or ""),
               "PGPASSWORD": password,
               "PGDATABASE": unquote(parts.path.lstrip("/")),
-              "PGSSLMODE": params.get("sslmode", "require"),
+              "PGSSLMODE": sslmode,
+              "PGSSLROOTCERT": rootcert,
               "PGCHANNELBINDING": params.get("channel_binding", ""),
               "PGOPTIONS": params.get("options", ""),
               # Neon puts the database to sleep: give it time to wake up
@@ -101,15 +129,22 @@ jobs:
               for key, value in values.items():
                   if value:
                       env_file.write(f"{key}={value}\n")
+          # A path, not a secret: the steps that reach Neon mount it at the same place in the container
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"rootcert={rootcert}\n")
           PY
 
       # pg_dump refuses a server newer than itself: the dump and the restore test use the server's own major version
       - name: Find the database's Postgres version
         id: version
         if: steps.secrets.outputs.ready == 'true'
+        env:
+          ROOTCERT: ${{ steps.connection.outputs.rootcert }}
         run: |
+          ca=()
+          [ -z "$ROOTCERT" ] || ca=(-v "$ROOTCERT:$ROOTCERT:ro")
           docker pull -q postgres:17 > /dev/null
-          if ! num=$(docker run --rm --env-file "$RUNNER_TEMP/db-backup/neon.env" postgres:17 psql -X -tAc "show server_version_num"); then
+          if ! num=$(docker run --rm "${ca[@]}" --env-file "$RUNNER_TEMP/db-backup/neon.env" postgres:17 psql -X -tAc "show server_version_num"); then
             echo "::error::Neon did not answer: check BACKUP_DATABASE_URL (docs/securite-production.md, 'Sauvegarde de la base')."
             exit 1
           fi
@@ -129,13 +164,16 @@ jobs:
         env:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
           MAJOR: ${{ steps.version.outputs.major }}
+          ROOTCERT: ${{ steps.connection.outputs.rootcert }}
         run: |
           dir="$RUNNER_TEMP/db-backup"
           umask 077
           printf '%s' "$BACKUP_PASSPHRASE" > "$dir/passphrase"
           name="sahafit-db-$(date -u +%F)"
+          ca=()
+          [ -z "$ROOTCERT" ] || ca=(-v "$ROOTCERT:$ROOTCERT:ro")
           docker pull -q "postgres:$MAJOR" > /dev/null
-          docker run --rm --user "$(id -u):$(id -g)" --env-file "$dir/neon.env" -v "$dir:/backup" "postgres:$MAJOR" \
+          docker run --rm --user "$(id -u):$(id -g)" "${ca[@]}" --env-file "$dir/neon.env" -v "$dir:/backup" "postgres:$MAJOR" \
             pg_dump --format=custom --no-password --file=/backup/sahafit.dump
           # No passphrase cache: the restore test below must read the passphrase file again, as on another computer
           gpg --batch --yes --quiet --no-symkey-cache --pinentry-mode loopback --passphrase-file "$dir/passphrase" \

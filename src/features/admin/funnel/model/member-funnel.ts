@@ -45,32 +45,101 @@ export type FunnelActivity =
   | { kind: "run"; userId: string; at: Date }
   | { kind: "program"; userId: string; at: Date };
 
+interface FunnelWorkoutRow {
+  id: string;
+  userId: string;
+  endedAt: Date;
+  /** Linked to a program session (UserSessionProgress.workoutSessionId) */
+  inProgram: boolean;
+}
+
+interface FunnelProgramSessionRow {
+  userId: string;
+  completedAt: Date;
+  workoutSessionId: string | null;
+}
+
+/**
+ * A program session marked done without a workout (workoutSessionId null) and a workout of the same member linked to no
+ * program session are one activity when they end this close: the session's own workout, uploaded after the completion
+ * (offline, a failed upload), which nothing links afterwards.
+ */
+export const PROGRAM_WORKOUT_MERGE_MS = 10 * 60 * 1000;
+
+/**
+ * Each unlinked program session with the member's unlinked workout ending within PROGRAM_WORKOUT_MERGE_MS of it, each
+ * workout used once: sessions in time order, each takes the member's earliest workout still free in its window.
+ */
+function pairUnlinked(
+  sessions: readonly FunnelProgramSessionRow[],
+  workouts: readonly FunnelWorkoutRow[],
+): Map<FunnelProgramSessionRow, FunnelWorkoutRow> {
+  const byMember = new Map<string, FunnelWorkoutRow[]>();
+  for (const workout of workouts) {
+    const list = byMember.get(workout.userId);
+    if (list) list.push(workout);
+    else byMember.set(workout.userId, [workout]);
+  }
+  for (const list of byMember.values()) list.sort((a, b) => a.endedAt.getTime() - b.endedAt.getTime());
+
+  const pairs = new Map<FunnelProgramSessionRow, FunnelWorkoutRow>();
+  // The member's first workout that may still pair: the earlier ones ended before the window of every later session
+  const next = new Map<string, number>();
+  for (const session of [...sessions].sort((a, b) => a.completedAt.getTime() - b.completedAt.getTime())) {
+    const list = byMember.get(session.userId);
+    if (!list) continue;
+    const at = session.completedAt.getTime();
+    let index = next.get(session.userId) ?? 0;
+    while (index < list.length && list[index].endedAt.getTime() < at - PROGRAM_WORKOUT_MERGE_MS) index += 1;
+    if (index < list.length && list[index].endedAt.getTime() <= at + PROGRAM_WORKOUT_MERGE_MS) {
+      pairs.set(session, list[index]);
+      index += 1;
+    }
+    next.set(session.userId, index);
+  }
+  return pairs;
+}
+
 /**
  * The activities of the members: every finished workout, run and program session. A program session done with a workout
- * saved on the server is that workout (counted once, as a program); one whose workout is not uploaded counts alone.
+ * saved on the server is that workout (counted once, as a program). One without a workout that ends within
+ * PROGRAM_WORKOUT_MERGE_MS of an unlinked workout of the member is that workout too: one program activity, dated at the
+ * earlier of the two. Any other counts alone.
  */
 export function memberActivities({
   workouts,
   runs,
   programSessions,
 }: {
-  workouts: ReadonlyArray<{ id: string; userId: string; endedAt: Date; inProgram: boolean }>;
+  workouts: readonly FunnelWorkoutRow[];
   runs: ReadonlyArray<{ userId: string; at: Date }>;
-  programSessions: ReadonlyArray<{ userId: string; completedAt: Date; workoutSessionId: string | null }>;
+  programSessions: readonly FunnelProgramSessionRow[];
 }): FunnelActivity[] {
   const workoutIds = new Set(workouts.map((workout) => workout.id));
+  const linkedIds = new Set(programSessions.flatMap((session) => (session.workoutSessionId ? [session.workoutSessionId] : [])));
+  const pairs = pairUnlinked(
+    programSessions.filter((session) => !session.workoutSessionId),
+    workouts.filter((workout) => !workout.inProgram && !linkedIds.has(workout.id)),
+  );
+  const merged = new Set(pairs.values());
   return [
-    ...workouts.map((workout) => ({
-      kind: "workout" as const,
-      userId: workout.userId,
-      at: workout.endedAt,
-      workoutId: workout.id,
-      inProgram: workout.inProgram,
-    })),
+    ...workouts
+      .filter((workout) => !merged.has(workout))
+      .map((workout) => ({
+        kind: "workout" as const,
+        userId: workout.userId,
+        at: workout.endedAt,
+        workoutId: workout.id,
+        inProgram: workout.inProgram,
+      })),
     ...runs.map((run) => ({ kind: "run" as const, userId: run.userId, at: run.at })),
     ...programSessions
       .filter((session) => !session.workoutSessionId || !workoutIds.has(session.workoutSessionId))
-      .map((session) => ({ kind: "program" as const, userId: session.userId, at: session.completedAt })),
+      .map((session) => {
+        const workout = pairs.get(session);
+        const at = workout && workout.endedAt.getTime() < session.completedAt.getTime() ? workout.endedAt : session.completedAt;
+        return { kind: "program" as const, userId: session.userId, at };
+      }),
   ];
 }
 

@@ -113,7 +113,13 @@ Chaque exécution prend quelques minutes de GitHub Actions (Linux), et rien d'au
 
 ### Les deux secrets à ajouter dans GitHub
 
-Sans eux, le workflow s'arrête en vert avec un message « No backup this time ».
+Sans eux, rien n'est sauvegardé. L'exécution du dimanche est alors **rouge**, avec le message « No backup this week:
+the … secret is missing », et GitHub t'envoie un e-mail : ajoute le secret que le message nomme, puis lance une
+sauvegarde à la main (plus bas). Une exécution lancée à la main s'arrête en vert, avec le même conseil dans un message
+« No backup this time ».
+
+GitHub envoie l'e-mail d'une exécution du dimanche en échec au compte qui a mis le workflow sur `main`, ou à celui qui a
+changé son heure (la ligne `cron`) en dernier. Si c'est un développeur, demande-lui de te transférer ces e-mails.
 
 **A. `BACKUP_DATABASE_URL` : la chaîne de connexion directe de Neon**
 
@@ -122,7 +128,14 @@ Sans eux, le workflow s'arrête en vert avec un message « No backup this time �
 3. **Décoche** *Connection pooling* : l'adresse ne doit pas contenir `-pooler` (par exemple
    `ep-xxxx.region.aws.neon.tech`, et non `ep-xxxx-pooler.region.aws.neon.tech`). La copie de la base a besoin de la
    connexion directe. Si tu colles quand même l'adresse avec `-pooler`, le workflow l'enlève tout seul.
-4. Copie la chaîne entière (elle commence par `postgresql://`).
+4. Copie la chaîne entière (elle commence par `postgresql://`). Celle de Neon finit par
+   `?sslmode=require&channel_binding=require` : garde-la telle quelle. `sslmode=require` (connexion chiffrée) est ce
+   que le workflow attend.
+   - Si tu prends la variante plus stricte que Neon décrit aussi, `sslmode=verify-full` (elle vérifie en plus le
+     certificat de Neon), ajoute `&sslrootcert=system` : le workflow vérifie alors avec la liste des autorités de
+     certification de la machine de GitHub. Sans `sslrootcert`, il se contente de `sslmode=require`.
+   - Un `sslrootcert` qui donne le chemin d'un fichier de ton ordinateur ne marche pas : la machine de GitHub n'a pas
+     ce fichier, et l'exécution est rouge (« sslrootcert names a file GitHub's machine does not have »).
 5. Sur github.com, ouvre le dépôt → **Settings** → **Secrets and variables** → **Actions** → **New repository
    secret**. Nom : `BACKUP_DATABASE_URL`. Colle la chaîne → **Add secret**.
 
@@ -188,21 +201,46 @@ fait pointer le site dessus. C'est une opération rare et sérieuse : fais-la av
 
 1. Dans la console Neon, sur la branche de production, crée une base vide (**New database**, par exemple
    `restauration`) et copie sa chaîne de connexion **directe** (bouton **Connect**, cette base choisie, *Connection
-   pooling* décoché).
-2. Dans PowerShell, dans le dossier de `sahafit.dump` (remplace `17` par ta version) :
+   pooling* décoché) dans ton gestionnaire de mots de passe. Elle a la forme
+   `postgresql://RÔLE:MOT_DE_PASSE@HÔTE/restauration?sslmode=require…` : le **rôle** est entre `//` et `:`, le **mot
+   de passe** entre `:` et `@`, l'**hôte** entre `@` et `/` (il commence par `ep-` et ne contient pas `-pooler`).
+2. Dans PowerShell, dans le dossier de `sahafit.dump` (remplace `17` par ta version, et `restauration` si ta base a un
+   autre nom). Colle l'hôte, le rôle puis le mot de passe quand PowerShell les demande :
 
    ```powershell
-   $env:DATABASE_URL = Read-Host "Chaîne de connexion de la base neuve"
-   & "C:\Program Files\PostgreSQL\17\bin\pg_restore.exe" --no-owner --no-privileges --dbname $env:DATABASE_URL sahafit.dump
-   Remove-Item Env:DATABASE_URL
+   $env:PGHOST = Read-Host "Hôte de la base neuve (ep-..., sans -pooler)"
+   $env:PGUSER = Read-Host "Rôle"
+   $env:PGDATABASE = "restauration"
+   $env:PGSSLMODE = "require"
+   $motDePasse = Read-Host "Mot de passe" -AsSecureString
+   $env:PGPASSWORD = [System.Net.NetworkCredential]::new("", $motDePasse).Password
+   & "C:\Program Files\PostgreSQL\17\bin\pg_restore.exe" --no-owner --no-privileges --no-password --dbname $env:PGDATABASE sahafit.dump
+   Remove-Item Env:PGPASSWORD, Env:PGHOST, Env:PGUSER, Env:PGDATABASE, Env:PGSSLMODE
+   Remove-Variable motDePasse
    ```
 
-   `Read-Host` évite que la chaîne, qui contient le mot de passe, reste dans l'historique de PowerShell.
+   Le mot de passe se tape sans s'afficher et ne reste pas dans l'historique de PowerShell. `pg_restore` le lit dans
+   la variable `PGPASSWORD` de cette fenêtre : il n'est jamais sur sa ligne de commande, que d'autres programmes de
+   l'ordinateur peuvent lire. Les deux dernières lignes effacent ces variables ; si une erreur t'empêche d'y arriver,
+   ferme la fenêtre PowerShell, elles disparaissent avec elle.
 3. Vérifie dans la console Neon (**Tables**) que les tables `user`, `workout_sessions`… sont là et remplies.
 4. Pour que le site s'en serve : Vercel → projet → **Settings** → **Environment Variables** → `DATABASE_URL` → mets la
    chaîne de la base neuve (cette fois **avec** *Connection pooling*) → **Save**, puis **Deployments** → le dernier →
    **Redeploy**.
-5. Efface `sahafit.dump`.
+5. Pour que la sauvegarde du dimanche copie la base neuve : GitHub → le dépôt → **Settings** → **Secrets and
+   variables** → **Actions** → `BACKUP_DATABASE_URL` → le crayon (**Update**) → colle la chaîne **directe** de la base
+   neuve, celle de l'étape 1 (sans `-pooler`) → **Update secret**. Sinon, chaque dimanche copierait encore l'ancienne
+   base, en vert, avec des nombres qui ont l'air normaux.
+6. Pour que les migrations aillent sur la base neuve : dans le fichier `.env` du dossier du code, sur l'ordinateur qui
+   lance `node scripts/migrate-neon.mjs`, remplace la valeur de `DATABASE_URL` par la chaîne de la base neuve (avec ou
+   sans `-pooler` : le script prend la connexion directe tout seul). Sinon, la prochaine migration changerait
+   l'ancienne base, et le site tomberait sur des tables ou des colonnes manquantes. Si un développeur a son propre
+   `.env`, préviens-le.
+7. Lance db-backup à la main (partie 4, « Lancer la première sauvegarde à la main ») et ouvre le résumé de
+   l'exécution : il doit y avoir un nouvel artefact `sahafit-db-AAAA-MM-JJ`, et le nombre de lignes de `user` doit être,
+   à quelques inscriptions près, celui de la base neuve. Pour le connaître : console Neon → **SQL Editor** → choisis la
+   base `restauration` → lance `select count(*) from "user";`.
+8. Efface `sahafit.dump`.
 
 ### Restaurer avec Neon d'abord, quand c'est récent
 
@@ -235,16 +273,23 @@ GitHub. Il y déchiffre et remet le fichier qu'il vient de ranger, comme tu le f
 
 Il n'affiche aucune donnée de membre, aucune adresse et aucune phrase secrète. Cette base de test disparaît avec la
 machine à la fin de l'exécution. Compare les nombres d'une semaine à l'autre : ils doivent monter doucement, jamais
-tomber à zéro.
+tomber à zéro. Une exécution verte sans artefact `sahafit-db-AAAA-MM-JJ` ni ces nombres n'a rien sauvegardé (c'est
+le cas d'une exécution lancée à la main sans les secrets).
 
 ### Si le test de restauration échoue
 
-L'exécution est rouge et GitHub t'envoie un e-mail. Le fichier chiffré est quand même gardé, mais il faut comprendre
-pourquoi il ne se remet pas en place :
+L'exécution est rouge et GitHub t'envoie un e-mail. Le message en rouge, sur la page de l'exécution, dit ce qui
+s'est passé :
 
-- le message « The restore test failed » liste seulement le type et le nom des éléments refusés (une table, une
-  extension…), jamais leur contenu. Une extension que seul Neon connaît, ou une nouvelle version de PostgreSQL, en sont
-  les causes les plus probables : transmets cette liste à un développeur ;
+- « The restore test failed » : le fichier chiffré est quand même gardé, mais il ne se remet pas en place. Le message
+  liste seulement le type et le nom des éléments refusés (une table, une extension…), jamais leur contenu. Une
+  extension que seul Neon connaît, ou une nouvelle version de PostgreSQL, en sont les causes les plus probables :
+  transmets cette liste à un développeur ;
 - « Neon did not answer » : la chaîne `BACKUP_DATABASE_URL` est fausse ou le mot de passe de la base a changé.
   Recopie-la (partie 4, A) ;
+- « sslrootcert names a file GitHub's machine does not have » : la chaîne demande un fichier de certificats de ton
+  ordinateur. Remets la chaîne de Neon telle quelle, ou `sslrootcert=system` (partie 4, A) ;
+- « No backup this week » : rien n'a été sauvegardé ce dimanche, car le secret que le message nomme est absent ou vide
+  (effacé, ou vidé pendant un changement). Ajoute-le de nouveau (partie 4, A ou B), puis lance une sauvegarde à la
+  main ;
 - en attendant, la restauration de Neon (partie 5) reste disponible.

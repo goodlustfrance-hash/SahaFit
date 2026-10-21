@@ -6,9 +6,18 @@ import { UserRole } from "@prisma/client";
 
 import { cn } from "@/shared/lib/utils";
 import { storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
-import { CounterList, FunnelSection, FunnelStepRow, formatCount, formatPercent } from "@/features/admin/funnel/ui/funnel-parts";
+import { CounterList, FunnelSection, FunnelStepRow, formatCount, formatPercent, OTHERS_ROW_LABEL } from "@/features/admin/funnel/ui/funnel-parts";
 import { getMemberFunnel, getUsageTotals } from "@/features/admin/funnel/server/member-funnel.server";
-import { guestWorkouts, usageByLabel } from "@/features/admin/funnel/model/usage-totals";
+import {
+  foldLabels,
+  guestWorkouts,
+  isHiddenInIosApp,
+  MAX_SOURCE_LABELS,
+  MIN_SOURCE_COUNT,
+  OTHERS_ROW,
+  usageByLabel,
+  type UsageRow,
+} from "@/features/admin/funnel/model/usage-totals";
 import { FUNNEL_MODULE_LABELS, FUNNEL_STEP_LABELS, FUNNEL_STEPS, RETURN_DAYS, type FunnelStepKey } from "@/features/admin/funnel/model/member-funnel";
 import { FUNNEL_PERIOD_LABELS, FUNNEL_PERIODS, funnelPeriodStart, parseFunnelPeriod } from "@/features/admin/funnel/model/funnel-period";
 import { serverRequiredUser } from "@/entities/user/model/get-server-session-user";
@@ -44,6 +53,24 @@ const FEATURE_LABELS: Record<string, string> = {
 };
 const SOURCE_LABELS: Record<string, string> = { direct: "Direct (sans lien ni site d'origine)", other: "Autre (valeur illisible)" };
 
+/**
+ * The counters as shown: the visit and sign-up sources only for the MAX_SOURCE_LABELS largest counted at least
+ * MIN_SOURCE_COUNT times (a single sign-up cannot be tied to its source), every other one summed in one "Autres" row;
+ * in the iPhone app, a label naming Android, the APK, Stripe or Google Play is summed there too, in every list.
+ */
+function usageCounters(usage: readonly UsageRow[], iosApp: boolean) {
+  const hide = iosApp ? isHiddenInIosApp : undefined;
+  const sources = { max: MAX_SOURCE_LABELS, min: MIN_SOURCE_COUNT, hide };
+  return {
+    visits: foldLabels(usageByLabel(usage, "visit"), sources),
+    signupMethods: foldLabels(usageByLabel(usage, "signup"), { hide }),
+    signupSources: foldLabels(usageByLabel(usage, "signup_source"), sources),
+    guests: guestWorkouts(usage, hide),
+    paywall: foldLabels(usageByLabel(usage, "paywall"), { hide }),
+    offers: foldLabels(usageByLabel(usage, "offers"), { hide }),
+  };
+}
+
 /** Admin "Parcours des membres": what the accounts created in the period did, and the website's anonymous counters. */
 export default async function AdminFunnelPage({ searchParams }: AdminFunnelPageProps) {
   const admin = await serverRequiredUser();
@@ -55,6 +82,7 @@ export default async function AdminFunnelPage({ searchParams }: AdminFunnelPageP
   const [funnel, usage] = await Promise.all([getMemberFunnel(start), getUsageTotals(start)]);
   // The iPhone app shows nothing about the website's payments (App Store rule 3.1.1), even to an administrator
   const iosApp = storeBillingPlatformFromUserAgent((await headers()).get("user-agent")) === "ios";
+  const counters = usage === null ? null : usageCounters(usage, iosApp);
 
   return (
     <div className="space-y-5">
@@ -150,29 +178,31 @@ export default async function AdminFunnelPage({ searchParams }: AdminFunnelPageP
         description="Totaux par jour, sans cookie ni identifiant, envoyés par les pages du site (les applications n'en envoient aucun) ; les inscriptions sont comptées par le serveur à la création du compte."
         title="Compteurs anonymes du site"
       >
-        {usage === null ? (
+        {counters === null ? (
           <p className="rounded-2xl border border-dashed border-amber-400 p-4 text-sm">
             Les compteurs ne sont pas encore lisibles : la migration <code>usage_counters</code> n&apos;est pas appliquée à la base (
             <code>node scripts/migrate-neon.mjs</code>).
           </p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <CounterList labels={SOURCE_LABELS} rows={usageByLabel(usage, "visit")} title="Visites de l'accueil par source" />
-            <CounterList labels={SIGNUP_METHOD_LABELS} rows={usageByLabel(usage, "signup")} title="Inscriptions par méthode" />
+            <CounterList labels={SOURCE_LABELS} rows={counters.visits} title="Visites de l'accueil par source" />
+            <CounterList labels={SIGNUP_METHOD_LABELS} rows={counters.signupMethods} title="Inscriptions par méthode" />
             <CounterList
               labels={{ ...SOURCE_LABELS, "": "Sans lien suivi (ni ref ni utm_source)" }}
-              rows={usageByLabel(usage, "signup_source")}
+              rows={counters.signupSources}
               title="Inscriptions par e-mail, par source"
             />
             <div className="min-w-0 rounded-2xl border border-base-300 p-3">
               <h3 className="text-sm font-bold">Séances sans compte</h3>
-              {guestWorkouts(usage).length === 0 ? (
+              {counters.guests.length === 0 ? (
                 <p className="mt-2 text-sm text-base-content/60">Rien sur la période.</p>
               ) : (
                 <ul className="mt-2 space-y-1 text-sm">
-                  {guestWorkouts(usage).map((row) => (
+                  {counters.guests.map((row) => (
                     <li className="flex min-w-0 items-baseline justify-between gap-3" key={row.label}>
-                      <span className="min-w-0 truncate">{GUEST_LABELS[row.label] ?? (row.label || "(aucune)")}</span>
+                      <span className="min-w-0 truncate">
+                        {row.label === OTHERS_ROW ? OTHERS_ROW_LABEL : (GUEST_LABELS[row.label] ?? (row.label || "(aucune)"))}
+                      </span>
                       <span className="flex-none tabular-nums">
                         {formatCount(row.started)} commencée{row.started > 1 ? "s" : ""} · {formatCount(row.finished)} terminée
                         {row.finished > 1 ? "s" : ""}
@@ -182,8 +212,8 @@ export default async function AdminFunnelPage({ searchParams }: AdminFunnelPageP
                 </ul>
               )}
             </div>
-            <CounterList labels={FEATURE_LABELS} rows={usageByLabel(usage, "paywall")} title="Offres verrouillées vues, par fonction" />
-            <CounterList labels={FEATURE_LABELS} rows={usageByLabel(usage, "offers")} title="Page des offres, par origine" />
+            <CounterList labels={FEATURE_LABELS} rows={counters.paywall} title="Offres verrouillées vues, par fonction" />
+            <CounterList labels={FEATURE_LABELS} rows={counters.offers} title="Page des offres, par origine" />
           </div>
         )}
       </FunnelSection>
@@ -203,6 +233,10 @@ export default async function AdminFunnelPage({ searchParams }: AdminFunnelPageP
           <li>
             Les compteurs anonymes sont des ordres de grandeur : un robot peut passer, un navigateur bloquer l&apos;envoi, et une source
             n&apos;est suivie que par un lien avec ?ref= ou ?utm_source=.
+          </li>
+          <li>
+            Sources : les {MAX_SOURCE_LABELS} plus fréquentes seulement, et une source comptée moins de {MIN_SOURCE_COUNT} fois va dans
+            « Autres », pour qu&apos;une inscription ne puisse pas être reliée à sa source.
           </li>
         </ul>
       </FunnelSection>

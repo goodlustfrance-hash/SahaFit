@@ -115,3 +115,10 @@ describe.each(Object.entries({ en: aiCoachEn, ...OTHERS }))("ai_coach safety tex
     expect({ locale, fallback: messages.emergency.elsewhere.includes("{number}") }).toEqual({ locale, fallback: true });
   });
 });
+
+describe.each(Object.entries({ en: aiCoachEn, ...OTHERS }))("ai_coach consent in %s", (locale, messages) => {
+  it("names the country of the connection among what goes to the AI provider (sent with each message for the emergency numbers)", () => {
+    const country = /country|pays|país|страна|国家|بلد/i;
+    expect({ locale, country: country.test(messages.consent.provider) }).toEqual({ locale, country: true });
+  });
+});

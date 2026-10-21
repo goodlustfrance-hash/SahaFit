@@ -28,6 +28,14 @@ describe("the language of a page", () => {
     expect((await visit("/tools")).headers.get("Content-Language")).toBe("fr");
   });
 
+  it("keeps the query of the bare domain, so a campaign link keeps its source", async () => {
+    expect((await visit("/?ref=instagram")).headers.get("location")).toBe("https://saha-fit.com/fr?ref=instagram");
+    expect((await visit("/?utm_source=newsletter&utm_medium=email")).headers.get("location")).toBe(
+      "https://saha-fit.com/fr?utm_source=newsletter&utm_medium=email",
+    );
+    expect((await visit("/?ref=coach", "sahafit-locale=es")).headers.get("location")).toBe("https://saha-fit.com/es?ref=coach");
+  });
+
   it("stays the one of the last address with a language, on an address without one", async () => {
     const english = await visit("/en/tools/bmi-calculator");
     expect(english.headers.get("set-cookie")).toContain("sahafit-url-locale=en");

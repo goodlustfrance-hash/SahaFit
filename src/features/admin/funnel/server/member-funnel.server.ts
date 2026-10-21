@@ -27,7 +27,10 @@ const ID_BATCH = 5000;
 
 async function inBatches<T>(ids: readonly string[], query: (batch: string[]) => Promise<T[]>): Promise<T[]> {
   const rows: T[] = [];
-  for (let start = 0; start < ids.length; start += ID_BATCH) rows.push(...(await query(ids.slice(start, start + ID_BATCH))));
+  for (let start = 0; start < ids.length; start += ID_BATCH) {
+    // One row at a time: a batch of ids can return far more rows than push(...rows) takes as arguments
+    for (const row of await query(ids.slice(start, start + ID_BATCH))) rows.push(row);
+  }
   return rows;
 }
 
@@ -141,12 +144,17 @@ export async function getMemberFunnel(start: Date): Promise<FunnelSummary> {
 }
 
 /**
- * The anonymous counters of the days from `start` on, summed by event and label. Null when they cannot be read: the
- * usage_counters migration is not applied yet (the page says so).
+ * The anonymous counters of the days from `start` on, summed by event and label, the largest first. Null when they
+ * cannot be read: the usage_counters migration is not applied yet (the page says so).
  */
 export async function getUsageTotals(start: Date): Promise<UsageRow[] | null> {
   try {
-    const rows = await prisma.usageCounter.groupBy({ by: ["event", "label"], where: { day: { gte: start } }, _sum: { count: true } });
+    const rows = await prisma.usageCounter.groupBy({
+      by: ["event", "label"],
+      where: { day: { gte: start } },
+      _sum: { count: true },
+      orderBy: { _sum: { count: "desc" } },
+    });
     return rows.map((row) => ({ event: row.event, label: row.label, count: row._sum.count ?? 0 }));
   } catch (error) {
     console.warn(`[funnel] usage counters not read: ${error instanceof Error ? error.message : String(error)}`);

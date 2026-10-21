@@ -10,12 +10,13 @@ import type { LucideIcon } from "lucide-react";
 
 /**
  * Shown once, before the first message (and once more to members who accepted an earlier version): what
- * the coach is (an AI, not a doctor), what it reads to personalise its answers, that the messages and this summary go to
- * SahaFit's AI provider (an outside service, named in the privacy policy linked next to it), that important signals
- * reach the SahaFit team and the member's coach, and that nobody watches the chats: an alert is no care and no emergency
- * service, the member calls the emergency number. Accepting is recorded server side (the API sends nothing without it);
- * "Not now" sends nothing and goes back home. Rewording these points needs no new consent (AI_PROVIDER_DISCLOSED_AT):
- * nothing more is sent.
+ * the coach is (an AI, not a doctor), what it reads to personalise its answers, that the messages, this summary and the
+ * country of the connection (for its emergency numbers) go to SahaFit's AI provider (an outside service, named in the
+ * privacy policy linked next to it), that important signals reach the SahaFit team and the member's coach, and that
+ * nobody watches the chats: an alert is no care and no emergency service, the member calls the emergency number.
+ * Accepting is recorded server side (the API sends nothing without it); "Not now" sends nothing and goes back home.
+ * Rewording these points needs no new consent, but sending the provider anything the card does not list does: move
+ * AI_PROVIDER_DISCLOSED_AT so that members who accepted before see the card again.
  */
 export function ConsentCard({ onAccept, pending, failed }: { onAccept(): void; pending: boolean; failed: boolean }) {
   const t = useI18n();

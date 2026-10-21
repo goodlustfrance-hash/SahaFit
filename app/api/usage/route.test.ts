@@ -43,12 +43,27 @@ describe("POST /api/usage", () => {
     expect(mocks.incrementUsage).toHaveBeenCalledWith("visit", "instagram");
   });
 
-  it("passes any label on, to be normalised when stored (\"other\" for a free text)", async () => {
+  it("keeps a visit's source, and only the event's own labels for the other events (\"other\" for anything else)", async () => {
+    await post({ event: "visit", label: "Google.com" });
+    await post({ event: "guest_start", label: "rounds" });
+    await post({ event: "paywall", label: "gps" });
+    await post({ event: "offers", label: "direct" });
+    await post({ event: "offers", label: "coach" });
+    // A script's own labels: never a row of their own
+    await post({ event: "paywall", label: "buy-pills.example.com" });
+    await post({ event: "guest_start", label: "spam-1" });
     await post({ event: "offers", label: "x".repeat(300) });
     await post({ event: "guest_finish" });
     expect(mocks.incrementUsage.mock.calls).toEqual([
-      ["offers", "x".repeat(300)],
-      ["guest_finish", undefined],
+      ["visit", "google.com"],
+      ["guest_start", "rounds"],
+      ["paywall", "gps"],
+      ["offers", "direct"],
+      ["offers", "coach"],
+      ["paywall", "other"],
+      ["guest_start", "other"],
+      ["offers", "other"],
+      ["guest_finish", "other"],
     ]);
   });
 

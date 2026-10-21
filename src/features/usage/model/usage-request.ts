@@ -8,8 +8,8 @@ import { CLIENT_USAGE_EVENTS } from "./usage-events";
  */
 
 /**
- * Body sent by countUsage(). The label is normalised when stored (usage-events.ts): a value that cannot be one is
- * counted as "other"; the endpoint's body limit bounds its size.
+ * Body sent by countUsage(). The label is checked when stored (clientUsageLabel, usage-events.ts): a value that cannot
+ * be one, or that is not one of the event's own labels, is counted as "other"; the endpoint's body limit bounds its size.
  */
 export const usageCountSchema = z.object({
   event: z.enum(CLIENT_USAGE_EVENTS),

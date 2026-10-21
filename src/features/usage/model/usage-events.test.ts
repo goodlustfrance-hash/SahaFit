@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isClientUsageEvent, normalizeUsageLabel, usageDay } from "./usage-events";
+import { clientUsageLabel, isClientUsageEvent, normalizeUsageLabel, offersViewLabel, usageDay } from "./usage-events";
 
 describe("usage events", () => {
   it("accepts only the events a page may send", () => {
@@ -34,6 +34,52 @@ describe("normalizeUsageLabel", () => {
     expect(normalizeUsageLabel("   ")).toBe("");
     expect(normalizeUsageLabel(undefined)).toBe("");
     expect(normalizeUsageLabel(null)).toBe("");
+  });
+});
+
+describe("clientUsageLabel", () => {
+  it("keeps any source of a visit, normalised", () => {
+    expect(clientUsageLabel("visit", "Instagram")).toBe("instagram");
+    expect(clientUsageLabel("visit", "news.example.org")).toBe("news.example.org");
+    expect(clientUsageLabel("visit", "Facebook Ads")).toBe("other");
+    expect(clientUsageLabel("visit", undefined)).toBe("");
+  });
+
+  it("keeps only the kinds of workout without an account", () => {
+    for (const event of ["guest_start", "guest_finish"] as const) {
+      expect(clientUsageLabel(event, "builder")).toBe("builder");
+      expect(clientUsageLabel(event, "Rounds")).toBe("rounds");
+      expect(clientUsageLabel(event, "gps")).toBe("other");
+      expect(clientUsageLabel(event, "")).toBe("other");
+    }
+  });
+
+  it("keeps only the locks for a locked offer, and the locks or none for the offers page", () => {
+    for (const feature of ["gps", "heart_live", "bag_levels", "programs", "fridge", "coach"]) {
+      expect(clientUsageLabel("paywall", feature)).toBe(feature);
+      expect(clientUsageLabel("offers", feature)).toBe(feature);
+    }
+    expect(clientUsageLabel("offers", "direct")).toBe("direct");
+    expect(clientUsageLabel("paywall", "direct")).toBe("other");
+    expect(clientUsageLabel("paywall", "buy-pills.example.com")).toBe("other");
+    expect(clientUsageLabel("offers", "portal")).toBe("other");
+    expect(clientUsageLabel("offers", 42)).toBe("other");
+  });
+});
+
+describe("offersViewLabel", () => {
+  it("counts the lock the offers page was opened from, else direct", () => {
+    expect(offersViewLabel({ from: "gps" })).toBe("gps");
+    expect(offersViewLabel({})).toBe("direct");
+    expect(offersViewLabel({ from: "" })).toBe("direct");
+    expect(offersViewLabel({ from: ["gps", "coach"] })).toBe("direct");
+  });
+
+  it("counts no view on a return from Stripe Checkout or from the billing portal", () => {
+    expect(offersViewLabel({ checkout: "success" })).toBeNull();
+    expect(offersViewLabel({ checkout: "cancel", from: "gps" })).toBeNull();
+    expect(offersViewLabel({ checkout: "" })).toBeNull();
+    expect(offersViewLabel({ from: "portal" })).toBeNull();
   });
 });
 

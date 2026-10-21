@@ -61,7 +61,9 @@ Table `usage_counters` : un total par jour (UTC), événement et étiquette, rie
   (`?ref=`), jusqu'au champ caché du formulaire.
 
 Pour suivre une campagne, partage l'accueil avec `?ref=nom-de-la-campagne` (par exemple
-`https://saha-fit.com/fr?ref=instagram`).
+`https://saha-fit.com/fr?ref=instagram`). Un lien vers le domaine seul (`https://saha-fit.com/?ref=instagram`) garde
+aussi sa source : la redirection vers la langue du visiteur conserve le `?ref=`. Sur la page, une source vue moins de
+3 fois sur la période, ou au-delà des 15 premières, est rangée dans « Autres ».
 
 ## Les limites
 

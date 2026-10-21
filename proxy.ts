@@ -44,7 +44,8 @@ export async function proxy(request: NextRequest) {
   request.cookies.set("Next-Locale", locale);
 
   if (pathname === "/") {
-    const response = NextResponse.redirect(new URL(`/${locale}`, request.url));
+    // The query goes along: a campaign link to the bare domain keeps its ?ref= or ?utm_source= (the visit's source)
+    const response = NextResponse.redirect(new URL(`/${locale}${request.nextUrl.search}`, request.url));
     if (staleLocaleCookie) response.cookies.set("Next-Locale", locale, { sameSite: "strict" });
     return response;
   }

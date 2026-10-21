@@ -59,7 +59,7 @@ describe("Stripe's way back", () => {
 
   it("sends the portal back to the subscriptions page on the website, to the app's return page from the app", async () => {
     await createPortalUrl(stripe, "u1", "fr");
-    expect(portalCreate).toHaveBeenLastCalledWith(expect.objectContaining({ return_url: "https://saha-fit.com/fr/abonnement" }));
+    expect(portalCreate).toHaveBeenLastCalledWith(expect.objectContaining({ return_url: "https://saha-fit.com/fr/abonnement?from=portal" }));
     await createPortalUrl(stripe, "u1", "ru", { returnToApp: true });
     expect(portalCreate).toHaveBeenLastCalledWith(
       expect.objectContaining({ return_url: "https://saha-fit.com/api/billing/app-return?kind=portal&locale=ru" }),
