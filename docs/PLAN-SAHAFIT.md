@@ -1,10 +1,10 @@
 # SahaFit — Plan de développement
 
-Dernière mise à jour : 28 septembre 2026
+Dernière mise à jour : 21 octobre 2026
 
 ## 1. Point de départ
 
-SahaFit est en ligne sur https://sahafit.vercel.app. Le socle existe déjà :
+SahaFit est en ligne sur https://saha-fit.com. Le socle existe déjà :
 
 | Brique | État |
 |---|---|
@@ -24,7 +24,7 @@ Ces deux décisions changent le plan. Tant qu'elles ne sont pas prises, le déve
 ### 2.1 Application native ou application web installable
 
 - **Hypothèse retenue : tout construire d'abord dans l'application web existante**, pensée pour le mobile et installable sur Android et iOS (PWA). Elle fonctionne dès aujourd'hui, sans compte développeur ni validation des boutiques.
-- Une application native (React Native avec Expo) a besoin du même serveur, des mêmes données et des mêmes écrans. La construire en premier doublerait le travail sans rien apporter de plus aux premiers utilisateurs.
+- Choix fait fin septembre 2026 : les applications Android et iPhone sont des coques **Capacitor 8** (dossier `mobile/` de ce dépôt) qui ouvrent saha-fit.com. Elles gardent le serveur, les données et les écrans du site, sans second code à écrire, et n'ajoutent que ce qu'une page web ne sait pas faire (jalon 6).
 - L'application native arrive au jalon 6, quand les fonctions sont stabilisées. Elle apporte ce que le web ne sait pas faire : Apple Santé, Google Fit / Health Connect, notifications fiables sur iOS, présence dans les boutiques.
 - Coûts à prévoir pour les boutiques : compte Apple Developer (99 USD par an), compte Google Play (25 USD une fois).
 
@@ -120,10 +120,13 @@ Cahier des charges initial :
 
 ### Jalon 6 — Application native Android et iOS (4 semaines)
 
-- Expo / React Native, branchée sur l'API existante.
+- Capacitor 8 (`mobile/android`, `mobile/ios`) : l'application ouvre saha-fit.com et ajoute des modules natifs (GPS et
+  pas écran verrouillé, achats dans l'application, connexion Google et Apple, annonces vocales). Voir
+  `docs/app-android.md` et `docs/app-ios.md`.
 - Connexion Apple Santé et Health Connect (pas, calories, poids, séances).
 - Notifications push, mode hors connexion pour la séance en cours.
-- Tests alpha (équipe), bêta fermée (TestFlight, test interne Google Play), puis publication.
+- Tests : TestFlight pour l'iPhone ; l'APK Android est publié sur saha-fit.com/android (le compte Google Play a été
+  résilié), puis publication.
 
 ### Jalon 7 — Monétisation
 
@@ -135,13 +138,16 @@ Cahier des charges initial :
 
 - RGPD : registre des données, consentement pour les données de santé, export et suppression du compte, durée de conservation, mentions légales au nom du véritable éditeur.
 - Les mentions légales et la politique de confidentialité actuelles portent encore l'identité de l'ancien éditeur : à corriger avant toute diffusion publique.
-- Sauvegardes de la base Neon, secrets uniquement dans Vercel, dépôt GitHub privé.
+- Sauvegardes de la base Neon : chaque dimanche par GitHub Actions (`db-backup`), chiffrées, gardées 30 jours, avec un
+  test de restauration ([securite-production.md](securite-production.md)). Secrets uniquement dans Vercel et dans les
+  secrets GitHub, dépôt GitHub privé.
 
 ## 5. Déploiement et tests
 
 - Déploiement automatique : chaque envoi sur la branche `main` du dépôt GitHub met le site à jour sur Vercel.
 - Avant chaque envoi : vérification TypeScript, tests, build de production.
-- Migrations de base : créées avec Prisma, appliquées avant le déploiement qui en dépend.
+- Migrations de base : créées avec Prisma, appliquées à la main avec `node scripts/migrate-neon.mjs` avant l'envoi sur
+  `main` qui en dépend (Vercel ne fait pas les migrations).
 - Alpha : le propriétaire et quelques proches. Bêta : 20 à 50 utilisateurs, dont au moins deux coachs. Retours par formulaire intégré (le modèle Feedbacks existe déjà).
 
 ## 6. Design

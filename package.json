@@ -22,7 +22,7 @@
     "pilates:photo": "node scripts/pilates-photo.mjs",
     "db:seed": "pnpm run import:exercises-full ./data/sample-exercises.csv",
     "db:seed-workout-advanced": "tsx scripts/seed-workout-data-advanced.ts",
-    "lint:fix": "next lint --fix",
+    "lint:fix": "eslint . --fix",
     "db:seed-leaderboard": "tsx scripts/seed-leaderboard-data.ts",
     "migrate:prod": "env-cmd -f .env.production prisma migrate deploy",
     "mobile:www": "node mobile/scripts/build-www.mjs",
