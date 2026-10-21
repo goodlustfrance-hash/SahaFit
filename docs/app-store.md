@@ -109,6 +109,13 @@ Les mêmes types sont déclarés dans l'application (`mobile/ios/App/App/Privacy
 `NEXT_PUBLIC_OPENPANEL_CLIENT_ID` ou `NEXT_PUBLIC_GA4_MEASUREMENT_ID` sont remplis dans Vercel : les statistiques de
 visite s'ajouteraient (Données d'utilisation, finalité Analyses).
 
+**Compteurs anonymes et parcours des membres (21 octobre 2026)** : rien à changer dans les déclarations. Les compteurs
+anonymes (table `usage_counters`) ne viennent que du site dans un navigateur : l'application n'en envoie aucun (les
+pages n'envoient rien quand `Capacitor.isNativePlatform()`, et le serveur ignore l'agent utilisateur `SahaFitApp/`). Les
+inscriptions sont comptées par le serveur à la création du compte, sans identifiant. La page admin « Parcours des
+membres » fait des totaux à partir de données déjà déclarées ci-dessus (compte, forme, achats, interaction avec le
+produit), sans suivi ni partage. Détails : [parcours-membres.md](parcours-membres.md).
+
 ## 4. La version 1.0 (App Store → Version iOS 1.0)
 
 ### 4.1 Captures d'écran

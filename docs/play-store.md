@@ -247,6 +247,13 @@ diagnostics. La mesure du pouls par la caméra est faite sur le téléphone : ri
 les statistiques de visite s'ajouteraient (Activité dans l'appli → Interactions, finalité Analyse), avec un bandeau de
 consentement à prévoir.
 
+**Compteurs anonymes et parcours des membres (21 octobre 2026)** : rien à changer dans la déclaration. Les compteurs
+anonymes (table `usage_counters`) ne viennent que du site dans un navigateur : l'application n'en envoie aucun (les
+pages n'envoient rien quand `Capacitor.isNativePlatform()`, et le serveur ignore l'agent utilisateur `SahaFitApp/`). Les
+inscriptions sont comptées par le serveur à la création du compte, sans identifiant. La page admin « Parcours des
+membres » fait des totaux à partir de données déjà déclarées ci-dessus (compte, remise en forme, achats, interactions
+avec l'appli), sans partage. Détails : [parcours-membres.md](parcours-membres.md).
+
 ## 4. Prix et distribution (Monétiser → Prix de l'application / Distribution)
 
 - **Application gratuite** avec achats intégrés (les 5 abonnements déjà créés).
