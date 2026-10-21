@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { COACH_SYSTEM_PROMPT, languageName, renderMemberContext, type MemberSnapshot } from "./prompts";
+import { COACH_SYSTEM_PROMPT, languageName, renderEmergencyNumbers, renderMemberContext, type MemberSnapshot } from "./prompts";
 import { AI_MODULE_IDS } from "./modules";
 
 const member: MemberSnapshot = {
@@ -65,6 +65,38 @@ describe("AI coach prompts", () => {
     expect(COACH_SYSTEM_PROMPT).toContain("« Mes crédits IA » (fr)");
     // The avatar menu is on the left in Arabic (dir="rtl"): no side is given
     expect(COACH_SYSTEM_PROMPT).not.toMatch(/top (right|left)/);
+  });
+
+  it("keeps its safety section first among the rules, with France's numbers as the example", () => {
+    const safety = COACH_SYSTEM_PROMPT.indexOf("# Safety (always first)");
+    expect(safety).toBeGreaterThan(0);
+    expect(safety).toBeLessThan(COACH_SYSTEM_PROMPT.indexOf("# Scope"));
+    expect(COACH_SYSTEM_PROMPT).toContain("You are not a doctor or a dietitian. Never diagnose.");
+    expect(COACH_SYSTEM_PROMPT).toContain("call the emergency services, with the emergency numbers listed in the member context");
+    expect(COACH_SYSTEM_PROMPT).toContain("(in France, for example: 15 or 112)");
+    expect(COACH_SYSTEM_PROMPT).toContain("the suicide prevention line 3114, free, 24/7, or 112");
+    expect(COACH_SYSTEM_PROMPT).toContain("« Numéros d'urgence » (fr)");
+    // Nobody watches the chats: the coach must never let a member count on it
+    expect(COACH_SYSTEM_PROMPT).toContain("nobody reads the chat live");
+  });
+
+  it("gives the member's country numbers at the end of the member block, and the fallback elsewhere", () => {
+    const france = renderMemberContext({ ...member, country: "FR" });
+    expect(france).toContain("## Emergency numbers (connection from FR)");
+    expect(france).toContain("Emergency: 15 or 112");
+    expect(france).toContain("Crisis and suicide prevention: 3114 (3114, numéro national de prévention du suicide)");
+    expect(france.trimEnd().endsWith(renderEmergencyNumbers("FR").join("\n"))).toBe(true);
+
+    expect(renderMemberContext({ ...member, country: "US" })).toContain("Crisis and suicide prevention: 988 (988 Suicide & Crisis Lifeline)");
+    expect(renderEmergencyNumbers("MA")).toEqual([
+      "## Emergency numbers (connection from MA)",
+      "Emergency: 141 or 150",
+      "Crisis and suicide prevention: none listed for this country",
+    ]);
+    expect(renderEmergencyNumbers("DE")[1]).toBe("Emergency: 112 or their local emergency number");
+    expect(renderMemberContext(member)).toContain("## Emergency numbers (country unknown)");
+    // The fixed instructions never depend on the member: they stay cacheable
+    expect(COACH_SYSTEM_PROMPT).not.toContain("connection from");
   });
 
   it("falls back to French for an unknown language", () => {

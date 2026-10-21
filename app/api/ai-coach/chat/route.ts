@@ -21,6 +21,7 @@ import { isCoachAiConfigured, runCoachTurn, CoachAiError } from "@/features/ai-c
 import { analyzeLatestMessage } from "@/features/ai-coach/server/analyzer.server";
 import { remainingMessages } from "@/features/ai-coach/model/quota";
 import { AI_MESSAGE_MAX_LENGTH, encodeAiEvent, type AiErrorCode, type AiStreamEvent } from "@/features/ai-coach/model/protocol";
+import { countryFromHeader } from "@/features/ai-coach/model/crisis-lines";
 import { serverAuth } from "@/entities/user/model/get-server-session-user";
 
 // The answer streams for a few seconds; the background analysis runs after it within the same budget
@@ -91,7 +92,9 @@ export async function POST(request: Request) {
     return fail("unavailable");
   }
   const { conversationId, questionId } = saved;
-  const { credits, history, member } = setup;
+  const { credits, history } = setup;
+  // The emergency numbers of the country the message comes from (Vercel's geolocation): read here, never stored
+  const member = { ...setup.member, country: countryFromHeader(request.headers.get("x-vercel-ip-country")) };
 
   // Once the answer is saved: alerts for the coach/admins and the coach's memory of the member. Not for a message that
   // got no answer: it is taken back, and the member will send it again. Decided when the stream ends, not when the

@@ -5,6 +5,7 @@ import { ArrowUp, Square } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { AI_MESSAGE_MAX_LENGTH } from "../model/protocol";
+import { EmergencyNumbersButton } from "./emergency-numbers";
 
 import type { KeyboardEvent, RefObject } from "react";
 
@@ -29,15 +30,17 @@ interface ChatComposerProps {
   raised: boolean;
   rootRef: RefObject<HTMLFormElement | null>;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
+  /** The member's country (from the request), whose emergency numbers come first in the list. */
+  country: string | null;
 }
 
 /**
  * The message field, sticky above the bottom navigation (and the iPhone home indicator) so it stays in view while the
  * conversation scrolls and when the keyboard opens. Enter sends on a computer; on a touch screen Enter is a new line and
- * the button sends.
+ * the button sends. Under it, the reminder that this is an AI, and the emergency numbers one tap away.
  */
 export function ChatComposer(props: ChatComposerProps) {
-  const { value, onChange, onSend, onStop, busy, disabled, placeholder, raised, rootRef, textareaRef } = props;
+  const { value, onChange, onSend, onStop, busy, disabled, placeholder, raised, rootRef, textareaRef, country } = props;
   const t = useI18n();
   const touchKeyboard = useRef(false);
 
@@ -118,7 +121,9 @@ export function ChatComposer(props: ChatComposerProps) {
         )}
       </div>
       <div className="mt-1 flex min-w-0 items-start justify-between gap-3 px-1">
-        <p className="min-w-0 text-[11px] leading-snug text-slate-500 dark:text-slate-400">{t("ai_coach.disclaimer")}</p>
+        <p className="min-w-0 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+          {t("ai_coach.disclaimer")} <EmergencyNumbersButton country={country} />
+        </p>
         {value.length >= COUNTER_FROM && (
           <p
             aria-live="polite"
