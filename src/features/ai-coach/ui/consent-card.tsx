@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LoaderCircle, Send, Sparkles, Stethoscope, Trash2, UserRound, UsersRound } from "lucide-react";
+import { LoaderCircle, Send, Siren, Sparkles, Stethoscope, Trash2, UserRound, UsersRound } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { CoachAvatar } from "./coach-avatar";
@@ -11,9 +11,11 @@ import type { LucideIcon } from "lucide-react";
 /**
  * Shown once, before the first message (and once more to members who accepted an earlier version): what
  * the coach is (an AI, not a doctor), what it reads to personalise its answers, that the messages and this summary go to
- * SahaFit's AI provider (an outside service, named in the privacy policy linked next to it), and that important signals
- * reach the member's coach and the SahaFit team. Accepting is recorded server side (the API sends nothing without it);
- * "Not now" sends nothing and goes back home.
+ * SahaFit's AI provider (an outside service, named in the privacy policy linked next to it), that important signals
+ * reach the SahaFit team and the member's coach, and that nobody watches the chats: an alert is no care and no emergency
+ * service, the member calls the emergency number. Accepting is recorded server side (the API sends nothing without it);
+ * "Not now" sends nothing and goes back home. Rewording these points needs no new consent (AI_PROVIDER_DISCLOSED_AT):
+ * nothing more is sent.
  */
 export function ConsentCard({ onAccept, pending, failed }: { onAccept(): void; pending: boolean; failed: boolean }) {
   const t = useI18n();
@@ -24,6 +26,7 @@ export function ConsentCard({ onAccept, pending, failed }: { onAccept(): void; p
     { icon: UserRound, text: t("ai_coach.consent.data") },
     { icon: Send, text: t("ai_coach.consent.provider"), privacyLink: true },
     { icon: UsersRound, text: t("ai_coach.consent.signals") },
+    { icon: Siren, text: t("ai_coach.consent.not_live") },
     { icon: Trash2, text: t("ai_coach.consent.history") },
   ];
 

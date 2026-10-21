@@ -18,7 +18,8 @@ vi.mock("next/og", () => ({
 import { GET } from "./route";
 
 const STORE = "https://abc123xyz.public.blob.vercel-storage.com";
-const GENERATOR_COVER = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Squat/0.jpg";
+// What the program generator stored before: a photo of the open exercise dataset (rights not established)
+const DATASET_COVER = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Squat/0.jpg";
 
 const program = (ownerId: string | null, image: string, coachImage: string) => ({
   ownerId,
@@ -60,16 +61,21 @@ describe("GET /api/og/program/[slug]", () => {
     vi.unstubAllGlobals();
   });
 
-  it("fetches a member's or coach's pictures only from SahaFit and the generator's covers, with a timeout", async () => {
+  it("fetches a member's or coach's pictures only from SahaFit, with a timeout", async () => {
     mocks.getProgramBySlug.mockResolvedValue(program("c1", `${STORE}/library/cover.jpg`, "/images/coach.png"));
     expect((await preview()).status).toBe(200);
     expect(fetched()).toEqual([expect.stringMatching(/\/images\/coach\.png$/), `${STORE}/library/cover.jpg`]);
     for (const [, init] of mocks.fetch.mock.calls) expect(init).toMatchObject({ signal: expect.any(AbortSignal), redirect: "manual" });
 
-    vi.clearAllMocks();
-    mocks.getProgramBySlug.mockResolvedValue(program("c1", GENERATOR_COVER, "data:image/png;base64,iVBORw0KGgo="));
-    await preview();
-    expect(fetched()).toEqual([GENERATOR_COVER]);
+  });
+
+  it("draws SahaFit's own cover in place of a photo of the open exercise dataset, for every program", async () => {
+    for (const ownerId of ["c1", null]) {
+      vi.clearAllMocks();
+      mocks.getProgramBySlug.mockResolvedValue(program(ownerId, DATASET_COVER, "data:image/png;base64,iVBORw0KGgo="));
+      await preview();
+      expect({ ownerId, fetched: fetched() }).toEqual({ ownerId, fetched: ["https://saha-fit.com/images/programs/sahafit-cover.webp"] });
+    }
   });
 
   it("does not fetch an owner's picture from anywhere else: another Vercel store, another file of the CDN, the network", async () => {
@@ -78,14 +84,16 @@ describe("GET /api/og/program/[slug]", () => {
       "https://cdn.jsdelivr.net/gh/someone/repo@main/exercises/Barbell_Squat/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/../../someone/x.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/%2e%2e/x/0.jpg",
-      `${GENERATOR_COVER}?x=1`,
+      `${DATASET_COVER}?x=1`,
       "http://169.254.169.254/latest/meta-data/",
       "//evil.example/pixel.png",
     ]) {
       vi.clearAllMocks();
       mocks.getProgramBySlug.mockResolvedValue(program("c1", image, image));
       expect((await preview()).status).toBe(200);
-      expect({ image, fetched: fetched() }).toEqual({ image, fetched: [] });
+      // A cover pointing into the dataset's folder gets SahaFit's own cover, from the site: never the address given
+      const elsewhere = fetched().filter((address) => !address.endsWith("/images/programs/sahafit-cover.webp"));
+      expect({ image, fetched: elsewhere }).toEqual({ image, fetched: [] });
     }
   });
 

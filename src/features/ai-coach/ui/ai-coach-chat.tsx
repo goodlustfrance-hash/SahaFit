@@ -7,6 +7,7 @@ import { useCurrentLocale, useI18n } from "locales/client";
 
 import { AI_MESSAGE_MAX_LENGTH } from "../model/protocol";
 import { useAiCoachChat } from "./use-ai-coach-chat";
+import { CrisisNumbers } from "./emergency-numbers";
 import { ConsentCard } from "./consent-card";
 import { CoachAvatar } from "./coach-avatar";
 import { ChatMessage } from "./chat-message";
@@ -21,6 +22,8 @@ import { useWorkoutSessionStore } from "@/features/workout-session/model/workout
 import { ConfirmDialog } from "@/features/running/ui/summary/confirm-dialog";
 
 const SUGGESTIONS = ["workout", "knee", "meals", "motivation"] as const;
+// No answer came (refused, failed): the crisis numbers show with the error, in case that message needed them
+const NO_ANSWER: ReadonlySet<ChatErrorCode> = new Set<ChatErrorCode>(["refused", "unavailable", "busy", "network"]);
 // Closer than this to the end of the conversation, the member is "at the bottom" and the answer is followed
 const STICK_DISTANCE = 96;
 
@@ -50,9 +53,10 @@ const secondaryButton =
 /**
  * The member's chat with the SahaFit AI coach: consent first, then the conversation with streamed answers, module
  * buttons, suggestions when empty, and a composer that stays above the bottom navigation. The page scrolls (not a
- * box inside it), so the mobile browser bars and keyboard behave as everywhere else in the app.
+ * box inside it), so the mobile browser bars and keyboard behave as everywhere else in the app. `country` comes from the
+ * request (never stored): its emergency numbers come first.
  */
-export function AiCoachChat() {
+export function AiCoachChat({ country }: { country: string | null }) {
   const t = useI18n();
   const locale = useCurrentLocale();
   const chat = useAiCoachChat();
@@ -237,6 +241,7 @@ export function AiCoachChat() {
           role="alert"
         >
           <p className="min-w-0 flex-1 basis-48 break-words font-medium leading-snug">{errorText(failure.code)}</p>
+          {NO_ANSWER.has(failure.code) && <CrisisNumbers country={country} />}
           {failure.retryText && (
             <button className={cn(secondaryButton, "min-h-10 flex-none")} disabled={chat.busy} onClick={chat.retry} type="button">
               <RotateCcw aria-hidden className="h-4 w-4" />
@@ -272,6 +277,7 @@ export function AiCoachChat() {
 
       <ChatComposer
         busy={chat.busy}
+        country={country}
         disabled={quotaReached}
         onChange={setDraft}
         onSend={() => void submit(draft, { fromComposer: true })}

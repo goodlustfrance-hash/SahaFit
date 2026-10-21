@@ -54,7 +54,7 @@ export const homeZhCn = {
     builder: { title: "定制训练", text: "力量训练或垫上普拉提：3 步生成你的训练。" },
     ai_coach: { title: "AI 教练", text: "提出问题，获得为你量身定制的回答。" },
     hiit: { title: "HIIT 与 Tabata", text: "语音引导的间歇训练，每个动作都有示范。" },
-    videos: { title: "视频跟练", text: "减脂：跟着视频里的教练一起练。" },
+    videos: { title: "视频跟练", text: "无器械有氧：跟着视频里的教练一起练。" },
     running: { title: "跑步", text: "GPS、配速、目标和历史记录。" },
     pilates: { title: "普拉提", text: "在垫子上练核心、体态和柔韧性。" },
     combat: { title: "格斗", text: "拳击、泰拳、综合格斗和缠斗。" },

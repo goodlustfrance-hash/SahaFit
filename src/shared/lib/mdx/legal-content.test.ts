@@ -17,6 +17,16 @@ describe("terms", () => {
     expect((await readLocalizedMdxSource("terms", locale)).source).toMatch(/\b24\b/);
   });
 
+  it.each(locales)("%s has the same 16 articles, health and safety third, and names no court of its own", async (locale) => {
+    const { source } = await readLocalizedMdxSource("terms", locale);
+    expect(source.match(/^## /gm)).toHaveLength(16);
+    // The Workout.cool template's Mulhouse courts are gone: a consumer keeps the courts of their place of residence
+    expect(source).not.toMatch(/Mulhouse|Мюлуз|米卢斯/);
+    // Contact first, in the article on disputes too
+    expect(source.match(/mailto:contact@saha-fit\.com/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(source).toMatch(/\b21\b/);
+  });
+
   it("renders the Arabic text itself, not the English one marked left to right", async () => {
     const html = renderToStaticMarkup(createElement(Fragment, null, await getLocalizedMdx("terms", "ar")));
     expect(html).toContain("<h1>شروط الاستخدام – SahaFit</h1>");

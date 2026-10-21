@@ -55,7 +55,7 @@ export const homePt = {
     builder: { title: "Treino à medida", text: "Força ou Pilates no tapete: o seu treino pronto em 3 passos." },
     ai_coach: { title: "Coach IA", text: "Faça a sua pergunta e receba uma resposta à sua medida." },
     hiit: { title: "HIIT & Tabata", text: "Intervalos guiados por voz, com a demonstração de cada movimento." },
-    videos: { title: "Treinos em vídeo", text: "Para perder peso: acompanhe um treinador em vídeo." },
+    videos: { title: "Treinos em vídeo", text: "Cardio sem equipamento: acompanhe um treinador em vídeo." },
     running: { title: "Corrida", text: "GPS, ritmo, objetivos e histórico." },
     pilates: { title: "Pilates", text: "Centro, postura e flexibilidade, num tapete." },
     combat: { title: "Combate", text: "Boxe, Muay Thai, MMA e grappling." },

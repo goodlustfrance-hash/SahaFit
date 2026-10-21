@@ -7,7 +7,7 @@ export const aiCoachEn = {
   meta_description:
     "Chat with the SahaFit AI coach: training, recovery, meals and motivation, tailored to your profile and your activity.",
   title: "AI Coach",
-  tagline: "Your SahaFit coach, day and night",
+  tagline: "Your SahaFit coach, answers in seconds",
   "remaining#zero": "No messages left",
   "remaining#one": "{count} message left",
   "remaining#other": "{count} messages left",
@@ -35,7 +35,9 @@ export const aiCoachEn = {
     provider:
       "Your messages and a summary of your profile and activity are sent to our AI provider, an outside service, to write the answers.",
     signals:
-      "Important signals, such as pain, an injury or low motivation, are summarised for your coach and the SahaFit team, so they can help you. An app bug or a sign of distress goes to the SahaFit team only.",
+      "Important signals, such as pain, an injury or low motivation, are summarised for the SahaFit team, and for your coach if you have one. An app bug or a sign of distress goes to the SahaFit team only.",
+    not_live:
+      "Nobody reads your chats live: an alert is neither medical care nor an emergency service. In an emergency, call the emergency number yourself.",
     history: "You can clear your history at any time.",
     accept: "Got it, let's go",
     later: "Not now",
@@ -67,7 +69,22 @@ export const aiCoachEn = {
     stop: "Stop the answer",
     counter: "{count} / {max}",
   },
-  disclaimer: "An AI, not a doctor: this isn't medical advice. In an emergency, call 112 (15 in France).",
+  disclaimer: "An AI, not a doctor: this isn't medical advice.",
+  emergency: {
+    button: "Emergency numbers",
+    title: "Emergency numbers",
+    intro:
+      "If you are in immediate danger, call the emergency services. If you are thinking about suicide or feel very low, talk to someone now: a helpline can help you.",
+    your_country: "Where you are (from your connection)",
+    emergency: "Emergency",
+    crisis: "Listening and suicide prevention",
+    others: "Other countries",
+    elsewhere: "Elsewhere: call {number} or the country's emergency number.",
+    call: "Call {number}",
+    close: "Close",
+    failure: "Feeling very low, or is it an emergency? Don't wait:",
+    see_all: "All numbers",
+  },
   errors: {
     unauthorized: "Your session has expired. Sign in again to keep chatting.",
     consent_required: "Please accept how the AI coach works before chatting.",

@@ -7,7 +7,7 @@ export const aiCoachFr = {
   meta_description:
     "Discute avec le coach IA de SahaFit : entraînement, récupération, repas et motivation, adaptés à ton profil et à ton activité.",
   title: "Coach IA",
-  tagline: "Ton coach SahaFit, jour et nuit",
+  tagline: "Ton coach SahaFit, réponse en quelques secondes",
   "remaining#zero": "Plus de message disponible",
   "remaining#one": "{count} message restant",
   "remaining#other": "{count} messages restants",
@@ -35,7 +35,9 @@ export const aiCoachFr = {
     provider:
       "Tes messages et un résumé de ton profil et de ton activité sont envoyés à notre fournisseur d'IA, un service externe, pour écrire les réponses.",
     signals:
-      "Les signaux importants, comme une douleur, une blessure ou une baisse de motivation, sont résumés pour ton coach et l'équipe SahaFit, pour qu'ils puissent t'aider. Un bug de l'app ou un signe de détresse ne va qu'à l'équipe SahaFit.",
+      "Les signaux importants, comme une douleur, une blessure ou une baisse de motivation, sont résumés pour l'équipe SahaFit, et pour ton coach si tu en as un. Un bug de l'app ou un signe de détresse ne va qu'à l'équipe SahaFit.",
+    not_live:
+      "Personne ne lit tes conversations en direct : une alerte n'est ni un soin ni un service d'urgence. En cas d'urgence, appelle toi-même le numéro d'urgence.",
     history: "Tu peux effacer ton historique à tout moment.",
     accept: "J'ai compris, on commence",
     later: "Pas maintenant",
@@ -67,7 +69,22 @@ export const aiCoachFr = {
     stop: "Arrêter la réponse",
     counter: "{count} / {max}",
   },
-  disclaimer: "Une IA, pas un médecin : ce n'est pas un avis médical. En cas d'urgence, appelle le 15 ou le 112.",
+  disclaimer: "Une IA, pas un médecin : ce n'est pas un avis médical.",
+  emergency: {
+    button: "Numéros d'urgence",
+    title: "Numéros d'urgence",
+    intro:
+      "En cas de danger immédiat, appelle les urgences. Si tu penses au suicide ou si tu vas très mal, parle à quelqu'un maintenant : une ligne d'écoute peut t'aider.",
+    your_country: "Là où tu es (d'après ta connexion)",
+    emergency: "Urgences",
+    crisis: "Écoute et prévention du suicide",
+    others: "Autres pays",
+    elsewhere: "Ailleurs : appelle le {number} ou le numéro d'urgence du pays.",
+    call: "Appeler le {number}",
+    close: "Fermer",
+    failure: "Tu vas mal ou c'est une urgence ? N'attends pas :",
+    see_all: "Tous les numéros",
+  },
   errors: {
     unauthorized: "Ta session a expiré. Reconnecte-toi pour continuer la discussion.",
     consent_required: "Accepte d'abord le fonctionnement du coach IA pour discuter.",

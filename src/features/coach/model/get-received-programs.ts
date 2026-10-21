@@ -5,6 +5,7 @@ import { ProgramVisibility } from "@prisma/client";
 import type { PublicProgram } from "@/features/programs/actions/get-public-programs.action";
 
 import { prisma } from "@/shared/lib/prisma";
+import { programCover } from "@/features/programs/lib/program-cover";
 import { notBannedOwnerWhere } from "@/features/programs/lib/banned-owner";
 
 
@@ -67,7 +68,7 @@ export async function getReceivedPrograms(userId: string): Promise<ReceivedProgr
         descriptionZhCn: program.descriptionZhCn,
 
         category: program.category,
-        image: program.image,
+        image: programCover(program.image),
         level: program.level,
         type: program.type,
         durationWeeks: program.durationWeeks,

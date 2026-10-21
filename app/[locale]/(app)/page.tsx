@@ -5,6 +5,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import type { Metadata } from "next";
 
 import { pageMetadata } from "@/shared/lib/page-metadata";
+import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
 import { LandingUsage } from "@/features/usage/ui/landing-usage";
 import { HomePage } from "@/features/home/ui/home-page";
 import { DiscoverPage } from "@/features/discover/ui/discover-page";
@@ -29,11 +30,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  // The counters of the visitors' page (visit, source carried to the sign-up) read the address in the browser only
+  // Visitors: the counters (visit, source carried to the sign-up) read the address in the browser only, and the links to
+  // the Android download and the iPhone page are for a browser only, never in the store apps' HTML
   if (!(await isMember())) {
+    const platformLinks = storeAppFromUserAgent((await headers()).get("user-agent")) === null;
     return (
       <LandingUsage>
-        <DiscoverPage />
+        <DiscoverPage platformLinks={platformLinks} />
       </LandingUsage>
     );
   }

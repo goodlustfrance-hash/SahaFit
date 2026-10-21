@@ -106,3 +106,12 @@ describe("ai_coach namespace in French", () => {
     expect(formal).toEqual([]);
   });
 });
+
+describe.each(Object.entries({ en: aiCoachEn, ...OTHERS }))("ai_coach safety texts in %s", (locale, messages) => {
+  it("promise no round-the-clock coach and keep the numbers in the emergency list, not in the footer text", () => {
+    const allHours = /24|night|nuit|noche|noite|ночью|日夜|ليلًا/i;
+    expect({ locale, tagline: allHours.test(messages.tagline) }).toEqual({ locale, tagline: false });
+    expect({ locale, disclaimer: /\d/.test(messages.disclaimer) }).toEqual({ locale, disclaimer: false });
+    expect({ locale, fallback: messages.emergency.elsewhere.includes("{number}") }).toEqual({ locale, fallback: true });
+  });
+});

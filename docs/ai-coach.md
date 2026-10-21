@@ -121,8 +121,12 @@ de session.
   `AI_PROVIDER_DISCLOSED_AT` (`server/conversations.server.ts`) est redemandé une fois.
 - « Effacer mon historique » supprime les conversations et la mémoire. Les alertes déjà transmises restent chez le
   coach, sans lien vers la conversation.
-- Le prompt interdit les diagnostics et les régimes sous 1 200 kcal. Il renvoie vers le 15 ou le 112 en cas de
-  symptôme grave, et vers le 3114 en cas d'idées suicidaires.
+- Le prompt interdit les diagnostics et les régimes sous 1 200 kcal. En cas de symptôme grave ou d'idées suicidaires,
+  il donne les numéros d'urgence et la ligne d'écoute du pays du membre, placés dans le bloc du membre
+  (`model/crisis-lines.ts`, d'après l'en-tête `x-vercel-ip-country`, lu à chaque message et jamais enregistré ; en
+  France : 15, 112 et 3114), et le 112 ou le numéro local ailleurs. Le bouton « Numéros d'urgence » sous le champ de
+  message ouvre la liste, le pays du membre en premier, et une réponse refusée ou en échec affiche les numéros du pays.
+  Chaque numéro a sa source en commentaire : n'en changer un qu'avec une nouvelle source.
 - La détresse et les bugs ne vont qu'à l'équipe SahaFit, jamais aux coachs.
 - Les messages du membre sont passés à l'analyse comme des données balisées : une consigne cachée dans un message
   reste du texte.

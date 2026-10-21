@@ -45,4 +45,26 @@ describe("discover namespace", () => {
       expect({ locale, pilates: /\b36\b/.test(messages.pilates_text) }).toEqual({ locale, pilates: true });
     }
   });
+
+  it("answers the store apps' visitors without naming another platform, a store or a web address", () => {
+    // What the iPhone app may never show (Apple 2.3.10 and 3.1.1), in every script of the site
+    const elsewhere = /android|iphone|\bios\b|app ?store|google|apk|stripe|saha-fit\.com|https?:|андроид|安卓|苹果|أندرويد|آيفون/i;
+    for (const [locale, messages] of Object.entries({ en: discoverEn, ...OTHERS })) {
+      expect({ locale, answer: elsewhere.test(messages.faq_a1_app) }).toEqual({ locale, answer: false });
+      // The browser's answer points to both pages
+      expect({ locale, links: placeholders(messages.faq_a1) }).toEqual({ locale, links: ["android", "iphone"] });
+    }
+  });
+
+  it("promises neither round-the-clock answers nor weight loss", () => {
+    const allHours = /24\s?h?\s?\/\s?24|24\/7|day (and|or) night|jour et nuit|de (día|dia) (o|ou) de (noche|noite)/i;
+    const allHoursElsewhere = /على مدار الساعة|全天候|ليلًا ونهارًا/;
+    const weightLoss = /perte de poids|perdre du poids|lose weight|weight[- ]loss|perder peso|похуд|减重|减脂|فقدان الوزن/i;
+    const coachTold = /est prévenu|is told/i;
+    const claims = { test: (text: string) => [allHours, allHoursElsewhere, weightLoss, coachTold].some((claim) => claim.test(text)) };
+    for (const [locale, messages] of Object.entries({ en: discoverEn, ...OTHERS })) {
+      const found = flatEntries(messages).filter(([, text]) => claims.test(text)).map(([key]) => key);
+      expect({ locale, found }).toEqual({ locale, found: [] });
+    }
+  });
 });

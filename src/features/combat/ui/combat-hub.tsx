@@ -1,5 +1,4 @@
-import Image from "next/image";
-import { ChevronRight, Sparkles, Timer, Zap } from "lucide-react";
+import { ChevronRight, Sparkles, Swords, Timer, Zap } from "lucide-react";
 import { getI18n } from "locales/server";
 
 import { CombatTechniqueList } from "./combat-technique-list";
@@ -16,14 +15,6 @@ import { Link } from "@/components/ui/link";
 
 const DISCIPLINES = ["boxing", "muay_thai", "mma", "grappling"] as const;
 type Discipline = (typeof DISCIPLINES)[number];
-
-const IMAGE_BASE = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises";
-const COVERS: Record<Discipline, string> = {
-  boxing: `${IMAGE_BASE}/Heavy_Bag_Thrust/0.jpg`,
-  muay_thai: `${IMAGE_BASE}/Rope_Jumping/0.jpg`,
-  mma: `${IMAGE_BASE}/One-Arm_Kettlebell_Swings/0.jpg`,
-  grappling: `${IMAGE_BASE}/Pullups/0.jpg`,
-};
 
 export async function CombatHub({ locale }: { locale: Locale }) {
   const t = await getI18n();
@@ -99,9 +90,11 @@ export async function CombatHub({ locale }: { locale: Locale }) {
             const drills = refsByDiscipline[discipline].map((ref) => bySlug.get(ref)).filter((e): e is NonNullable<typeof e> => Boolean(e));
             return (
               <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/60" key={discipline}>
-                <div className="relative h-28">
-                  <Image alt="" className="object-cover opacity-40" fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 768px, 700px" src={COVERS[discipline]} />
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent" />
+                {/* SahaFit's own cover, gold on the brand's night: the open dataset's photos have no established rights
+                    (programs/lib/program-cover.ts) */}
+                <div className="relative h-28 overflow-hidden bg-gradient-to-br from-[#1c1917] via-[#231b12] to-[#3b2410] rtl:bg-gradient-to-bl">
+                  <div aria-hidden className="absolute -end-10 -top-16 h-48 w-48 rounded-full bg-amber-500/25 blur-3xl" />
+                  <Swords aria-hidden className="absolute end-4 top-2 h-12 w-12 text-amber-400/40" strokeWidth={1.75} />
                   <div className="absolute inset-0 flex items-end justify-between p-4">
                     <div>
                       <h2 className="text-2xl font-black text-white">{labels[discipline]}</h2>

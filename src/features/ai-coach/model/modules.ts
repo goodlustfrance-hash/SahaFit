@@ -15,7 +15,7 @@ export const AI_MODULES = {
     description: "Séance Pilates sur mesure: a mat Pilates workout to do now, built in 3 steps (level, zones to work, moves)",
   },
   hiit: { path: "/hiit", description: "HIIT & Tabata: voice-guided intervals with a demo of each move" },
-  videos: { path: "/hiit/videos", description: "Séances vidéo: follow-along weight-loss and coach videos" },
+  videos: { path: "/hiit/videos", description: "Séances vidéo: follow-along cardio videos with a coach (HIIT, Tabata, no-jump cardio)" },
   running: { path: "/running", description: "Course: GPS running with pace, goals and history" },
   running_history: { path: "/running/history", description: "History of the member's runs" },
   progress: { path: "/statistics", description: "Mes progrès: statistics, regularity and records" },
