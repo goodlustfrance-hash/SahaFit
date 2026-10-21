@@ -54,7 +54,7 @@ export const homeFr = {
     builder: { title: "Séance sur mesure", text: "Musculation ou Pilates au tapis : ta séance prête en 3 étapes." },
     ai_coach: { title: "Coach IA", text: "Pose ta question, reçois une réponse sur mesure." },
     hiit: { title: "HIIT & Tabata", text: "Intervalles guidés par la voix, avec la démo de chaque mouvement." },
-    videos: { title: "Séances vidéo", text: "Perte de poids : suis un coach en vidéo." },
+    videos: { title: "Séances vidéo", text: "Cardio sans matériel : suis un coach en vidéo." },
     running: { title: "Course", text: "GPS, allure, objectifs et historique." },
     pilates: { title: "Pilates", text: "Centre, posture et souplesse, au tapis." },
     combat: { title: "Combat", text: "Boxe, boxe thaï, MMA et grappling." },

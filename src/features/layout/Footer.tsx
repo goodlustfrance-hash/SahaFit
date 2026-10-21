@@ -1,9 +1,11 @@
+import { headers } from "next/headers";
 import { Mail } from "lucide-react";
-import { getI18n } from "locales/server";
-import { TFunction } from "locales/client";
+import { getCurrentLocale, getI18n } from "locales/server";
+
+import { WebOnly } from "./web-only";
+import { footerLinks, platformFooterLinks, type FooterLink } from "./footer-links";
 
 import { cn } from "@/shared/lib/utils";
-import { paths } from "@/shared/constants/paths";
 import { SiteConfig } from "@/shared/config/site-config";
 import { WorkoutSessionTimer } from "@/features/workout-session/ui/workout-session-timer";
 import { Link } from "@/components/ui/link";
@@ -16,13 +18,30 @@ const SOCIAL_LINKS = [
   },
 ];
 
-const NAVIGATION = (t: TFunction) => [
-  { name: t("commons.about"), href: "/about" },
-  { name: t("commons.privacy"), href: paths.privacy, hideOnMobile: true },
-];
+function FooterLinkItem({ name, href, hideOnMobile }: FooterLink) {
+  return (
+    <Link
+      className={cn("hover:underline hover:text-amber-500 dark:hover:text-amber-400 text-xs sm:text-sm", hideOnMobile && "hidden sm:block")}
+      href={href}
+      size="sm"
+      variant="footer"
+    >
+      {name}
+    </Link>
+  );
+}
 
+/**
+ * The footer of every page: About, the Terms and the privacy policy for everyone, and for a browser only the links to
+ * /android and /iphone (footer-links.ts), left out on the server for the store apps' user agent, WebOnly being the
+ * second guard in the page. Reading the user agent changes nothing to how the pages are rendered: they already are for
+ * each request, getI18n reading the language from the request.
+ */
 export const Footer = async () => {
-  const t = await getI18n();
+  const [t, locale, requestHeaders] = await Promise.all([getI18n(), getCurrentLocale(), headers()]);
+  const navigation = footerLinks({ about: t("commons.about"), terms: t("commons.terms"), privacy: t("commons.privacy") });
+  const platformLinks = platformFooterLinks(locale, requestHeaders.get("user-agent"));
+
   return (
     <footer className="relative border-t border-base-300 dark:border-gray-800 bg-base-100 dark:bg-black px-2 sm:px-6 py-2 rounded-b-lg lg:rounded-none">
       <WorkoutSessionTimer />
@@ -43,23 +62,18 @@ export const Footer = async () => {
           ))}
         </div>
 
-        {/* Navigation Links */}
-        <div className="flex sm:flex-row gap-1 sm:gap-3 text-center text-gray-700 dark:text-gray-300">
-          {NAVIGATION(t).map(({ name, href, hideOnMobile }) => (
-            <Link
-              className={cn(
-                "hover:underline hover:text-amber-500 dark:hover:text-amber-400 text-xs sm:text-sm",
-                hideOnMobile && "hidden sm:block",
-              )}
-              href={href}
-              key={name}
-              size="sm"
-              variant="footer"
-              {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-            >
-              {name}
-            </Link>
+        {/* Navigation Links, on two lines on a narrow phone */}
+        <div className="flex min-w-0 flex-wrap justify-end gap-x-3 gap-y-1 text-center text-gray-700 dark:text-gray-300">
+          {navigation.map((link) => (
+            <FooterLinkItem key={link.href} {...link} />
           ))}
+          {platformLinks.length > 0 && (
+            <WebOnly>
+              {platformLinks.map((link) => (
+                <FooterLinkItem key={link.href} {...link} />
+              ))}
+            </WebOnly>
+          )}
         </div>
       </div>
       <p className="mt-1 pb-1 text-center text-[11px] text-gray-500 dark:text-gray-400 sm:text-xs">

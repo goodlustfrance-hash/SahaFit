@@ -246,13 +246,13 @@ export const hiitUiZhCn = {
     video_link: "跟着教练看 {format} 视频课程",
   },
   videos: {
-    title: "减脂视频跟练",
+    title: "有氧视频跟练",
     subtitle: "跟着教练一起完成的完整训练：HIIT、Tabata、无跳跃有氧、室内快走、全身训练，或只练 10 分钟。",
-    meta_title: "减脂视频跟练：HIIT、Tabata、无跳跃有氧",
-    meta_description: "完整的减脂跟练视频：HIIT、Tabata、适合新手的无跳跃有氧、室内快走和快速训练。",
+    meta_title: "视频跟练：HIIT、Tabata、无跳跃有氧",
+    meta_description: "跟着视频里的教练完成完整训练，无需器械：HIIT、Tabata、适合新手的无跳跃有氧、室内快走和快速训练。",
     categories_label: "训练类型",
     categories: {
-      hiit: { title: "燃脂 HIIT", hint: "15 到 20 分钟的高强度间歇训练，无需器械。" },
+      hiit: { title: "有氧 HIIT", hint: "15 到 20 分钟的高强度间歇训练，无需器械。" },
       tabata: { title: "Tabata", hint: "运动 20 秒，休息 10 秒，一组接一组。" },
       low_impact: { title: "无跳跃有氧", hint: "适合入门、保护膝盖，也不会吵到邻居。" },
       walking: { title: "室内快走", hint: "重新动起来最温和的方式，完全不用跳。" },
@@ -273,7 +273,7 @@ export const hiitUiZhCn = {
     source_note: "视频托管于 YouTube，由 SahaFit 团队挑选，未经教练审核。视频版权归原作者所有。",
     entry_title: "视频跟练",
     entry_hint: "HIIT、Tabata、无跳跃有氧或室内快走，跟着视频里的教练一起练。",
-    programs_card_title: "减脂视频跟练",
+    programs_card_title: "有氧视频跟练",
     programs_card_hint: "HIIT、Tabata、无跳跃有氧、室内快走：跟着视频完成完整训练。",
   },
 } as const;

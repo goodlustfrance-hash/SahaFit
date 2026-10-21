@@ -251,15 +251,15 @@ export const hiitUiEs = {
     video_link: "Ver sesiones de {format} en vídeo, con un entrenador",
   },
   videos: {
-    title: "Sesiones en vídeo para perder peso",
+    title: "Sesiones de cardio en vídeo",
     subtitle:
       "Sesiones completas para hacer a la vez que el entrenador: HIIT, Tabata, cardio sin saltos, caminar en casa, cuerpo completo o 10 minutos justos.",
-    meta_title: "Sesiones en vídeo para perder peso: HIIT, Tabata, cardio sin saltos",
+    meta_title: "Sesiones para seguir en vídeo: HIIT, Tabata, cardio sin saltos",
     meta_description:
-      "Sesiones completas para seguir en vídeo y perder peso: HIIT, Tabata, cardio sin saltos para principiantes, caminar en casa y sesiones exprés.",
+      "Sesiones completas para seguir en vídeo con un entrenador, sin material: HIIT, Tabata, cardio sin saltos para principiantes, caminar en casa y sesiones exprés.",
     categories_label: "Tipos de sesión",
     categories: {
-      hiit: { title: "HIIT quemagrasas", hint: "De 15 a 20 minutos de intervalos intensos, sin material." },
+      hiit: { title: "HIIT cardio", hint: "De 15 a 20 minutos de intervalos intensos, sin material." },
       tabata: { title: "Tabata", hint: "20 segundos de esfuerzo, 10 segundos de descanso, bloque tras bloque." },
       low_impact: { title: "Cardio sin saltos", hint: "Para empezar, cuidar las rodillas o no molestar a los vecinos." },
       walking: { title: "Caminar en casa", hint: "La forma más suave de volver a moverte, sin un solo salto." },
@@ -282,7 +282,7 @@ export const hiitUiEs = {
       "Vídeos alojados en YouTube, elegidos por el equipo de SahaFit y no validados por un entrenador. Siguen siendo propiedad de sus autores.",
     entry_title: "Sesiones para seguir en vídeo",
     entry_hint: "HIIT, Tabata, cardio sin saltos o caminar en casa, con un entrenador en vídeo.",
-    programs_card_title: "Sesiones en vídeo para perder peso",
+    programs_card_title: "Sesiones de cardio en vídeo",
     programs_card_hint: "HIIT, Tabata, cardio sin saltos, caminar en casa: sesiones completas para seguir en vídeo.",
   },
 } as const;

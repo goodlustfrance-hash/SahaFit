@@ -250,15 +250,15 @@ export const hiitUiFr = {
     video_link: "Voir des séances {format} en vidéo, avec un coach",
   },
   videos: {
-    title: "Séances vidéo perte de poids",
+    title: "Séances vidéo cardio",
     subtitle:
       "Des séances complètes à faire en même temps que le coach : HIIT, Tabata, cardio sans sauts, marche active, corps entier ou 10 minutes chrono.",
-    meta_title: "Séances vidéo perte de poids : HIIT, Tabata, cardio sans sauts",
+    meta_title: "Séances vidéo à suivre : HIIT, Tabata, cardio sans sauts",
     meta_description:
-      "Séances complètes à suivre en vidéo pour perdre du poids : HIIT, Tabata, cardio débutant sans sauts, marche active à la maison et séances express.",
+      "Séances complètes à suivre en vidéo avec un coach, sans matériel : HIIT, Tabata, cardio débutant sans sauts, marche active à la maison et séances express.",
     categories_label: "Types de séances",
     categories: {
-      hiit: { title: "HIIT brûle-graisses", hint: "15 à 20 minutes d'intervalles intenses, sans matériel." },
+      hiit: { title: "HIIT cardio", hint: "15 à 20 minutes d'intervalles intenses, sans matériel." },
       tabata: { title: "Tabata", hint: "20 secondes d'effort, 10 secondes de repos, bloc après bloc." },
       low_impact: { title: "Cardio sans sauts", hint: "Pour débuter, ménager tes genoux ou ne pas gêner les voisins." },
       walking: { title: "Marche active à la maison", hint: "Le plus doux pour te remettre en mouvement, sans aucun saut." },
@@ -281,7 +281,7 @@ export const hiitUiFr = {
       "Vidéos hébergées par YouTube, choisies par l'équipe SahaFit et non validées par un coach. Elles restent la propriété de leurs auteurs.",
     entry_title: "Séances vidéo à suivre",
     entry_hint: "HIIT, Tabata, cardio sans sauts ou marche active, avec un coach en vidéo.",
-    programs_card_title: "Séances vidéo perte de poids",
+    programs_card_title: "Séances vidéo cardio",
     programs_card_hint: "HIIT, Tabata, cardio sans sauts, marche active : des séances complètes à suivre en vidéo.",
   },
 } as const;

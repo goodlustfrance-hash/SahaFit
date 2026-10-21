@@ -5,6 +5,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import type { Metadata } from "next";
 
 import { pageMetadata } from "@/shared/lib/page-metadata";
+import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
 import { HomePage } from "@/features/home/ui/home-page";
 import { DiscoverPage } from "@/features/discover/ui/discover-page";
 import { discoverMetadata } from "@/features/discover/lib/discover-metadata";
@@ -28,6 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  if (!(await isMember())) return <DiscoverPage />;
+  // The links to the Android download and the iPhone page: for a browser only, never in the store apps' HTML
+  if (!(await isMember())) return <DiscoverPage platformLinks={storeAppFromUserAgent((await headers()).get("user-agent")) === null} />;
   return <HomePage locale={locale} />;
 }

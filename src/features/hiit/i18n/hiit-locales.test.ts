@@ -119,3 +119,15 @@ describe("hiit namespace in Portuguese", () => {
     expect(informal).toEqual([]);
   });
 });
+
+describe.each(Object.entries({ en: hiitEn, ...OTHERS }))("hiit video sessions in %s", (locale, messages) => {
+  it("promise neither weight loss nor fat burning: cardio to follow with a coach on video", () => {
+    const weightLoss = /perte de poids|perdre du poids|weight[- ]loss|lose weight|perder peso|похуд|减重|减脂|فقدان الوزن/i;
+    const fatBurning = /graisse|\bfat\b|grasa|gordura|жиросжиг|燃脂|الدهون/i;
+    const claims = { test: (text: string) => weightLoss.test(text) || fatBurning.test(text) };
+    const found = flatEntries(messages.videos)
+      .filter(([, text]) => claims.test(text))
+      .map(([key]) => key);
+    expect({ locale, found }).toEqual({ locale, found: [] });
+  });
+});

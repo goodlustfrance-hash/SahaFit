@@ -51,7 +51,7 @@ export const homeEn = {
     builder: { title: "Custom workout", text: "Strength or mat Pilates: your workout ready in 3 steps." },
     ai_coach: { title: "AI Coach", text: "Ask anything, get an answer made for you." },
     hiit: { title: "HIIT & Tabata", text: "Voice-guided intervals, with a demo of every move." },
-    videos: { title: "Video sessions", text: "Weight loss: follow a coach on video." },
+    videos: { title: "Video sessions", text: "No-equipment cardio: follow a coach on video." },
     running: { title: "Running", text: "GPS, pace, goals and history." },
     pilates: { title: "Pilates", text: "Core, posture and flexibility, on a mat." },
     combat: { title: "Combat", text: "Boxing, Muay Thai, MMA and grappling." },

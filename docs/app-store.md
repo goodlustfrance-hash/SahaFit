@@ -299,7 +299,10 @@ Apple répond en général sous 24 à 48 heures.
 ## 6. Après la sortie
 
 - Rien à changer sur la page Découvrir : son étape 1 et sa ligne de confiance (`src/features/discover/i18n/`) disent
-  déjà « l'appli mobile », dans les 7 langues, sans nommer Android ni l'iPhone.
+  déjà « l'appli mobile », dans les 7 langues, sans nommer Android ni l'iPhone. Seule la réponse à « Il y a une appli à
+  télécharger ? » les nomme, avec les liens vers saha-fit.com/android et saha-fit.com/iphone, et pour un navigateur
+  seulement : le serveur choisit la réponse d'après le user agent (`platformLinks` de `DiscoverPage`), et les deux
+  applications reçoivent une réponse neutre (« Tu es déjà dans l'appli SahaFit… »), sans autre plateforme ni boutique.
 - Le contenu (exercices, programmes, vidéos, annonces) peut changer sur le site à tout moment. Mais toute nouvelle
   fonction importante et tout changement de fonctionnement qui arrivent dans l'application iPhone partent avec une
   nouvelle version envoyée à Apple, même s'ils viennent du site (règles 2.5.19 et 2.3.1(a)), comme ce qui est natif :

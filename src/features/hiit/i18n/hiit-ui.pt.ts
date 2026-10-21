@@ -252,15 +252,15 @@ export const hiitUiPt = {
     video_link: "Ver sessões de {format} em vídeo, com um treinador",
   },
   videos: {
-    title: "Treinos em vídeo para perder peso",
+    title: "Treinos de cardio em vídeo",
     subtitle:
       "Sessões completas para fazer ao ritmo do treinador: HIIT, Tabata, cardio sem saltos, caminhada em casa, corpo inteiro ou apenas 10 minutos.",
-    meta_title: "Treinos em vídeo para perder peso: HIIT, Tabata, cardio sem saltos",
+    meta_title: "Treinos em vídeo para acompanhar: HIIT, Tabata, cardio sem saltos",
     meta_description:
-      "Treinos completos para acompanhar em vídeo e perder peso: HIIT, Tabata, cardio sem saltos para iniciantes, caminhada em casa e sessões rápidas.",
+      "Treinos completos para acompanhar em vídeo com um treinador, sem equipamento: HIIT, Tabata, cardio sem saltos para iniciantes, caminhada em casa e sessões rápidas.",
     categories_label: "Tipos de sessões",
     categories: {
-      hiit: { title: "HIIT para queimar gordura", hint: "15 a 20 minutos de intervalos intensos, sem equipamento." },
+      hiit: { title: "HIIT cardio", hint: "15 a 20 minutos de intervalos intensos, sem equipamento." },
       tabata: { title: "Tabata", hint: "20 segundos de esforço, 10 segundos de descanso, bloco após bloco." },
       low_impact: { title: "Cardio sem saltos", hint: "Para começar, poupar os joelhos ou não incomodar os vizinhos." },
       walking: { title: "Caminhada em casa", hint: "A opção mais suave para voltar a mexer-se, sem qualquer salto." },
@@ -283,7 +283,7 @@ export const hiitUiPt = {
       "Vídeos alojados no YouTube, escolhidos pela equipa do SahaFit e não validados por um treinador. Continuam a ser propriedade dos respetivos autores.",
     entry_title: "Treinos em vídeo para acompanhar",
     entry_hint: "HIIT, Tabata, cardio sem saltos ou caminhada em casa, com um treinador em vídeo.",
-    programs_card_title: "Treinos em vídeo para perder peso",
+    programs_card_title: "Treinos de cardio em vídeo",
     programs_card_hint: "HIIT, Tabata, cardio sem saltos, caminhada em casa: sessões completas para acompanhar em vídeo.",
   },
 } as const;

@@ -248,14 +248,14 @@ export const hiitUiEn = {
     video_link: "Watch {format} sessions on video, with a coach",
   },
   videos: {
-    title: "Weight-loss video workouts",
+    title: "Cardio video workouts",
     subtitle: "Complete sessions to do along with the coach: HIIT, Tabata, no-jump cardio, indoor walking, full body or 10 minutes flat.",
-    meta_title: "Weight-loss video workouts: HIIT, Tabata, no-jump cardio",
+    meta_title: "Follow-along video workouts: HIIT, Tabata, no-jump cardio",
     meta_description:
-      "Complete follow-along workout videos for weight loss: HIIT, Tabata, beginner cardio without jumps, indoor walking and express sessions.",
+      "Complete workouts to follow on video with a coach, no equipment: HIIT, Tabata, beginner cardio without jumps, indoor walking and express sessions.",
     categories_label: "Kinds of sessions",
     categories: {
-      hiit: { title: "Fat-burning HIIT", hint: "15 to 20 minutes of hard intervals, no equipment." },
+      hiit: { title: "Cardio HIIT", hint: "15 to 20 minutes of hard intervals, no equipment." },
       tabata: { title: "Tabata", hint: "20 seconds of work, 10 seconds of rest, block after block." },
       low_impact: { title: "No-jump cardio", hint: "To get started, spare your knees or keep the neighbors happy." },
       walking: { title: "Indoor walking", hint: "The gentlest way to get moving again, with no jumps at all." },
@@ -277,7 +277,7 @@ export const hiitUiEn = {
     source_note: "Videos hosted by YouTube, picked by the SahaFit team and not validated by a coach. They remain the property of their authors.",
     entry_title: "Follow-along video workouts",
     entry_hint: "HIIT, Tabata, no-jump cardio or indoor walking with a coach on video.",
-    programs_card_title: "Weight-loss video workouts",
+    programs_card_title: "Cardio video workouts",
     programs_card_hint: "HIIT, Tabata, no-jump cardio, indoor walking: complete sessions to follow on video.",
   },
 } as const;

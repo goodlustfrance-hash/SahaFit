@@ -14,6 +14,8 @@ import { AiCoachDemo } from "./ai-coach-demo";
 import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
+import { useIsNativeApp } from "@/shared/lib/native/use-native-app";
+import { paths } from "@/shared/constants/paths";
 import { SiteConfig } from "@/shared/config/site-config";
 import { EXERCISES_FIGURE } from "@/features/discover/lib/figures";
 
@@ -36,6 +38,7 @@ const goldButton = cn(
   styles.shine,
   "inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 px-7 text-lg font-black uppercase tracking-wide text-amber-950 !no-underline shadow-[0_18px_40px_-14px_rgba(245,158,11,0.8)] transition-transform hover:scale-[1.03] active:scale-[0.98] rtl:bg-gradient-to-l",
 );
+const faqLink = "font-bold text-amber-300 underline underline-offset-4 hover:text-amber-200";
 const lineButton =
   "inline-flex min-h-14 items-center justify-center rounded-full border-2 border-white/25 px-7 text-lg font-black uppercase tracking-wide text-[#f7f1e8] !no-underline backdrop-blur transition hover:border-amber-400 hover:text-amber-300";
 
@@ -129,10 +132,31 @@ function PulseLine() {
  * saha-fit.com/decouvrir: SahaFit presented to future clients. Photos that keep moving, a round played live, the app's
  * screens told as you scroll, the coaches' part, questions, and the ways to sign up or try without an account. In the
  * brand's night and gold whatever the theme; the motion calms down for people who ask their device for less.
+ *
+ * `platformLinks`: whether the answer to "Is there an app?" may point to the Android download and the iPhone page. The
+ * route decides it on the server from the user agent (a browser only): the store apps, the iPhone app above all
+ * (Apple guidelines 2.3.10 and 3.1.1), get a neutral answer that names no other platform nor store. Off by default, so
+ * that a render without it is safe for the iPhone app; the client check is only a second guard.
  */
-export function DiscoverPage() {
+export function DiscoverPage({ platformLinks = false }: { platformLinks?: boolean }) {
   const t = useI18n();
   const locale = useCurrentLocale();
+  const inApp = useIsNativeApp();
+  const appAnswer =
+    platformLinks && !inApp
+      ? t("discover.faq_a1", {
+          android: (
+            <Link className={faqLink} dir="ltr" href={`/${locale}${paths.androidApp}`}>
+              {`${SiteConfig.domain}${paths.androidApp}`}
+            </Link>
+          ),
+          iphone: (
+            <Link className={faqLink} dir="ltr" href={`/${locale}${paths.iphone}`}>
+              {`${SiteConfig.domain}${paths.iphone}`}
+            </Link>
+          ),
+        })
+      : t("discover.faq_a1_app");
   const signUp = `/${locale}/auth/signup`;
   const [story, setStory] = useState(0);
   const [openQuestion, setOpenQuestion] = useState<number | null>(0);
@@ -502,7 +526,7 @@ export function DiscoverPage() {
                             initial={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.3 }}
                           >
-                            <p className="px-6 pb-5 text-[#cfc5b8]">{t(`discover.faq_a${question}`)}</p>
+                            <p className="px-6 pb-5 text-[#cfc5b8]">{question === 1 ? appAnswer : t(`discover.faq_a${question}`)}</p>
                           </motion.div>
                         )}
                       </AnimatePresence>
