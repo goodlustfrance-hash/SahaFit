@@ -23,6 +23,7 @@ import { allExerciseRefs, type EquipmentTier } from "./generator-templates";
 import { DISCIPLINE_WEEK_TIPS } from "./discipline-week-tips";
 import { buildProgramPlan, equipmentFor, goalsOf, type GeneratorInput } from "./build-program-plan";
 
+import { SAHAFIT_PROGRAM_COVER } from "@/features/programs/lib/program-cover";
 import { isPremiumProgram } from "@/features/billing/model/program-premium";
 
 const slug = (text: string) => slugify(text, { lower: true, strict: true, locale: "fr" });
@@ -30,14 +31,14 @@ const slug = (text: string) => slugify(text, { lower: true, strict: true, locale
 /** Same key as scripts/import-free-exercise-db.ts; SahaFit drills already carry their slug */
 export const exerciseSlugEn = (ref: string) => (ref.startsWith("sf-") ? ref : `fedb-${slug(ref)}`);
 
-const IMAGE_BASE = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises";
+// SahaFit's own pictures only: the open dataset's photos have no established rights (programs/lib/program-cover.ts)
 const PROGRAM_IMAGES: Record<GeneratorInput["discipline"], string> = {
-  fitness: `${IMAGE_BASE}/Barbell_Squat/0.jpg`,
-  boxing: `${IMAGE_BASE}/Heavy_Bag_Thrust/0.jpg`,
-  mma: `${IMAGE_BASE}/One-Arm_Kettlebell_Swings/0.jpg`,
-  muay_thai: `${IMAGE_BASE}/Rope_Jumping/0.jpg`,
-  grappling: `${IMAGE_BASE}/Pullups/0.jpg`,
-  // The open dataset has no Pilates photo: SahaFit's own cover (public/images/pilates)
+  fitness: SAHAFIT_PROGRAM_COVER,
+  boxing: SAHAFIT_PROGRAM_COVER,
+  mma: SAHAFIT_PROGRAM_COVER,
+  muay_thai: SAHAFIT_PROGRAM_COVER,
+  grappling: SAHAFIT_PROGRAM_COVER,
+  // The owner's own photo (public/images/pilates)
   pilates: "/images/pilates/cover.webp",
 };
 

@@ -5,6 +5,7 @@ import type { Locale } from "locales/types";
 import { SiteConfig } from "@/shared/config/site-config";
 import { getProgramTitle } from "@/features/programs/lib/translations-mapper";
 import { isSahaFitImage } from "@/features/programs/lib/sahafit-image";
+import { programCover } from "@/features/programs/lib/program-cover";
 import { sahafitBlobHost } from "@/features/programs/lib/blob-store-host.server";
 import { getProgramBySlug } from "@/features/programs/actions/get-program-by-slug.action";
 import { MAX_UPLOAD_BYTES } from "@/features/admin/media/model/upload-rules";
@@ -30,12 +31,6 @@ const OWN_ORIGINS = new Set(
     return [`${protocol}//${bare}`, `${protocol}//www.${bare}`];
   }),
 );
-/**
- * The covers the program generator gives a member's or coach's program (program-generator/model/save-program.ts):
- * photos of the open free-exercise-db dataset on jsDelivr. Fetched for the preview only (an owner cannot pick one), and
- * only from that folder: no other file of the CDN, no dot segment, query or encoded character.
- */
-const GENERATOR_COVER = /^https:\/\/cdn\.jsdelivr\.net\/gh\/yuhonas\/free-exercise-db@main\/exercises\/[\w-]+\/\d+\.jpg$/;
 /** A banned coach's program stops being previewed within a quarter of an hour (404 once the cached image expires) */
 const CACHE_CONTROL = "public, max-age=600, s-maxage=600, stale-while-revalidate=300";
 
@@ -122,17 +117,18 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   if (!program) return new Response("Not found", { status: 404 });
 
   // A catalogue program (no owner) is edited by the administrators only: its pictures are fetched wherever they are, as
-  // before. A member's or coach's: SahaFit's own (sahafit-image.ts) and the generator's covers, nothing else. Their
-  // address comes from the owner, and this public route would otherwise call any server for them, its own network's too
+  // before. A member's or coach's: SahaFit's own (sahafit-image.ts), nothing else. Their address comes from the owner,
+  // and this public route would otherwise call any server for them, its own network's too
   const storeHost = sahafitBlobHost();
-  const fetchable = (source: string) => program.ownerId === null || isSahaFitImage(source, storeHost) || GENERATOR_COVER.test(source);
+  const fetchable = (source: string) => program.ownerId === null || isSahaFitImage(source, storeHost);
   const redirect: RequestRedirect = program.ownerId === null ? "follow" : "manual";
   const coach = program.coaches[0] ?? null;
   const coachIsLogo = Boolean(coach?.image.startsWith("data:"));
   const [logo, coachImage, cover] = await Promise.all([
     imageData("/sahafit-logo-splash.png", fetchable, redirect),
     imageData(coach?.image, fetchable, redirect),
-    imageData(program.image, fetchable, redirect),
+    // Never a photo of the open exercise dataset, whose rights are not established: SahaFit's own cover instead
+    imageData(programCover(program.image), fetchable, redirect),
   ]);
   const title = getProgramTitle(program, locale);
 

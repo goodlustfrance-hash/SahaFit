@@ -2,6 +2,7 @@
 
 import { ProgramVisibility } from "@prisma/client";
 
+import { programCover } from "../lib/program-cover";
 import { notBannedOwnerWhere } from "../lib/banned-owner";
 
 import { prisma } from "@/shared/lib/prisma";
@@ -102,7 +103,7 @@ export async function getPublicPrograms(ownerId: string | null = null): Promise<
       descriptionZhCn: program.descriptionZhCn,
 
       category: program.category,
-      image: program.image,
+      image: programCover(program.image),
       level: program.level,
       type: program.type,
       durationWeeks: program.durationWeeks,

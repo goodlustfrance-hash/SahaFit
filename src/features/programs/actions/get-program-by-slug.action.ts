@@ -2,6 +2,7 @@
 
 import { ExerciseAttributeValueEnum, ProgramLevel, ProgramVisibility } from "@prisma/client";
 
+import { programCover } from "../lib/program-cover";
 import { notBannedOwnerWhere } from "../lib/banned-owner";
 
 import { prisma } from "@/shared/lib/prisma";
@@ -162,7 +163,7 @@ export async function getProgramBySlug(slug: string): Promise<ProgramDetail | nu
       descriptionRu: program.descriptionRu,
       descriptionZhCn: program.descriptionZhCn,
       category: program.category,
-      image: program.image,
+      image: programCover(program.image),
       level: program.level,
       type: program.type,
       durationWeeks: program.durationWeeks,
