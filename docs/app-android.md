@@ -196,6 +196,38 @@ Si l'exécution échoue (tout se corrige sur l'ordinateur) :
 
 Android ne revient jamais à une version plus ancienne : pour retirer une mauvaise version, publie une correction.
 
+## Vérification des développeurs Android (Android Developer Console)
+
+Google exige peu à peu que chaque application Android soit liée à un développeur vérifié : depuis le 30 septembre 2026
+pour les installations depuis certains magasins (dont le Galaxy Store) au Brésil, en Indonésie, à Singapour et en
+Thaïlande, puis partout et pour tous les canaux, APK de saha-fit.com compris, au cours de 2027. Une application non
+enregistrée ne s'installe plus et ne se met plus à jour qu'après un parcours avancé (mode développeur, un jour
+d'attente) ou par ADB. Pour une application distribuée hors de Google Play, l'enregistrement se fait dans l'**Android
+Developer Console** (ADC), un service distinct de la Play Console.
+
+Le 21 octobre 2026, le support de la vérification des développeurs Android (George B.) a confirmé par écrit que
+Software4u LLC peut créer un compte ADC malgré la résiliation du compte Play, et y enregistrer `com.software4u.sahafit`
+avec sa propre clé : garder cet e-mail.
+
+- Inscription : [android.google.com/developerconsole/developers](https://android.google.com/developerconsole/developers)
+  (l'adresse que donne developer.android.com ; jamais l'ancienne `get.google.com/adc-early-access`). Compte
+  **Full distribution**, type **Organization**, au nom exact de la société chez Dun & Bradstreet ; 25 $ par carte.
+  Répondre honnêtement aux questions sur l'expérience Android passée (compte Play résilié).
+- À avoir prêt : le D-U-N-S (nombre d'essais limité), un profil de paiement Google « organisation » aux États-Unis avec
+  le nom et l'adresse du D-U-N-S, un document officiel de la société (lettre EIN ou statuts du Wyoming), la pièce
+  d'identité du dirigeant, un e-mail et un téléphone qui reçoivent un code, et saha-fit.com validé dans Google Search
+  Console. Les documents vont seulement à Google.
+- Search Console, méthode « Fichier HTML » : le fichier de Google va dans `public/` du site, puis mise en ligne.
+- Enregistrer le package : onglet des packages → **Register package name** → `com.software4u.sahafit` → choisir
+  l'empreinte SHA-256 du certificat SahaFit (résumé d'android-release, ou bloc « Empreintes SHA-256 » de
+  saha-fit.com/android) ; si elle n'est pas proposée, **Show another way to register** et une justification (revue sous
+  24 h). Les copies Google Play (versionCode 1 à 4) sont signées par une autre clé, celle de Google.
+- Preuve de propriété : **Upload APK** donne un texte à placer dans
+  `mobile/android/app/src/main/assets/adi-registration.properties` ; puis une exécution d'android-release **sans**
+  « Publish on saha-fit.com » (APK signé, seulement dans les Artifacts), et téléverser cet `app-release.apk`. Cette
+  exécution consomme un numéro (versionCode) : la version publiée suivante a un numéro plus haut, sans conséquence. Ne
+  pas distribuer cet APK de preuve. La clé et son mot de passe ne sont jamais demandés.
+
 ## Uptodown
 
 SahaFit a été proposée à **Uptodown** (console : [uptodown.dev](https://uptodown.dev), fiche au nom de la société
