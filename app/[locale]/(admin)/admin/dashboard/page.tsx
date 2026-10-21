@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Ban, BellRing, Clapperboard, Crown, GraduationCap, Images, Users, Target } from "lucide-react";
+import { Ban, BellRing, Clapperboard, Crown, Funnel, GraduationCap, Images, Users, Target } from "lucide-react";
 
 import { prisma } from "@/shared/lib/prisma";
 import { LIVE_STATUSES } from "@/features/billing/model/access";
@@ -233,6 +233,7 @@ async function AdminShortcuts() {
   ]);
   const shortcuts = [
     { href: "/admin/users", icon: Users, title: "Inscrits", text: "Rôles, accès, bannir, supprimer" },
+    { href: "/admin/funnel", icon: Funnel, title: "Parcours des membres", text: "Inscription, 1re séance, retour, abonnement" },
     { href: "/admin/ai-signals", icon: BellRing, title: `${openAlerts} alerte${openAlerts > 1 ? "s" : ""} IA`, text: "Blessures, motivation, bugs à traiter" },
     { href: "/admin/users?filter=coaches", icon: GraduationCap, title: `${coaches} coach${coaches > 1 ? "s" : ""}`, text: "Comptes coach" },
     { href: "/admin/users?filter=premium", icon: Crown, title: `${premium} premium`, text: "Accès offerts par l'admin" },
