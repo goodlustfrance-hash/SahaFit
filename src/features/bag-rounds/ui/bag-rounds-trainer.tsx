@@ -28,6 +28,7 @@ import { workoutSessionLocal } from "@/shared/lib/workout-session/workout-sessio
 import { cn } from "@/shared/lib/utils";
 import { VoiceChooser } from "@/shared/lib/speech/voice-chooser";
 import { NATURAL_RATE, cancelSpeech, primeSpeech, speak as speakAloud } from "@/shared/lib/speech/speech";
+import { countUsage } from "@/features/usage/lib/count-usage";
 import { useAccess } from "@/features/billing/ui/use-access";
 import { PremiumDialog } from "@/features/billing/ui/premium-lock";
 import { useSession } from "@/features/auth/lib/auth-client";
@@ -114,6 +115,8 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
   const wakeLock = useRef<{ release: () => Promise<void> } | null>(null);
   const lastCall = useRef(0);
   const startedAt = useRef<Date | null>(null);
+  /** The rounds of a visitor without an account are counted once as finished (anonymous totals) */
+  const guestFinishCounted = useRef(false);
 
   const update = <K extends keyof Settings>(key: K, value: Settings[K]) => setSettings((s) => ({ ...s, [key]: value }));
 
@@ -145,6 +148,8 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
       wakeLock.current = null;
     }
     startedAt.current = new Date();
+    guestFinishCounted.current = false;
+    if (guest) countUsage("guest_start", "rounds");
     setRound(1);
     setCompletedRounds(0);
     setCombo(null);
@@ -214,6 +219,13 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
   );
 
   const roundsDone = Math.min(completedRounds, settings.rounds);
+
+  // A visitor's rounds count as finished with at least one round done, like the summary that offers the free account
+  useEffect(() => {
+    if (phase !== "done" || !guest || roundsDone === 0 || guestFinishCounted.current) return;
+    guestFinishCounted.current = true;
+    countUsage("guest_finish", "rounds");
+  }, [phase, guest, roundsDone]);
 
   /** Stores the session locally; the synchronizer uploads it like any other workout */
   const saveSession = async () => {

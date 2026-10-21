@@ -14,11 +14,12 @@ import { SAHAFIT_APP_ID } from "@/shared/lib/native/store-app";
 import { sendEmail } from "@/shared/lib/mail/sendEmail";
 import { paths } from "@/shared/constants/paths";
 import { SiteConfig } from "@/shared/config/site-config";
+import { incrementUsage } from "@/features/usage/server/usage.server";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { OBJECTIONABLE_NAME } from "@/features/coach/model/objectionable-text-messages";
 import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { resolveAccess } from "@/features/billing/model/access";
-import { notifyNewSignup } from "@/features/auth/lib/signup-notification";
+import { notifyNewSignup, signupMethodKey, signupProvider } from "@/features/auth/lib/signup-notification";
 import { acceptableSignUpName } from "@/features/auth/lib/sign-up-name";
 import { createPasswordHasher, upgradeLegacyPasswordOnSignIn } from "@/features/auth/lib/password-hash";
 import { CLOSED_AUTH_PATHS, LIVE_SESSION_PATHS } from "@/features/auth/lib/auth-paths";
@@ -186,8 +187,11 @@ export const auth = betterAuth({
         after: async (user, context) => {
           // Programs a coach sent to this address wait as invitations the member answers in their programs
           // (program-invitations.ts): nothing is enrolled here.
-          // Every new account (e-mail or Google) is announced to the admin and the contact address
-          await notifyNewSignup(user as Parameters<typeof notifyNewSignup>[0], context?.path);
+          // Every new account (e-mail, Google or Apple) is announced to the admin and the contact address
+          const provider = signupProvider(context);
+          await notifyNewSignup(user as Parameters<typeof notifyNewSignup>[0], context?.path, provider);
+          // ... and added to the anonymous total of the day's sign-ups by method (admin funnel); never fails the sign-up
+          await incrementUsage("signup", signupMethodKey(context?.path, provider));
         },
       },
       update: {

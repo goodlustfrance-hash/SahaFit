@@ -1308,3 +1308,19 @@ model AnnouncementReadState {
 
   @@map("announcement_read_states")
 }
+
+/// Anonymous totals of the website for the admin's "Parcours des membres" (docs/parcours-membres.md): one count per day,
+/// event and label, and nothing else. No identifier, no cookie, no link to an account; the store apps send none.
+/// Written by src/features/usage/server/usage.server.ts, which tolerates the table missing before its migration.
+model UsageCounter {
+  /// The day (UTC) the events happened
+  day   DateTime @db.Date
+  /// visit, guest_start, guest_finish, paywall, offers (sent by the website pages), signup, signup_source (server only)
+  event String
+  /// Where it came from or what it concerns (a source, a sign-up method, a locked feature); '' when nothing applies
+  label String   @default("")
+  count Int      @default(0)
+
+  @@id([day, event, label])
+  @@map("usage_counters")
+}

@@ -22,13 +22,14 @@ import { Button } from "@/components/ui/button";
 
 
 
-export const SignUpForm = () => {
+/** `source`: where the visitor's link came from (?ref=), already normalised by the page; sent with the form, never shown. */
+export const SignUpForm = ({ source }: { source?: string }) => {
   const t = useI18n();
   const searchParams = useSearchParams();
 
   const form = useZodForm({
     schema: signUpSchema,
-    defaultValues: { firstName: "", lastName: "", email: "", password: "", verifyPassword: "", accountType: "individual" },
+    defaultValues: { firstName: "", lastName: "", email: "", password: "", verifyPassword: "", accountType: "individual", source },
   });
 
   const { signUp } = useSignUp();
@@ -163,6 +164,9 @@ export const SignUpForm = () => {
             </FormItem>
           )}
         />
+
+        {/* Counted with the new account in the anonymous totals of sign-ups by source (admin funnel) */}
+        <input type="hidden" {...form.register("source")} />
 
         <Button className="w-full" size="large" type="submit">
           {t("commons.submit")}

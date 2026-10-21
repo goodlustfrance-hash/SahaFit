@@ -5,9 +5,11 @@ import { getCurrentLocale, getI18n } from "locales/server";
 import { UserRole } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
+import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
 import { setupAnalytics } from "@/shared/lib/analytics/server";
 import { LogEvents } from "@/shared/lib/analytics/events";
 import { ActionError, actionClient } from "@/shared/api/safe-actions";
+import { incrementUsage } from "@/features/usage/server/usage.server";
 import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { signUpSchema } from "@/features/auth/signup/schema/signup.schema";
 import { takeSignUp } from "@/features/auth/server/signup-limit";
@@ -17,7 +19,8 @@ import { env } from "@/env";
 
 export const signUpAction = actionClient.schema(signUpSchema).action(async ({ parsedInput }) => {
   const t = await getI18n();
-  if (!takeSignUp(await headers(), parsedInput.email)) throw new ActionError(t("error.too_many_signups"));
+  const requestHeaders = await headers();
+  if (!takeSignUp(requestHeaders, parsedInput.email)) throw new ActionError(t("error.too_many_signups"));
   // A coach's name is shown to their students next to their programs (word filter of the stores' user content rules)
   if (findObjectionableText(parsedInput.firstName, parsedInput.lastName)) throw new ActionError(t("error.objectionable_name"));
 
@@ -43,6 +46,10 @@ export const signUpAction = actionClient.schema(signUpSchema).action(async ({ pa
       where: { id: user.user.id },
       data: { onboardingPreferences: { accountType: "individual" } },
     });
+
+    // Anonymous total of the website's e-mail sign-ups by the source of the link the visitor came with ("" without
+    // one). Not in the store apps, which send no usage statistics. Never fails the sign-up.
+    if (!storeAppFromUserAgent(requestHeaders.get("user-agent"))) await incrementUsage("signup_source", parsedInput.source);
 
     if (env.NEXT_PUBLIC_OPENPANEL_CLIENT_ID) {
       const analytics = await setupAnalytics({

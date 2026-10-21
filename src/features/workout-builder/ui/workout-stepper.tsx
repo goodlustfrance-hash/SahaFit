@@ -25,6 +25,7 @@ import { GUEST_EXERCISE_LIMIT } from "@/shared/constants/access";
 import { WorkoutSessionSets } from "@/features/workout-session/ui/workout-session-sets";
 import { WorkoutSessionHeader } from "@/features/workout-session/ui/workout-session-header";
 import { WorkoutBuilderFooter } from "@/features/workout-builder/ui/workout-stepper-footer";
+import { countUsage } from "@/features/usage/lib/count-usage";
 import { useSession } from "@/features/auth/lib/auth-client";
 import { brandedToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
@@ -161,6 +162,9 @@ export function WorkoutStepper() {
       // The session could not be stored on the device: the workout did not start, since nothing of it would be kept
       if (!startWorkout(exercises, selectedEquipment, selectedMuscles)) {
         brandedToast({ title: t("workout_builder.session.storage_full"), variant: "error" });
+      } else if (isGuest) {
+        // Anonymous count of the workouts done without an account (nothing about the visitor leaves)
+        countUsage("guest_start", "builder");
       }
     } else {
       console.log("🚀 [WORKOUT-STEPPER] No exercises to start workout with!");
@@ -174,6 +178,7 @@ export function WorkoutStepper() {
   };
 
   const handleCongrats = () => {
+    if (isGuest) countUsage("guest_finish", "builder");
     setShowCongrats(true);
   };
 

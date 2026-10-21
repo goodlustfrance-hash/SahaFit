@@ -5,6 +5,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import type { Metadata } from "next";
 
 import { pageMetadata } from "@/shared/lib/page-metadata";
+import { LandingUsage } from "@/features/usage/ui/landing-usage";
 import { HomePage } from "@/features/home/ui/home-page";
 import { DiscoverPage } from "@/features/discover/ui/discover-page";
 import { discoverMetadata } from "@/features/discover/lib/discover-metadata";
@@ -28,6 +29,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  if (!(await isMember())) return <DiscoverPage />;
+  // The counters of the visitors' page (visit, source carried to the sign-up) read the address in the browser only
+  if (!(await isMember())) {
+    return (
+      <LandingUsage>
+        <DiscoverPage />
+      </LandingUsage>
+    );
+  }
   return <HomePage locale={locale} />;
 }

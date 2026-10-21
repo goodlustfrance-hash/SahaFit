@@ -1,9 +1,10 @@
-import { BellRing, Bot, Clapperboard, CreditCard, Dumbbell, Images, LayoutDashboard, Megaphone, Users } from "lucide-react";
+import { BellRing, Bot, Clapperboard, CreditCard, Dumbbell, Funnel, Images, LayoutDashboard, Megaphone, Users } from "lucide-react";
 
 /** Sections of the admin area, shared by the desktop sidebar and the phone menu. */
 export const ADMIN_NAVIGATION = [
   { name: "Tableau de bord", href: "/admin/dashboard", icon: LayoutDashboard, description: "Les chiffres de SahaFit." },
   { name: "Inscrits", href: "/admin/users", icon: Users, description: "Rôles, accès premium, bannir, supprimer." },
+  { name: "Parcours des membres", href: "/admin/funnel", icon: Funnel, description: "De l'inscription à l'abonnement, en totaux anonymes." },
   { name: "Paiements", href: "/admin/billing", icon: CreditCard, description: "Stripe, abonnés, revenu mensuel." },
   { name: "Annonces", href: "/admin/announcements", icon: Megaphone, description: "Nouveautés, news et événements pour les membres." },
   { name: "Alertes IA", href: "/admin/ai-signals", icon: BellRing, description: "Blessures, démotivation, bugs repérés par le coach IA." },

@@ -6,6 +6,8 @@ import type { Metadata } from "next";
 import { prisma } from "@/shared/lib/prisma";
 import { pageMetadata } from "@/shared/lib/page-metadata";
 import { storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
+import { CountUsageOnMount } from "@/features/usage/ui/count-usage-on-mount";
+import { DIRECT_LABEL } from "@/features/usage/model/usage-events";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { countStudents } from "@/features/coach/model/coach-seats";
 import { SubscriptionScreen } from "@/features/billing/ui/subscription-screen";
@@ -91,22 +93,26 @@ export default async function SubscriptionPage({ searchParams }: PageProps) {
     : null;
 
   return (
-    <SubscriptionScreen
-      checkout={checkout}
-      initialInterval={wanted?.interval === "month" ? "month" : "year"}
-      initialTab={initialTab}
-      maxStudents={access.maxStudents}
-      offers={offers}
-      payments={getStripe() !== null}
-      premiumUntil={record?.premiumUntil?.toISOString() ?? null}
-      signedIn={Boolean(user)}
-      source={access.source}
-      store={storeApp ? { platform: storeApp, apiKey: storeApiKey(storeApp), userId: user?.id ?? null } : null}
-      studentDiscount={discount}
-      students={students}
-      subscription={subscription}
-      tier={access.tier}
-      trialEligible={!record || record.stripeSubscriptions.length === 0}
-    />
+    <>
+      {/* Anonymous count of the offers page by the lock it was opened from (?from=), on the website only */}
+      <CountUsageOnMount event="offers" label={typeof query.from === "string" && query.from ? query.from : DIRECT_LABEL} />
+      <SubscriptionScreen
+        checkout={checkout}
+        initialInterval={wanted?.interval === "month" ? "month" : "year"}
+        initialTab={initialTab}
+        maxStudents={access.maxStudents}
+        offers={offers}
+        payments={getStripe() !== null}
+        premiumUntil={record?.premiumUntil?.toISOString() ?? null}
+        signedIn={Boolean(user)}
+        source={access.source}
+        store={storeApp ? { platform: storeApp, apiKey: storeApiKey(storeApp), userId: user?.id ?? null } : null}
+        studentDiscount={discount}
+        students={students}
+        subscription={subscription}
+        tier={access.tier}
+        trialEligible={!record || record.stripeSubscriptions.length === 0}
+      />
+    </>
   );
 }
