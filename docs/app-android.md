@@ -217,7 +217,16 @@ avec sa propre clé : garder cet e-mail.
   le nom et l'adresse du D-U-N-S, un document officiel de la société (lettre EIN ou statuts du Wyoming), la pièce
   d'identité du dirigeant, un e-mail et un téléphone qui reçoivent un code, et saha-fit.com validé dans Google Search
   Console. Les documents vont seulement à Google.
-- Search Console, méthode « Fichier HTML » : le fichier de Google va dans `public/` du site, puis mise en ligne.
+- Fait le 21 octobre 2026 : compte créé avec contact@software4u.cloud (Full distribution, Organization, Entreprise),
+  avec le profil de paiement existant « Software4u LLC » (celui de l'ancien compte Play, déjà vérifié avec le
+  D-U-N-S) ; documents envoyés : la lettre CP 575 de l'IRS pour la société, le passeport du dirigeant (pays
+  d'émission : Morocco, type : Passport ; une première photo a été refusée, refaite nette et sans reflet). Google
+  répond par e-mail sous quelques jours ; le téléphone se valide après.
+- Site web : propriété **Domaine** `saha-fit.com` dans Google Search Console (couvre aussi www), validée par un
+  enregistrement TXT `google-site-verification=…` ajouté à la zone DNS de saha-fit.com. Cette zone est dans le
+  **cPanel de PawnHoster** (serveurs de noms par défaut ; le « Gestionnaire DNS » des Ajouts n'est pas activé, ne pas
+  le commander) : ne jamais toucher aux enregistrements existants (A de saha-fit.com et CNAME www vers Vercel, MX et
+  mail). Puis, dans l'ADC, **Valider le site Web** et accepter la demande dans Search Console.
 - Enregistrer le package : onglet des packages → **Register package name** → `com.software4u.sahafit` → choisir
   l'empreinte SHA-256 du certificat SahaFit (résumé d'android-release, ou bloc « Empreintes SHA-256 » de
   saha-fit.com/android) ; si elle n'est pas proposée, **Show another way to register** et une justification (revue sous
