@@ -1,0 +1,216 @@
+name: db-backup
+
+# Weekly encrypted copy of the production database (Neon), kept 30 days in this run's artifacts (the privacy policy says
+# technical backups are deleted within 30 days), then restored into a throwaway Postgres in the same run to prove that
+# it restores. Needs two repository secrets: BACKUP_DATABASE_URL (Neon's direct connection string, the host without
+# "-pooler") and BACKUP_PASSPHRASE (kept in a password manager: without it the backups cannot be opened). Without them
+# the run ends green with a notice. Download, decrypt and restore: docs/securite-production.md.
+on:
+  schedule:
+    # Sundays 03:17 UTC: a quiet hour, off the top of the hour when GitHub delays scheduled runs
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+
+# A run started by hand during the weekly one would dump the database twice for nothing
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+# Nothing is read from or written to the repository: the backup leaves as an artifact
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # bash -eo pipefail: a failing pg_dump or gpg inside a pipe fails the step
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check the secrets
+        id: secrets
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          missing=""
+          [ -n "$BACKUP_DATABASE_URL" ] || missing="BACKUP_DATABASE_URL"
+          [ -n "$BACKUP_PASSPHRASE" ] || missing="${missing:+$missing and }BACKUP_PASSPHRASE"
+          if [ -n "$missing" ]; then
+            echo "::notice::No backup this time: the $missing secret is missing. Add it in GitHub > the repository > Settings > Secrets and variables > Actions > New repository secret (docs/securite-production.md, 'Sauvegarde de la base')."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${#BACKUP_PASSPHRASE}" -lt 20 ]; then
+            echo "::warning::BACKUP_PASSPHRASE is short: choose one of 20 characters or more (docs/securite-production.md)."
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      # The connection string becomes PG* variables in a file only this job reads, so it never appears on a command line;
+      # its host and password are masked in the logs. A pooled host ("-pooler") is switched to the direct one, which
+      # pg_dump needs (Neon's pooler cannot keep the session settings pg_dump relies on).
+      - name: Prepare the connection
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/db-backup"
+          python3 - "$RUNNER_TEMP/db-backup/neon.env" <<'PY'
+          import os
+          import sys
+          from urllib.parse import parse_qsl, unquote, urlsplit
+
+          def fail(message):
+              print(f"::error::{message} (docs/securite-production.md, 'Sauvegarde de la base').")
+              sys.exit(1)
+
+          try:
+              parts = urlsplit(os.environ["BACKUP_DATABASE_URL"].strip())
+              host, port = parts.hostname, parts.port
+          except ValueError:
+              fail("BACKUP_DATABASE_URL is not a connection string")
+          if parts.scheme not in ("postgres", "postgresql") or not host:
+              fail("BACKUP_DATABASE_URL must be Neon's connection string, starting with postgresql://")
+          password = unquote(parts.password or "")
+          direct = host.replace("-pooler.", ".", 1)
+          for secret in {host, direct, host.split(".")[0], direct.split(".")[0], password}:
+              if secret:
+                  print(f"::add-mask::{secret}")
+          if direct != host:
+              print("::notice::BACKUP_DATABASE_URL is the pooled connection (-pooler): the backup uses the direct host instead.")
+
+          params = dict(parse_qsl(parts.query))
+          values = {
+              "PGHOST": direct,
+              "PGPORT": str(port or 5432),
+              "PGUSER": unquote(parts.username or ""),
+              "PGPASSWORD": password,
+              "PGDATABASE": unquote(parts.path.lstrip("/")),
+              "PGSSLMODE": params.get("sslmode", "require"),
+              "PGCHANNELBINDING": params.get("channel_binding", ""),
+              "PGOPTIONS": params.get("options", ""),
+              # Neon puts the database to sleep: give it time to wake up
+              "PGCONNECT_TIMEOUT": "30",
+          }
+          if any("\n" in value or "\r" in value for value in values.values()):
+              fail("BACKUP_DATABASE_URL must fit on one line")
+          with open(sys.argv[1], "w", encoding="utf-8") as env_file:
+              for key, value in values.items():
+                  if value:
+                      env_file.write(f"{key}={value}\n")
+          PY
+
+      # pg_dump refuses a server newer than itself: the dump and the restore test use the server's own major version
+      - name: Find the database's Postgres version
+        id: version
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          docker pull -q postgres:17 > /dev/null
+          if ! num=$(docker run --rm --env-file "$RUNNER_TEMP/db-backup/neon.env" postgres:17 psql -X -tAc "show server_version_num"); then
+            echo "::error::Neon did not answer: check BACKUP_DATABASE_URL (docs/securite-production.md, 'Sauvegarde de la base')."
+            exit 1
+          fi
+          if ! printf '%s' "$num" | grep -Eq '^[0-9]{6}$'; then
+            echo "::error::Unexpected server version: $num"
+            exit 1
+          fi
+          major=$((num / 10000))
+          echo "Postgres $major"
+          echo "major=$major" >> "$GITHUB_OUTPUT"
+
+      # -Fc: compressed, restorable whole or table by table. The plain dump is deleted as soon as it is encrypted; the
+      # passphrase reaches gpg through a file, never on a command line
+      - name: Back up and encrypt
+        id: backup
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          MAJOR: ${{ steps.version.outputs.major }}
+        run: |
+          dir="$RUNNER_TEMP/db-backup"
+          umask 077
+          printf '%s' "$BACKUP_PASSPHRASE" > "$dir/passphrase"
+          name="sahafit-db-$(date -u +%F)"
+          docker pull -q "postgres:$MAJOR" > /dev/null
+          docker run --rm --user "$(id -u):$(id -g)" --env-file "$dir/neon.env" -v "$dir:/backup" "postgres:$MAJOR" \
+            pg_dump --format=custom --no-password --file=/backup/sahafit.dump
+          # No passphrase cache: the restore test below must read the passphrase file again, as on another computer
+          gpg --batch --yes --quiet --no-symkey-cache --pinentry-mode loopback --passphrase-file "$dir/passphrase" \
+            --symmetric --cipher-algo AES256 --compress-algo none \
+            --output "$dir/$name.dump.gpg" "$dir/sahafit.dump"
+          rm -f "$dir/sahafit.dump"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "size=$(du -h "$dir/$name.dump.gpg" | cut -f1)" >> "$GITHUB_OUTPUT"
+
+      # Already compressed and encrypted: stored as is. Deleted by GitHub after 30 days
+      - name: Keep the encrypted backup 30 days
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.backup.outputs.name }}
+          path: ${{ runner.temp }}/db-backup/${{ steps.backup.outputs.name }}.dump.gpg
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+
+      # The encrypted file just uploaded is decrypted and restored into an empty Postgres of the same version, as the
+      # owner would on a new database. Only counts are printed: pg_restore's own messages can quote member data
+      - name: Restore test
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          MAJOR: ${{ steps.version.outputs.major }}
+          NAME: ${{ steps.backup.outputs.name }}
+          SIZE: ${{ steps.backup.outputs.size }}
+        run: |
+          dir="$RUNNER_TEMP/db-backup"
+          docker run -d --name restore-test -e POSTGRES_PASSWORD=restore-test -e POSTGRES_DB=restore_test "postgres:$MAJOR" > /dev/null
+          # Through TCP: the image's first start runs a temporary server on the socket only, then restarts
+          for _ in $(seq 1 60); do
+            docker exec restore-test pg_isready -q -h 127.0.0.1 -U postgres -d restore_test && break
+            sleep 1
+          done
+          if ! docker exec restore-test pg_isready -q -h 127.0.0.1 -U postgres -d restore_test; then
+            echo "::error::The test Postgres did not start."
+            exit 1
+          fi
+
+          if ! gpg --batch --quiet --no-symkey-cache --pinentry-mode loopback --passphrase-file "$dir/passphrase" --decrypt "$dir/$NAME.dump.gpg" \
+            | docker exec -i restore-test pg_restore -U postgres -d restore_test --no-owner --no-privileges 2> "$dir/restore.log"; then
+            errors=$(grep -c 'pg_restore: error' "$dir/restore.log" || true)
+            echo "::error::The restore test failed ($errors errors). The backup is kept in the artifacts, but may not restore: see docs/securite-production.md, 'Si le test de restauration échoue'."
+            echo "Objects that failed (type, schema, name):"
+            grep -o 'from TOC entry [0-9]*; [0-9]* [0-9]* .*' "$dir/restore.log" | sed -E 's/^from TOC entry [0-9]+; [0-9]+ [0-9]+ //' | sort -u | head -20 || true
+            exit 1
+          fi
+
+          query() { docker exec restore-test psql -U postgres -d restore_test -XtAc "$1"; }
+          tables=$(query "select count(*) from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE'")
+          if [ "$tables" -eq 0 ]; then
+            echo "::error::The restored copy has no table."
+            exit 1
+          fi
+          {
+            echo "### Backup $NAME"
+            echo ""
+            echo "- Encrypted file: $SIZE, Postgres $MAJOR"
+            echo "- Restore test: $tables tables"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Restore test: $tables tables"
+          for table in user workout_sessions run_sessions stripe_subscriptions; do
+            if ! rows=$(query "select count(*) from public.\"$table\""); then
+              echo "::error::The restored copy has no $table table."
+              exit 1
+            fi
+            echo "$table: $rows rows"
+            echo "- $table: $rows rows" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      # The runner is thrown away after the job, but the passphrase file and the connection go first anyway
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f restore-test > /dev/null 2>&1 || true
+          rm -rf "$RUNNER_TEMP/db-backup"
