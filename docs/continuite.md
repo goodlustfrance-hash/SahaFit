@@ -41,7 +41,7 @@ Tout le reste va dans le gestionnaire de mots de passe.
 
 | Compte | À quoi il sert | Si on le perd ou s'il n'est pas payé | Renouvellement, paiement |
 |---|---|---|---|
-| **Vercel** | Héberge le site saha-fit.com ; les applications Android et iPhone ouvrent ce site | Le site et les applications s'arrêtent | Plan ____ (doit être Pro, voir `securite-production.md`), facture mensuelle |
+| **Vercel** | Héberge le site saha-fit.com ; les applications Android et iPhone ouvrent ce site | Le site et les applications s'arrêtent | Plan **Hobby** (gratuit) au 22 octobre 2026 ; à passer à **Pro** (20 $ par mois) au premier abonné payant, voir `securite-production.md` |
 | **Vercel Blob** (dans Vercel) | Stocke les vidéos et photos ajoutées par l'admin, et l'APK Android | Les médias et le téléchargement de l'application Android disparaissent | Compris dans la facture Vercel |
 | **Neon** | La base de données : membres, séances, courses, programmes, abonnements | Plus aucune donnée ; le site ne marche plus | Plan ____, facture mensuelle |
 | **GitHub** | Le code, les tests, la fabrication des applications, les sauvegardes de la base (chaque dimanche, gardées 30 jours) | Plus de mises à jour ni de sauvegardes | Plan ____ ; secrets dans le dépôt → Settings → Secrets and variables → Actions |
