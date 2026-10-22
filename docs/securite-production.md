@@ -80,6 +80,13 @@ doit être sur **Pro**. En cas de doute sur un cas précis, Vercel demande d'éc
 Si c'est Hobby : **Settings** → **Billing** → passer à **Pro** (Vercel affiche le prix au moment du choix). Garde le
 même projet : le site et ses réglages ne bougent pas.
 
+Le 22 octobre 2026, l'équipe Vercel est sur **Hobby**. Le passage à Pro était proposé à 20 $ par mois, payés tout de
+suite puis chaque mois, plus les taxes et le palier « Flat Rate CDN » au-delà d'un million de requêtes par mois.
+Le propriétaire a choisi d'attendre les premiers abonnés payants : il n'y en a encore aucun. Les règles de Vercel
+parlent d'un site qui demande ou encaisse des paiements, pas d'un chiffre d'affaires : en attendant, Vercel peut
+demander de passer à Pro ou bloquer le projet. **Passe à Pro dès le premier abonnement payé** (e-mail de Stripe ou
+d'App Store Connect), et avant toute publicité pour SahaFit.
+
 ## 3. Bloquer une version cassée : les *Deployment Checks* de Vercel
 
 Aujourd'hui, chaque envoi sur `main` part en ligne dès que Vercel a fini sa construction, même si les tests de GitHub
