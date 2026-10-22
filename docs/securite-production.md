@@ -26,8 +26,8 @@ jour et nuit. Donc :
 
 | Surveillance | Adresse | Fréquence | Ce qu'elle dit |
 |---|---|---|---|
-| Site | `https://saha-fit.com/api/health` | toutes les 5 minutes | Vercel et le site répondent |
-| Base | `https://saha-fit.com/api/health?db=1` | toutes les 60 minutes | la base répond aussi |
+| Site | `https://saha-fit.com/api/health` | toutes les 3 minutes | Vercel et le site répondent |
+| Base | `https://saha-fit.com/api/health?db=1` | toutes les 30 minutes (le plus long que propose Better Stack) | la base répond aussi |
 
 ### Quel service gratuit
 
@@ -45,11 +45,18 @@ jour et nuit. Donc :
    authentification, et garde ses codes de secours dans ton gestionnaire de mots de passe.
 2. Va dans **Uptime** → **Monitors** → **Create monitor**.
 3. Première surveillance : **Alert us when** « URL becomes unavailable », URL
-   `https://saha-fit.com/api/health`, fréquence **5 minutes**, alerte par **e-mail**. Enregistre.
-4. Deuxième surveillance : même chose avec l'URL `https://saha-fit.com/api/health?db=1`. Pour la fréquence, ouvre
-   la surveillance → **Configure** → **Advanced settings** → **Check frequency**, et prends **1 hour** ; si ce choix
-   n'existe pas, prends la valeur la plus longue proposée.
+   `https://saha-fit.com/api/health`, fréquence **3 minutes** (celle que Better Stack met d'office), alerte par
+   **e-mail** seulement (ni Call ni SMS). Enregistre.
+4. Deuxième surveillance : même chose avec l'URL `https://saha-fit.com/api/health?db=1`. Avant d'enregistrer, ouvre
+   **Advanced settings** : **Check frequency**, la valeur la plus longue proposée (30 minutes) ; **Confirmation
+   period**, 3 minutes (la base met parfois quelques secondes à se réveiller : Better Stack revérifie avant d'alerter).
 5. Teste : Better Stack doit montrer les deux surveillances « Up » (en vert) au bout de quelques minutes.
+
+Fait le 22 octobre 2026 : compte Better Stack avec contact@software4u.cloud (mot de passe dans Bitwarden), les deux
+surveillances ci-dessus, alertes par e-mail. L'incident d'exemple « software4u.cloud » créé à l'inscription a été
+supprimé. Neon endort la base après 5 minutes sans question : avec une vérification toutes les 30 minutes, elle reste
+éveillée au moins 5 minutes sur 30, environ 4 heures par jour. Regarde la consommation dans la console Neon après une
+semaine ; si elle coûte trop, mets la surveillance « Base » en pause (bouton **Pause** de la surveillance).
 
 Quand une alerte arrive :
 
