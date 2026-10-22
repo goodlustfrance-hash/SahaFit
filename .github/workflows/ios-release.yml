@@ -39,15 +39,15 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10
 
@@ -104,7 +104,7 @@ jobs:
         run: app-store-connect publish --path "$(ls build/ios/ipa/*.ipa | head -1)"
 
       - name: Keep the IPA
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sahafit-ios-${{ inputs.version_name }}-${{ github.run_number }}
           path: build/ios/ipa/*.ipa
