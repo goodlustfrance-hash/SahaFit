@@ -12,9 +12,9 @@ secrets GitHub et dans ton gestionnaire de mots de passe.
 
 Le site a une adresse faite pour les robots de surveillance :
 
-- `https://www.saha-fit.com/api/health` répond `{"status":"ok", ...}` avec l'heure et le numéro court de la version en
+- `https://saha-fit.com/api/health` répond `{"status":"ok", ...}` avec l'heure et le numéro court de la version en
   ligne (`commit`). Elle **ne touche pas** à la base de données.
-- `https://www.saha-fit.com/api/health?db=1` demande en plus à la base de répondre (une question minuscule,
+- `https://saha-fit.com/api/health?db=1` demande en plus à la base de répondre (une question minuscule,
   `SELECT 1`). Si la base ne répond pas en 3 secondes, l'adresse répond une erreur 503
   `{"status":"error","db":"error"}`, sans jamais dire pourquoi (aucun détail ne sort).
 
@@ -26,8 +26,8 @@ jour et nuit. Donc :
 
 | Surveillance | Adresse | Fréquence | Ce qu'elle dit |
 |---|---|---|---|
-| Site | `https://www.saha-fit.com/api/health` | toutes les 5 minutes | Vercel et le site répondent |
-| Base | `https://www.saha-fit.com/api/health?db=1` | toutes les 60 minutes | la base répond aussi |
+| Site | `https://saha-fit.com/api/health` | toutes les 5 minutes | Vercel et le site répondent |
+| Base | `https://saha-fit.com/api/health?db=1` | toutes les 60 minutes | la base répond aussi |
 
 ### Quel service gratuit
 
@@ -45,8 +45,8 @@ jour et nuit. Donc :
    authentification, et garde ses codes de secours dans ton gestionnaire de mots de passe.
 2. Va dans **Uptime** → **Monitors** → **Create monitor**.
 3. Première surveillance : **Alert us when** « URL becomes unavailable », URL
-   `https://www.saha-fit.com/api/health`, fréquence **5 minutes**, alerte par **e-mail**. Enregistre.
-4. Deuxième surveillance : même chose avec l'URL `https://www.saha-fit.com/api/health?db=1`. Pour la fréquence, ouvre
+   `https://saha-fit.com/api/health`, fréquence **5 minutes**, alerte par **e-mail**. Enregistre.
+4. Deuxième surveillance : même chose avec l'URL `https://saha-fit.com/api/health?db=1`. Pour la fréquence, ouvre
    la surveillance → **Configure** → **Advanced settings** → **Check frequency**, et prends **1 hour** ; si ce choix
    n'existe pas, prends la valeur la plus longue proposée.
 5. Teste : Better Stack doit montrer les deux surveillances « Up » (en vert) au bout de quelques minutes.
