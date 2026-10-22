@@ -23,9 +23,11 @@ Tout le reste va dans le gestionnaire de mots de passe.
 
 ## 2. Où sont les accès
 
-- **Le gestionnaire de mots de passe** (____) : une entrée par compte du tableau plus bas, avec l'adresse e-mail de
-  connexion, le mot de passe, et les **codes de secours** de la double authentification (ceux qu'un site donne une
-  seule fois quand on l'active). Jamais dans le dépôt, jamais dans un e-mail, une conversation ou une note du téléphone.
+- **Le gestionnaire de mots de passe** (Bitwarden, compte créé le 22 octobre 2026 sur le serveur européen : se
+  connecter sur vault.bitwarden.eu, ou choisir « bitwarden.eu » dans l'application) : une entrée par compte du tableau
+  plus bas, avec l'adresse e-mail de connexion, le mot de passe, et les **codes de secours** de la double
+  authentification (ceux qu'un site donne une seule fois quand on l'active). Jamais dans le dépôt, jamais dans un
+  e-mail, une conversation ou une note du téléphone.
 - **L'accès d'urgence** : la plupart des gestionnaires (Bitwarden, 1Password, KeePassXC avec une copie confiée…)
   permettent de donner un accès à une personne de confiance, après un délai d'attente. Réglé : oui / non, délai ____.
 - **Le kit de secours** du gestionnaire (le papier qui permet de rentrer dans le coffre) : rangé ____ (lieu physique,
@@ -57,7 +59,7 @@ Tout le reste va dans le gestionnaire de mots de passe.
 | **Better Stack** (surveillance, une fois créé) | Prévient par e-mail quand le site ou la base ne répond plus | Plus d'alerte | Offre gratuite |
 | **Banque américaine** de Software4u LLC | Reçoit les versements de Stripe et d'Apple, paie les factures des comptes ci-dessus | Les factures ne passent plus, les comptes s'arrêtent un par un | Banque ____ ; carte qui paie les services : ____ (seulement son nom, jamais son numéro) |
 | **Agent enregistré au Wyoming** (*registered agent*) | Adresse légale de Software4u LLC ; reçoit les courriers officiels | La société peut perdre son statut | Prestataire ____ ; rapport annuel de la société au Wyoming : mois de ____ |
-| **Gestionnaire de mots de passe** | Garde tous les accès ci-dessus | Plus rien n'est accessible | Abonnement ____, échéance ____ |
+| **Gestionnaire de mots de passe** (Bitwarden) | Garde tous les accès ci-dessus, dont la phrase des sauvegardes de la base | Plus rien n'est accessible, et les sauvegardes ne s'ouvrent plus | Offre gratuite : rien à renouveler. L'accès d'urgence n'existe que dans l'offre payante (Premium) |
 
 ## 4. Ce que la personne de confiance fait en premier
 

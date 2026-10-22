@@ -158,6 +158,10 @@ Une fois le workflow sur `main` et les deux secrets ajoutés : GitHub → onglet
 en bas de sa page un artefact `sahafit-db-AAAA-MM-JJ` et, dans le résumé, le nombre de tables et de lignes. Ensuite,
 elle tourne seule chaque dimanche.
 
+Fait le 22 octobre 2026 : les deux secrets sont dans GitHub (la phrase est aussi dans Bitwarden, entrée « SahaFit —
+sauvegardes de la base ») ; la première exécution à la main est verte, avec l'artefact `sahafit-db-2026-10-22` et le
+test de restauration réussi.
+
 ### La place prise chez GitHub
 
 Les artefacts comptent dans l'espace de stockage du compte GitHub, partagé avec GitHub Packages : 500 Mo avec GitHub
