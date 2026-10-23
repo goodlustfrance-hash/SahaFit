@@ -238,9 +238,12 @@ avec sa propre clé : garder cet e-mail.
   pas distribuer cet APK de preuve. La clé et son mot de passe ne sont jamais demandés.
 - Fait le 21 octobre 2026 : `com.software4u.sahafit` demandé avec l'empreinte SHA-256 `18:23:46…FA:90` (par « une autre
   méthode », avec justification) ; APK de preuve venu d'android-release n° 10 (1.2.1, versionCode 10, non publié, branche
-  `claude/happy-planck-3p4eec`). État dans l'ADC : « En cours d'examen ». La prochaine version publiée aura le
-  versionCode 11 ou plus. Une fois le package « Enregistré », le fichier `adi-registration.properties` peut rester (il
-  n'est pas secret).
+  `claude/happy-planck-3p4eec`). La prochaine version publiée aura le versionCode 11 ou plus.
+- **Enregistré le 23 octobre 2026** (e-mail de noreply-android-developer-console@google.com, « Votre nom de package a
+  bien été enregistré dans Android Developer Console ») : SahaFit, `com.software4u.sahafit`, avec la clé `18:23:46…FA:90`.
+  Les APK signés par cette clé restent installables sur les appareils Android certifiés après l'obligation. Le fichier
+  de preuve `adi-registration.properties` a ensuite été retiré : il ne sert qu'une fois. Une nouvelle clé de signature
+  (on ne la change jamais sans raison) devrait d'abord être ajoutée au package dans l'ADC.
 
 ## Uptodown
 
