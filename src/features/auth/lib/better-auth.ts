@@ -4,7 +4,6 @@ import { nextCookies } from "better-auth/next-js";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { betterAuth } from "better-auth";
-import { UserRole } from "@prisma/client";
 import { VerifyEmail } from "@emails/VerifyEmail";
 import { authEmailTexts } from "@emails/utils/auth-email-texts";
 import { ResetPasswordEmail } from "@emails/ResetPasswordEmail";
@@ -85,7 +84,6 @@ export const auth = betterAuth({
   rateLimit: {
     customRules: {
       "/send-verification-email": { window: 3600, max: 5 },
-      "/forget-password": { window: 3600, max: 5 },
       "/request-password-reset": { window: 3600, max: 5 },
     },
   },
@@ -159,9 +157,8 @@ export const auth = betterAuth({
       name: {
         type: "string",
       },
-      role: {
-        type: "string",
-      },
+      // No "role" here: the admin plugin defines it, and no sign-up (e-mail, Google, Apple) can set it: every new account
+      // is a "user"
       firstName: {
         type: "string",
       },
@@ -216,6 +213,8 @@ export const auth = betterAuth({
   emailVerification: {
     autoSignInAfterVerification: true,
     sendOnSignUp: true,
+    // A sign-in with an address not confirmed yet sends a new link (better-auth 1.2 always did, 1.6 only with this)
+    sendOnSignIn: true,
     sendVerificationEmail: async ({ user, url }, _req) => {
       try {
         const urlObject = new URL(url);
@@ -279,7 +278,6 @@ export const auth = betterAuth({
           email: profile.email,
           firstName: profile.given_name,
           lastName: profile.family_name,
-          role: UserRole.user,
         };
       },
     },
@@ -291,7 +289,7 @@ export const auth = betterAuth({
       clientSecret: "",
       appBundleIdentifier: SAHAFIT_APP_ID,
       // Apple's token has no name: the app sends the one the phone gave, right after (ui/apple-sign-in.ts)
-      mapProfileToUser: () => ({ firstName: "", lastName: "", role: UserRole.user }),
+      mapProfileToUser: () => ({ firstName: "", lastName: "" }),
     },
   },
 });

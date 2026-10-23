@@ -14,6 +14,7 @@ import { ProviderButton } from "@/features/auth/ui/ProviderButton";
 import { AppleSignInButton } from "@/features/auth/ui/AppleSignInButton";
 import { loginSchema, LoginSchema } from "@/features/auth/signin/schema/signin.schema";
 import { useSignIn } from "@/features/auth/signin/model/useSignIn";
+import { signInErrorMessageKey } from "@/features/auth/lib/sign-in-error";
 import { authQuery } from "@/features/auth/lib/auth-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -25,8 +26,9 @@ export function CredentialsLoginForm({ className, ...props }: React.ComponentPro
   const locale = useCurrentLocale();
   const searchParams = useSearchParams();
   const isResetSuccess = searchParams.get("reset") === "success";
-  // Set by better-auth after a Google sign-in it refused, and by the session guard when a banned account is signed out
-  const signinError = searchParams.get("error");
+  // Set by better-auth after a Google sign-in it refused, by the store app after a refused Google or Apple sign-in, and
+  // by the session guard when a banned account is signed out (sign-in-error.ts)
+  const signinError = signInErrorMessageKey(searchParams.get("error"));
 
   const { signIn } = useSignIn();
 
@@ -41,7 +43,7 @@ export function CredentialsLoginForm({ className, ...props }: React.ComponentPro
     <div className="space-y-6">
       {signinError && (
         <Alert variant="error">
-          <AlertDescription>{signinError === "banned" ? t("error.account_banned") : t("error.signin_failed")}</AlertDescription>
+          <AlertDescription>{t(signinError)}</AlertDescription>
         </Alert>
       )}
 

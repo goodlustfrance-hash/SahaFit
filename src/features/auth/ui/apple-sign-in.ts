@@ -1,5 +1,6 @@
 "use client";
 
+import { idTokenRefusalOf, SignInRefused } from "../lib/sign-in-error";
 import { authClient } from "../lib/auth-client";
 
 import type { AppleProviderResponse } from "@capgo/capacitor-social-login";
@@ -54,7 +55,11 @@ export async function nativeAppleSignIn(): Promise<void> {
   if (!result.idToken) throw new Error("no identity token");
 
   const { data, error } = await authClient.signIn.social({ provider: "apple", idToken: { token: result.idToken } });
-  if (error) throw new Error(error.message ?? "sign-in refused");
+  if (error) {
+    // A suspended account, or an address to confirm first: the sign-in page explains it (SignInRefused)
+    const refusal = idTokenRefusalOf(error);
+    throw refusal ? new SignInRefused(refusal) : new Error(error.message ?? "sign-in refused");
+  }
 
   const update = appleNameUpdate(result.profile, (data as { user?: { name?: string; email?: string } } | null)?.user);
   if (update) await authClient.updateUser(update).catch(() => undefined);

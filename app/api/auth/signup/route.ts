@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 import { locales } from "locales/types";
-import { UserRole } from "@prisma/client";
 
 import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { takeSignUp } from "@/features/auth/server/signup-limit";
+import { emailHasAccount, isEmailTakenError } from "@/features/auth/server/existing-account.server";
 import { auth } from "@/features/auth/lib/better-auth";
 
 const signUpSchema = z.object({
@@ -35,7 +35,10 @@ export async function POST(req: NextRequest) {
     // Same word filter as signUpAction: a coach's name is shown to their students
     if (findObjectionableText(firstName, lastName, name)) return NextResponse.json({ error: "OBJECTIONABLE_NAME" }, { status: 400 });
 
-    // Utiliser l'API serveur de Better Auth pour créer l'utilisateur
+    // An address that already has an account is told so (409), and never counted as a sign-up (existing-account.server.ts)
+    if (await emailHasAccount(email)) return NextResponse.json({ error: "EMAIL_ALREADY_EXISTS" }, { status: 409 });
+
+    // Utiliser l'API serveur de Better Auth pour créer l'utilisateur (rôle "user", celui du plugin admin par défaut)
     const result = await auth.api.signUpEmail({
       body: {
         email,
@@ -43,7 +46,6 @@ export async function POST(req: NextRequest) {
         name,
         firstName,
         lastName,
-        role: UserRole.user,
         ...(parsed.data.locale ? { locale: parsed.data.locale } : {}),
       },
     });
@@ -53,11 +55,11 @@ export async function POST(req: NextRequest) {
       user: result.user,
       token: result.token,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Signup error:", error);
-    
+
     // Gérer les erreurs spécifiques
-    if (error.message?.includes("already exists")) {
+    if (isEmailTakenError(error)) {
       return NextResponse.json(
         { error: "EMAIL_ALREADY_EXISTS" },
         { status: 409 }

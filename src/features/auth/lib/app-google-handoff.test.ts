@@ -69,6 +69,21 @@ describe("Google sign-in handoff of the store app", () => {
     }
   });
 
+  it("keeps the sign-up page from the link of better-auth 1.6, which encodes the whole callback", () => {
+    // signUpEmail's callbackURL "/onboarding?next=%2Ffr%2Fprograms%2Fx" is encoded once more in the link
+    const link = (callbackURL: string) =>
+      new URL(`https://saha-fit.com/api/auth/verify-email?token=T&callbackURL=${encodeURIComponent(callbackURL)}`).searchParams.get("callbackURL");
+    for (const page of ["/fr/programs/x", "/abonnement?tab=coach"]) {
+      const callback = onboardingCallback(page);
+      expect(keptOnboardingCallback(link(callback))).toBe(callback);
+    }
+    expect(keptOnboardingCallback(link("/onboarding"))).toBe("/onboarding");
+    // Still only a page of the site, and an encoding that cannot be read keeps the profile alone
+    for (const other of ["/onboarding?next=%2F%2Fevil.example", "/onboarding?next=https%3A%2F%2Fevil.example", "/onboarding?next=%E0%A4%A"]) {
+      expect(keptOnboardingCallback(other)).toBe("/onboarding");
+    }
+  });
+
   it("reads the address the app was opened with", () => {
     const token = randomHandoffToken();
     expect(parseAppReturn(`${APP_RETURN_URL}?token=${token}`)).toEqual({ token });

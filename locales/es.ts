@@ -194,6 +194,7 @@ export default {
     too_many_signups: "Demasiados registros desde esta conexión. Vuelve a intentarlo en una hora.",
     objectionable_name: "Tu nombre o tu apellido contiene una palabra que no se acepta en SahaFit. Elige otro.",
     signin_failed: "No se pudo iniciar sesión. Inténtalo de nuevo.",
+    account_not_linked: "Ya existe una cuenta de SahaFit con este email, pero aún no se ha confirmado. Primero haz clic en el enlace de confirmación que te enviamos por email y vuelve a intentarlo. ¿El enlace ha caducado? Inicia sesión abajo con tu contraseña y te enviaremos uno nuevo, o restablécela si la has olvidado.",
     upload_failed: "Error al subir",
     generic_error: "Error durante la operación",
     sending_email: "Error al enviar el email",

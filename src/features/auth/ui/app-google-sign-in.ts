@@ -1,5 +1,6 @@
 "use client";
 
+import { signInRefusalOf } from "../lib/sign-in-error";
 import { authClient } from "../lib/auth-client";
 import { handoffChallenge, parseAppReturn, randomHandoffToken, safeNextPath } from "../lib/app-google-handoff";
 
@@ -60,8 +61,9 @@ export async function startAppGoogleSignIn(target: string): Promise<void> {
 /**
  * The phone opened the app with an address: when it ends a Google sign-in started here, the session is fetched for the
  * app. Without a sign-in in progress (an old launch address, a link from elsewhere) nothing happens. A closed Google
- * page (access_denied) stays silent; other failures show the sign-in error. On iOS the Safari page stays open above
- * the app (Android brings the app to the front): it is closed here.
+ * page (access_denied) stays silent; other failures show the sign-in error, with its own message for a suspended
+ * account or an address to confirm first (sign-in-error.ts). On iOS the Safari page stays open above the app (Android
+ * brings the app to the front): it is closed here.
  */
 export function finishAppGoogleSignIn(url: string): void {
   const result = parseAppReturn(url);
@@ -72,7 +74,7 @@ export function finishAppGoogleSignIn(url: string): void {
   const pending = takePending();
   if (!pending) return;
   if ("error" in result) {
-    if (result.error !== "access_denied") window.location.assign("/auth/signin?error=google_app");
+    if (result.error !== "access_denied") window.location.assign(`/auth/signin?error=${signInRefusalOf(result.error) ?? "google_app"}`);
     return;
   }
   const params = new URLSearchParams({ token: result.token, verifier: pending.verifier, next: pending.next });

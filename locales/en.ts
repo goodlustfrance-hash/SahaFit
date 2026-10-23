@@ -1082,6 +1082,7 @@ export default {
     too_many_signups: "Too many sign-ups from this connection. Try again in an hour.",
     objectionable_name: "Your first or last name contains a word that is not allowed on SahaFit. Choose another one.",
     signin_failed: "Sign-in failed. Please try again.",
+    account_not_linked: "There is already a SahaFit account with this email address, but the address has not been confirmed yet. First click the confirmation link we emailed you, then try again. Link expired? Sign in below with your password and we will send you a new one, or reset your password if you have forgotten it.",
     upload_failed: "Upload failed",
     generic_error: "Error during operation",
     sending_email: "Error sending email",
