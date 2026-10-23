@@ -1,19 +1,24 @@
-# Packages allowed to run their install scripts (Prisma engines, esbuild and sharp binaries).
+# Packages allowed to run their install scripts (Prisma engines and esbuild binaries; sharp 0.35+ has no install
+# script any more, its binaries come as optional packages).
 # "allowBuilds" is read by pnpm 11+, "onlyBuiltDependencies" by pnpm 10 (the version Vercel may use).
 allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true
   esbuild: true
   prisma: true
-  sharp: true
   unrs-resolver: true
 onlyBuiltDependencies:
   - '@prisma/client'
   - '@prisma/engines'
   - esbuild
   - prisma
-  - sharp
   - unrs-resolver
+# Versions forced over what a dependency asks for, to leave a security advisory behind.
+# - prismjs: @react-email/code-block (inside @react-email/components 0.0.x) pins 1.29.0, which has a DOM clobbering
+#   flaw (GHSA-x7hr-w5r2-h6wg). SahaFit never uses CodeBlock and renders its e-mails on the server, so this only keeps
+#   `pnpm audit` clean; it can go once @react-email/components is moved to a version that no longer pins it
+overrides:
+  prismjs: ^1.30.0
 # Fixes applied to a dependency at each install (pnpm 10 and 11 alike), even with --ignore-scripts. Each patch only
 # fits that exact version: when the package is updated, re-apply it (docs/app-android.md, "Correctif du module de pas").
 # - @capgo/capacitor-pedometer: the Android step counter stays registered while the screen is locked, its FIFO is

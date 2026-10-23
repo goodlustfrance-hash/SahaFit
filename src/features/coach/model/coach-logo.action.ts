@@ -2,6 +2,8 @@
 
 import sharp from "sharp";
 
+import { logoImageFormat } from "./logo-image-format";
+
 import { prisma } from "@/shared/lib/prisma";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
 import { getAccess } from "@/features/billing/server/access.server";
@@ -42,6 +44,8 @@ export async function saveCoachLogoAction(formData: FormData): Promise<CoachLogo
     if (file.size > MAX_LOGO_SIZE) return { error: "TOO_LARGE" };
 
     const buffer = Buffer.from(await file.arrayBuffer());
+    // The declared type proves nothing: sharp only gets the bytes once they are really PNG, JPEG or WebP
+    if (!logoImageFormat(buffer)) return { error: "INVALID_FILE" };
     const resized = await sharp(buffer).resize(256, 256, { fit: "inside" }).png().toBuffer();
     const dataUrl = `data:image/png;base64,${resized.toString("base64")}`;
 
