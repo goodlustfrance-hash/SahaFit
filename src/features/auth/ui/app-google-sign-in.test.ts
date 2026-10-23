@@ -1,18 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ assign: vi.fn(), store: new Map<string, string>() }));
+const mocks = vi.hoisted(() => ({ assign: vi.fn(), open: vi.fn(), store: new Map<string, string>() }));
 
-vi.mock("../lib/auth-client", () => ({ authClient: {} }));
+vi.mock("@capacitor/browser", () => ({ Browser: { open: mocks.open, close: vi.fn() } }));
 vi.mock("@/shared/lib/native/native-app", () => ({ nativePlatform: () => "android" }));
 
-import { APP_RETURN_URL, randomHandoffToken } from "../lib/app-google-handoff";
-import { finishAppGoogleSignIn } from "./app-google-sign-in";
+import { APP_RETURN_URL, handoffChallenge, isHandoffToken, randomHandoffToken } from "../lib/app-google-handoff";
+import { finishAppGoogleSignIn, startAppGoogleSignIn } from "./app-google-sign-in";
 
 const PENDING_KEY = "sahafit:google-handoff";
 const pending = () => JSON.stringify({ verifier: randomHandoffToken(), next: "/fr/profile", at: Date.now() });
 
 beforeEach(() => {
   mocks.assign.mockReset();
+  mocks.open.mockReset();
   mocks.store.clear();
   vi.stubGlobal("window", { location: { assign: mocks.assign, origin: "https://saha-fit.com" } });
   vi.stubGlobal("localStorage", {
@@ -23,6 +24,26 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe("the start of the app's Google sign-in", () => {
+  it("opens the site's start address in the browser tab, with the challenge of a verifier kept in the app", async () => {
+    await startAppGoogleSignIn("https://saha-fit.com/fr/programs/x?tab=1");
+    const pending = JSON.parse(mocks.store.get(PENDING_KEY) ?? "null") as { verifier: string; next: string };
+    expect(isHandoffToken(pending.verifier)).toBe(true);
+    expect(pending.next).toBe("/fr/programs/x?tab=1");
+    // The tab starts the sign-in itself, so better-auth's state cookie is set in the tab, where the callback reads it:
+    // nothing is asked of better-auth from the app
+    expect(mocks.open).toHaveBeenCalledExactlyOnceWith({
+      url: `https://saha-fit.com/api/app/google/start?challenge=${await handoffChallenge(pending.verifier)}`,
+      presentationStyle: "popover",
+    });
+  });
+
+  it("keeps only a page of the site to land on", async () => {
+    await startAppGoogleSignIn("https://evil.example/fr/profile");
+    expect(JSON.parse(mocks.store.get(PENDING_KEY) ?? "null")).toMatchObject({ next: "/" });
+  });
+});
 
 describe("the end of the app's Google sign-in", () => {
   it("leaves a sign-in in progress alone when the app is opened back from a payment", () => {

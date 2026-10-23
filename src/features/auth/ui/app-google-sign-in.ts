@@ -1,8 +1,7 @@
 "use client";
 
 import { signInRefusalOf } from "../lib/sign-in-error";
-import { authClient } from "../lib/auth-client";
-import { handoffChallenge, parseAppReturn, randomHandoffToken, safeNextPath } from "../lib/app-google-handoff";
+import { APP_GOOGLE_START_PATH, handoffChallenge, parseAppReturn, randomHandoffToken, safeNextPath } from "../lib/app-google-handoff";
 
 import { nativePlatform } from "@/shared/lib/native/native-app";
 
@@ -41,21 +40,17 @@ function takePending(): Pending | null {
   }
 }
 
-/** Opens the website's Google sign-in in a Chrome tab; the app is opened again at the end (finishAppGoogleSignIn). */
+/**
+ * Opens the website's Google sign-in in a Chrome tab; the app is opened again at the end (finishAppGoogleSignIn). The
+ * tab starts the sign-in itself (app/api/app/google/start): started here, better-auth's state cookie would stay in the
+ * app's cookies, which the tab does not share, and the callback after Google would refuse the sign-in.
+ */
 export async function startAppGoogleSignIn(target: string): Promise<void> {
   const verifier = randomHandoffToken();
   const challenge = await handoffChallenge(verifier);
   localStorage.setItem(PENDING_KEY, JSON.stringify({ verifier, next: pathOf(target), at: Date.now() } satisfies Pending));
-  const { data, error } = await authClient.signIn.social({
-    provider: "google",
-    callbackURL: `/api/app/google/done?challenge=${challenge}`,
-    errorCallbackURL: "/api/app/google/done",
-    disableRedirect: true,
-  });
-  const url = (data as { url?: string } | null)?.url;
-  if (error || !url) throw new Error(error?.message || "Google sign-in is not available");
   const { Browser } = await import("@capacitor/browser");
-  await Browser.open({ url, presentationStyle: "popover" });
+  await Browser.open({ url: `${window.location.origin}${APP_GOOGLE_START_PATH}?challenge=${challenge}`, presentationStyle: "popover" });
 }
 
 /**
