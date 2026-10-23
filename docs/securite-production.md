@@ -331,9 +331,18 @@ Le 23 octobre 2026 :
   un compte en s'inscrivant avec l'adresse d'une autre personne sans la confirmer), et trois bibliothèques inutilisées
   retirées. Après la mise en ligne : aucune faille connue. Aucune migration de la base. Connexion par e-mail, par
   Google sur le site et par Google dans l'application Android vérifiées à la main après la mise en ligne ;
-- reste à faire : changer la clé secrète Stripe (`STRIPE_SECRET_KEY`), comme Stripe le conseille, et regarder ses
-  journaux des 14 derniers jours (paiements, remboursements, virements, compte bancaire, clés, webhooks, membres de
-  l'équipe).
+- journaux Stripe des 14 derniers jours regardés : rien d'anormal (le site lit les prix et crée des pages de
+  paiement ; deux virements refusés le 22 octobre, faits par le propriétaire depuis le tableau de bord, sous le
+  minimum de 200 €). L'onglet **Activité d'API suspecte** des clés API n'affiche rien, et son **blocage automatique
+  des requêtes** est activé : le laisser ainsi ;
+- la clé du site est une **clé limitée** (`rk_live_…`, nommée « Sahafit », créée le 29 septembre 2026), seule clé
+  secrète du compte. Le propriétaire a choisi de la **garder** : Stripe conseillait de la renouveler par précaution,
+  mais rien n'indique qu'elle ait fuité (aucune activité suspecte, droits limités, faille de Node.js sans lien avec le
+  code du site et bloquée par Vercel dès le 21 octobre). La renouveler si Stripe signale un jour une activité
+  suspecte, ou si quelqu'un d'autre que le propriétaire a eu accès au compte Vercel. Dans ce cas : Clés API → **⋯** de
+  la clé → **Renouveler la clé** (jamais « Faire expirer la clé », qui coupe les paiements tout de suite), en gardant
+  l'ancienne valable quelques heures ; coller la nouvelle directement dans Vercel (`STRIPE_SECRET_KEY`, Production),
+  puis remettre le site en ligne (Deployments → la dernière → **Redeploy**) et vérifier la page des prix.
 
 Après une mise à jour des bibliothèques, sur ton ordinateur (PowerShell, dans `C:\sahafit`) : `git pull`, puis
 `pnpm install --ignore-scripts`, puis `pnpm prisma generate`.
