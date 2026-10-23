@@ -194,6 +194,7 @@ export default {
     too_many_signups: "此网络的注册次数过多，请一小时后再试。",
     objectionable_name: "你的名字或姓氏含有 SahaFit 不允许使用的词语。请换一个。",
     signin_failed: "登录失败，请重试。",
+    account_not_linked: "该邮箱已注册 SahaFit 账户，但尚未验证。请先点击我们发到你邮箱的验证链接，然后重试。链接已过期？在下方用密码登录，我们会再发一封验证邮件；如果忘记了密码，可以先重置密码。",
     upload_failed: "上传失败",
     generic_error: "操作过程中出错",
     sending_email: "发送邮件时出错",

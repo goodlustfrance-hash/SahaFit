@@ -86,11 +86,19 @@ export function onboardingCallback(next: string | null | undefined): string {
 const ONBOARDING_NEXT = "/onboarding?next=";
 
 /**
- * The confirmation link's callbackURL, kept only when onboardingCallback made it. better-auth puts it in the link
- * as is, so it comes back decoded once: the page after "?next=" is read whole.
+ * The confirmation link's callbackURL, kept only when onboardingCallback made it. It comes back decoded once: better-auth
+ * 1.2 put it in the link as is, so the page after "?next=" is read whole ("/fr/x"); 1.6 encodes it, so that page is
+ * still encoded once ("%2Ffr%2Fx") and is decoded here.
  */
 export function keptOnboardingCallback(callbackURL: string | null): string {
-  return callbackURL?.startsWith(ONBOARDING_NEXT) ? onboardingCallback(callbackURL.slice(ONBOARDING_NEXT.length)) : "/onboarding";
+  if (!callbackURL?.startsWith(ONBOARDING_NEXT)) return "/onboarding";
+  const next = callbackURL.slice(ONBOARDING_NEXT.length);
+  if (next.startsWith("/")) return onboardingCallback(next);
+  try {
+    return onboardingCallback(decodeURIComponent(next));
+  } catch {
+    return "/onboarding";
+  }
 }
 
 export type AppReturn = { token: string } | { error: string };

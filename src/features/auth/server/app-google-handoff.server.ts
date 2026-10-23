@@ -8,8 +8,11 @@ import { prisma } from "@/shared/lib/prisma";
 const HANDOFF_TTL_MS = 5 * 60 * 1000;
 const IDENTIFIER_PREFIX = "app-google-handoff:";
 
-/** The session cookies of better-auth (with or without the __Secure- prefix of HTTPS). */
-export const isSessionCookie = (name: string) => /(^|[.-])better-auth\.session_(token|data)$/.test(name);
+/**
+ * The session cookies of better-auth (with or without the __Secure- prefix of HTTPS). Since better-auth 1.6 the session
+ * cache is cut into numbered cookies (session_data.0, .1...) when it grows over about 4 KB: all of them go to the app.
+ */
+export const isSessionCookie = (name: string) => /(^|[.-])better-auth\.session_(token|data(\.\d{1,2})?)$/.test(name);
 
 export interface HandoffCookie {
   name: string;

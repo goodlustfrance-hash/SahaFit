@@ -1,13 +1,14 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 import { useMutation } from "@tanstack/react-query";
 
 import { AppleSignInCancelled, nativeAppleSignIn } from "./apple-sign-in";
 
 import { getServerUrl } from "@/shared/lib/server-url";
 import { useNativePlatform } from "@/shared/lib/native/use-native-app";
+import { signInPagePath, SignInRefused } from "@/features/auth/lib/sign-in-error";
 import { requestedNextPath } from "@/features/auth/lib/app-google-handoff";
 import { Loader } from "@/components/ui/loader";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ interface AppleSignInButtonProps {
  */
 export function AppleSignInButton({ action, className }: AppleSignInButtonProps) {
   const t = useI18n();
+  const locale = useCurrentLocale();
   const searchParams = useSearchParams();
   const platform = useNativePlatform();
 
@@ -35,12 +37,18 @@ export function AppleSignInButton({ action, className }: AppleSignInButtonProps)
       const target = requestedNextPath(searchParams) ?? `${getServerUrl()}/?${action}=true`;
       window.location.assign(target);
     },
+    // A suspended account, or an address to confirm first: explained on the sign-in page
+    onError: (error) => {
+      if (error instanceof SignInRefused) {
+        window.location.assign(signInPagePath(locale, { next: requestedNextPath(searchParams), error: error.refusal }));
+      }
+    },
   });
 
   if (platform !== "ios") return null;
 
   const label = action === "signin" ? t("commons.signin_with", { provider: "Apple" }) : t("commons.signup_with", { provider: "Apple" });
-  const failed = mutation.isError && !(mutation.error instanceof AppleSignInCancelled);
+  const failed = mutation.isError && !(mutation.error instanceof AppleSignInCancelled) && !(mutation.error instanceof SignInRefused);
 
   return (
     <div className={className}>

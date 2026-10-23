@@ -1107,6 +1107,7 @@ export default {
     too_many_signups: "Trop d'inscriptions depuis cette connexion. Réessaie dans une heure.",
     objectionable_name: "Ton prénom ou ton nom contient un mot qui n'est pas accepté sur SahaFit. Choisis-en un autre.",
     signin_failed: "La connexion a échoué. Réessaie.",
+    account_not_linked: "Un compte SahaFit existe déjà avec cette adresse e-mail, mais elle n'est pas encore confirmée. Clique d'abord sur le lien de confirmation qu'on t'a envoyé par e-mail, puis réessaie. Lien expiré ? Connecte-toi ci-dessous avec ton mot de passe et on t'en enverra un nouveau, ou réinitialise-le si tu l'as oublié.",
     upload_failed: "Erreur lors du téléchargement",
     generic_error: "Erreur lors de l'opération",
     sending_email: "Erreur lors de l'envoi de l'email",

@@ -46,4 +46,20 @@ describe("the end of the app's Google sign-in", () => {
     finishAppGoogleSignIn(`${APP_RETURN_URL}?error=no_session`);
     expect(mocks.assign).toHaveBeenLastCalledWith("/auth/signin?error=google_app");
   });
+
+  it("shows why better-auth refused the sign-in when the sign-in page explains it, and nothing for a closed page", () => {
+    for (const [error, shown] of [
+      ["account_not_linked", "account_not_linked"],
+      ["BANNED_USER", "banned"],
+      ["invalid_code", "google_app"],
+    ]) {
+      mocks.store.set(PENDING_KEY, pending());
+      finishAppGoogleSignIn(`${APP_RETURN_URL}?error=${error}`);
+      expect(mocks.assign).toHaveBeenLastCalledWith(`/auth/signin?error=${shown}`);
+    }
+    mocks.assign.mockReset();
+    mocks.store.set(PENDING_KEY, pending());
+    finishAppGoogleSignIn(`${APP_RETURN_URL}?error=access_denied`);
+    expect(mocks.assign).not.toHaveBeenCalled();
+  });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useI18n } from "locales/client";
+import { useCurrentLocale, useI18n } from "locales/client";
 import { useMutation } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
 
@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { getServerUrl } from "@/shared/lib/server-url";
 import { isNativeApp } from "@/shared/lib/native/native-app";
 import { startAppGoogleSignIn } from "@/features/auth/ui/app-google-sign-in";
+import { idTokenRefusalOf, signInPagePath, SignInRefused } from "@/features/auth/lib/sign-in-error";
 import { authClient } from "@/features/auth/lib/auth-client";
 import { authCallbackURL, requestedNextPath } from "@/features/auth/lib/app-google-handoff";
 import { Loader } from "@/components/ui/loader";
@@ -53,11 +54,16 @@ async function nativeGoogleSignIn(): Promise<void> {
   }
   if (!idToken) throw new Error("no id token");
   const { error } = await authClient.signIn.social({ provider: "google", idToken: { token: idToken } });
-  if (error) throw new Error(error.message ?? "sign-in refused");
+  if (error) {
+    // A suspended account, or an address to confirm first: the sign-in page explains it (SignInRefused)
+    const refusal = idTokenRefusalOf(error);
+    throw refusal ? new SignInRefused(refusal) : new Error(error.message ?? "sign-in refused");
+  }
 }
 
 export const ProviderButton = (props: ProviderButtonProps) => {
   const t = useI18n();
+  const locale = useCurrentLocale();
 
   const searchParams = useSearchParams();
 
@@ -80,10 +86,18 @@ export const ProviderButton = (props: ProviderButtonProps) => {
         return;
       }
 
+      // A refused sign-in (suspended account, address to confirm first...) comes back to the sign-in page, which explains
+      // it, instead of better-auth's own error page
       await authClient.signIn.social({
         provider: "google",
         callbackURL: target,
+        errorCallbackURL: authCallbackURL(signInPagePath(locale, { next })),
       });
+    },
+    onError: (error) => {
+      if (error instanceof SignInRefused) {
+        window.location.assign(signInPagePath(locale, { next: requestedNextPath(searchParams), error: error.refusal }));
+      }
     },
   });
 
@@ -92,7 +106,7 @@ export const ProviderButton = (props: ProviderButtonProps) => {
   const traduction =
     props.action === "signin" ? t("commons.signin_with", { provider: data.name }) : t("commons.signup_with", { provider: data.name });
   // A Google sign-in through the Chrome tab that could not be finished comes back with ?error=, shown by the form
-  const failed = authMutation.isError && !(authMutation.error instanceof SignInCancelled);
+  const failed = authMutation.isError && !(authMutation.error instanceof SignInCancelled) && !(authMutation.error instanceof SignInRefused);
 
   return (
     <>

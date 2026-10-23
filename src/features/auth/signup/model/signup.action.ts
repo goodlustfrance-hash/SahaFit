@@ -2,7 +2,6 @@
 
 import { headers } from "next/headers";
 import { getCurrentLocale, getI18n } from "locales/server";
-import { UserRole } from "@prisma/client";
 
 import { prisma } from "@/shared/lib/prisma";
 import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
@@ -13,6 +12,7 @@ import { incrementUsage } from "@/features/usage/server/usage.server";
 import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { signUpSchema } from "@/features/auth/signup/schema/signup.schema";
 import { takeSignUp } from "@/features/auth/server/signup-limit";
+import { emailHasAccount, isEmailTakenError } from "@/features/auth/server/existing-account.server";
 import { auth } from "@/features/auth/lib/better-auth";
 import { onboardingCallback } from "@/features/auth/lib/app-google-handoff";
 import { env } from "@/env";
@@ -25,11 +25,14 @@ export const signUpAction = actionClient.schema(signUpSchema).action(async ({ pa
   if (findObjectionableText(parsedInput.firstName, parsedInput.lastName)) throw new ActionError(t("error.objectionable_name"));
 
   try {
+    // An address that already has an account is told so, and never counted as a sign-up (existing-account.server.ts)
+    if (await emailHasAccount(parsedInput.email)) throw new ActionError(t("backend_errors.EMAIL_ALREADY_EXISTS"));
+
+    // The account's role is the admin plugin's default, "user": a sign-up cannot choose one
     const user = await auth.api.signUpEmail({
       body: {
         email: parsedInput.email,
         password: parsedInput.password,
-        role: UserRole.user,
         name: parsedInput.firstName,
         firstName: parsedInput.firstName,
         lastName: parsedInput.lastName,
@@ -66,12 +69,10 @@ export const signUpAction = actionClient.schema(signUpSchema).action(async ({ pa
 
     return user;
   } catch (error) {
+    if (error instanceof ActionError) throw error;
     console.error(error);
     // Only report "email already exists" when that is really what happened
-    const code = (error as { body?: { code?: string } })?.body?.code;
-    if (code === "USER_ALREADY_EXISTS") {
-      throw new ActionError(t("backend_errors.EMAIL_ALREADY_EXISTS"));
-    }
+    if (isEmailTakenError(error)) throw new ActionError(t("backend_errors.EMAIL_ALREADY_EXISTS"));
     throw new ActionError(t("error.generic_error"));
   }
 });
