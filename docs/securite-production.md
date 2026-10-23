@@ -311,3 +311,29 @@ s'est passé :
   (effacé, ou vidé pendant un changement). Ajoute-le de nouveau (partie 4, A ou B), puis lance une sauvegarde à la
   main ;
 - en attendant, la restauration de Neon (partie 5) reste disponible.
+
+## 7. Les mises à jour de sécurité des bibliothèques
+
+Le site repose sur des bibliothèques écrites par d'autres (Next.js, better-auth pour la connexion, sharp pour les
+images, nodemailer pour les e-mails…). Quand une faille y est trouvée, la correction arrive dans une nouvelle version :
+il faut la prendre. Un développeur le vérifie avec `pnpm audit --prod`, qui doit répondre « No known vulnerabilities
+found ». Le faire au moins une fois par mois, et dès qu'un e-mail (Stripe, Vercel, GitHub) parle d'une faille.
+
+Le 23 octobre 2026 :
+
+- un e-mail de Stripe Alerts disait que la version de Node.js du serveur avait une faille grave (CVE-2026-111497,
+  corrigée le 21 octobre dans Node.js 22.23.4, 24.22.1 et 26.12.1). Les faits du mail étaient exacts et il ne
+  contenait aucun lien de connexion. Sur Vercel, on ne choisit que la grande version (**24.x**, à garder) : Vercel
+  installe lui-même les corrections, et chaque mise en ligne prend la version corrigée. Ne jamais cliquer sur les liens
+  d'un tel mail : taper soi-même dashboard.stripe.com ;
+- `pnpm audit --prod` trouvait 145 failles connues. Mises à jour : Next.js 16.4.2 (dont une faille dans les images de
+  partage des programmes), sharp 0.35.5, nodemailer 10, better-auth 1.6.33 (dont une faille qui permettait de prendre
+  un compte en s'inscrivant avec l'adresse d'une autre personne sans la confirmer), et trois bibliothèques inutilisées
+  retirées. Après la mise en ligne : aucune faille connue. Aucune migration de la base. Connexion par e-mail, par
+  Google sur le site et par Google dans l'application Android vérifiées à la main après la mise en ligne ;
+- reste à faire : changer la clé secrète Stripe (`STRIPE_SECRET_KEY`), comme Stripe le conseille, et regarder ses
+  journaux des 14 derniers jours (paiements, remboursements, virements, compte bancaire, clés, webhooks, membres de
+  l'équipe).
+
+Après une mise à jour des bibliothèques, sur ton ordinateur (PowerShell, dans `C:\sahafit`) : `git pull`, puis
+`pnpm install --ignore-scripts`, puis `pnpm prisma generate`.
