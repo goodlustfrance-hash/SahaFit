@@ -221,7 +221,8 @@ avec sa propre clé : garder cet e-mail.
   avec le profil de paiement existant « Software4u LLC » (celui de l'ancien compte Play, déjà vérifié avec le
   D-U-N-S) ; documents envoyés : la lettre CP 575 de l'IRS pour la société, le passeport du dirigeant (pays
   d'émission : Morocco, type : Passport ; une première photo a été refusée, refaite nette et sans reflet). Google
-  répond par e-mail sous quelques jours ; le téléphone se valide après.
+  répond par e-mail sous quelques jours ; le téléphone se valide après. Le 23 octobre 2026, l'onglet **Identité** de l'ADC est
+  entièrement validé : il ne reste rien à faire dans cette console.
 - Site web : propriété **Domaine** `saha-fit.com` dans Google Search Console (couvre aussi www), validée par un
   enregistrement TXT `google-site-verification=…` ajouté à la zone DNS de saha-fit.com. Cette zone est dans le
   **cPanel de PawnHoster** (serveurs de noms par défaut ; le « Gestionnaire DNS » des Ajouts n'est pas activé, ne pas
