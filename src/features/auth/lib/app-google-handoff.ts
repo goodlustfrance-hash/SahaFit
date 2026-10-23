@@ -3,7 +3,9 @@
  * the phone's own account picker depends on the signing key fingerprints registered in Google Cloud, so the app opens
  * the website's usual Google sign-in in a Chrome tab instead. The session made there is handed back to the app:
  *
- * 1. the app keeps a random `verifier` and puts its SHA-256 `challenge` in the sign-in's callback address;
+ * 1. the app keeps a random `verifier` and opens /api/app/google/start?challenge=… in the Chrome tab, with its SHA-256
+ *    `challenge`: the sign-in starts in the tab itself, because better-auth (1.6) keeps its state in a cookie that the
+ *    callback after Google must find, and the tab does not share the app's cookies;
  * 2. after Google, /api/app/google/done (in the Chrome tab) stores the session cookie under a one-time token and opens
  *    the app with `com.software4u.sahafit://auth?token=…`;
  * 3. the app calls /api/app/google/exchange with the token and its verifier: the cookie is set in the app's WebView.
@@ -13,6 +15,10 @@
 
 /** Address that opens the store app (intent filter of MainActivity). */
 export const APP_RETURN_URL = "com.software4u.sahafit://auth";
+
+/** Where the Chrome tab starts the Google sign-in (with ?challenge=), and where Google's answer ends (done). */
+export const APP_GOOGLE_START_PATH = "/api/app/google/start";
+export const APP_GOOGLE_DONE_PATH = "/api/app/google/done";
 
 /** A one-time token or a verifier: 32 random bytes, base64url. */
 const TOKEN_PATTERN = /^[\w-]{43}$/;

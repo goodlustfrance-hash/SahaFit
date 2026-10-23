@@ -18,6 +18,7 @@ import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-pr
 import { OBJECTIONABLE_NAME } from "@/features/coach/model/objectionable-text-messages";
 import { findObjectionableText } from "@/features/coach/model/objectionable-text";
 import { resolveAccess } from "@/features/billing/model/access";
+import { USER_ADDITIONAL_FIELDS } from "@/features/auth/lib/user-fields";
 import { notifyNewSignup, signupMethodKey, signupProvider } from "@/features/auth/lib/signup-notification";
 import { acceptableSignUpName } from "@/features/auth/lib/sign-up-name";
 import { createPasswordHasher, upgradeLegacyPasswordOnSignIn } from "@/features/auth/lib/password-hash";
@@ -150,27 +151,9 @@ export const auth = betterAuth({
     nextCookies(),
   ],
   user: {
-    additionalFields: {
-      email: {
-        type: "string",
-      },
-      name: {
-        type: "string",
-      },
-      // No "role" here: the admin plugin defines it, and no sign-up (e-mail, Google, Apple) can set it: every new account
-      // is a "user"
-      firstName: {
-        type: "string",
-      },
-      lastName: {
-        type: "string",
-      },
-      // The language of the site at sign-up (signUpAction): the confirmation e-mail is written in it
-      locale: {
-        type: "string",
-        required: false,
-      },
-    },
+    // First and last name, language (user-fields.ts): the name and the e-mail address stay better-auth's own fields, and
+    // update-user never changes the address
+    additionalFields: USER_ADDITIONAL_FIELDS,
   },
   database: prismaAdapter(prisma, {
     provider: "postgresql",
