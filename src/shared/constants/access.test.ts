@@ -20,6 +20,15 @@ describe("members-only access", () => {
     }
   });
 
+  it("treats Next's segment prefetches and RSC payloads as the page they belong to", () => {
+    for (const path of ["/fr/profile.segments/_tree.segment.rsc", "/fr/profile.segments/_tree.segment", "/fr/profile.rsc", "/fr/hiit/videos.segments/_tree.segment.rsc", "/programs.segments/_tree.segment.rsc"]) {
+      expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: true });
+    }
+    for (const path of ["/fr/tools.segments/_tree.segment.rsc", "/fr/hiit.rsc", "/fr/decouvrir.segments/_tree.segment.rsc"]) {
+      expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: false });
+    }
+  });
+
   it("opens what needs no account: the HIIT timer, the Pilates and combat pages, the guided bag rounds", () => {
     for (const path of ["/fr/hiit", "/hiit", "/en/hiit/", "/ar/combat", "/combat", "/fr/pilates", "/pilates", "/es/pilates", "/fr/tools/bag-rounds", "/tools/bag-rounds"]) {
       expect({ path, membersOnly: isMembersOnlyPath(path) }).toEqual({ path, membersOnly: false });

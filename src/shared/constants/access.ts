@@ -37,11 +37,17 @@ export const PUBLIC_PAGES: Readonly<Record<string, readonly (string | null)[]>> 
 };
 
 /**
+ * Next's own requests for a page's data: a segment prefetch ("/fr/profile.segments/_tree.segment.rsc") and the RSC
+ * payload ("/fr/profile.rsc") reach proxy.ts with these suffixes, and must count as the page they belong to.
+ */
+const NEXT_DATA_SUFFIX = /(\.segments\/.*|\.rsc)$/;
+
+/**
  * "/fr/hiit/videos" → { locale: "fr", section: "hiit", page: "videos" }; "/hiit" (locale kept in a cookie) →
  * { locale: null, section: "hiit", page: null }.
  */
 export function splitLocalePath(pathname: string): { locale: string | null; section: string | null; page: string | null } {
-  const [first = null, second = null, third = null] = pathname.split("/").filter(Boolean);
+  const [first = null, second = null, third = null] = pathname.replace(NEXT_DATA_SUFFIX, "").split("/").filter(Boolean);
   if (first && (locales as readonly string[]).includes(first)) return { locale: first, section: second, page: third };
   return { locale: null, section: first, page: second };
 }
