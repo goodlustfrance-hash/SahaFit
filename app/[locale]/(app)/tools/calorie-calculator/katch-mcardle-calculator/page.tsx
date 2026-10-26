@@ -21,24 +21,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     keywords: t("tools.katch-mcardle.meta.keywords").split(", "),
     locale,
     canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/katch-mcardle-calculator`,
-    structuredData: {
-      type: "Calculator",
-      calculatorData: {
-        calculatorType: "calorie",
-        inputFields: ["gender", "age", "height", "weight", "body fat percentage", "activity level", "goal"],
-        outputFields: ["BMR (Katch-McArdle)", "lean body mass", "TDEE", "target calories", "recommended macros"],
-        formula: "Katch-McArdle Equation - Body Composition Based",
-        accuracy: "Highest accuracy for lean individuals with known body fat (±5% error rate)",
-        targetAudience: ["athletes", "bodybuilders", "fitness professionals", "lean individuals", "Cal the Chef users"],
-        relatedCalculators: [
-          "calorie-calculator",
-          "mifflin-st-jeor-calculator",
-          "harris-benedict-calculator",
-          "cunningham-calculator",
-          "calorie-calculator-comparison",
-        ],
-      },
-    },
   });
 }
 

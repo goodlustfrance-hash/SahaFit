@@ -21,23 +21,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     keywords: t("tools.harris-benedict.meta.keywords").split(", "),
     locale,
     canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/harris-benedict-calculator`,
-    structuredData: {
-      type: "Calculator",
-      calculatorData: {
-        calculatorType: "calorie",
-        inputFields: ["gender", "age", "height", "weight", "activity level", "goal"],
-        outputFields: ["BMR (Harris-Benedict)", "TDEE", "target calories", "recommended macros"],
-        formula: "Harris-Benedict Equation (1984) - Classic Formula",
-        accuracy: "Good accuracy for most adults (±10-15% error rate)",
-        targetAudience: ["adults", "fitness enthusiasts", "health conscious individuals", "Cal the Chef users"],
-        relatedCalculators: [
-          "calorie-calculator",
-          "mifflin-st-jeor-calculator",
-          "katch-mcardle-calculator",
-          "calorie-calculator-comparison",
-        ],
-      },
-    },
   });
 }
 

@@ -21,24 +21,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     keywords: t("tools.cunningham.meta.keywords").split(", "),
     locale,
     canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/cunningham-calculator`,
-    structuredData: {
-      type: "Calculator",
-      calculatorData: {
-        calculatorType: "calorie",
-        inputFields: ["gender", "age", "height", "weight", "body fat percentage", "activity level", "goal"],
-        outputFields: ["BMR (Cunningham)", "lean body mass", "TDEE", "target calories", "recommended macros"],
-        formula: "Cunningham Equation - Active Individual Formula",
-        accuracy: "Excellent accuracy for active individuals with known body fat (±5% error rate)",
-        targetAudience: ["active athletes", "trained individuals", "bodybuilders", "fitness enthusiasts", "Cal the Chef users"],
-        relatedCalculators: [
-          "calorie-calculator",
-          "mifflin-st-jeor-calculator",
-          "harris-benedict-calculator",
-          "katch-mcardle-calculator",
-          "calorie-calculator-comparison",
-        ],
-      },
-    },
   });
 }
 

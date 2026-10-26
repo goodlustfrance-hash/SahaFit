@@ -1,13 +1,15 @@
 import { Metadata } from "next";
 import { getI18n } from "locales/server";
 
+import type { CalculatorStructuredData } from "@/shared/lib/structured-data";
+
 import { getServerUrl } from "@/shared/lib/server-url";
 import { OneRepMaxCalculator } from "@/features/one-rep-max/ui/one-rep-max-calculator";
 import { RelatedTools } from "@/components/tools/RelatedTools";
 import { generateSEOMetadata, SEOScripts } from "@/components/seo/SEOHead";
 
-const CALCULATOR_DATA = {
-  calculatorType: "one-rep-max" as const,
+const CALCULATOR_DATA: CalculatorStructuredData = {
+  calculatorType: "one-rep-max",
   inputFields: ["load lifted", "repetitions", "unit"],
   outputFields: ["estimated one-rep max", "loads from 100% to 50% of 1RM", "repetitions per load", "training goal"],
   formula: "Average of Epley, Brzycki, Lombardi, Mayhew, O'Conner, Wathan and Lander",
@@ -26,7 +28,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     keywords: t("one_rep_max.meta_keywords").split(/[,،]\s*/),
     locale,
     canonical: `${getServerUrl()}/${locale}/tools/one-rep-max`,
-    structuredData: { type: "Calculator", calculatorData: CALCULATOR_DATA },
   });
 }
 

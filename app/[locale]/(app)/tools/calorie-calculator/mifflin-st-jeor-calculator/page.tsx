@@ -22,23 +22,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     keywords: t("tools.mifflin-st-jeor.meta.keywords").split(", "),
     locale,
     canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/mifflin-st-jeor-calculator`,
-    structuredData: {
-      type: "Calculator",
-      calculatorData: {
-        calculatorType: "calorie",
-        inputFields: ["gender", "age", "height", "weight", "activity level", "goal"],
-        outputFields: ["BMR (Mifflin-St Jeor)", "TDEE", "target calories", "recommended macros"],
-        formula: "Mifflin-St Jeor Equation (1990) - Gold Standard",
-        accuracy: "Most accurate for general population (±5-10% error rate)",
-        targetAudience: ["general population", "fitness beginners", "health conscious individuals", "Cal the Chef users"],
-        relatedCalculators: [
-          "calorie-calculator",
-          "harris-benedict-calculator",
-          "katch-mcardle-calculator",
-          "calorie-calculator-comparison",
-        ],
-      },
-    },
   });
 }
 

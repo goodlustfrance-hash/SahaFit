@@ -1,6 +1,7 @@
 import React from "react";
 
 import type { Metadata } from "next";
+import type { CalculatorStructuredData } from "@/shared/lib/structured-data";
 
 import { generateStructuredData, StructuredDataScript } from "@/shared/lib/structured-data";
 import { getServerUrl } from "@/shared/lib/server-url";
@@ -22,15 +23,7 @@ interface SEOHeadProps {
     author?: string;
     datePublished?: string;
     dateModified?: string;
-    calculatorData?: {
-      calculatorType: "calorie" | "macro" | "bmi" | "heart-rate" | "heart-rate-zones" | "one-rep-max" | "rest-timer";
-      inputFields: string[];
-      outputFields: string[];
-      formula?: string;
-      accuracy?: string;
-      targetAudience?: string[];
-      relatedCalculators?: string[];
-    };
+    calculatorData?: CalculatorStructuredData;
   };
 }
 
@@ -40,6 +33,7 @@ function pathWithoutLocale(canonical: string, baseUrl: string): string {
   return path.replace(/^\/(fr|en|es|pt|ru|zh-CN|ar)(?=\/|$)/, "").replace(/\/$/, "");
 }
 
+/** The page's metadata, its only canonical and hreflang links. Its structured data is SEOScripts' (one copy per page). */
 export function generateSEOMetadata({
   title,
   description,
@@ -49,7 +43,7 @@ export function generateSEOMetadata({
   ogImage,
   ogType = "website",
   noIndex = false,
-}: SEOHeadProps): Metadata {
+}: Omit<SEOHeadProps, "structuredData">): Metadata {
   const baseUrl = getServerUrl();
   const fullTitle = title ? `${title}` : SiteConfig.title;
   const finalDescription = description || SiteConfig.description;

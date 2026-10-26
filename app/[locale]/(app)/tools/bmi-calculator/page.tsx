@@ -34,33 +34,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     ],
     locale,
     canonical: `${getServerUrl()}/${locale}/tools/bmi-calculator`,
-    structuredData: {
-      type: "Calculator",
-      calculatorData: {
-        calculatorType: "bmi",
-        inputFields: ["height", "weight", "age", "gender"],
-        outputFields: [
-          "BMI",
-          "BMI Prime",
-          "Ponderal Index",
-          "BMI category",
-          "health risk assessment",
-          "ideal weight range",
-          "health recommendations",
-        ],
-        formula: "BMI = weight (kg) / height (m)²",
-        accuracy: "Standard WHO classification with detailed health risk assessment",
-        targetAudience: [
-          "health conscious individuals",
-          "fitness enthusiasts",
-          "medical professionals",
-          "general public",
-          "parents",
-          "athletes",
-        ],
-        relatedCalculators: ["standard-calculator", "adjusted-calculator", "pediatric-calculator", "bmi-comparison"],
-      },
-    },
   });
 }
 
@@ -83,7 +56,8 @@ export default async function BmiCalculatorPage({ params }: { params: Promise<{ 
             formula: "BMI = weight (kg) / height (m)²",
             accuracy: "Standard WHO classification",
             targetAudience: ["health conscious individuals", "fitness enthusiasts", "medical professionals", "general public"],
-            relatedCalculators: ["standard-calculator", "adjusted-calculator", "pediatric-calculator", "bmi-comparison"],
+            // The tools linked at the bottom of the page (RelatedTools): /tools/pediatric-calculator and the like do not exist
+            relatedCalculators: ["calorie-calculator", "heart-rate-zones", "one-rep-max"],
           },
         }}
         title={t("tools.bmi-calculator-hub.meta.title")}

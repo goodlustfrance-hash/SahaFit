@@ -17,24 +17,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     keywords: t("tools.calorie-calculator-hub.meta.keywords").split(", "),
     locale,
     canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator`,
-    structuredData: {
-      type: "Calculator",
-      calculatorData: {
-        calculatorType: "calorie",
-        inputFields: ["gender", "age", "height", "weight", "activity level", "goal"],
-        outputFields: ["BMR", "TDEE", "target calories", "recommended macros"],
-        formula: "Mifflin-St Jeor Equation",
-        accuracy: "±100-200 calories (scientifically validated)",
-        targetAudience: ["fitness enthusiasts", "athletes", "weight loss seekers", "health conscious individuals"],
-        relatedCalculators: [
-          "mifflin-st-jeor-calculator",
-          "harris-benedict-calculator",
-          "katch-mcardle-calculator",
-          "cunningham-calculator",
-          "oxford-calculator",
-        ],
-      },
-    },
   });
 }
 
