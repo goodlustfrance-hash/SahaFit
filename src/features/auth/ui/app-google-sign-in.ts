@@ -1,7 +1,14 @@
 "use client";
 
 import { signInRefusalOf } from "../lib/sign-in-error";
-import { APP_GOOGLE_START_PATH, handoffChallenge, parseAppReturn, randomHandoffToken, safeNextPath } from "../lib/app-google-handoff";
+import {
+  APP_GOOGLE_EXCHANGE_PATH,
+  APP_GOOGLE_START_PATH,
+  handoffChallenge,
+  parseAppReturn,
+  randomHandoffToken,
+  safeNextPath,
+} from "../lib/app-google-handoff";
 
 import { nativePlatform } from "@/shared/lib/native/native-app";
 
@@ -59,8 +66,12 @@ export async function startAppGoogleSignIn(target: string): Promise<void> {
  * page (access_denied) stays silent; other failures show the sign-in error, with its own message for a suspended
  * account or an address to confirm first (sign-in-error.ts). On iOS the Safari page stays open above the app (Android
  * brings the app to the front): it is closed here.
+ *
+ * The token and the verifier are POSTed by this page (JSON, same origin): the response sets the session cookies in the
+ * app's WebView, then the page goes on to where the member was going. The sign-in in progress is taken before anything
+ * is awaited, so the same address given twice (launch address, then appUrlOpen) is traded once.
  */
-export function finishAppGoogleSignIn(url: string): void {
+export async function finishAppGoogleSignIn(url: string): Promise<void> {
   const result = parseAppReturn(url);
   if (!result) return;
   if (nativePlatform() === "ios") {
@@ -72,6 +83,14 @@ export function finishAppGoogleSignIn(url: string): void {
     if (result.error !== "access_denied") window.location.assign(`/auth/signin?error=${signInRefusalOf(result.error) ?? "google_app"}`);
     return;
   }
-  const params = new URLSearchParams({ token: result.token, verifier: pending.verifier, next: pending.next });
-  window.location.assign(`/api/app/google/exchange?${params}`);
+  const signedIn = await fetch(APP_GOOGLE_EXCHANGE_PATH, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token: result.token, verifier: pending.verifier }),
+  }).then(
+    (response) => response.ok,
+    () => false,
+  );
+  window.location.assign(signedIn ? safeNextPath(pending.next) : "/auth/signin?error=google_app");
 }

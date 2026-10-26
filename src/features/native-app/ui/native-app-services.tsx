@@ -58,14 +58,14 @@ export function NativeAppServices() {
         // Opened by the Chrome tab while closed: the address is the launch one; while open: an appUrlOpen event
         const launch = await App.getLaunchUrl().catch(() => undefined);
         if (launch?.url) {
-          finishAppGoogleSignIn(launch.url);
+          void finishAppGoogleSignIn(launch.url);
           // Never by an effect already cleaned up (React runs it twice in development)
           if (android && !cancelled) openPayment(takeLaunchReturnPath(launch.url, navigation.current.locale));
         }
         // One listener for both: Capacitor gives an event that came before any listener to the first one only. On a cold
         // start the launch address comes again as such an event: launch-return.ts opens a payment's page once for both
         const handle = await App.addListener("appUrlOpen", ({ url }) => {
-          finishAppGoogleSignIn(url);
+          void finishAppGoogleSignIn(url);
           if (android) openPayment(unclaimedReturnPath(url, navigation.current.locale));
         });
         if (cancelled) void handle.remove();

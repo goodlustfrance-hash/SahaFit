@@ -5,10 +5,15 @@
  *
  * 1. the app keeps a random `verifier` and opens /api/app/google/start?challenge=… in the Chrome tab, with its SHA-256
  *    `challenge`: the sign-in starts in the tab itself, because better-auth (1.6) keeps its state in a cookie that the
- *    callback after Google must find, and the tab does not share the app's cookies;
+ *    callback after Google must find, and the tab does not share the app's cookies. start also sets a cookie of its own
+ *    in the tab with the challenge (Path=/api/app/google, 10 minutes);
  * 2. after Google, /api/app/google/done (in the Chrome tab) stores the session cookie under a one-time token and opens
- *    the app with `com.software4u.sahafit://auth?token=…`;
- * 3. the app calls /api/app/google/exchange with the token and its verifier: the cookie is set in the app's WebView.
+ *    the app with `com.software4u.sahafit://auth?token=…`. Only in the tab that started this sign-in (start's cookie, same
+ *    challenge) and with the session Google's answer has just made: a link to done opened in a browser that is merely
+ *    signed in to the site hands nothing over;
+ * 3. the app's page POSTs the token and its verifier to /api/app/google/exchange (JSON, same origin only): the cookie
+ *    is set in the app's WebView. A plain link cannot do it, so nobody can sign another person's browser in to their own
+ *    account by sending them a link (login CSRF).
  *
  * Another app catching the address only gets a token it cannot use without the verifier, which never left the app.
  */
@@ -19,6 +24,10 @@ export const APP_RETURN_URL = "com.software4u.sahafit://auth";
 /** Where the Chrome tab starts the Google sign-in (with ?challenge=), and where Google's answer ends (done). */
 export const APP_GOOGLE_START_PATH = "/api/app/google/start";
 export const APP_GOOGLE_DONE_PATH = "/api/app/google/done";
+/** Where the app's page trades the token for the session (POST, JSON). */
+export const APP_GOOGLE_EXCHANGE_PATH = "/api/app/google/exchange";
+/** The path of the cookie start sets in the tab: it goes back to these routes only. */
+export const APP_GOOGLE_COOKIE_PATH = "/api/app/google";
 
 /** A one-time token or a verifier: 32 random bytes, base64url. */
 const TOKEN_PATTERN = /^[\w-]{43}$/;
