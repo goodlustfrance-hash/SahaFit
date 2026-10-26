@@ -116,6 +116,11 @@ de SahaFit arrivent bien chez Gmail).
    d'Apple, l'application iPhone attend, et SahaFit se vend sur le site (saha-fit.com/iphone explique comment l'ajouter
    à l'écran d'accueil depuis Safari) et dans l'application Android. Tant que l'accord n'est pas **Actif**, aucun achat
    intégré ne se charge dans l'application, même en test : les prix restent à « — ».
+   - Suivi de la demande fiscale : le service financier d'Apple (Apple Media Services Finance Support,
+     iTSPayments@apple.com) a accusé réception le 17 octobre 2026 de la demande « Form W-8BEN needed, Paid Apps agreement
+     blocked » (dossier 22732811, Case-ID 22951376). Relance envoyée le 26 octobre 2026 en réponse à ce mail, même objet,
+     avec la ligne `Case-ID: 22951376` en tête, sans EIN ni numéro de compte. Ne pas ouvrir de nouveau dossier ; ne pas
+     signer le W-9.
 2. **Apps** → **+** → **Nouvelle app** :
    - Plateformes : **iOS** ;
    - Nom : `SahaFit : muscu, boxe, course` (doit être libre sur l'App Store ; sinon `SahaFit - muscu, boxe, course`) ;
