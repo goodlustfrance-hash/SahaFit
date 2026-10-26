@@ -2,7 +2,10 @@
 /* eslint-disable no-case-declarations */
 import React from "react";
 
+import type { CalculatorPage } from "@/shared/constants/calculator-pages";
+
 import { getServerUrl } from "@/shared/lib/server-url";
+import { CALCULATOR_PAGES } from "@/shared/constants/calculator-pages";
 import { SiteConfig } from "@/shared/config/site-config";
 import { getLocalizedMetadata } from "@/shared/config/localized-metadata";
 
@@ -42,20 +45,29 @@ export interface StructuredDataProps {
     videoUrl?: string;
   };
   // Calculator-specific fields
-  calculatorData?: {
-    calculatorType: "calorie" | "macro" | "bmi" | "heart-rate" | "heart-rate-zones" | "one-rep-max" | "rest-timer";
-    inputFields: string[];
-    outputFields: string[];
-    formula?: string;
-    accuracy?: string;
-    targetAudience?: string[];
-    relatedCalculators?: string[];
-  };
+  calculatorData?: CalculatorStructuredData;
+}
+
+export interface CalculatorStructuredData {
+  calculatorType: "calorie" | "macro" | "bmi" | "heart-rate" | "heart-rate-zones" | "one-rep-max" | "rest-timer";
+  inputFields: string[];
+  outputFields: string[];
+  formula?: string;
+  accuracy?: string;
+  targetAudience?: string[];
+  /** Other calculator pages, given to search engines as links of this page in its language (relatedLink). */
+  relatedCalculators?: readonly CalculatorPage[];
 }
 
 /** The language of a page, as schema.org's inLanguage (BCP 47). */
 const IN_LANGUAGE: Record<string, string> = { fr: "fr-FR", en: "en-US", es: "es-ES", pt: "pt-PT", ru: "ru-RU", "zh-CN": "zh-CN", ar: "ar" };
 const inLanguageOf = (locale: string) => IN_LANGUAGE[locale] ?? "fr-FR";
+
+/** Full addresses of calculator pages in the page's language: an address without a locale duplicates the French page. */
+export function relatedCalculatorUrls(locale: string, calculators: readonly CalculatorPage[]): string[] {
+  const baseUrl = getServerUrl();
+  return calculators.map((calculator) => `${baseUrl}/${locale}${CALCULATOR_PAGES[calculator]}`);
+}
 
 export function generateStructuredData({
   type,
@@ -96,10 +108,10 @@ export function generateStructuredData({
 
   switch (type) {
     case "WebSite":
+      // No sameAs: it names the same entity elsewhere (a social profile), not the site itself
       return {
         ...baseStructuredData,
         "@type": "WebSite",
-        sameAs: [`${baseUrl}`],
       };
 
     case "WebApplication":
@@ -498,14 +510,17 @@ export function generateStructuredData({
 
       const keywordsForType = calculatorKeywords[calculatorData.calculatorType];
       const currentKeywords = keywordsForType?.[locale as keyof typeof keywordsForType] || keywordsForType?.en || [];
+      const pageUrl = url || baseUrl;
+      const relatedLinks = relatedCalculatorUrls(locale, calculatorData.relatedCalculators ?? []);
 
       return {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "@id": url || baseUrl,
+        // The calculator, not the page that shows it (mainEntityOfPage): the same @id would merge them into one node
+        "@id": `${pageUrl}#calculator`,
         name: title || baseStructuredData.name,
         description: description || baseStructuredData.description,
-        url: url || baseUrl,
+        url: pageUrl,
         applicationCategory: "HealthApplication",
         applicationSubCategory: "FitnessCalculator",
         operatingSystem: "Web Browser",
@@ -602,6 +617,15 @@ export function generateStructuredData({
           name: calculatorData.formula || "Scientific Formula",
           description: calculatorData.accuracy || "Clinically validated accuracy",
         },
+        // The related calculators are links of the page: relatedLink belongs to WebPage (isRelatedTo to Product and Service
+        // only), and sameAs would say that they are this calculator under other addresses
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": pageUrl,
+          url: pageUrl,
+          inLanguage: inLanguageOf(locale),
+          ...(relatedLinks.length > 0 && { relatedLink: relatedLinks }),
+        },
         audience: {
           "@type": "Audience",
           audienceType: calculatorData.targetAudience?.join(", ") || "fitness enthusiasts, athletes, health conscious individuals",
@@ -620,9 +644,8 @@ export function generateStructuredData({
                     : locale === "ru"
                       ? "Рассчитать Калории"
                       : "计算卡路里",
-          target: url || baseUrl,
+          target: pageUrl,
         },
-        sameAs: calculatorData.relatedCalculators?.map((calc) => `${baseUrl}/tools/${calc}`) || [],
       };
 
     default:

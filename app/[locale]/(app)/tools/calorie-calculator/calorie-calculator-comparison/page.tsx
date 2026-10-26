@@ -18,25 +18,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     keywords: t("tools.calorie-calculator-comparison.meta.keywords").split(", "),
     locale,
     canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/calorie-calculator-comparison`,
-    structuredData: {
-      type: "Calculator",
-      calculatorData: {
-        calculatorType: "calorie",
-        inputFields: ["gender", "age", "height", "weight", "body fat percentage", "activity level", "goal"],
-        outputFields: ["BMR comparison", "TDEE comparison", "accuracy analysis", "formula recommendations"],
-        formula: "Multi-Formula Comparison Tool",
-        accuracy: "Comprehensive accuracy analysis across 5 formulas",
-        targetAudience: ["fitness professionals", "researchers", "health enthusiasts", "Cal the Chef users"],
-        relatedCalculators: [
-          "calorie-calculator",
-          "mifflin-st-jeor-calculator",
-          "harris-benedict-calculator",
-          "katch-mcardle-calculator",
-          "cunningham-calculator",
-          "oxford-calculator",
-        ],
-      },
-    },
   });
 }
 

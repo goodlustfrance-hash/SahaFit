@@ -3,6 +3,7 @@ import { getI18n } from "locales/server";
 
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/shared/lib/page-metadata";
 import { storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
 import { SiteConfig } from "@/shared/config/site-config";
 import { Typography } from "@/components/ui/typography";
@@ -11,9 +12,16 @@ type PageProps = {
   params: Promise<{ locale: string }>;
 };
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getI18n();
-  return { title: t("account.deletion_page.title"), description: t("account.deletion_page.intro") };
+  // Its own canonical and alternates, like the other legal pages
+  return pageMetadata({
+    locale,
+    path: "/legal/delete-account",
+    title: t("account.deletion_page.title"),
+    description: t("account.deletion_page.intro"),
+  });
 }
 
 /**

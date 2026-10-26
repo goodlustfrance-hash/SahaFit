@@ -2,12 +2,15 @@ import { Metadata } from "next";
 import { getI18n } from "locales/server";
 import drillVideos from "data/free-exercise-db/videos.json";
 
+import { pageMetadata } from "@/shared/lib/page-metadata";
 import { BagRoundsTrainer } from "@/features/bag-rounds/ui/bag-rounds-trainer";
 import { techniqueVideoIds } from "@/features/bag-rounds/model/techniques";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getI18n();
-  return { title: t("bag_rounds.title"), description: t("bag_rounds.subtitle") };
+  // A public page: its own canonical, alternates and share card
+  return pageMetadata({ locale, path: "/tools/bag-rounds", title: t("bag_rounds.title"), description: t("bag_rounds.subtitle") });
 }
 
 export default async function BagRoundsPage() {

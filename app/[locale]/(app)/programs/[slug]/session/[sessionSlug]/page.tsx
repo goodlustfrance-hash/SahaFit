@@ -66,7 +66,8 @@ export async function generateMetadata({ params }: SessionDetailPageProps): Prom
         "pt-PT": `https://saha-fit.com/pt/programs/${slug}/session/${sessionSlug}`,
         "ru-RU": `https://saha-fit.com/ru/programs/${slug}/session/${sessionSlug}`,
         "zh-CN": `https://saha-fit.com/zh-CN/programs/${slug}/session/${sessionSlug}`,
-        "x-default": `https://saha-fit.com/programs/${slug}/session/${sessionSlug}`,
+        // The French page, not the address without a locale (a duplicate of it, served by the rewrite of proxy.ts)
+        "x-default": `https://saha-fit.com/fr/programs/${slug}/session/${sessionSlug}`,
       },
     },
     robots: {

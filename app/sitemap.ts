@@ -49,6 +49,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
+    // The other public pages of the members' sections (PUBLIC_PAGES): Pilates, combat and the guided bag rounds
+    ...locales.flatMap((locale) =>
+      [`${baseUrl}/${locale}/pilates`, `${baseUrl}/${locale}/combat`, `${baseUrl}/${locale}/tools/bag-rounds`].map((url) => ({
+        url,
+        lastModified: currentDate,
+        changeFrequency: "monthly" as const,
+        priority: 0.8,
+      })),
+    ),
     // Calorie calculator hub pages for all locales
     ...locales.map((locale) => ({
       url: `${baseUrl}/${locale}/tools/calorie-calculator`,

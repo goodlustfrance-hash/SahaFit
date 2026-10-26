@@ -21,24 +21,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     keywords: t("tools.oxford.meta.keywords").split(", "),
     locale,
     canonical: `${getServerUrl()}/${locale}/tools/calorie-calculator/oxford-calculator`,
-    structuredData: {
-      type: "Calculator",
-      calculatorData: {
-        calculatorType: "calorie",
-        inputFields: ["gender", "age", "height", "weight", "physical activity", "goal"],
-        outputFields: ["BMR (Oxford)", "TDEE", "target calories", "recommended macros"],
-        formula: "Oxford Equation (2005) - Physical Activity Based",
-        accuracy: "Modern accuracy incorporating physical activity (±8-12% error rate)",
-        targetAudience: ["modern populations", "diverse ethnicities", "health professionals", "Cal the Chef users"],
-        relatedCalculators: [
-          "calorie-calculator",
-          "mifflin-st-jeor-calculator",
-          "harris-benedict-calculator",
-          "katch-mcardle-calculator",
-          "calorie-calculator-comparison",
-        ],
-      },
-    },
   });
 }
 

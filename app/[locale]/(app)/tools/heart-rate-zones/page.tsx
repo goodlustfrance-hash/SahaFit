@@ -23,27 +23,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
     keywords: metadata.keywords,
     locale,
     canonical: `${getServerUrl()}/${locale}/tools/heart-rate-zones`,
-    structuredData: {
-      type: "Calculator",
-      calculatorData: {
-        calculatorType: "heart-rate-zones",
-        inputFields: ["age", "resting heart rate", "maximum heart rate", "calculation method"],
-        outputFields: [
-          "Maximum Heart Rate (MHR)",
-          "Target Heart Rate (THR)",
-          "VO2 Max Zone (90-100%)",
-          "Anaerobic Zone (80-90%)",
-          "Aerobic Zone (70-80%)",
-          "Fat Burn Zone (60-70%)",
-          "Warm Up Zone (50-60%)",
-          "Heart Rate Reserve (HRR)",
-        ],
-        formula: "Basic: THR = MHR × %Intensity | Karvonen: THR = [(MHR - RHR) × %Intensity] + RHR",
-        accuracy: "Scientifically validated formulas with personalized calculations",
-        targetAudience: ["athletes", "runners", "cyclists", "fitness enthusiasts", "personal trainers"],
-        relatedCalculators: ["bmi-calculator", "calorie-calculator", "macro-calculator"],
-      },
-    },
   });
 }
 
@@ -82,7 +61,8 @@ export default async function HeartRateZonesPage({ params }: { params: Promise<{
             formula: "Basic: THR = MHR × %Intensity | Karvonen: THR = [(MHR - RHR) × %Intensity] + RHR",
             accuracy: "Scientifically validated formulas with personalized calculations",
             targetAudience: ["athletes", "runners", "cyclists", "fitness enthusiasts", "personal trainers"],
-            relatedCalculators: ["bmi-calculator", "calorie-calculator", "macro-calculator"],
+            // There is no macro calculator page: the one-rep max calculator instead
+            relatedCalculators: ["bmi-calculator", "calorie-calculator", "one-rep-max"],
           },
         }}
         title={seoContent.title}
