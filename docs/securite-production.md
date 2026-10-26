@@ -344,5 +344,13 @@ Le 23 octobre 2026 :
   l'ancienne valable quelques heures ; coller la nouvelle directement dans Vercel (`STRIPE_SECRET_KEY`, Production),
   puis remettre le site en ligne (Deployments → la dernière → **Redeploy**) et vérifier la page des prix.
 
+Le 26 octobre 2026, la connexion Google des applications a été durcie (code du site seulement, sans nouvelle version
+des applications) : la dernière étape ne se fait plus par un simple lien, que quelqu'un aurait pu envoyer pour
+connecter un autre téléphone ou navigateur à son propre compte, et le laissez-passer n'est créé que dans le navigateur
+qui a commencé la connexion. Reste une faiblesse connue, propre aux adresses de retour `com.software4u.sahafit://` :
+une application malveillante installée sur le téléphone pourrait les intercepter. La vraie solution est le retour
+par lien vérifié (App Links sur Android, liens universels sur iPhone), à faire avec une prochaine version des
+applications.
+
 Après une mise à jour des bibliothèques, sur ton ordinateur (PowerShell, dans `C:\sahafit`) : `git pull`, puis
 `pnpm install --ignore-scripts`, puis `pnpm prisma generate`.
