@@ -81,13 +81,6 @@ export default async function HeartRateZonesPage({ params }: { params: Promise<{
               price: "0",
               priceCurrency: locale === "ru" ? "RUB" : locale === "zh-CN" ? "CNY" : locale === "en" ? "USD" : "EUR",
             },
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.8",
-              ratingCount: "13",
-              bestRating: "5",
-              worstRating: "3",
-            },
             author: {
               "@type": "Organization",
               name: "SahaFit",

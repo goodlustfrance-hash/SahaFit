@@ -304,13 +304,7 @@ export function generateStructuredData({
         },
         totalTime: `PT${courseData.sessionDurationMin * courseData.totalSessions}M`,
         numberOfCredits: courseData.totalExercises,
-        offers: {
-          "@type": "Offer",
-          price: courseData.isPremium ? "7.90" : "0",
-          priceCurrency: "EUR",
-          availability: "https://schema.org/InStock",
-          category: courseData.isPremium ? "Premium" : "Free",
-        },
+        // No offers: a web price must never reach the iPhone app's HTML (App Store 3.1.1), and the programs are for members
         keywords: [courseData.category, difficultyLevel, "fitness", "workout", "training", ...courseData.equipment].join(", "),
         inLanguage: inLanguageOf(locale),
         isAccessibleForFree: !courseData.isPremium,
