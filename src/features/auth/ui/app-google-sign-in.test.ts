@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ assign: vi.fn(), open: vi.fn(), store: new Map<string, string>() }));
+const mocks = vi.hoisted(() => ({ assign: vi.fn(), open: vi.fn(), fetch: vi.fn(), store: new Map<string, string>() }));
 
 vi.mock("@capacitor/browser", () => ({ Browser: { open: mocks.open, close: vi.fn() } }));
 vi.mock("@/shared/lib/native/native-app", () => ({ nativePlatform: () => "android" }));
@@ -14,8 +14,11 @@ const pending = () => JSON.stringify({ verifier: randomHandoffToken(), next: "/f
 beforeEach(() => {
   mocks.assign.mockReset();
   mocks.open.mockReset();
+  mocks.fetch.mockReset();
+  mocks.fetch.mockImplementation(async () => Response.json({ ok: true }));
   mocks.store.clear();
   vi.stubGlobal("window", { location: { assign: mocks.assign, origin: "https://saha-fit.com" } });
+  vi.stubGlobal("fetch", mocks.fetch);
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => mocks.store.get(key) ?? null,
     setItem: (key: string, value: string) => void mocks.store.set(key, value),
@@ -55,32 +58,76 @@ describe("the end of the app's Google sign-in", () => {
     expect(mocks.store.get(PENDING_KEY)).toBe(saved);
   });
 
-  it("still ends the sign-in with its own address, once", () => {
-    mocks.store.set(PENDING_KEY, pending());
+  it("posts the token and the verifier from the page (JSON, same origin), then goes to the page the member was going to", async () => {
+    const verifier = randomHandoffToken();
+    mocks.store.set(PENDING_KEY, JSON.stringify({ verifier, next: "/fr/programs/x?tab=1", at: Date.now() }));
     const token = randomHandoffToken();
-    finishAppGoogleSignIn(`${APP_RETURN_URL}?token=${token}`);
-    const exchange = new RegExp(`^/api/app/google/exchange\\?token=${token}&verifier=`);
-    expect(mocks.assign).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(exchange));
+    await finishAppGoogleSignIn(`${APP_RETURN_URL}?token=${token}`);
+    expect(mocks.fetch).toHaveBeenCalledExactlyOnceWith("/api/app/google/exchange", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, verifier }),
+    });
+    expect(mocks.assign).toHaveBeenCalledExactlyOnceWith("/fr/programs/x?tab=1");
     expect(mocks.store.has(PENDING_KEY)).toBe(false);
-
-    mocks.store.set(PENDING_KEY, pending());
-    finishAppGoogleSignIn(`${APP_RETURN_URL}?error=no_session`);
-    expect(mocks.assign).toHaveBeenLastCalledWith("/auth/signin?error=google_app");
+    // Never a link that would carry the token and the verifier
+    expect(mocks.assign.mock.calls.flat().join(" ")).not.toContain(token);
   });
 
-  it("shows why better-auth refused the sign-in when the sign-in page explains it, and nothing for a closed page", () => {
+  it("trades the same address once when the phone gives it twice (launch address, then appUrlOpen)", async () => {
+    mocks.store.set(PENDING_KEY, pending());
+    const address = `${APP_RETURN_URL}?token=${randomHandoffToken()}`;
+    await Promise.all([finishAppGoogleSignIn(address), finishAppGoogleSignIn(address)]);
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
+    expect(mocks.assign).toHaveBeenCalledExactlyOnceWith("/fr/profile");
+  });
+
+  it("goes to the sign-in page's error when the server refuses the token or cannot be reached", async () => {
+    mocks.fetch.mockResolvedValueOnce(Response.json({ error: "INVALID_HANDOFF" }, { status: 400 }));
+    mocks.store.set(PENDING_KEY, pending());
+    await finishAppGoogleSignIn(`${APP_RETURN_URL}?token=${randomHandoffToken()}`);
+    expect(mocks.assign).toHaveBeenLastCalledWith("/auth/signin?error=google_app");
+
+    mocks.fetch.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    mocks.store.set(PENDING_KEY, pending());
+    await finishAppGoogleSignIn(`${APP_RETURN_URL}?token=${randomHandoffToken()}`);
+    expect(mocks.assign).toHaveBeenLastCalledWith("/auth/signin?error=google_app");
+    expect(mocks.assign).toHaveBeenCalledTimes(2);
+  });
+
+  it("lands only on a page of the site, whatever the stored sign-in says", async () => {
+    mocks.store.set(PENDING_KEY, JSON.stringify({ verifier: randomHandoffToken(), next: "//evil.example", at: Date.now() }));
+    await finishAppGoogleSignIn(`${APP_RETURN_URL}?token=${randomHandoffToken()}`);
+    expect(mocks.assign).toHaveBeenCalledExactlyOnceWith("/");
+  });
+
+  it("does nothing without a sign-in in progress (a link from elsewhere with someone else's token)", async () => {
+    await finishAppGoogleSignIn(`${APP_RETURN_URL}?token=${randomHandoffToken()}`);
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(mocks.assign).not.toHaveBeenCalled();
+  });
+
+  it("still ends a failed sign-in on the sign-in page", async () => {
+    mocks.store.set(PENDING_KEY, pending());
+    await finishAppGoogleSignIn(`${APP_RETURN_URL}?error=no_session`);
+    expect(mocks.assign).toHaveBeenLastCalledWith("/auth/signin?error=google_app");
+    expect(mocks.fetch).not.toHaveBeenCalled();
+  });
+
+  it("shows why better-auth refused the sign-in when the sign-in page explains it, and nothing for a closed page", async () => {
     for (const [error, shown] of [
       ["account_not_linked", "account_not_linked"],
       ["BANNED_USER", "banned"],
       ["invalid_code", "google_app"],
     ]) {
       mocks.store.set(PENDING_KEY, pending());
-      finishAppGoogleSignIn(`${APP_RETURN_URL}?error=${error}`);
+      await finishAppGoogleSignIn(`${APP_RETURN_URL}?error=${error}`);
       expect(mocks.assign).toHaveBeenLastCalledWith(`/auth/signin?error=${shown}`);
     }
     mocks.assign.mockReset();
     mocks.store.set(PENDING_KEY, pending());
-    finishAppGoogleSignIn(`${APP_RETURN_URL}?error=access_denied`);
+    await finishAppGoogleSignIn(`${APP_RETURN_URL}?error=access_denied`);
     expect(mocks.assign).not.toHaveBeenCalled();
   });
 });

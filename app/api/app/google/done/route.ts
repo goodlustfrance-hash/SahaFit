@@ -1,6 +1,13 @@
-import { type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
-import { createHandoff, isSessionCookie } from "@/features/auth/server/app-google-handoff.server";
+import {
+  clearedStartCookie,
+  createHandoff,
+  isFreshSession,
+  isSessionCookie,
+  startCookieName,
+  startedInThisBrowser,
+} from "@/features/auth/server/app-google-handoff.server";
 import { auth } from "@/features/auth/lib/better-auth";
 import { APP_RETURN_URL, isHandoffToken } from "@/features/auth/lib/app-google-handoff";
 
@@ -19,7 +26,7 @@ const TEXTS: Record<string, { title: string; button: string; failed: string }> =
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** The page shown in the Chrome tab: it opens the app at once, with a button if the phone asks for a tap. */
-function returnPage(appUrl: string, acceptLanguage: string | null, failed: boolean): Response {
+function returnPage(appUrl: string, acceptLanguage: string | null, failed: boolean): NextResponse {
   const lang = (acceptLanguage ?? "").split(/[-,;]/)[0].toLowerCase();
   const texts = TEXTS[lang] ?? TEXTS.fr;
   const href = escapeHtml(appUrl);
@@ -48,22 +55,37 @@ function returnPage(appUrl: string, acceptLanguage: string | null, failed: boole
 <script>location.replace(${JSON.stringify(appUrl)});</script>
 </body>
 </html>`;
-  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  return new NextResponse(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
 /**
  * GET /api/app/google/done — end of the store app's Google sign-in, in the Chrome tab (see app-google-handoff.ts):
  * better-auth has just signed the member in there; their session cookie is kept under a one-time token and the app is
  * opened with it. Errors (sign-in refused, no session) open the app too, so the member is never stuck in the tab.
+ *
+ * Only for the sign-in this tab started: start's cookie of the same challenge must come back (taken once, whatever the
+ * outcome), and the session must be the one Google's answer has just made. Without them, a link to done opened in any
+ * browser signed in to the site would hand that member's session to whoever chose the challenge.
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const challenge = params.get("challenge");
   const acceptLanguage = request.headers.get("accept-language");
-  const fail = (reason: string) => returnPage(`${APP_RETURN_URL}?error=${encodeURIComponent(reason)}`, acceptLanguage, true);
+  const secure = request.nextUrl.protocol === "https:";
+  const started = request.cookies.get(startCookieName(secure))?.value;
+  const answer = (appUrl: string, failed: boolean) => {
+    const response = returnPage(appUrl, acceptLanguage, failed);
+    if (started !== undefined) {
+      const cleared = clearedStartCookie(secure);
+      response.cookies.set(cleared.name, cleared.value, cleared.options);
+    }
+    return response;
+  };
+  const fail = (reason: string) => answer(`${APP_RETURN_URL}?error=${encodeURIComponent(reason)}`, true);
 
   if (params.has("error")) return fail(params.get("error") || "google");
   if (!isHandoffToken(challenge)) return fail("bad_request");
+  if (!startedInThisBrowser(started, challenge)) return fail("not_started_here");
 
   const session = await auth.api.getSession({ headers: request.headers }).catch(() => null);
   const cookies = request.cookies
@@ -71,7 +93,8 @@ export async function GET(request: NextRequest) {
     .filter((cookie) => isSessionCookie(cookie.name))
     .map(({ name, value }) => ({ name, value }));
   if (!session?.session || !cookies.some((cookie) => cookie.name.endsWith("session_token"))) return fail("no_session");
+  if (!isFreshSession(session.session.createdAt)) return fail("stale_session");
 
   const token = await createHandoff({ challenge, cookies, sessionExpiresAt: new Date(session.session.expiresAt) });
-  return returnPage(`${APP_RETURN_URL}?token=${token}`, acceptLanguage, false);
+  return answer(`${APP_RETURN_URL}?token=${token}`, false);
 }
