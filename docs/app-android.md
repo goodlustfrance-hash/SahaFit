@@ -360,7 +360,8 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   Server Error ». Le lien **Support** du Seller Portal et **Nous contacter** du compte Samsung mènent au service client
   des téléphones (Afrique du Nord), qui ne traite pas le Galaxy Store. Question publiée le 19 octobre 2026 dans la
   rubrique **Galaxy Store Seller Portal** du forum (compte « SahaFitDev », sans nom de société ni numéro) : « Country/
-  Region for a Corporate Seller: US company, owner living in Morocco ».
+  Region for a Corporate Seller: US company, owner living in Morocco ». Sans réponse au 2 novembre 2026 : une relance polie en
+  réponse sous la même question (jamais un nouveau sujet ni un nouveau compte).
 
 ## Correctif du module de pas
 
