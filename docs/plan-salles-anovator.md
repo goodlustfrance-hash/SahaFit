@@ -16,7 +16,8 @@ Ce que je te propose, dans l'ordre :
 1. **On commence simple : « Mes mesures ».** Le membre recopie lui-même les chiffres de son bilan de salle dans
    SahaFit. Ça marche tout de suite, avec toutes les salles. Il n'y a rien à changer sur les appareils, aucun contrat
    avec Anovator, et rien ne part en Chine.
-2. **Ensuite le coach, puis le Coach IA.** Ils voient les mesures **seulement si le membre dit oui** : un oui pour
+2. **Ensuite le coach de la salle, puis le Coach IA.** Seuls les coachs de la salle partenaire ont cette option, et
+   c'est la salle qui la paie. Ils voient les mesures **seulement si le membre dit oui** : un oui pour
    chaque coach, un autre pour le Coach IA. Ce n'est pas un choix de ma part : ce sont des données de santé, la loi
    (RGPD, et la loi marocaine 09-08) et Apple exigent un accord clair pour chaque personne ou service qui les reçoit.
    Pour que ce soit facile, on pose ces deux questions juste après la première mesure, sur un seul écran, avec deux
@@ -133,10 +134,14 @@ réponses d'Anovator. J'y ajoute le meilleur de **B**.
   - il répond « **Oui, c'est moi** » (la mesure est enregistrée) ou « **Non, ce n'est pas moi** » (rien n'est
     enregistré, son code change et l'équipe est prévenue).
 
-### Le coach (souvent un coach de la salle)
+### Le coach (un coach de la salle partenaire)
 
-- Il a un compte coach SahaFit normal. Pour la salle pilote, tu lui offres une formule coach depuis la page admin du
-  membre (ça existe déjà, c'est fait pour « un coach partenaire »).
+- **Seuls les coachs de la salle partenaire** ont cette option, et **c'est la salle qui la paie** (ta décision du 2
+  novembre 2026). La facture se fait en dehors des apps, pour ne jamais parler de paiement web dans l'app iPhone.
+- Chaque coach a un compte coach SahaFit normal. Tu l'ajoutes à sa salle dans **Admin → Salles partenaires**, et tu
+  lui donnes sa formule coach depuis la page admin du membre (ça existe déjà, c'est fait pour « un coach
+  partenaire »).
+- Un autre coach du membre, qui n'est pas de la salle, n'a pas l'option : il ne voit jamais les mesures.
 - **Le déroulé réaliste :**
   1. Le coach envoie d'abord un **programme de départ**, par exemple « Bilan et reprise » sur une ou deux semaines.
   2. Quand le membre l'accepte, SahaFit lui propose « Partager aussi tes mesures avec [coach] ? », sans rien de coché.
@@ -144,13 +149,15 @@ réponses d'Anovator. J'y ajoute le meilleur de **B**.
   4. Il appuie sur « **Créer un programme adapté** ». Le générateur s'ouvre avec les mesures du membre affichées à
      côté.
   5. Il envoie le programme, et le membre l'accepte comme aujourd'hui.
-- Le coach voit les valeurs, la courbe et l'évolution. Il ne peut ni les télécharger ni les imprimer. Un rappel lui
-  dit : « Ces données t'ont été confiées pour adapter ses programmes : ne les copie pas et ne les partage pas. »
+- Le coach voit les valeurs, la courbe et l'évolution. SahaFit ne lui donne aucun bouton pour les télécharger ou les
+  imprimer (une capture d'écran reste possible). Un rappel lui dit : « Ces données t'ont été confiées pour adapter
+  ses programmes : ne les copie pas et ne les partage pas. »
 - **Il perd l'accès tout de suite si :**
   - le membre retire son accord ;
   - le membre le bloque ;
   - le membre ne suit plus aucun de ses programmes ;
   - sa formule coach s'arrête ;
+  - il n'est plus coach de la salle, ou la salle arrête l'option ;
   - il est banni.
 
   Il n'est pas prévenu d'un retrait, comme pour un blocage.
@@ -183,13 +190,16 @@ réponses d'Anovator. J'y ajoute le meilleur de **B**.
     passe ;
   - elle règle ses appareils sur « Machine scan mode » et les remet à zéro, mais **seulement** après qu'Anovator a
     confirmé que ses autres clients peuvent toujours se mesurer normalement.
+- Elle paie l'option de ses coachs (facture en dehors des apps). Ses coachs, un par un, voient les mesures des membres
+  qui l'acceptent ; la salle elle-même ne voit rien.
 - Elle reçoit un kit à imprimer (une affiche avec un QR code vers la page SahaFit de la salle, plus le mode d'emploi).
 - **Elle ne reçoit rien de SahaFit** : pas de tableau de bord, pas de données renvoyées. Ça garde le montage juridique
   simple.
 
 ### Toi (admin)
 
-- **Admin → Salles partenaires** : tu crées la salle, colles sa clé et cliques « **Tester** ».
+- **Admin → Salles partenaires** : tu crées la salle et tu y ajoutes ses coachs (étape 2). Plus tard, pour l'import,
+  tu colles sa clé et cliques « **Tester** ».
   - La clé est enregistrée chiffrée ; seuls les 4 derniers caractères restent visibles.
   - Le test liste les salles autorisées pour que tu choisisses la bonne.
   - « **Vérifier le format** » utilise **ta propre** mesure faite à la salle : il montre les noms des champs et tes
@@ -228,10 +238,13 @@ ajoute une petite migration que **tu** lances (`node scripts/migrate-neon.mjs`) 
 
 - Choisir la salle pilote, et son pays.
 - Te faire mesurer à la salle pilote et prendre en photo **ton** bilan : ça fixe les noms et unités du formulaire.
-- Envoyer les questions du point 8 à Anovator.
+- Envoyer les questions du point 8 à Anovator (dont la question 25 sur la sécurité de la mesure).
 - Avec ton avocat : valider les textes d'accord, la politique de confidentialité et les conditions, faire l'analyse
   d'impact (AIPD), nommer le représentant dans l'UE, vérifier la situation au Maroc (CNDP).
-- Offrir une formule coach aux coachs de la salle pilote.
+- Convenir avec la salle pilote du prix de l'option pour ses coachs (c'est elle qui paie, facture en dehors des
+  apps).
+- Faire relire le questionnaire « Avant ta mesure » (`docs/questionnaire-salles-anovator.md`) par un médecin, ton
+  avocat et la salle pilote.
 
 Cette étape ne bloque pas le travail du développeur. Elle bloque seulement la mise en ligne pour les membres : la
 politique de confidentialité doit être publiée avant.
@@ -242,6 +255,8 @@ politique de confidentialité doit être publiée avant.
 - **Dans le code** :
   - les nouvelles tables mesures, état des accords et journal des accords ;
   - la page « Mes mesures » : accord, ajout, historique, courbe, suppression, export, « retirer et effacer » ;
+  - la page « Avant ta mesure » : les questions de sécurité et de préparation, calculées sur le téléphone, sans
+    compte et sans rien envoyer (`docs/questionnaire-salles-anovator.md`) ;
   - le lien avec l'accord santé du profil, et le contrôle des 18 ans ;
   - la carte sur le profil et un lien dans « Mes progrès » ;
   - le masquage iPhone ;
@@ -258,6 +273,9 @@ politique de confidentialité doit être publiée avant.
 
 - **Ce que ça apporte** : le coach voit les mesures des membres qui l'ont accepté, et crée un programme à côté.
 - **Dans le code** :
+  - la salle partenaire et la liste de ses coachs : dans **Admin → Salles partenaires**, tu crées la salle et tu y
+    ajoutes ou retires ses coachs. Seuls ces coachs ont les interrupteurs, la fiche membre et le générateur « pour »
+    un membre ;
   - la table des partages, un petit journal des consultations, et la notification « [membre] a partagé ses mesures
     avec toi » (sans chiffres) ;
   - les interrupteurs par coach, et la question posée après l'acceptation d'une invitation ;
@@ -272,13 +290,15 @@ politique de confidentialité doit être publiée avant.
   - pas de partage ;
   - plus de programme suivi ;
   - plus de formule coach ;
+  - coach qui n'est pas, ou plus, dans la salle ;
+  - salle en pause ou arrêtée ;
   - coach banni ;
   - coach bloqué ;
   - membre qui a retiré son accord.
 
   Plus le test qui vérifie que personne ne contourne la « porte ».
-- **Vrai test** : toi comme membre, plus un compte coach de test avec une formule offerte. Tu fais : invitation,
-  partage, consultation, retrait, puis tu vérifies que la page répond « introuvable ».
+- **Vrai test** : toi comme membre, plus un compte coach de test ajouté à une salle de test, avec une formule
+  offerte. Tu fais : invitation, partage, consultation, retrait, puis tu vérifies que la page répond « introuvable ».
 
 ### Étape 3 : le Coach IA
 
@@ -417,11 +437,10 @@ politique de confidentialité doit être publiée avant.
    - **Mon conseil : une clé par salle.** Si une clé fuit, une seule salle est touchée, et chaque salle peut couper
      l'accès elle-même.
 6. **Qui paie ?**
-   - Options : gratuit pour les membres, formule coach offerte aux coachs de la salle pilote, puis la salle paie ses
-     formules coach ; ou réservé aux membres Premium.
-   - **Mon conseil : gratuit pour les membres.** Apple interdit de lier une fonction payante au partage de données, et
-     un côté membre gratuit donne envie aux salles de recommander SahaFit. La facture des salles se fait en dehors des
-     apps, pour ne jamais parler de paiement web dans l'app iPhone.
+   - **Décidé le 2 novembre 2026** : seuls les coachs de la salle partenaire ont l'option, et **c'est la salle qui la
+     paie**. Pour le membre, « Mes mesures » et le partage restent gratuits : Apple interdit de lier une fonction
+     payante au partage de données, et un côté membre gratuit donne envie aux salles de recommander SahaFit. La
+     facture des salles se fait en dehors des apps, pour ne jamais parler de paiement web dans l'app iPhone.
 7. **Quels fournisseurs d'IA peuvent recevoir les mesures ?**
    - Options : seulement ceux que tu coches ; ou tous.
    - **Mon conseil : seulement ceux que tu coches.** Coche-les après avoir vérifié leur contrat de protection des
@@ -438,6 +457,8 @@ politique de confidentialité doit être publiée avant.
 
 **Choix déjà faits, sauf si tu dis autrement :**
 
+- seuls les coachs de la salle partenaire voient les mesures (avec l'accord du membre), et la salle paie cette
+  option ;
 - l'admin ne voit jamais les valeurs ;
 - retirer l'accord efface les mesures ;
 - une mesure de salle ne remplace pas toute seule le poids du profil (un bouton permet de le faire) ;
@@ -536,6 +557,16 @@ politique de confidentialité doit être publiée avant.
     agreement? How does a store revoke that access?
 23. Are your analyzers CE-marked medical devices or wellness products?
 24. Can you provide a test store and device, or a sandbox key with fake exams, for our development?
+
+**Safety and measurement preparation**
+
+25. Please send the safety section of the instructions for use of each model (P5, A5, M3, M1, M0, T1, T2):
+    contraindications (implanted or worn electronic medical devices, cardiac arrhythmia, pregnancy, metal implants,
+    skin conditions), electrode material (metal allergy), measurement preparation (food, drinks, alcohol, exercise,
+    shower or sauna, timing), the body-mass-index range for which results are reliable, minimum age, how long the
+    person must stand on the device, whether there is an athlete mode, whether a weight-only mode exists that passes
+    no current through the body (including through the hand electrodes), whether the device measures height itself,
+    and the precautions for the blood-pressure, vital-capacity, balance and agility tests.
 
 ---
 
@@ -673,6 +704,9 @@ politique de confidentialité doit être publiée avant.
   - `BodyDataConsent` : une ligne par membre, avec `keepAt`, `keepVersion`, `aiAt` et `aiVersion`.
   - `ConsentEvent` : ajout seulement, avec purpose, action, version, locale, coachId (cascade) et at.
 - **Étape 2** :
+  - `PartnerGym`, créée ici sans rien d'Anovator : nom, pays, statut draft|active|paused|ended (jamais supprimée).
+  - `PartnerGymCoach` : salle en RESTRICT, coach en cascade, unique sur le couple, avec `addedAt`. La « porte »
+    (`access.server.ts`) exige ce lien, sur une salle `active`, en plus du partage.
   - `MeasurementShare` : membre et coach, tous deux en cascade, unique sur le couple, avec `lastViewedAt`.
   - `MeasurementAccessLog` : membre et lecteur en cascade, action, et un `dedupeKey` unique (une ligne par jour).
   - La valeur `measurements_shared` dans `NotificationKind`.
@@ -681,8 +715,8 @@ politique de confidentialité doit être publiée avant.
   - `AiConversation.bodyData`, faux par défaut ;
   - `withProviders` reçoit `need.healthData` ; la clé de secours (`id` null) n'est jamais autorisée.
 - **Étape 4** :
-  - `PartnerGym`, avec le statut draft|active|paused|ended (jamais supprimée), `anovatorGymId` en texte et unique,
-    la clé chiffrée et son indice, les dates d'accord, de test et de synchronisation.
+  - `PartnerGym` reçoit `anovatorGymId` en texte et unique, la clé chiffrée et son indice, les dates d'accord, de
+    test et de synchronisation.
   - `BodyMeasurement.partnerGymId` (RESTRICT) et `externalKey` : empreinte HMAC, unique.
   - `ConsentEvent.partnerGymId` (RESTRICT).
 - **Étape 5** :
