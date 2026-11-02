@@ -310,7 +310,8 @@ compte Google Play.
   anglais, avec la capture du message rouge. Demander pourquoi le package est bloqué et quoi changer pour une nouvelle
   vérification, et rappeler les fonctions natives (GPS et pas écran verrouillé, annonces vocales, notifications) :
   Uptodown refuse aussi les « low-quality webviews », les applications qui ne font qu'afficher un site. La réponse
-  arrive à l'adresse du profil développeur, sans délai promis. Ticket envoyé le 19 octobre 2026.
+  arrive à l'adresse du profil développeur, sans délai promis. Ticket envoyé le 19 octobre 2026 ; sans réponse au
+  2 novembre 2026, relance envoyée ce jour-là par **Contact Us** (type « Issue », en citant le ticket du 19 octobre).
 - En attendant : ne pas recliquer sur **SUBMIT FOR REVIEW**, ne pas créer d'autre compte Uptodown, ne pas changer le
   package. Les règles d'Uptodown ferment définitivement le compte de qui contourne leurs critères, et un autre package
   serait une autre application, sur laquelle les téléphones déjà équipés ne se mettent pas à jour.
