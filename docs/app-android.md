@@ -361,9 +361,19 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   Server Error ». Le lien **Support** du Seller Portal et **Nous contacter** du compte Samsung mènent au service client
   des téléphones (Afrique du Nord), qui ne traite pas le Galaxy Store. Question publiée le 19 octobre 2026 dans la
   rubrique **Galaxy Store Seller Portal** du forum (compte « SahaFitDev », sans nom de société ni numéro) : « Country/
-  Region for a Corporate Seller: US company, owner living in Morocco ». Sans réponse au 2 novembre 2026 : relance postée ce jour-là en
-  réponse sous la même question (jamais un nouveau sujet ni un nouveau compte) ; **TRACKING** du sujet pour être
-  prévenu par e-mail d'une réponse.
+  Region for a Corporate Seller: US company, owner living in Morocco ». Sans réponse au 2 novembre 2026 : relance
+  postée ce jour-là en réponse sous la même question (jamais un nouveau sujet ni un nouveau compte) ; **TRACKING** du
+  sujet pour être prévenu par e-mail d'une réponse.
+- **Réponse le 3 novembre 2026** (Shamima, sur le forum) : le pays se change dans le **compte Samsung** ; le Seller
+  Portal le reprend tout seul et ne permet pas de le changer lui-même. C'est aussi ce que dit l'aide officielle de
+  Samsung ([samsung.com/uk/support](https://www.samsung.com/uk/support/apps-services/how-to-change-your-samsung-account-country-or-region)).
+- **Étape suivante : passer le compte Samsung de la société à United States**, le pays de la société, de sa banque et
+  de son numéro D-U-N-S. Sur l'ordinateur, dans le navigateur (pas depuis l'application du téléphone) :
+  account.samsung.com → **Profile** → **Edit personal information** → **Country or region** → United States →
+  **Change**. Ce menu officiel n'est ni un VPN ni une fausse adresse : l'adresse reste celle de la société. Ensuite on ne
+  peut plus changer de pays pendant 180 jours, et les appareils connectés à ce compte sont déconnectés. Aucun compte
+  vendeur n'existe encore (jamais cliqué **Confirm**), donc pas de demande au service client : reprendre ensuite
+  l'inscription Corporate Seller, où le pays doit alors être United States, avant **Confirm**.
 
 ## Correctif du module de pas
 
