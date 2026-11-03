@@ -383,6 +383,42 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   du Seller Portal). Samsung y demande le numéro D-U-N-S, la banque et peut-être un formulaire fiscal : c'est le
   propriétaire qui les tape, jamais envoyés dans une conversation, et jamais le W-9 tel quel (voir `docs/app-ios.md`,
   formulaire fiscal).
+- **Blocage du 3 novembre 2026 : « Representative's Name » vide et grisé** dans la demande de statut commercial, qui
+  ne peut donc pas partir. Samsung remplit cette case avec le **Key Principal** de la fiche D-U-N-S (réponses de
+  Samsung Developer Relations sur le forum), et la fiche publique de Software4u LLC chez D&B n'en a pas (le nom du
+  compte de connexion myD&B ne compte pas). Correction : **D-U-N-S Profile Manager** (smallbusiness.dnb.com, gratuit
+  pour une société américaine non cotée ; « Update My Company Information » → recherche de la société →
+  « View / Edit Company Information ») → vérification du dirigeant (photo de la pièce d'identité par le service Veriff
+  et deux documents de la société à son nom, jusqu'à 8 jours ouvrés) → ajouter le dirigeant comme Key Principal
+  (titre Owner) → attendre que Samsung le voie, puis refaire la demande. Décision du propriétaire en attente : sa pièce
+  d'identité n'était jusqu'ici envoyée qu'à Google. Ne jamais forcer la case dans la page du Seller Portal.
+
+### Paiement dans le Galaxy Store
+
+Recherche du 3 novembre 2026 (règles de Samsung relues en anglais, coréen et chinois) :
+
+- **Samsung n'impose pas son paiement (Samsung IAP) à une application qui n'est pas un jeu.** Ses règles disent
+  « recommended » (Distribution Guide, règle 1.1.10 ; App Review Policy du Seller Portal, juillet 2026), et sa FAQ
+  répond « Samsung has always supported third-party payment systems, and we will continue to do so ». Seule la
+  version coréenne de la règle l'impose, et seulement aux jeux. **Stripe peut donc rester**, et Samsung ne prend
+  aucune commission sur ces ventes : son partage ne porte que sur les achats faits avec Samsung Checkout.
+- **Avec Samsung IAP**, Samsung garderait 15 % d'un abonnement et 20 % d'un achat simple (depuis le 15 mai 2025),
+  paierait la TVA dans la plupart des pays, et verserait chaque mois en dollars au-delà du minimum de 150 $.
+  RevenueCat gère le Galaxy Store en Android natif, mais pas encore dans son module Capacitor (version 14.0.0 du
+  28 octobre 2026).
+- **Obligatoire quel que soit le paiement** :
+  - une version Galaxy Store distincte de l'APK du site, que le serveur reconnaît (comme l'iPhone) pour cacher la
+    bannière de mise à jour de l'APK et les liens de téléchargement de saha-fit.com/android : Samsung interdit les
+    mises à jour hors du Galaxy Store, le téléchargement d'applications depuis l'application et la promotion d'autres
+    magasins (règles 1.1.8, 1.2.8, 1.3.7 et 3.2.2 du Distribution Guide) ;
+  - montrer les achats possibles dans les captures et la description (règle 1.3.4) ;
+  - donner à l'équipe de vérification de Samsung un compte de test déjà Premium, car une fausse carte ne passe pas
+    avec Stripe en mode réel ;
+  - choisir le nom de paquet : le même que l'APK du site (les deux s'écrasent l'un l'autre) ou un autre, ce que
+    Samsung conseille pour une application qui utilise Samsung IAP.
+- Sources : [Distribution Guide](https://developer.samsung.com/galaxy-store/distribution-guide.html),
+  [FAQ du Galaxy Store](https://developer.samsung.com/galaxy-store/faq.html),
+  [partage des revenus depuis mai 2025](https://developer.samsung.com/sdp/news/en/2025/03/13/new-revenue-share-model-for-galaxy-store).
 
 ## Correctif du module de pas
 
