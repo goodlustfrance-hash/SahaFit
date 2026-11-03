@@ -338,8 +338,9 @@ Après une exécution d'android-release publiée (« Publier une version » plus
 
 Compte vendeur **Corporate Seller** créé le 3 novembre 2026 (Software4u LLC, United States) ; statut commercial pas
 encore demandé. Samsung demande le statut de vendeur commercial (*commercial seller*) même pour une application
-gratuite (depuis décembre 2022, malgré le message « You can now register free applications » de fin d'inscription), et pour une application Android un compte **Corporate Seller** (une société, même à un seul associé :
-Software4u LLC, avec son numéro D-U-N-S). Un numéro D-U-N-S ne sert qu'à un seul compte Seller Portal.
+gratuite (depuis décembre 2022, malgré le message « You can now register free applications » de fin d'inscription),
+et pour une application Android un compte **Corporate Seller** (une société, même à un seul associé : Software4u LLC,
+avec son numéro D-U-N-S). Un numéro D-U-N-S ne sert qu'à un seul compte Seller Portal.
 
 Le pays du compte vendeur n'est pas choisi dans le Seller Portal : il vient du compte Samsung, qui le fixe tout seul
 d'après l'endroit où l'on se connecte. Le compte Samsung de la société (adresse de la société) a ainsi été créé le
@@ -380,7 +381,8 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   Galaxy Store.
 - **Étape suivante : Request Commercial Seller Status** (bouton de la page de fin d'inscription, ou depuis le profil
   du Seller Portal). Samsung y demande le numéro D-U-N-S, la banque et peut-être un formulaire fiscal : c'est le
-  propriétaire qui les tape, jamais envoyés dans une conversation, et jamais le W-9 tel quel (voir `docs/app-ios.md`, formulaire fiscal).
+  propriétaire qui les tape, jamais envoyés dans une conversation, et jamais le W-9 tel quel (voir `docs/app-ios.md`,
+  formulaire fiscal).
 
 ## Correctif du module de pas
 
