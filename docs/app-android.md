@@ -386,12 +386,37 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
 - **Blocage du 3 novembre 2026 : « Representative's Name » vide et grisé** dans la demande de statut commercial, qui
   ne peut donc pas partir. Samsung remplit cette case avec le **Key Principal** de la fiche D-U-N-S (réponses de
   Samsung Developer Relations sur le forum), et la fiche publique de Software4u LLC chez D&B n'en a pas (le nom du
-  compte de connexion myD&B ne compte pas). Correction : **D-U-N-S Profile Manager** (smallbusiness.dnb.com, gratuit
-  pour une société américaine non cotée ; « Update My Company Information » → recherche de la société →
-  « View / Edit Company Information ») → vérification du dirigeant (photo de la pièce d'identité par le service Veriff
-  et deux documents de la société à son nom, jusqu'à 8 jours ouvrés) → ajouter le dirigeant comme Key Principal
-  (titre Owner) → attendre que Samsung le voie, puis refaire la demande. Décision du propriétaire en attente : sa pièce
-  d'identité n'était jusqu'ici envoyée qu'à Google. Ne jamais forcer la case dans la page du Seller Portal.
+  compte de connexion myD&B ne compte pas). D-U-N-S Profile Manager (smallbusiness.dnb.com) ne convient pas : sa
+  vérification d'identité (Veriff) n'accepte qu'une adresse personnelle aux États-Unis, et le propriétaire vit au Maroc.
+  Ne jamais y mettre une fausse adresse ni celle de la société (Sheridan).
+- **Marche à suivre retenue le 3 novembre 2026** (recherche vérifiée sur les pages officielles de D&B et de Samsung) :
+  - **D&B, formulaire de demande** : la page d'aide de D&B « What can I do if I am unable to verify my access to
+    D-U-N-S Profile Manager? » renvoie vers https://support.dnb.com/?CUST=UpdateSMBBusInfo. Pas de Veriff, pas
+    d'adresse personnelle aux États-Unis. Contact Info : choisir d'abord Country = Morocco, puis la vraie adresse au
+    Maroc ; ne jamais cliquer sur une adresse américaine proposée (la page remet alors le pays sur United States).
+    « Update or Correct DUNS » → « I know my DUNS Number » → cocher seulement « CEO / Owner / Principal Name » et
+    « CEO / Owner / Principal Title » (nom comme sur le passeport, en lettres latines ; titre Owner). Joindre 2 documents
+    de la société au nom exact et à l'adresse de la fiche D&B : Operating Agreement (sole member) et lettre IRS CP 575
+    (ou un papier du Wyoming). Jamais de passeport, de relevé ni de lettre de banque : D&B les refuse. Ne jamais
+    cliquer sur « Create New DUNS ». Délai annoncé par D&B : 12 jours ouvrés (jusqu'à 14), puis jusqu'à 30 jours
+    ouvrés pour apparaître partout.
+  - Si ce formulaire n'a pas la case « CEO / Owner / Principal Name » : la version Apple du même formulaire,
+    https://support.dnb.com/?CUST=APPLEDEV (« Developer Program » → « Update or Correct DUNS »). Un seul case ouvert à
+    la fois.
+  - Secours : service.dnb.com → « Log In » → « Create User » (prénom, nom, e-mail, téléphone, société, sans adresse)
+    → « My D-U-N-S and Associated Data on My Company » → « Other questions on the D-U-N-S number… » → « Chat ». Pas
+    « USA D-U-N-S Update » (renvoie vers Profile Manager). Téléphone officiel du service client : 1-800-234-3867 (peut
+    ne pas passer depuis le Maroc). Ne pas passer par le partenaire marocain de D&B (Inforisk Altares, payant, pour
+    les sociétés marocaines) : risque d'un deuxième D-U-N-S. Aucun produit payant de D&B n'est nécessaire.
+  - **Samsung, le même jour** : Seller Portal en anglais → Help → Contact us → « Contact us at the Customer Center »
+    (fermer la fenêtre « Did you mean samsung.com? ») → service Galaxy Store, une seule capture de la case grisée,
+    numéro du case D&B dans le message. Samsung répond d'habitude « corrigez D&B » : le ticket sert à noter le
+    blocage. Pas de réponse dans un ticket existant : chaque relance est un nouveau ticket « Follow-up to ticket … ».
+  - Quand D&B confirme : attendre 5 à 10 jours ouvrés (conseil de Samsung), vérifier que la fiche D&B montre le Key
+    Principal, puis refaire « Request Commercial Seller Status » et l'authentification D-U-N-S depuis le même compte
+    Seller Portal. Si la case reste vide, nouveau ticket Samsung avec la confirmation de D&B.
+  - Ne jamais forcer la case dans la page du Seller Portal, ni créer un deuxième D-U-N-S ou un deuxième compte
+    Seller Portal. Les vrais e-mails de D&B viennent d'une adresse @dnb.com.
 
 ### Paiement dans le Galaxy Store
 
