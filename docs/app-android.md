@@ -390,16 +390,16 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   vérification d'identité (Veriff) n'accepte qu'une adresse personnelle aux États-Unis, et le propriétaire vit au Maroc.
   Ne jamais y mettre une fausse adresse ni celle de la société (Sheridan).
 - **Marche à suivre retenue le 3 novembre 2026** (recherche vérifiée sur les pages officielles de D&B et de Samsung) :
-  - **D&B, formulaire de demande** : la page d'aide de D&B « What can I do if I am unable to verify my access to
-    D-U-N-S Profile Manager? » renvoie vers https://support.dnb.com/?CUST=UpdateSMBBusInfo. Pas de Veriff, pas
-    d'adresse personnelle aux États-Unis. Contact Info : choisir d'abord Country = Morocco, puis la vraie adresse au
-    Maroc ; ne jamais cliquer sur une adresse américaine proposée (la page remet alors le pays sur United States).
-    « Update or Correct DUNS » → « I know my DUNS Number » → cocher seulement « CEO / Owner / Principal Name » et
-    « CEO / Owner / Principal Title » (nom comme sur le passeport, en lettres latines ; titre Owner). Joindre 2 documents
-    de la société au nom exact et à l'adresse de la fiche D&B : Operating Agreement (sole member) et lettre IRS CP 575
-    (ou un papier du Wyoming). Jamais de passeport, de relevé ni de lettre de banque : D&B les refuse. Ne jamais
-    cliquer sur « Create New DUNS ». Délai annoncé par D&B : 12 jours ouvrés (jusqu'à 14), puis jusqu'à 30 jours
-    ouvrés pour apparaître partout.
+  - **D&B, formulaire de demande** : la page d'aide de D&B « What can I do if I am unable to verify my access to D-U-N-S
+    Profile Manager? » renvoie vers https://support.dnb.com/?CUST=UpdateSMBBusInfo. Pas de Veriff, pas d'adresse
+    personnelle aux États-Unis. Contact Info : choisir d'abord Country = Morocco, puis la vraie adresse au Maroc ; ne
+    jamais cliquer sur une adresse américaine proposée (la page remet alors le pays sur United States). « Update or
+    Correct DUNS » → « I know my DUNS Number » → cocher seulement « CEO / Owner / Principal Name » et « CEO / Owner /
+    Principal Title » (nom comme sur le passeport, en lettres latines ; titre Owner). Joindre 2 documents de la société
+    au nom exact et à l'adresse de la fiche D&B : Operating Agreement (sole member) et lettre IRS CP 575 (ou un papier
+    du Wyoming). Jamais de passeport, de relevé ni de lettre de banque : D&B les refuse. Ne jamais cliquer sur « Create
+    New DUNS ». Délai annoncé par D&B : 12 jours ouvrés (jusqu'à 14), puis jusqu'à 30 jours ouvrés pour apparaître
+    partout.
   - Si ce formulaire n'a pas la case « CEO / Owner / Principal Name » : la version Apple du même formulaire,
     https://support.dnb.com/?CUST=APPLEDEV (« Developer Program » → « Update or Correct DUNS »). Un seul case ouvert à
     la fois.
