@@ -336,8 +336,9 @@ Après une exécution d'android-release publiée (« Publier une version » plus
 
 ## Galaxy Store (Samsung)
 
-Pas encore inscrite. Samsung demande le statut de vendeur commercial (*commercial seller*) même pour une application
-gratuite, et pour une application Android un compte **Corporate Seller** (une société, même à un seul associé :
+Compte vendeur **Corporate Seller** créé le 3 novembre 2026 (Software4u LLC, United States) ; statut commercial pas
+encore demandé. Samsung demande le statut de vendeur commercial (*commercial seller*) même pour une application
+gratuite (depuis décembre 2022, malgré le message « You can now register free applications » de fin d'inscription), et pour une application Android un compte **Corporate Seller** (une société, même à un seul associé :
 Software4u LLC, avec son numéro D-U-N-S). Un numéro D-U-N-S ne sert qu'à un seul compte Seller Portal.
 
 Le pays du compte vendeur n'est pas choisi dans le Seller Portal : il vient du compte Samsung, qui le fixe tout seul
@@ -367,13 +368,19 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
 - **Réponse le 3 novembre 2026** (Shamima, sur le forum) : le pays se change dans le **compte Samsung** ; le Seller
   Portal le reprend tout seul et ne permet pas de le changer lui-même. C'est aussi ce que dit l'aide officielle de
   Samsung ([samsung.com/uk/support](https://www.samsung.com/uk/support/apps-services/how-to-change-your-samsung-account-country-or-region)).
-- **Étape suivante : passer le compte Samsung de la société à United States**, le pays de la société, de sa banque et
-  de son numéro D-U-N-S. Sur l'ordinateur, dans le navigateur (pas depuis l'application du téléphone) :
+- **Fait le 3 novembre 2026 : compte Samsung de la société passé à United States**, le pays de la société, de sa
+  banque et de son numéro D-U-N-S. Sur l'ordinateur, dans le navigateur (pas depuis l'application du téléphone) :
   account.samsung.com → **Profile** → **Edit personal information** → **Country or region** → United States →
-  **Change**. Ce menu officiel n'est ni un VPN ni une fausse adresse : l'adresse reste celle de la société. Ensuite on ne
-  peut plus changer de pays pendant 180 jours, et les appareils connectés à ce compte sont déconnectés. Aucun compte
-  vendeur n'existe encore (jamais cliqué **Confirm**), donc pas de demande au service client : reprendre ensuite
-  l'inscription Corporate Seller, où le pays doit alors être United States, avant **Confirm**.
+  **Change**. Ce menu officiel n'est ni un VPN ni une fausse adresse : l'adresse reste celle de la société. Prochain
+  changement de pays possible seulement à partir du **2 mai 2027** (180 jours). Le point rouge à côté du pays, sur la
+  page du profil, n'est pas cliquable : il signale seulement le changement récent.
+- **Fait le même jour : inscription Corporate Seller** (seller.samsungapps.com, pays USA verrouillé). Nom de la société
+  et adresse écrits exactement comme sur la fiche D-U-N-S ; la case « Email of person in charge at partner company »
+  laissée vide. Le nom du représentant, l'adresse et son numéro de téléphone peuvent être affichés aux utilisateurs du
+  Galaxy Store.
+- **Étape suivante : Request Commercial Seller Status** (bouton de la page de fin d'inscription, ou depuis le profil
+  du Seller Portal). Samsung y demande le numéro D-U-N-S, la banque et peut-être un formulaire fiscal : c'est le
+  propriétaire qui les tape, jamais envoyés dans une conversation, et jamais le W-9 tel quel (voir `docs/app-ios.md`, formulaire fiscal).
 
 ## Correctif du module de pas
 
