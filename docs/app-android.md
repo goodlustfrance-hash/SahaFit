@@ -396,10 +396,11 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
     jamais cliquer sur une adresse américaine proposée (la page remet alors le pays sur United States). « Update or
     Correct DUNS » → « I know my DUNS Number » → cocher seulement « CEO / Owner / Principal Name » et « CEO / Owner /
     Principal Title » (nom comme sur le passeport, en lettres latines ; titre Owner). Joindre 2 documents de la société
-    au nom exact et à l'adresse de la fiche D&B : Operating Agreement (sole member) et lettre IRS CP 575 (ou un papier
-    du Wyoming). Jamais de passeport, de relevé ni de lettre de banque : D&B les refuse. Ne jamais cliquer sur « Create
-    New DUNS ». Délai annoncé par D&B : 12 jours ouvrés (jusqu'à 14), puis jusqu'à 30 jours ouvrés pour apparaître
-    partout.
+    au nom exact et à l'adresse de la fiche D&B : les Articles of Organization du Wyoming avec leur Certificate of
+    Organization (4 août 2025, adresse de Sheridan) et la lettre IRS CP 575, qui nomme le propriétaire « SOLE MBR » ; la
+    lettre IRS 147C en secours. Pas besoin d'Operating Agreement (la société n'en a pas). Jamais de passeport, de relevé
+    ni de lettre de banque : D&B les refuse. Ne jamais cliquer sur « Create New DUNS ». Délai annoncé par D&B : 12 jours
+    ouvrés (jusqu'à 14), puis jusqu'à 30 jours ouvrés pour apparaître partout.
   - Si ce formulaire n'a pas la case « CEO / Owner / Principal Name » : la version Apple du même formulaire,
     https://support.dnb.com/?CUST=APPLEDEV (« Developer Program » → « Update or Correct DUNS »). Un seul case ouvert à
     la fois.
