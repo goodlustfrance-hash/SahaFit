@@ -418,6 +418,12 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
     Seller Portal. Si la case reste vide, nouveau ticket Samsung avec la confirmation de D&B.
   - Ne jamais forcer la case dans la page du Seller Portal, ni créer un deuxième D-U-N-S ou un deuxième compte
     Seller Portal. Les vrais e-mails de D&B viennent d'une adresse @dnb.com.
+- **Fait le 5 novembre 2026 : demande envoyée à D&B, case 34991019** (formulaire UpdateSMBBusInfo, connecté avec
+  contact@software4u.cloud) : Key Principal = le propriétaire, titre Owner ; Legal Status corrigé de « Corporation » en
+  Limited Liability Company (LLC) ; rien d'autre de changé. 3 PDF joints : Articles of Organization et Certificate of
+  Organization du Wyoming, lettre IRS CP 575, Filing Information du Wyoming (statut Active). Réponse par e-mail à
+  contact@software4u.cloud, jusqu'à 12 jours ouvrés (vers le 23 novembre 2026). Suivi : onglet « Case Status Report » du
+  formulaire, avec le numéro du case.
 
 ### Paiement dans le Galaxy Store
 
