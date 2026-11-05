@@ -446,8 +446,12 @@ Recherche du 3 novembre 2026 (règles de Samsung relues en anglais, coréen et c
   - montrer les achats possibles dans les captures et la description (règle 1.3.4) ;
   - donner à l'équipe de vérification de Samsung un compte de test déjà Premium, car une fausse carte ne passe pas
     avec Stripe en mode réel ;
-  - choisir le nom de paquet : le même que l'APK du site (les deux s'écrasent l'un l'autre) ou un autre, ce que
-    Samsung conseille pour une application qui utilise Samsung IAP.
+  - choisir le nom de paquet : le même que l'APK du site (les deux s'écrasent l'un l'autre) ou un autre, ce que Samsung
+    conseille pour une application qui utilise Samsung IAP. Le Seller Portal rappelle (fenêtre « Please check the ADV
+    registration status of your apps », 5 novembre 2026) que la vérification des développeurs Android vaut aussi dans le
+    Galaxy Store, d'abord au Brésil, à Singapour, en Thaïlande et en Indonésie depuis le 30 septembre 2026 :
+    `com.software4u.sahafit` avec la clé `18:23:46…FA:90` est déjà enregistré (voir plus haut) ; un autre nom de paquet
+    ou une autre clé devrait d'abord être enregistré dans l'Android Developer Console.
 - Sources : [Distribution Guide](https://developer.samsung.com/galaxy-store/distribution-guide.html),
   [FAQ du Galaxy Store](https://developer.samsung.com/galaxy-store/faq.html),
   [partage des revenus depuis mai 2025](https://developer.samsung.com/sdp/news/en/2025/03/13/new-revenue-share-model-for-galaxy-store).
