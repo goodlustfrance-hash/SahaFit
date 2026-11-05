@@ -424,6 +424,12 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   Organization du Wyoming, lettre IRS CP 575, Filing Information du Wyoming (statut Active). Réponse par e-mail à
   contact@software4u.cloud, jusqu'à 12 jours ouvrés (vers le 23 novembre 2026). Suivi : onglet « Case Status Report » du
   formulaire, avec le numéro du case.
+- **Fait le même jour : vérification d'identité demandée par D&B** pour le case, par un e-mail de noreply_erb@dnb.com
+  arrivé quelques minutes après la demande (« Complete Your Identity Verification », lien valable 48 h). Le lien menait
+  à eu.veriff.com (Veriff, le service de vérification de D&B) : photo en direct du passeport et selfie, sans adresse aux
+  États-Unis. Décision du propriétaire : sa pièce d'identité va aussi à D&B par Veriff, comme à Google ; elle n'est
+  jamais envoyée dans une conversation. Faite le 5 novembre 2026 ; à la fin, Veriff renvoie sur l'accueil de dnb.com,
+  c'est normal.
 - **Fait le même jour : ticket Samsung envoyé** (Seller Portal → Help → Contact us → « Contact us at the Customer Center
   », qui ouvre apps-support-samsung.com/inquiry/general après l'acceptation des conditions du compte Samsung américain,
   seulement les 2 cases obligatoires) : Service Galaxy Store, Device « Seller Portal (web) », Inquiry Type General, une
