@@ -424,6 +424,12 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   Organization du Wyoming, lettre IRS CP 575, Filing Information du Wyoming (statut Active). Réponse par e-mail à
   contact@software4u.cloud, jusqu'à 12 jours ouvrés (vers le 23 novembre 2026). Suivi : onglet « Case Status Report » du
   formulaire, avec le numéro du case.
+- **Fait le même jour : ticket Samsung envoyé** (Seller Portal → Help → Contact us → « Contact us at the Customer Center
+  », qui ouvre apps-support-samsung.com/inquiry/general après l'acceptation des conditions du compte Samsung américain,
+  seulement les 2 cases obligatoires) : Service Galaxy Store, Device « Seller Portal (web) », Inquiry Type General, une
+  capture de la case grisée, numéro du case D&B dans le message. Réponse par e-mail à contact@software4u.cloud. On ne
+  répond pas dans un ticket : sans réponse après environ 7 jours ouvrés, nouveau ticket qui commence par « Follow-up to
+  ticket … ».
 
 ### Paiement dans le Galaxy Store
 
