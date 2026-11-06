@@ -436,6 +436,14 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   capture de la case grisée, numéro du case D&B dans le message. Réponse par e-mail à contact@software4u.cloud. On ne
   répond pas dans un ticket : sans réponse après environ 7 jours ouvrés, nouveau ticket qui commence par « Follow-up to
   ticket … ».
+- **Réponse de Samsung au ticket** (help@apps-support-samsung.com, 5 novembre 2026), comme prévu : les cases grises (nom
+  de la société en anglais, nom du représentant, adresse, ville) viennent de la fiche D&B et ne se modifient pas dans le
+  Seller Portal. Corriger chez D&B, puis attendre la synchronisation, en général 2 à 5 jours ouvrés (jusqu'à 2
+  semaines). Si la case reste vide : contacter le support D&B, puis nouveau ticket Samsung avec une capture de la
+  réponse de D&B et le numéro D-U-N-S (à Samsung seulement). Le lien vers les partenaires locaux de D&B ne concerne pas
+  Software4u LLC : sa fiche est américaine, et le partenaire marocain créerait un deuxième D-U-N-S. Samsung rappelle
+  aussi que le titulaire du compte bancaire doit s'écrire exactement comme la société, sans signe inutile : « Software4u
+  LLC », pas « Software4u L.L.C. ».
 
 ### Paiement dans le Galaxy Store
 
