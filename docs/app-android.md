@@ -444,6 +444,14 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   Software4u LLC : sa fiche est américaine, et le partenaire marocain créerait un deuxième D-U-N-S. Samsung rappelle
   aussi que le titulaire du compte bancaire doit s'écrire exactement comme la société, sans signe inutile : « Software4u
   LLC », pas « Software4u L.L.C. ».
+- **Résolu par D&B le 6 novembre 2026** (e-mail de donotreply@iresearch.dnb.com, « Resolved Inquiry », case de recherche
+  11237287, suivi 11178416, en un jour au lieu de 12) : « CEO or Primary Principal » = le propriétaire, vérifié «
+  through a company spokesperson ». Le même e-mail dit la forme juridique mise à jour mais affiche encore « Legal Form:
+  Corporation » au lieu de LLC : sans effet pour Samsung, qui ne reprend de la fiche que le nom de la société, le
+  représentant, l'adresse et la ville. Ne pas redemander la correction pendant la synchronisation avec Samsung ; plus
+  tard, si besoin, par service.dnb.com. Suite : attendre 2 à 5 jours ouvrés (jusqu'à 2 semaines), vérifier le nom sur la
+  fiche publique D&B, puis refaire Request Commercial Seller Status et l'authentification D-U-N-S, une seule fois ; si
+  la case reste vide, ne rien envoyer et ouvrir un nouveau ticket Samsung avec une capture de cet e-mail de D&B.
 
 ### Paiement dans le Galaxy Store
 
