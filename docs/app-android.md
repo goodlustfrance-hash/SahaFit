@@ -452,6 +452,12 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   tard, si besoin, par service.dnb.com. Suite : attendre 2 à 5 jours ouvrés (jusqu'à 2 semaines), vérifier le nom sur la
   fiche publique D&B, puis refaire Request Commercial Seller Status et l'authentification D-U-N-S, une seule fois ; si
   la case reste vide, ne rien envoyer et ouvrir un nouveau ticket Samsung avec une capture de cet e-mail de D&B.
+- **Banque pour la demande Samsung : le compte Wise Business de Software4u LLC**, solde USD → détails du compte, onglet
+  des virements internationaux (Swift), jamais l'onglet des virements américains (ACH, routing number). Bank Name et
+  Branch Address = la banque et l'adresse affichées dans cet onglet (« & » remplacé par AND) ; Branch Name = Head Office
+  si Wise n'en donne pas ; Account Number et SWIFT = ceux de cet onglet ; Account Holder = exactement « Software4u LLC »
+  ; Intermediary BIC vide si Wise n'en affiche pas. C'est le propriétaire qui les tape : aucun numéro dans une
+  conversation. Tant que les ventes passent par Stripe, Samsung n'a rien à verser sur ce compte.
 
 ### Paiement dans le Galaxy Store
 
