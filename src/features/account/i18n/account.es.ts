@@ -15,6 +15,8 @@ export const accountEs = {
     web_subscription_app: "Tu suscripción actual se cancela de inmediato.",
     store_subscription_other:
       "Tu suscripción contratada en otro teléfono no se cancela automáticamente: cancélala desde el teléfono donde la contrataste; si no, se seguirá cobrando.",
+    store_subscription_elsewhere:
+      "Tu suscripción contratada en una tienda de aplicaciones no se cancela automáticamente: cancélala donde la contrataste; si no, se seguirá cobrando.",
     confirm_label: "Para confirmar, escribe tu correo electrónico: {email}",
     cancel: "Cancelar",
     confirm: "Eliminar definitivamente",

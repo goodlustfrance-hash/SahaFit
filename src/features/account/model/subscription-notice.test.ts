@@ -36,9 +36,9 @@ describe("subscription notice of the account deletion", () => {
   });
 
   it("names no store in the Galaxy Store build, which still cancels a website subscription with the account", () => {
-    expect(subscriptionNotice(appStore, null, { hideStores: true })).toEqual({ kind: "other_store" });
-    expect(subscriptionNotice(playStore, null, { hideStores: true })).toEqual({ kind: "other_store" });
-    expect(subscriptionNotice({ provider: "store", store: null }, null, { hideStores: true })).toEqual({ kind: "other_store" });
+    expect(subscriptionNotice(appStore, null, { hideStores: true })).toEqual({ kind: "unnamed_store" });
+    expect(subscriptionNotice(playStore, null, { hideStores: true })).toEqual({ kind: "unnamed_store" });
+    expect(subscriptionNotice({ provider: "store", store: null }, null, { hideStores: true })).toEqual({ kind: "unnamed_store" });
     expect(subscriptionNotice(stripe, null, { hideStores: true })).toEqual({ kind: "web" });
     expect(subscriptionNotice(null, null, { hideStores: true })).toBeNull();
   });

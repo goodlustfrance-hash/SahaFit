@@ -15,6 +15,8 @@ export const accountPt = {
     web_subscription_app: "A sua assinatura atual é cancelada de imediato.",
     store_subscription_other:
       "A sua assinatura feita noutro telemóvel não é cancelada automaticamente: cancele-a a partir do telemóvel onde a fez; caso contrário, continua a ser cobrada.",
+    store_subscription_elsewhere:
+      "A sua assinatura feita numa loja de aplicações não é cancelada automaticamente: cancele-a onde a fez; caso contrário, continua a ser cobrada.",
     confirm_label: "Para confirmar, escreva o seu endereço de e-mail: {email}",
     cancel: "Cancelar",
     confirm: "Eliminar definitivamente",

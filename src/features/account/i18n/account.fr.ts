@@ -16,6 +16,8 @@ export const accountFr = {
     web_subscription_app: "Ton abonnement en cours est résilié tout de suite.",
     store_subscription_other:
       "Ton abonnement pris sur un autre téléphone n'est pas résilié automatiquement : résilie-le depuis le téléphone où tu l'as pris, sinon il continue d'être facturé.",
+    store_subscription_elsewhere:
+      "Ton abonnement pris dans une boutique d'applications n'est pas résilié automatiquement : résilie-le là où tu l'as pris, sinon il continue d'être facturé.",
     confirm_label: "Pour confirmer, tape ton adresse e-mail : {email}",
     cancel: "Annuler",
     confirm: "Supprimer définitivement",
