@@ -458,6 +458,14 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   si Wise n'en donne pas ; Account Number et SWIFT = ceux de cet onglet ; Account Holder = exactement « Software4u LLC »
   ; Intermediary BIC vide si Wise n'en affiche pas. C'est le propriétaire qui les tape : aucun numéro dans une
   conversation. Tant que les ventes passent par Stripe, Samsung n'a rien à verser sur ce compte.
+- **Fait le 7 novembre 2026 : demande de statut commercial envoyée.** « Representative's Name » rempli tout seul après
+  la mise à jour de D&B (un jour de synchronisation). Company Name (Native Language) = Software4u LLC ; banque : Wise US
+  Inc, Head Office, 108 W 13th St Wilmington DE 19801 (le formulaire n'accepte ni virgule ni « XXX » à la fin du code
+  SWIFT : 8 caractères), titulaire Software4u LLC, minimum de versement 150 USD ; commentaires : site, description de
+  l'application, APK seulement sur le site, société du Wyoming dirigée depuis le Maroc, Premium payé par Stripe et non
+  par Samsung IAP. Profil : « Commercial Distribution Request in Progress ». Samsung répond par e-mail en quelques jours
+  ; les informations ne changent plus que par le support. Après l'accord : Seller's Home URL https://saha-fit.com dans «
+  Information for Seller Page », puis la version Galaxy Store de l'application.
 
 ### Paiement dans le Galaxy Store
 
