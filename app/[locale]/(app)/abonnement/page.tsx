@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 
 import { prisma } from "@/shared/lib/prisma";
 import { pageMetadata } from "@/shared/lib/page-metadata";
-import { storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
+import { isGalaxyStoreApp, storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
 import { CountUsageOnMount } from "@/features/usage/ui/count-usage-on-mount";
 import { offersViewLabel } from "@/features/usage/model/usage-events";
 import { parseFitnessProfile } from "@/features/fitness-profile/model/fitness-profile.schema";
@@ -55,11 +55,13 @@ async function checkoutReturn(userId: string, sessionId: string): Promise<"succe
 /**
  * Offers (athlete and coach), the member's subscription, and the return from the payment. In the iPhone app (its user
  * agent), the offers are the App Store's and nothing leads to Stripe; the Android app pays with Stripe like the website.
+ * The Galaxy Store build of the Android app also names no store for a subscription bought in one (Samsung rule 1.3.7).
  */
 export default async function SubscriptionPage({ searchParams }: PageProps) {
   const query = await searchParams;
   const user = await serverAuth();
-  const storeApp = storeBillingPlatformFromUserAgent((await headers()).get("user-agent"));
+  const userAgent = (await headers()).get("user-agent");
+  const storeApp = storeBillingPlatformFromUserAgent(userAgent);
 
   let checkout: "success" | "pending" | "cancel" | null = null;
   if (query.checkout === "cancel") checkout = "cancel";
@@ -100,6 +102,7 @@ export default async function SubscriptionPage({ searchParams }: PageProps) {
       {offersLabel !== null && <CountUsageOnMount event="offers" label={offersLabel} />}
       <SubscriptionScreen
         checkout={checkout}
+        hideStoreNames={isGalaxyStoreApp(userAgent)}
         initialInterval={wanted?.interval === "month" ? "month" : "year"}
         initialTab={initialTab}
         maxStudents={access.maxStudents}

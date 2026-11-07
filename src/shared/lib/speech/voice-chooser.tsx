@@ -10,7 +10,7 @@ import { hasNativeSpeech } from "./speech";
 import { isAppleMobileBrowser } from "./apple-device";
 
 import { cn } from "@/shared/lib/utils";
-import { useNativePlatform } from "@/shared/lib/native/use-native-app";
+import { useIsGalaxyStoreBuild, useNativePlatform } from "@/shared/lib/native/use-native-app";
 
 /** Texts of the chooser, from the feature that shows it (each feature owns its strings). */
 export interface VoiceChooserLabels {
@@ -22,6 +22,12 @@ export interface VoiceChooserLabels {
   iosHint: string;
   /** How to install Google's voices on Android (shown in the Android app, whose engine they are). */
   androidHint: string;
+  /**
+   * The same advice without naming any store or brand: where the phone's own text-to-speech settings are. Shown instead
+   * of androidHint in the Galaxy Store build, which must not send members to another store nor name Samsung (Samsung
+   * rules 1.3.7 and 3.2.3).
+   */
+  androidSettingsHint: string;
   /** Shown when the sample could not be said ("listen" gave nothing). */
   previewFailed: string;
   premium: string;
@@ -52,9 +58,10 @@ const hintClass = "mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-4
  * The voice of the spoken cues: the installed voices of the page language (best first, the first one marked as
  * recommended), a button to hear the selected one, and on iOS where to download a better one. Remembered per device and
  * per language. In the store apps the list is the phone's own engine's ("Écouter" speaks through it); the Android app
- * says how to install Google's voices, also when the phone has none for the language yet or no working engine at all
- * (it cannot list any). Elsewhere nothing at all when the device has no voice for the language (the cues then stay as
- * they were). A sample that could not be said is reported under the list.
+ * says how to install Google's voices (the Galaxy Store build only where the phone's speech settings are), also when the
+ * phone has none for the language yet or no working engine at all (it cannot list any). Elsewhere nothing at all when
+ * the device has no voice for the language (the cues then stay as they were). A sample that could not be said is
+ * reported under the list.
  */
 export function VoiceChooser({ id, language, locale, labels, className }: VoiceChooserProps) {
   const { voices, listed, listingFailed, selectedId, select, preview, previewFailed } = useVoiceChoice(language);
@@ -63,6 +70,7 @@ export function VoiceChooser({ id, language, locale, labels, className }: VoiceC
   const iosBrowser = useSyncExternalStore(subscribe, isAppleMobileBrowser, () => false);
   // The Android app built with the speech plugin (an older build has no speech at all: no chooser, no hint)
   const androidApp = useSyncExternalStore(subscribe, hasNativeSpeech, () => false) && platform === "android";
+  const androidHint = useIsGalaxyStoreBuild() ? labels.androidSettingsHint : labels.androidHint;
   const { premium, enhanced, numbered, standard, online } = labels;
   const names = useMemo(
     () => voiceLabels(voices, { language, locale, premium, enhanced, android: { numbered, standard, online } }),
@@ -77,12 +85,12 @@ export function VoiceChooser({ id, language, locale, labels, className }: VoiceC
     return (
       <div className={cn("py-3", className)}>
         <p className={hintClass} id={hintId}>
-          {labels.androidHint}
+          {androidHint}
         </p>
       </div>
     );
   }
-  const hint = iosApp || iosBrowser ? labels.iosHint : androidApp ? labels.androidHint : null;
+  const hint = iosApp || iosBrowser ? labels.iosHint : androidApp ? androidHint : null;
   const showHint = hint !== null;
 
   return (

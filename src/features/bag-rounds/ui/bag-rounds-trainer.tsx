@@ -399,6 +399,7 @@ export function BagRoundsTrainer({ videoIds }: BagRoundsTrainerProps) {
                 sample: `${t("bag_rounds.get_ready")}. ${comboSpeech("1-2-3", locale)}.`,
                 iosHint: t("hiit.cues.voice_ios_hint"),
                 androidHint: t("hiit.cues.voice_android_hint"),
+                androidSettingsHint: t("hiit.cues.voice_android_settings_hint"),
                 previewFailed: t("hiit.cues.voice_preview_failed"),
                 premium: t("hiit.cues.voice_premium"),
                 enhanced: t("hiit.cues.voice_enhanced"),

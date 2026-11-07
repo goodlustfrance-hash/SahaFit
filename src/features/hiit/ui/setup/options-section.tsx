@@ -120,6 +120,7 @@ export function OptionsSection({ settings, onChange }: { settings: HiitSettings;
               sample: t("hiit.cues.voice_sample"),
               iosHint: t("hiit.cues.voice_ios_hint"),
               androidHint: t("hiit.cues.voice_android_hint"),
+              androidSettingsHint: t("hiit.cues.voice_android_settings_hint"),
               previewFailed: t("hiit.cues.voice_preview_failed"),
               premium: t("hiit.cues.voice_premium"),
               enhanced: t("hiit.cues.voice_enhanced"),

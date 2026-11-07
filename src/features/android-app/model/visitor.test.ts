@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { downloadPageVisitor } from "./visitor";
+import { downloadPageVisitor, isHomeBoundVisitor } from "./visitor";
 
 import { paths } from "@/shared/constants/paths";
 import { isMembersOnlyPath } from "@/shared/constants/access";
@@ -14,6 +14,22 @@ describe("visitor of the Android download page", () => {
     expect(downloadPageVisitor(`${CHROME_ANDROID} SahaFitApp/android`)).toBe("android-app");
     expect(downloadPageVisitor(`${CHROME_ANDROID} SahaFitApp/android SahaFitPush/fcm`)).toBe("android-app");
     expect(downloadPageVisitor(`${SAFARI_IPHONE} SahaFitApp/ios`)).toBe("ios-app");
+  });
+
+  it("tells the Galaxy Store build apart, wherever its token stands, and only in the Android app", () => {
+    expect(downloadPageVisitor(`${CHROME_ANDROID} SahaFitApp/android SahaFitStore/galaxy SahaFitPush/fcm`)).toBe("galaxy-app");
+    expect(downloadPageVisitor(`${CHROME_ANDROID} SahaFitApp/android SahaFitStore/galaxy`)).toBe("galaxy-app");
+    expect(downloadPageVisitor(`${CHROME_ANDROID} SahaFitStore/galaxy SahaFitApp/android`)).toBe("galaxy-app");
+    // Another token that only starts the same is the site's APK
+    expect(downloadPageVisitor(`${CHROME_ANDROID} SahaFitApp/android SahaFitStore/galaxyX`)).toBe("android-app");
+    // The token alone is no app: the iPhone app stays the iPhone app, a browser stays a browser
+    expect(downloadPageVisitor(`${SAFARI_IPHONE} SahaFitApp/ios SahaFitStore/galaxy`)).toBe("ios-app");
+    expect(downloadPageVisitor(`${CHROME_ANDROID} SahaFitStore/galaxy`)).toBe("android");
+  });
+
+  it("sends home only the apps that must not see the download (the iPhone app, the Galaxy Store build)", () => {
+    const visitors = ["android-app", "galaxy-app", "ios-app", "iphone", "android", "desktop"] as const;
+    expect(visitors.filter(isHomeBoundVisitor)).toEqual(["galaxy-app", "ios-app"]);
   });
 
   it("tells an Android phone, an iPhone and a computer apart", () => {

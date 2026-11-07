@@ -4,7 +4,9 @@ import type { NativePlatform } from "@/shared/lib/native/store-app";
  * The card "Notifications on this device" in the store app, decided from what its check found (ui/push-toggle.tsx
  * gathers it). The iPhone app shows nothing unless its notifications work: an unfinished feature would break App Store
  * guideline 2.1. The Android app, installed from saha-fit.com, never shows nothing: when its notifications cannot work
- * the card says why, with a short technical code, so that a member's screenshot tells support which step failed.
+ * the card says why, with a short technical code, so that a member's screenshot tells support which step failed. The
+ * Galaxy Store build does the same, except for a build without push ("app"), whose card would send it to
+ * saha-fit.com/android for another APK (Samsung rules 1.1.8 and 3.2.2): it shows nothing then.
  */
 
 export type NativePushState = "off" | "on" | "denied";
@@ -28,6 +30,11 @@ export interface NativePushFacts {
   platform: NativePlatform | null;
   /** The app build has its Firebase config: "SahaFitPush/fcm" in its user agent (hasNativePush). */
   appHasPush: boolean;
+  /**
+   * The Android app installed from the Galaxy Store ("SahaFitStore/galaxy", isGalaxyStoreBuild): updated by its store
+   * only, so never sent to saha-fit.com/android. Left out: the site's APK or the iPhone app.
+   */
+  galaxyStore?: boolean;
   /** /api/push/config: its native flag. Left out when not asked (an app without push). */
   server?: Outcome<boolean>;
   /** checkPermissions() read as the card's state. Left out when not asked (an earlier step failed). */
@@ -100,7 +107,11 @@ export function nativePushCard(facts: NativePushFacts): NativePushCard {
   const found = firstProblem(facts);
   if (typeof found === "string") return { state: found };
   // The iPhone app shows nothing rather than a feature that does not work (App Store guideline 2.1)
-  return facts.platform === "android" ? { state: "unavailable", ...found } : { state: "hidden" };
+  if (facts.platform !== "android") return { state: "hidden" };
+  // "Update it from saha-fit.com/android" has no place in the Galaxy Store build (Samsung rules 1.1.8 and 3.2.2); its
+  // build cannot be made without its Firebase config (capacitor.config.ts), so this is only a safety net
+  if (found.reason === "app" && facts.galaxyStore) return { state: "hidden" };
+  return { state: "unavailable", ...found };
 }
 
 function errorText(error: unknown): string {

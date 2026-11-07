@@ -11,7 +11,10 @@ export type SubscriptionNotice =
   | { kind: "web" }
   /** Bought in a store: the member cancels it there. */
   | { kind: "store"; store: StoreName; manageUrl: string }
-  /** Bought in the store of the other platform, seen in the store app: that store is not named there. */
+  /**
+   * Bought in a store the app must not name: the other platform's store in the iPhone app, any store in the Galaxy Store
+   * build of the Android app.
+   */
   | { kind: "other_store" };
 
 const STORE_OF_APP: Record<NativePlatform, StoreName> = { ios: "App Store", android: "Google Play" };
@@ -21,6 +24,15 @@ const MANAGE_URL: Record<StoreName, string> = {
   "App Store": "https://apps.apple.com/account/subscriptions",
 };
 
+export interface SubscriptionNoticeOptions {
+  /**
+   * The Galaxy Store build of the Android app (isGalaxyStoreApp): it names no other store, so any store subscription
+   * is cancelled "where it was bought", without the store's name or link (Samsung rule 1.3.7: no other app store
+   * promoted).
+   */
+  hideStores?: boolean;
+}
+
 /**
  * `app`: the store app that sells through its store (storeBillingPlatformFromUserAgent: the iPhone app), null on the
  * website and in the Android app, which pays with Stripe like it. The iPhone app never names Google Play (App Store
@@ -29,9 +41,11 @@ const MANAGE_URL: Record<StoreName, string> = {
 export function subscriptionNotice(
   subscription: Pick<SubscriptionState, "provider" | "store"> | null,
   app: NativePlatform | null,
+  { hideStores = false }: SubscriptionNoticeOptions = {},
 ): SubscriptionNotice | null {
   if (!subscription) return null;
   if (subscription.provider !== "store") return { kind: "web" };
+  if (hideStores) return { kind: "other_store" };
   const store: StoreName = subscription.store === "app_store" ? "App Store" : "Google Play";
   if (app && STORE_OF_APP[app] !== store) return { kind: "other_store" };
   return { kind: "store", store, manageUrl: MANAGE_URL[store] };

@@ -6,8 +6,10 @@ fonctions qu'une page web ne peut pas faire passent par des modules natifs.
 
 **Elle n'est plus sur Google Play** : Google a résilié le compte développeur, et c'est définitif. L'application se
 télécharge sur **[saha-fit.com/android](https://saha-fit.com/android)** (un fichier APK signé par SahaFit). Elle a
-été proposée à **Uptodown** (le même fichier, voir « Uptodown » : refusée, puis bloquée le 19 octobre 2026), plus tard
-peut-être aussi au Galaxy Store de Samsung.
+été proposée à **Uptodown** (le même fichier, voir « Uptodown » : refusée, puis bloquée le 19 octobre 2026). Elle ira
+aussi au **Galaxy Store** de Samsung, dans une **version à part** : le même package, la même clé et le même site, mais
+rien sur l'APK ni sur ses mises à jour. Cette version attend l'accord de Samsung sur le statut de vendeur commercial
+(voir « Galaxy Store (Samsung) »).
 
 > **Ne jamais recréer de compte Google Play Console**, ni personnel ni organisation : les règles de Google interdisent
 > d'en ouvrir un nouveau après une résiliation, et Google ferme aussi les comptes qu'il relie à un compte résilié.
@@ -20,11 +22,12 @@ peut-être aussi au Galaxy Store de Samsung.
 | Notifications | `@capacitor/push-notifications` + Firebase Cloud Messaging | `src/features/push/ui/native-push.ts`, `server/fcm.server.ts` |
 | Connexion Google | onglet Chrome (`@capacitor/browser`) + retour par `com.software4u.sahafit://auth` | `src/features/auth/lib/app-google-handoff.ts`, `app/api/app/google/*` |
 | Annonces vocales (course, HIIT, sac de frappe) | `@capacitor-community/text-to-speech` : la synthèse vocale du téléphone (la WebView Android n'en a pas ; une version de l'application sans ce module ne fait que des bips) | `src/shared/lib/speech/native-engine.ts`, `src/shared/lib/speech/speech.ts` |
-| Mises à jour | `@capacitor/app` (version installée) + `@capacitor/browser` (téléchargement de l'APK) | `src/features/android-app/ui/android-update-banner.tsx` |
+| Mises à jour | `@capacitor/app` (version installée) + `@capacitor/browser` (téléchargement de l'APK) ; rien de tout cela dans la version Galaxy Store, mise à jour par son magasin | `src/features/android-app/ui/android-update-banner.tsx` |
 
 - Configuration : `capacitor.config.ts` (racine). Projet Android : `mobile/android` (package
   `com.software4u.sahafit`, **définitif** : les téléphones reconnaissent l'application à ce nom).
-- Le site reconnaît l'application à son user agent (`SahaFitApp/android`) : elle paie avec Stripe comme le site.
+- Le site reconnaît l'application à son user agent (`SahaFitApp/android`) : elle paie avec Stripe comme le site. La
+  version Galaxy Store y ajoute `SahaFitStore/galaxy` (voir « Ce que la version Galaxy ne montre pas »).
 - L'application iPhone, elle, reste uniquement sur l'App Store (règle Apple 3.1.1) : jamais de Stripe, de prix du site,
   de lien ou de texte sur le paiement sur le site, ni de mention de l'APK. La page saha-fit.com/android la renvoie à
   l'accueil avant d'envoyer quoi que ce soit.
@@ -76,7 +79,8 @@ peut-être aussi au Galaxy Store de Samsung.
    (nommés exactement `debug-<numéro>`) n'affichent rien.
 5. Dans l'application, **Profil → « Version de l'app · Vérifier les mises à jour »** ouvre saha-fit.com/android, qui
    montre la version installée et le bouton « Vérifier les mises à jour » (le site cache ses autres liens vers cette
-   page dans l'application). Rien de tout cela sur le site ni dans l'application iPhone.
+   page dans l'application). Rien de tout cela sur le site ni dans l'application iPhone. La version Galaxy Store n'a ni
+   ce lien ni le bandeau ou l'écran bloquant de l'étape 4 (voir « Ce que la version Galaxy ne montre pas »).
 
 La page de partage (`/share`) présente l'application Android en premier sur un téléphone Android (le GPS de Chrome
 s'arrête écran éteint), l'application web restant l'autre option. Rien ne change sur iPhone ni sur ordinateur.
@@ -151,7 +155,9 @@ plus qu'à l'App Store (voir [app-ios.md](app-ios.md)).
 ## Publier une version
 
 1. Sur l'ordinateur : GitHub → **Actions** → **android-release** → *Run workflow*, avec **Use workflow from : main**
-   (seul `main` publie ; depuis une autre branche, l'exécution s'arrête tout de suite si *publish* est coché).
+   (seul `main` publie ; depuis une autre branche, l'exécution s'arrête tout de suite si *publish* est coché). Laisse
+   **store** sur **site** (la valeur par défaut) : **galaxy** compile la version Galaxy Store, jamais publiée sur
+   saha-fit.com (voir « Publier la version Galaxy Store »).
 2. Sur l'ordinateur : **version_name** : la version que voient les membres (`1.1.0`, puis `1.1.1`, `1.2.0`…), jamais
    avec le mot `debug` (celui des APK de test : le workflow, le script de publication et le site le refusent). Le
    numéro de version Android (versionCode) est le numéro de l'exécution : il augmente tout seul (les numéros 1 à 4
@@ -166,7 +172,8 @@ plus qu'à l'App Store (voir [app-ios.md](app-ios.md)).
    l'APK et son adresse. saha-fit.com/android montre la nouvelle version en quelques minutes ; les applications la
    voient à leur prochaine vérification (au plus 6 heures). Sur le téléphone Android, pour la voir tout de suite :
    Profil → « Version de l'app · Vérifier les mises à jour », puis « Vérifier les mises à jour » sur la page ouverte.
-6. Sur l'ordinateur : envoie aussi ce nouvel APK sur Uptodown (voir « Uptodown », plus bas).
+6. Sur l'ordinateur : envoie aussi ce nouvel APK sur Uptodown (voir « Uptodown », plus bas), jamais celui de la
+   version Galaxy Store.
 
 L'artefact (gardé 30 jours) contient l'APK et `mapping.txt`, le fichier qui décode un rapport de plantage de cette
 version (le code est réduit et obscurci par R8) : télécharge-le et garde-le avec la version si tu en as besoin plus tard.
@@ -179,6 +186,12 @@ Si l'exécution échoue (tout se corrige sur l'ordinateur) :
 
 - **Only main publishes on saha-fit.com** : relance avec *Use workflow from : main*, ou avec *publish* décoché pour
   seulement compiler la branche.
+- **The Galaxy Store build is made from main only** ou **force_update is for the APK of saha-fit.com** (avec
+  *store = galaxy*) : relance depuis `main`, *force_update* décoché (voir « Publier la version Galaxy Store »).
+- **The GOOGLE_SERVICES_JSON secret is missing** (avec *store = galaxy*) : réglage 3 (« Firebase »), puis relance.
+- **… problem(s) in … it is not uploaded** (étape « Check the APK's contents ») : l'APK n'a pas ce qu'il faut (le repère
+  du user agent, une autorisation de trop, le code natif) ; les annotations disent quoi. Rien n'est publié ni gardé :
+  ne contourne pas ce contrôle, signale le message.
 - **The BLOB_READ_WRITE_TOKEN secret is missing** : étape 1 des réglages, ou relance avec *publish* décoché.
 - **version_name must not contain "debug"** : relance avec un autre nom (`1.3.1`, pas `1.3.1-debugfix`) : une
   application qui porterait ce nom pourrait passer pour un APK de test et ne plus jamais proposer de mise à jour.
@@ -336,11 +349,11 @@ Après une exécution d'android-release publiée (« Publier une version » plus
 
 ## Galaxy Store (Samsung)
 
-Compte vendeur **Corporate Seller** créé le 3 novembre 2026 (Software4u LLC, United States) ; statut commercial pas
-encore demandé. Samsung demande le statut de vendeur commercial (*commercial seller*) même pour une application
-gratuite (depuis décembre 2022, malgré le message « You can now register free applications » de fin d'inscription),
-et pour une application Android un compte **Corporate Seller** (une société, même à un seul associé : Software4u LLC,
-avec son numéro D-U-N-S). Un numéro D-U-N-S ne sert qu'à un seul compte Seller Portal.
+Compte vendeur **Corporate Seller** créé le 3 novembre 2026 (Software4u LLC, United States) ; statut commercial
+demandé le 7 novembre 2026 (voir plus bas). Samsung demande le statut de vendeur commercial (*commercial seller*) même
+pour une application gratuite (depuis décembre 2022, malgré le message « You can now register free applications » de
+fin d'inscription), et pour une application Android un compte **Corporate Seller** (une société, même à un seul
+associé : Software4u LLC, avec son numéro D-U-N-S). Un numéro D-U-N-S ne sert qu'à un seul compte Seller Portal.
 
 Le pays du compte vendeur n'est pas choisi dans le Seller Portal : il vient du compte Samsung, qui le fixe tout seul
 d'après l'endroit où l'on se connecte. Le compte Samsung de la société (adresse de la société) a ainsi été créé le
@@ -497,6 +510,151 @@ Recherche du 3 novembre 2026 (règles de Samsung relues en anglais, coréen et c
 - Sources : [Distribution Guide](https://developer.samsung.com/galaxy-store/distribution-guide.html),
   [FAQ du Galaxy Store](https://developer.samsung.com/galaxy-store/faq.html),
   [partage des revenus depuis mai 2025](https://developer.samsung.com/sdp/news/en/2025/03/13/new-revenue-share-model-for-galaxy-store).
+- **Choix du 7 novembre 2026** : Stripe reste (pas de Samsung IAP), avec le même nom de paquet `com.software4u.sahafit`
+  et la même clé que l'APK du site, déjà enregistrés dans l'ADC. La version Galaxy Store est prête dans le code : voir
+  les parties suivantes.
+
+### Publier la version Galaxy Store
+
+La version Galaxy Store est un APK à part, compilé par le même workflow **android-release** avec **store = galaxy** :
+même package `com.software4u.sahafit`, même clé de signature, même site. Seule différence : son user agent contient
+`SahaFitStore/galaxy`, et le site lui cache ce que Samsung interdit (voir « Ce que la version Galaxy ne montre pas »).
+Ce repère est écrit dans l'APK au moment de la compilation : il marche même quand Samsung installe le fichier à la main
+pour ses essais. Le code du site qui cache tout cela doit être sur `main`, donc en ligne, avant le premier envoi.
+
+Tout se fait sur l'ordinateur :
+
+1. GitHub → **Actions** → **android-release** → *Run workflow*, avec **Use workflow from : main** (une version Galaxy
+   ne se compile que depuis `main`) :
+   - **store** : **galaxy** ;
+   - **version_name** : comme pour le site (`1.3.0`…), jamais avec le mot `debug` ;
+   - **force_update** : décoché. La version Galaxy n'a jamais d'écran bloquant, et l'exécution s'arrête si la case est
+     cochée ;
+   - **publish** : sans effet avec **galaxy** (rien n'est publié sur saha-fit.com) ; décoche-le quand même.
+
+   Le secret `GOOGLE_SERVICES_JSON` (réglage 3, « Firebase ») est obligatoire : la version Galaxy doit recevoir les
+   notifications, et sans lui l'exécution s'arrête.
+2. Compte 10 à 15 minutes. Le résumé de l'exécution donne le magasin (« Store: galaxy »), l'empreinte du certificat,
+   le SHA-256 de l'APK, son user agent, ses autorisations (utiles pour Data Safety) et la vérification des pages de
+   16 Ko. Puis l'exécution → **Artifacts** → `sahafit-galaxy-<nom>-<code>` (par exemple `sahafit-galaxy-1.3.0-15`) :
+   télécharge-le. Il contient `sahafit-galaxy-<nom>-<code>.apk`, avec des `_` à la place des points du nom (par
+   exemple `sahafit-galaxy-1_3_0-15.apk`), et `mapping.txt`.
+3. Garde une copie de l'APK et de `mapping.txt`, dans un dossier par version, avec une sauvegarde : GitHub efface
+   l'artefact après 30 jours. L'APK sert si Samsung le redemande, et `mapping.txt` décode un rapport de plantage de
+   cette version.
+4. Essaie cet APK sur un téléphone avant de l'envoyer (« À vérifier sur un vrai téléphone », partie « La version
+   Galaxy Store »).
+5. Seller Portal ([seller.samsungapps.com](https://seller.samsungapps.com)) : la première fois, voir « La première fiche
+   dans le Seller Portal », plus bas. Ensuite, pour chaque nouvelle version : **Apps** → SahaFit → **Update** → menu
+   **Binary** → l'icône de modification du fichier → **Upload** → le nouvel APK → **Save**. Puis menu **Review** : en
+   anglais, ce qui change pour les membres. Puis envoie en vérification.
+
+À retenir :
+
+- **Toujours l'APK, jamais un AAB** : avec un AAB, Samsung signerait l'application avec une autre clé. L'APK du site ne
+  s'installerait plus par-dessus, il faudrait enregistrer cette clé dans l'Android Developer Console, et une application
+  envoyée une fois en AAB ne revient plus jamais à l'APK.
+- **Jamais cet APK sur saha-fit.com ni sur Uptodown** : il ne montre aucune mise à jour, ses membres resteraient sur
+  cette version. Le workflow ne le publie jamais ; ne le dépose pas à la main non plus.
+- **Un seul compteur de versions** : le versionCode est le numéro de l'exécution, pour le site comme pour Galaxy, donc
+  deux APK n'ont jamais le même. Toujours une nouvelle exécution (*Run workflow*), jamais *Re-run jobs*. Le Seller
+  Portal refuse un numéro plus bas que celui de la version déjà envoyée.
+- **Une correction que tous les membres doivent avoir** (*force_update* sur le site) **demande aussi un envoi à
+  Samsung** : la version Galaxy n'affiche jamais le bandeau « Nouvelle version de SahaFit » ni l'écran bloquant. Ses
+  membres n'ont la correction qu'une fois la nouvelle version Galaxy acceptée par Samsung. Une correction du site
+  seulement arrive tout de suite, comme toujours.
+- **Les deux versions se remplacent** (même package, même clé) : celle qui a le plus grand versionCode remplace
+  l'autre. Le Galaxy Store peut proposer sa version aux membres qui ont l'APK du site sur un téléphone Samsung : ils
+  passent alors à la version Galaxy, sans danger. Un membre de la version Galaxy peut revenir à l'APK du site depuis
+  Chrome si son numéro est plus haut. Depuis Android 14, le téléphone demande une confirmation avant qu'une autre source
+  mette l'application à jour. Les données et la connexion restent : c'est la même application.
+- **Le nom du fichier** : le Seller Portal n'accepte dans un nom de fichier que des lettres, des chiffres, `_` et `-`,
+  et jamais deux fois le même nom. L'exécution le fait déjà : les points du nom de version deviennent des `_`
+  (`sahafit-galaxy-1_3_0-15.apk`). Ne renomme pas le fichier.
+
+### La première fiche dans le Seller Portal
+
+Seulement après l'accord de Samsung sur le statut commercial (par e-mail, et dans le profil du Seller Portal), et après
+le Seller's Home URL (voir plus haut). Tout se fait sur l'ordinateur, dans le Seller Portal en anglais. C'est toi qui
+tapes chaque réponse : aucun mot de passe ni numéro dans une conversation.
+
+1. **Add New App** (en haut à droite) → **Android**. Langue par défaut : **English** (obligatoire dès que l'application
+   est vendue dans deux pays, règle 1.3.2).
+2. Menu **Binary** → **Add Binary** : l'envoi d'un **APK** (jamais un AAB, ni une clé gérée par Samsung) → l'APK de
+   l'exécution → « Google Mobile Services » : **Yes** (notifications Firebase, connexion Google) → **Save**. Puis, dans
+   les détails du fichier, vérifie :
+   - le package `com.software4u.sahafit`, la version et le versionCode de l'exécution ;
+   - la vérification des développeurs Android (ADV) : « Install available » (le package et la clé sont enregistrés
+     dans l'ADC ; ce statut se met à jour toutes les 5 minutes) ;
+   - les plateformes natives (au moins `arm64-v8a`, en 64 bits) et la vérification des pages de 16 Ko, si elle est
+     affichée.
+3. Menu **App Information** :
+   - les textes de `docs/galaxy-store/listing/<langue>.md` : `en.md` dans la langue par défaut, puis les 6 autres
+     langues (**Advanced** → **+ Add**). Copie chaque partie sans son titre `##`. Le nom est « SahaFit », comme sous
+     l'icône du téléphone. Si une fonction, une offre ou un prix qu'ils décrivent change, corrige les 7 fichiers (et
+     ceux d'Uptodown), puis la fiche ;
+   - l'icône : `docs/play-store/icon-512.png` (512 × 512, moins de 1 024 Ko) ;
+   - les captures : celles de `docs/play-store/screenshots/fr/`, plus une de la page **Abonnement** (les offres
+     Premium) : la règle 1.3.4 demande que les achats se voient dans les captures. Aucune capture ne montre un autre
+     magasin, l'APK, ni la vidéo ou la miniature YouTube d'un autre créateur. Si le Seller Portal refuse une capture de
+     plus, remplace `08-espace-coach.png` ;
+   - la catégorie **Health & Fitness** (ou la plus proche), l'âge **18+** (les conditions d'utilisation réservent
+     SahaFit aux 18 ans et plus) ;
+   - Customer support URL `https://saha-fit.com`, e-mail `contact@saha-fit.com`, Privacy policy URL
+     `https://saha-fit.com/en/legal/privacy`.
+4. Menu **Country/Region & Price** : **Free**. La Chine est exclue d'office (Google Mobile Services). Laisse la
+   **Russie** de côté tant qu'il n'y a pas de captures en russe : depuis le 22 avril 2026, Samsung exige pour la Russie
+   une description et des captures en russe.
+5. Menu **Data Safety** : réponds d'après la politique de confidentialité (`content/privacy-policy/en.mdx`), comme pour
+   la « Sécurité des données » de Google ([play-store.md](play-store.md), § 3.11).
+6. Menu **Minor Regulation Response** (États-Unis, loi du Texas) : Samsung demande si l'application est dispensée du
+   consentement des parents ; réponds d'après la page (SahaFit est réservé aux 18 ans et plus), puis **Save**. Plus
+   tard, un nouvel achat dans l'application compte comme un « changement important » à déclarer ici.
+7. Menu **Review**, en anglais :
+   - le compte de test : le même que pour Apple et Google ([app-store.md](app-store.md), § 4.5 : Premium à vie et
+     formule Coach, avec le 2e compte coach qui lui envoie un programme). Il doit être déjà Premium : une fausse carte
+     ne passe pas avec Stripe en mode réel ;
+   - colle `docs/galaxy-store/review-notes-en.txt`, puis remplace `<demo account e-mail>` et `<demo account password>`
+     par l'adresse et le mot de passe du compte, tapés toi-même dans le Seller Portal (jamais dans le dépôt ni dans une
+     conversation) ;
+   - une vidéo est facultative (la course écran verrouillé, comme pour Apple).
+8. Menu **Publication** : **Publish manually** (la vente ne commence que quand tu cliques), accepte les règles
+   américaines d'exportation, puis **Save**. Puis envoie en vérification.
+
+Samsung vérifie l'application avant la vente, puis encore après : ce que la version Galaxy cache doit rester caché pour
+de bon. La réponse arrive par e-mail. Un refus cite la règle en cause (souvent avec une vidéo) : corrige, puis renvoie
+avec une note, en anglais, qui dit ce qui a changé.
+
+### Ce que la version Galaxy ne montre pas
+
+Samsung interdit les mises à jour hors du Galaxy Store, le téléchargement d'une application depuis l'application, la
+promotion d'autres magasins et les noms de Samsung (règles 1.1.8, 1.2.8, 1.3.7, 3.2.2 et 3.2.3 du Distribution Guide).
+Le site reconnaît la version Galaxy à `SahaFitStore/galaxy` et lui cache :
+
+- le bandeau « Nouvelle version de SahaFit » et l'écran bloquant de mise à jour de l'APK ;
+- le lien de Profil → « Version de l'app » : la ligne montre la version et son numéro, sans lien ni « Vérifier les
+  mises à jour » ;
+- saha-fit.com/android et saha-fit.com/iphone, qui renvoient à l'accueil, et /api/android/apk (le lien de l'APK), qui
+  renvoie aussi à l'accueil sans rien télécharger ;
+- dans la carte « Notifications sur cet appareil », le message qui propose une autre version de l'application pour
+  avoir les notifications (la version Galaxy les a toujours) ;
+- les noms des autres magasins dans les textes d'abonnement : un ancien abonnement pris sur Google Play ou sur l'App
+  Store y est décrit par un texte neutre (« il se gère là où tu l'as pris »), sans nom ni lien, sur la page Abonnement
+  et dans la suppression du compte ;
+- dans le choix de la voix (course, HIIT, sac de frappe), le conseil qui parle de Google Play : à la place, « ouvre les
+  paramètres de ton téléphone et cherche « synthèse vocale » » ;
+- le nom Samsung : il n'apparaît nulle part dans l'application (la note « Bloqueur automatique » est sur
+  saha-fit.com/android, qui renvoie à l'accueil).
+
+Rien ne change pour le reste : Stripe pour Premium, les formules Coach et les crédits IA (dans un onglet Chrome, avec le
+retour dans l'application, comme l'APK du site), la connexion Google, les notifications, le GPS et les pas écran
+verrouillé, les annonces vocales. Les conditions de vente restent celles du site.
+
+Règles à garder, car la version Galaxy charge saha-fit.com en direct :
+
+- une annonce de la cloche ne parle jamais d'une version de l'APK et ne met jamais de lien vers /android ou /iphone ;
+- un nouveau texte qui nomme l'APK, Samsung ou un autre magasin (Google Play, App Store, Uptodown) se cache à la
+  version Galaxy par son user agent, comme pour l'iPhone (`CLAUDE.md`, « Galaxy Store Rules »).
 
 ## Correctif du module de pas
 
@@ -635,7 +793,8 @@ production elle-même, lance android-release avec *publish* décoché.
 ## À vérifier sur un vrai téléphone
 
 Une règle R8 manquante ou un réglage Android ne se voit qu'à l'usage : deux temps, avant la première publication (avec
-l'APK de l'exécution) puis après (le parcours depuis Chrome et une mise à jour).
+l'APK de l'exécution) puis après (le parcours depuis Chrome et une mise à jour). La version Galaxy Store a sa propre
+liste, à la fin.
 
 ### Avant de publier : l'APK de l'exécution
 
@@ -691,6 +850,43 @@ Tout est bon : publie (sur l'ordinateur, nouvelle exécution depuis `main`, *pub
    historique gardé. Le bandeau « Nouvelle version de SahaFit » apparaît aussi au retour dans l'application.
 4. Si un téléphone a encore la copie Google Play : sur ce téléphone, la carte « Réinstalle SahaFit depuis le site »
    s'affiche (jamais d'écran bloquant) et son bouton ouvre saha-fit.com/android dans Chrome.
+
+### La version Galaxy Store
+
+Avant chaque envoi à Samsung, avec l'APK d'une exécution **store = galaxy** (« Publier la version Galaxy Store ») :
+
+1. Sur l'ordinateur : dézippe l'artefact `sahafit-galaxy-<nom>-<code>` et copie l'APK `sahafit-galaxy-…-<code>.apk` sur
+   le téléphone (câble USB vers le dossier *Download*, ou Google Drive).
+2. Sur le téléphone Android : installe-le depuis l'application **Fichiers**, comme l'APK de l'exécution (étape 3 de
+   « Avant de publier »). Il s'installe par-dessus l'APK du site si son numéro est plus haut (même clé) ; une copie
+   Google Play ou un APK de test doit être désinstallé d'abord. Sur un Samsung dont le « Bloqueur automatique » est
+   activé, l'installation par fichier est refusée : coupe-le le temps de l'essai, puis réactive-le.
+3. Sur le téléphone Android : **rien sur les mises à jour**. Aucun bandeau « Nouvelle version de SahaFit » ni écran
+   bloquant, même quand une version plus récente est publiée sur saha-fit.com. Profil → « Version de l'app » montre la
+   version et son numéro, sans lien ni « Vérifier les mises à jour ». Dans le choix de la voix (course ou HIIT), le
+   conseil parle des paramètres du téléphone, jamais de Google Play.
+4. Sur le téléphone Android, ce qui doit marcher comme avec l'APK du site (étapes 5 à 9 de « Avant de publier ») :
+   - les **notifications** : activer, « Envoyer un test », toucher la notification ouvre la bonne page ;
+   - un **achat Stripe** et le **retour dans l'application** : accès Premium tout de suite ; « Gérer mon abonnement » ;
+   - la **connexion Google** ;
+   - une **course écran verrouillé**, avec le GPS et les pas ;
+   - les **annonces vocales**, écran verrouillé compris.
+5. Sur le téléphone Android, ce que Samsung essaie aussi :
+   - la **touche Retour** (ou le geste retour) sur chaque grand écran : elle revient à l'écran d'avant, et sur l'accueil
+     elle quitte l'application, sans plantage ;
+   - la **rotation** : tourne le téléphone sur l'accueil, pendant un HIIT et pendant une course : rien ne plante, rien
+     n'est coupé ;
+   - les **sons en mode silencieux** : lance un HIIT, passe le téléphone en silencieux, puis reçois un appel. Samsung
+     demande qu'aucun son ne passe en mode silencieux ni pendant un appel (règle 1.4.1) : si des bips ou la voix
+     passent, signale-le avant l'envoi.
+6. Sur l'ordinateur (facultatif), les pages cachées, dans Chrome : F12 → ⋮ → **More tools** → **Network conditions** →
+   *User agent* : décoche « Use browser default » et colle
+   `Mozilla/5.0 (Linux; Android 14) SahaFitApp/android SahaFitStore/galaxy`. Ouvre saha-fit.com/fr/android,
+   saha-fit.com/fr/iphone et saha-fit.com/api/android/apk : les trois arrivent sur l'accueil. Ferme les outils (F12)
+   pour revenir à la normale.
+7. Sur le téléphone Android : remets ensuite l'APK du site. Il ne s'installe par-dessus que si son numéro (versionCode)
+   est plus haut que celui de la version Galaxy. Sinon, ouvre SahaFit une fois en ligne (les courses hors ligne
+   partent), désinstalle-le, installe l'APK du site, puis reconnecte-toi.
 
 ## iOS
 

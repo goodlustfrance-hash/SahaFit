@@ -22,7 +22,7 @@ import { InstalledAppPanel } from "./installed-app-panel";
 
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import type { DownloadPageVisitor } from "../model/visitor";
+import type { DownloadPageVisitor, HomeBoundVisitor } from "../model/visitor";
 import type { AndroidRelease } from "../model/latest-release";
 import type { AndroidPageTexts } from "../i18n/android-page.fr";
 
@@ -34,8 +34,8 @@ export interface AndroidDownloadPageProps {
   release: AndroidRelease | null;
   /** The store could not be read this time: "try again" instead of "coming soon" (a release is probably published). */
   unavailable?: boolean;
-  /** Never "ios-app": the route sends the iPhone app home before rendering anything. */
-  visitor: Exclude<DownloadPageVisitor, "ios-app">;
+  /** Never "ios-app" nor "galaxy-app": the route sends the iPhone app and the Galaxy Store build home before rendering anything. */
+  visitor: Exclude<DownloadPageVisitor, HomeBoundVisitor>;
 }
 
 const eyebrow = "text-xs font-bold uppercase tracking-[0.18em] text-amber-400 sm:text-sm";

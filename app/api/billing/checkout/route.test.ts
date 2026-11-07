@@ -41,6 +41,7 @@ beforeEach(() => {
 
 const IPHONE_APP = `${SAFARI} SahaFitApp/ios`;
 const ANDROID_APP = "Mozilla/5.0 (Linux; Android 15) Chrome/141.0 Mobile SahaFitApp/android SahaFitPush/fcm";
+const GALAXY_APP = "Mozilla/5.0 (Linux; Android 15) Chrome/141.0 Mobile SahaFitApp/android SahaFitStore/galaxy SahaFitPush/fcm";
 
 describe("Stripe from the iPhone app", () => {
   it("refuses the checkout: the iPhone app sells through the App Store only, whatever follows its name", async () => {
@@ -77,6 +78,23 @@ describe("Stripe from the Android app", () => {
     await checkout(request("/api/billing/checkout", { ...order, returnUrl: "https://evil.example", success_url: "https://evil.example" }, ANDROID_APP));
     const [, sent] = mocks.createCheckoutUrl.mock.calls[0] as [unknown, Record<string, unknown>];
     expect(Object.keys(sent).sort()).toEqual(["consentAt", "locale", "plan", "returnToApp", "userId"]);
+  });
+});
+
+describe("Stripe from the Galaxy Store build of the Android app", () => {
+  // The Galaxy Store allows another payment system: the build pays with Stripe like the site's APK
+  it("opens the checkout with the way back into the app", async () => {
+    const response = await checkout(request("/api/billing/checkout", order, GALAXY_APP));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ url: "https://checkout.stripe.test/s", kind: "checkout" });
+    expect(mocks.createCheckoutUrl).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ userId: "u1", returnToApp: true }));
+  });
+
+  it("opens the customer portal with the same way back", async () => {
+    const response = await portal(request("/api/billing/portal", { locale: "es" }, GALAXY_APP));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ url: "https://billing.stripe.test/p" });
+    expect(mocks.createPortalUrl).toHaveBeenCalledWith(expect.anything(), "u1", "es", { returnToApp: true });
   });
 });
 

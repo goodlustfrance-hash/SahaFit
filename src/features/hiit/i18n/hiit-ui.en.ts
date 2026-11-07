@@ -115,6 +115,9 @@ export const hiitUiEn = {
       "On iPhone, you can download a more natural voice: Settings › Accessibility › Read & Speak (or Spoken Content) › Voices › English, then a “Premium” or “Enhanced” voice. Then come back and choose it here.",
     voice_android_hint:
       "On Android, install or update “Speech Services by Google” from Google Play. Then: Settings › System › Languages › Text-to-speech output › Preferred engine: Google, and install the voice data for English. Then close SahaFit completely, reopen it and choose the voice here.",
+    /** Instead of voice_android_hint in the Galaxy Store build: the phone's own settings, no store or brand named */
+    voice_android_settings_hint:
+      "To add or change a voice, open your phone's settings and search for “text-to-speech”. Choose the preferred engine and install the voice data for English. Then close SahaFit completely, reopen it and choose the voice here.",
     voice_preview_failed: "This voice said nothing. Choose another one, or check that its voice data is downloaded.",
     voice_standard: "{language} – default voice",
     voice_numbered: "{language} – voice {number}",

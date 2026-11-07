@@ -7,14 +7,17 @@ import { HomeScreenStatusCard } from "./home-screen-status-card";
 
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import type { DownloadPageVisitor } from "@/features/android-app/model/visitor";
+import type { DownloadPageVisitor, HomeBoundVisitor } from "@/features/android-app/model/visitor";
 
 import { paths } from "@/shared/constants/paths";
 
 export interface IphonePageProps {
   locale: string;
-  /** Never "ios-app": the route sends the iPhone app home before rendering anything (Apple guideline 3.1.1). */
-  visitor: Exclude<DownloadPageVisitor, "ios-app">;
+  /**
+   * Never "ios-app" nor "galaxy-app": the route sends the iPhone app (Apple guideline 3.1.1) and the Galaxy Store build
+   * (Samsung rules 1.2.8 and 3.2.2) home before rendering anything.
+   */
+  visitor: Exclude<DownloadPageVisitor, HomeBoundVisitor>;
   /** A signed-in member opens SahaFit, a visitor creates an account. */
   signedIn: boolean;
 }
