@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { storeAppFromUserAgent } from "./store-app";
-import { isNativeApp, nativePlatform } from "./native-app";
+import { isGalaxyStoreBuild, isNativeApp, nativePlatform } from "./native-app";
 
 describe("store app detection", () => {
   it("reads the app and its platform from the user agent the app appends", () => {
@@ -17,5 +17,6 @@ describe("store app detection", () => {
   it("is never the app outside a native WebView", () => {
     expect(isNativeApp()).toBe(false);
     expect(nativePlatform()).toBeNull();
+    expect(isGalaxyStoreBuild("Mozilla/5.0 (Linux; Android 15) SahaFitApp/android SahaFitStore/galaxy")).toBe(false);
   });
 });
