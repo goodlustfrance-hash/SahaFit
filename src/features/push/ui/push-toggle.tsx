@@ -12,7 +12,7 @@ import { disableNativePush, enableNativePush, nativePushState } from "./native-p
 import type { NativePushCard, NativePushFacts, NativePushProblem } from "../model/native-push-card";
 
 import { cn } from "@/shared/lib/utils";
-import { hasNativePush, isNativeApp, nativePlatform } from "@/shared/lib/native/native-app";
+import { hasNativePush, isGalaxyStoreBuild, isNativeApp, nativePlatform } from "@/shared/lib/native/native-app";
 
 /**
  * "hidden": the iPhone app without working native push (the iOS 1.0 app): no card at all, never a "not available yet".
@@ -64,7 +64,7 @@ async function serverNative(signal: AbortSignal): Promise<boolean> {
  * the check was given up (the card closed), and the plugin is then not asked.
  */
 async function nativeCard(signal: AbortSignal): Promise<NativePushCard | null> {
-  const facts: NativePushFacts = { platform: nativePlatform(), appHasPush: hasNativePush() };
+  const facts: NativePushFacts = { platform: nativePlatform(), appHasPush: hasNativePush(), galaxyStore: isGalaxyStoreBuild() };
   if (facts.appHasPush) facts.server = await within(serverNative(signal), NATIVE_PUSH_CHECK_TIMEOUT_MS, signal);
   if (signal.aborted) return null;
   if (outcomeValue(facts.server)) facts.permission = await within(nativePushState(), NATIVE_PUSH_CHECK_TIMEOUT_MS, signal);
@@ -84,7 +84,7 @@ const saveOnServer = (subscription: PushSubscription) =>
  * to the Home Screen (iOS 16.4+), which the card explains instead of a button that cannot work. In the store app they
  * are the phone's own notifications (Firebase Cloud Messaging, native-push.ts); an iPhone app without them shows
  * nothing, as an unfinished feature would be (App Store guideline 2.1), and the Android app says why, with a retry (or
- * saha-fit.com/android when the app itself must be updated).
+ * saha-fit.com/android when the app itself must be updated, never in the Galaxy Store build: native-push-card.ts).
  */
 export function PushToggle({ className }: { className?: string }) {
   const t = useI18n();

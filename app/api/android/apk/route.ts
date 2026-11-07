@@ -3,7 +3,7 @@ import { rtlLocales } from "locales/types";
 
 import type { NextRequest } from "next/server";
 
-import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
+import { isGalaxyStoreApp, storeAppFromUserAgent } from "@/shared/lib/native/store-app";
 import { paths } from "@/shared/constants/paths";
 import { LOCALE_CHOICE_COOKIE, preferredLocale } from "@/shared/constants/locale-preference";
 import { getLatestAndroidRelease } from "@/features/android-app/server/latest-release.server";
@@ -19,8 +19,10 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(request: NextRequest) {
   const locale = downloadPageLocale(request);
-  // The iPhone app never gets anything about the APK (Apple guidelines 3.1.1 and 4.x), like saha-fit.com/android
-  if (storeAppFromUserAgent(request.headers.get("user-agent")) === "ios") {
+  // The iPhone app never gets anything about the APK (Apple guidelines 3.1.1 and 4.x), like saha-fit.com/android, nor
+  // the Galaxy Store build, which is updated by its store only (Samsung rules 1.1.8, 1.2.8 and 3.2.2)
+  const userAgent = request.headers.get("user-agent");
+  if (storeAppFromUserAgent(userAgent) === "ios" || isGalaxyStoreApp(userAgent)) {
     const home = NextResponse.redirect(new URL(`/${locale}`, request.url), 302);
     home.headers.set("Cache-Control", "no-store");
     return home;

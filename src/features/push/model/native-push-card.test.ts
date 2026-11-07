@@ -70,6 +70,25 @@ describe("native push card", () => {
     }
   });
 
+  it("never sends the Galaxy Store build to saha-fit.com/android: no card for a build without push (Samsung rules 1.1.8, 3.2.2)", () => {
+    expect(nativePushCard({ platform: "android", galaxyStore: true, appHasPush: false })).toEqual({ state: "hidden" });
+    // The site's APK still says to update it, with the link
+    expect(nativePushCard({ platform: "android", galaxyStore: false, appHasPush: false })).toEqual({
+      state: "unavailable",
+      reason: "app",
+      code: null,
+    });
+  });
+
+  it("explains every other failure in the Galaxy Store build like in the site's APK, with a retry", () => {
+    for (const { name, facts, android } of FAILURES.filter((failure) => failure.facts.appHasPush)) {
+      expect({ name, card: nativePushCard({ platform: "android", galaxyStore: true, ...facts }) }).toEqual({ name, card: android });
+    }
+    for (const state of ["off", "on", "denied"] as const) {
+      expect(nativePushCard({ platform: "android", galaxyStore: true, ...working, permission: { value: state } })).toEqual({ state });
+    }
+  });
+
   it("keeps the iPhone app without any card on every failure (App Store guideline 2.1)", () => {
     for (const { name, facts } of FAILURES) {
       expect({ name, card: nativePushCard({ platform: "ios", ...facts }) }).toEqual({ name, card: { state: "hidden" } });

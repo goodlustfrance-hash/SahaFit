@@ -45,6 +45,26 @@ describe("/api/android/apk", () => {
     expect(mocks.getLatestAndroidRelease).not.toHaveBeenCalled();
   });
 
+  it("sends the Galaxy Store build home without reading the release (updated by its store only)", async () => {
+    const galaxyApp = new NextRequest("https://saha-fit.com/api/android/apk?locale=ar", {
+      headers: {
+        "user-agent": "Mozilla/5.0 (Linux; Android 15) Chrome/141.0 Mobile SahaFitApp/android SahaFitStore/galaxy SahaFitPush/fcm",
+      },
+    });
+    const response = await GET(galaxyApp);
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("https://saha-fit.com/ar");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(mocks.getLatestAndroidRelease).not.toHaveBeenCalled();
+  });
+
+  it("still gives the APK to the site's Android app (its update button)", async () => {
+    const siteApp = new NextRequest("https://saha-fit.com/api/android/apk?locale=en", {
+      headers: { "user-agent": "Mozilla/5.0 (Linux; Android 15) Chrome/141.0 Mobile SahaFitApp/android SahaFitPush/fcm" },
+    });
+    expect((await GET(siteApp)).headers.get("location")).toBe(APK);
+  });
+
   it("answers a 503 page with a retry button when the store cannot be read, never 'coming soon'", async () => {
     mocks.getLatestAndroidRelease.mockResolvedValue({ status: "unavailable" });
     const response = await GET(new NextRequest("https://saha-fit.com/api/android/apk?locale=ar"));

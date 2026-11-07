@@ -103,6 +103,7 @@ export function SettingsToggles({ mode, value, pedometer = false, onChange }: Se
               sample: t("running.settings.voice_sample"),
               iosHint: t("running.settings.voice_ios_hint"),
               androidHint: t("running.settings.voice_android_hint"),
+              androidSettingsHint: t("running.settings.voice_android_settings_hint"),
               previewFailed: t("running.settings.voice_preview_failed"),
               premium: t("running.settings.voice_premium"),
               enhanced: t("running.settings.voice_enhanced"),

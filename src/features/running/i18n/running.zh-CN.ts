@@ -90,6 +90,9 @@ export const runningZhCn = {
     voice_ios_hint: "在 iPhone 上可以下载更自然的声音：设置 › 辅助功能 › 朗读内容 › 声音 › 中文，选择标有“高级”或“增强”的声音，然后回到这里选择它。",
     voice_android_hint:
       "在 Android 上，请从 Google Play 安装或更新“Google 语音服务”（Speech Services by Google）。然后：设置 › 系统 › 语言 › 文字转语音 (TTS) 输出 › 首选引擎：Google，并安装中文语音数据。接着彻底关闭 SahaFit 并重新打开，再在这里选择声音。",
+    /** Instead of voice_android_hint in the Galaxy Store build: the phone's own settings, no store or brand named */
+    voice_android_settings_hint:
+      "要添加或更换声音，请打开手机设置并搜索“文字转语音”。选择首选引擎，并安装中文语音数据。接着彻底关闭 SahaFit 并重新打开，再在这里选择声音。",
     voice_preview_failed: "这个声音没有发声。请换一个声音，或检查它的语音数据是否已下载。",
     voice_standard: "{language} – 默认声音",
     voice_numbered: "{language} – 声音 {number}",

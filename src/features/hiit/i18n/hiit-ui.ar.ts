@@ -117,6 +117,9 @@ export const hiitUiAr = {
       "على iPhone يمكنك تنزيل صوت أكثر طبيعية: الإعدادات › تسهيلات الاستخدام › المحتوى المنطوق › الأصوات › العربية، ثم صوت «Premium» أو «محسّن». بعد ذلك عُد إلى هنا واختره.",
     voice_android_hint:
       "على Android، ثبّت أو حدّث «خدمات الكلام من Google» (Speech Services by Google) من Google Play. ثم: الإعدادات › النظام › اللغات › تحويل النص إلى كلام › المحرك المفضل: Google، وثبّت البيانات الصوتية للغة العربية. بعد ذلك أغلق تطبيق SahaFit تمامًا وأعد فتحه، ثم اختر الصوت هنا.",
+    /** Instead of voice_android_hint in the Galaxy Store build: the phone's own settings, no store or brand named */
+    voice_android_settings_hint:
+      "لإضافة صوت أو تغييره، افتح إعدادات هاتفك وابحث عن «تحويل النص إلى كلام». اختر المحرك المفضل وثبّت البيانات الصوتية للغة العربية. بعد ذلك أغلق تطبيق SahaFit تمامًا وأعد فتحه، ثم اختر الصوت هنا.",
     voice_preview_failed: "لم يقل هذا الصوت شيئًا. اختر صوتًا آخر أو تحقّق من تنزيل بياناته الصوتية.",
     voice_standard: "{language} – الصوت الافتراضي",
     voice_numbered: "{language} – الصوت {number}",

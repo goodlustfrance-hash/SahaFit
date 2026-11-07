@@ -1,0 +1,44 @@
+DEMO ACCOUNT
+E-mail: <demo account e-mail>
+Password: <demo account password>
+Avatar (top right) > Login. Our team gave this account Premium and a Coach plan: nothing to buy.
+Language: the phone's, or "ENG" left of the avatar.
+
+HOW THE APP WORKS
+Screens load from our website, saha-fit.com, where we update content (exercises, programs, videos, news). The app adds what a web page cannot do (NATIVE FEATURES below). It never downloads or installs any app or update: new versions come only from Galaxy Store.
+
+NATIVE FEATURES
+- Runs with the screen locked: GPS route and distance (foreground service, "SahaFit · run in progress" notification) and steps from the phone's step counter. Test: Run > Free run > Get GPS ready (asks for Physical activity, then location while using the app) > Start, lock the screen 2 min, unlock, hold Finish.
+- Spoken cues with the phone's text-to-speech voices, screen locked included: runs, HIIT (Tools > Cardio HIIT / Tabata), bag or shadow rounds (Combat).
+- Push notifications: Bell > Turn on notifications > Send a test.
+- Camera: pulse with the flash (Tools > Heart Rate Zones > Measure your pulse > At rest > Measure with the camera: "An estimate for training, not a medical device") and AI Chef photos.
+- Google sign-in in a secure browser tab that returns to the app; an offline screen when the connection drops.
+
+WITHOUT AN ACCOUNT
+HIIT/Tabata timer, Pilates and Combat techniques, beginner rounds, custom workout (3 exercises), 4 calculators. History, runs, programs, AI and purchases need a free account.
+
+WHERE THINGS ARE
+- Bottom bar: Home, Programs, Run, Combat, Pilates, Tools.
+- Avatar: AI Coach, My subscription, Profile, My runs, Statistics, Share.
+- Bell: notifications, release notes, our news.
+- Workouts: Home > Build my workout; Programs > open one > Sessions.
+- Coach: Programs > Generate my program > About > Send this program to a client; Profile > Coach area.
+
+PAYMENTS (no Samsung IAP)
+Premium (monthly or yearly), Coach plans (Starter, Pro, Elite) and AI credit packs (100, 300, 1,000) are optional. They are paid by card with Stripe, our payment provider, in a secure browser tab opened from the app; back in the app, access is granted at once. Stripe runs in live mode, where no test card works: this is why the demo account already has Premium and a Coach plan.
+- Plans: avatar > My subscription.
+- Credits: avatar > Profile > My AI credits > Buy credits. You may open the payment page and close it without paying.
+
+AI COACH AND AI CHEF
+Nothing reaches our outside AI provider until a consent card (what is sent, privacy policy) is accepted:
+- AI Coach (avatar or Tools): "Meet your AI coach" > "Got it, let's go" or "Not now".
+- AI Chef (Tools): "Before you cook with the AI Chef" > "I agree, let's cook" or "Not now".
+"Not now" sends nothing. Each AI answer has a "Report" link.
+
+TERMS AND MODERATION
+Before any account is created (e-mail or Google), the user confirms being 18+ and accepts the Terms of Use: zero tolerance for objectionable content and abusive users. Every report is reviewed within 24 h: offending content removed, its author's account suspended or closed.
+Coach programs (user content) are seen only through a coach's invitation or link, never in the catalogue; coach texts pass a word filter in 7 languages. On one: About > "Report this program" and "Block <coach name>". Test: Programs > Programs from my coach > our second test coach's program.
+
+ACCOUNT
+- Deletion: avatar > Profile > Delete my account > type the e-mail > Delete permanently (please test on a new account).
+- Contact: contact@saha-fit.com

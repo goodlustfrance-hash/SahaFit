@@ -57,6 +57,12 @@ export interface SubscriptionScreenProps {
    * Null on the website and in the Android app, which pays with Stripe too (in a browser tab, use-stripe-page.ts).
    */
   store: StoreContext | null;
+  /**
+   * The page runs in the Galaxy Store build of the Android app (isGalaxyStoreApp on the server), which names no other
+   * store (Samsung rule 1.3.7): a subscription bought in the App Store or on Google Play is managed "where it was
+   * bought", as in the iPhone app for one bought elsewhere.
+   */
+  hideStoreNames: boolean;
 }
 
 type Busy = { kind: "checkout"; plan: PlanKey } | { kind: "portal" } | { kind: "store"; plan: PlanKey } | { kind: "restore" } | null;
@@ -106,8 +112,12 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
   /** Where a store subscription is managed, from its store (the app's store when unknown). */
   const storeOf = (subscription: SubscriptionView) =>
     subscription.store === "app_store" ? "App Store" : subscription.store === "play_store" ? "Google Play" : store || "Google Play";
-  /** In the iPhone app, a subscription of the website or of Google Play: not changed, named or linked here. */
-  const outsideApp = (subscription: SubscriptionView) => boughtOutsideApp(subscription, props.store?.platform ?? null);
+  /**
+   * A subscription neither changed, named nor linked here: in the iPhone app one of the website or of Google Play, in
+   * the Galaxy Store build any store subscription.
+   */
+  const outsideApp = (subscription: SubscriptionView) =>
+    boughtOutsideApp(subscription, props.store?.platform ?? null) || (props.hideStoreNames && subscription.provider === "store");
 
   const live = props.subscription && LIVE.includes(props.subscription.status) ? props.subscription : null;
   const manageClass =
@@ -243,9 +253,10 @@ export function SubscriptionScreen(props: SubscriptionScreenProps) {
       );
     }
     if (live?.provider === "store") {
+      // Without the store's name in the Galaxy Store build: "My subscription" above says it is managed where it was bought
       return (
         <button className={base} disabled type="button">
-          {t("billing.store.managed_in_store", { store: storeOf(live) })}
+          {outsideApp(live) ? t("billing.cta_change") : t("billing.store.managed_in_store", { store: storeOf(live) })}
         </button>
       );
     }

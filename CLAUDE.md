@@ -80,6 +80,17 @@ owner's checkout is `C:/sahafit` (Windows, PowerShell); the owner is not a devel
   Apple approves the build that describes it, with `iosBuildAtLeast(userAgent, N)` (`docs/app-ios.md`, "Quand envoyer
   une nouvelle version"). Plain text changes and safety information need no gate.
 
+## Galaxy Store Rules (Samsung Distribution Guide 1.1.8, 1.2.8, 1.3.7, 3.2.2, 3.2.3)
+
+- The Galaxy Store build of the Android app (user agent containing `SahaFitStore/galaxy`, added at `cap sync` by
+  `SAHAFIT_ANDROID_STORE=galaxy`) is updated by its store only. It must never show APK updates (banner, blocking
+  screen, "Vérifier les mises à jour"), `/android` or `/iphone`, the APK, another store's name (Google Play, App Store,
+  Uptodown) or a Samsung name. Bell announcements and release notes reach it too.
+- Hide such things on the server by user agent (`isGalaxyStoreApp` and `androidStoreFromUserAgent` in
+  `src/shared/lib/native/store-app.ts`). `isGalaxyStoreBuild` and `useIsGalaxyStoreBuild` are the client backup, and
+  the only check in client-only (`ssr: false`) components: `useIsGalaxyStoreBuild` is false on the first render.
+- Stripe stays, as in the site's APK. See `docs/app-android.md`, "Galaxy Store (Samsung)".
+
 ## Payments and AI
 
 - Stripe on the website and in the Android app (an APK from saha-fit.com: the Google Play account was terminated);
@@ -99,7 +110,9 @@ owner's checkout is `C:/sahafit` (Windows, PowerShell); the owner is not a devel
 
 - **Website**: Vercel deploys every push to `main`. CI (`.github/workflows/ci.yml`) runs ESLint, Vitest and
   `next build` on pushes and pull requests to `main`.
-- **Android app**: `android-release.yml` (started by hand) builds a signed APK and publishes it on saha-fit.com/android.
+- **Android app**: `android-release.yml` (started by hand) builds a signed APK. Its input `store`: `site` (default)
+  publishes it on saha-fit.com/android; `galaxy` only makes an artifact (`sahafit-galaxy-<version>-<run>`) that the
+  owner uploads in the Samsung Seller Portal, always an APK, never an AAB.
 - **iPhone app**: `ios-release.yml` (started by hand, macOS runner, Codemagic CLI tools) uploads to TestFlight / App
   Store Connect. macOS minutes count ten times on this private repository.
 - **Database backup**: `db-backup.yml` every Sunday, encrypted, kept 30 days, with a restore test.

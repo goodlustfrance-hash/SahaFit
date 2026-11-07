@@ -1,13 +1,14 @@
 # Paiements : site, application Android, application iPhone
 
 Le compte Google Play a été fermé : l'application Android s'installe depuis saha-fit.com (un APK) et ne peut plus
-utiliser Google Play Billing. Elle paie donc comme le site, avec Stripe. L'application iPhone reste dans l'App Store et
-vend uniquement par achat intégré (règle 3.1.1 d'Apple).
+utiliser Google Play Billing. Elle paie donc comme le site, avec Stripe, et sa version Galaxy Store (Samsung) aussi.
+L'application iPhone reste dans l'App Store et vend uniquement par achat intégré (règle 3.1.1 d'Apple).
 
 | Où | Abonnements et crédits IA | Gestion de l'abonnement |
 |---|---|---|
 | Site (navigateur, PWA) | Stripe Checkout, dans la page | Portail client Stripe, dans la page |
 | Application Android | Stripe Checkout, dans un onglet Chrome | Portail client Stripe, dans un onglet Chrome |
+| Application Android, version Galaxy Store | Stripe Checkout, dans un onglet Chrome | Portail client Stripe, dans un onglet Chrome |
 | Application iPhone | App Store (RevenueCat) | Réglages du compte Apple |
 
 ## Qui décide
@@ -20,11 +21,22 @@ Le serveur reconnaît l'application à son user agent (`SahaFitApp/android` ou `
   `/api/billing/portal` répondent 403) et qui affiche les offres, les conditions de vente et les textes de l'App Store.
 - `storeAppFromUserAgent` répond aussi pour Android : il sert quand la question est seulement « est-ce l'application ? »
   (la langue du téléphone, le retour de Stripe dans l'application).
+- `androidStoreFromUserAgent` (même fichier) répond `"galaxy"` pour la version Galaxy Store, dont le user agent ajoute
+  `SahaFitStore/galaxy` (écrit à la compilation, voir `capacitor.config.ts`), et `"site"` pour l'APK de saha-fit.com ;
+  `isGalaxyStoreApp` en est le raccourci. Il ne change rien au paiement : `storeBillingPlatformFromUserAgent` reste
+  `null` pour les deux versions Android, donc Stripe reste ouvert, avec le même retour dans l'application. Il sert à ne
+  nommer aucun autre magasin (règle 1.3.7 de Samsung) : un ancien abonnement pris sur Google Play ou l'App Store y est
+  « géré là où tu l'as pris », sans nom ni lien (page Abonnement, suppression du compte). Voir
+  [app-android.md](app-android.md), « Ce que la version Galaxy ne montre pas ».
 
-L'application Android ne configure jamais RevenueCat (`purchasesFor` refuse sur Android). Le serveur continue de lire
-chez RevenueCat les abonnements et les packs achetés sur Google Play avant la fermeture du compte.
+L'application Android ne configure jamais RevenueCat (`purchasesFor` refuse sur Android), et les APK compilés depuis le
+7 novembre 2026 n'ont plus son module (`android.includePlugins` de `capacitor.config.ts`) : plus aucun code de paiement
+Google Play, dans les deux versions. Le serveur continue de lire chez RevenueCat les abonnements et les packs achetés
+sur Google Play avant la fermeture du compte.
 
 ## Le paiement dans l'application Android
+
+Les deux versions (APK du site et Galaxy Store) suivent le même chemin.
 
 1. Le membre touche « M'abonner », « Gérer mon abonnement » ou un pack de crédits. La page demande l'adresse Stripe au
    serveur, puis l'ouvre dans un onglet Chrome (`src/shared/lib/native/external-page.ts`, `@capacitor/browser`) : le

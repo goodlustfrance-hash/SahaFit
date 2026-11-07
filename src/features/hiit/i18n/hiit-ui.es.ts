@@ -116,6 +116,9 @@ export const hiitUiEs = {
       "En el iPhone puedes descargar una voz más natural: Ajustes › Accesibilidad › Lectura y voz (o Contenido leído) › Voces › Español, y luego una voz «Premium» o «Mejorada». Después vuelve aquí para elegirla.",
     voice_android_hint:
       "En Android, instala o actualiza «Servicios de voz de Google» (Speech Services by Google) desde Google Play. Luego: Ajustes › Sistema › Idiomas › Salida de texto a voz › Motor preferido: Google, e instala los datos de voz del español. Después cierra la app SahaFit por completo, vuelve a abrirla y elige la voz aquí.",
+    /** Instead of voice_android_hint in the Galaxy Store build: the phone's own settings, no store or brand named */
+    voice_android_settings_hint:
+      "Para añadir o cambiar de voz, abre los ajustes de tu teléfono y busca «texto a voz». Elige el motor preferido e instala los datos de voz del español. Después cierra la app SahaFit por completo, vuelve a abrirla y elige la voz aquí.",
     voice_preview_failed: "Esta voz no ha dicho nada. Elige otra o comprueba que sus datos de voz estén descargados.",
     voice_standard: "{language} – voz predeterminada",
     voice_numbered: "{language} – voz {number}",

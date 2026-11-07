@@ -17,6 +17,7 @@ import { POST } from "./route";
 
 const SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
 const ANDROID_APP = "Mozilla/5.0 (Linux; Android 15) Chrome/141.0 Mobile SahaFitApp/android";
+const GALAXY_APP = `${ANDROID_APP} SahaFitStore/galaxy SahaFitPush/fcm`;
 const order = { pack: "credits_300", locale: "fr", acceptTerms: true, waiveWithdrawal: true };
 const request = (userAgent: string) =>
   new NextRequest("http://localhost/api/billing/credits/checkout", {
@@ -45,6 +46,16 @@ describe("AI credits checkout", () => {
     const response = await POST(request(ANDROID_APP));
     expect(await response.json()).toEqual({ url: "https://checkout.stripe.test/c" });
     expect(mocks.createCreditsCheckoutUrl).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ pack: "credits_300", returnToApp: true }));
+  });
+
+  it("opens Stripe to the Galaxy Store build too, with the same way back (that store allows another payment system)", async () => {
+    const response = await POST(request(GALAXY_APP));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ url: "https://checkout.stripe.test/c" });
+    expect(mocks.createCreditsCheckoutUrl).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ pack: "credits_300", returnToApp: true }),
+    );
   });
 
   it("keeps the website's way back for a browser", async () => {
