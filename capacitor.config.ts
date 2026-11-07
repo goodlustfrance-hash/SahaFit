@@ -1,5 +1,7 @@
 import { existsSync } from "node:fs";
 
+import { type AndroidStore, GALAXY_STORE_TOKEN } from "./src/shared/lib/native/store-app";
+
 import type { CapacitorConfig } from "@capacitor/cli";
 
 /**
@@ -15,6 +17,9 @@ import type { CapacitorConfig } from "@capacitor/cli";
  *   Store's offers and nothing that leads to Stripe; the Android app pays with Stripe like the website, in a Chrome tab
  *   (docs/billing.md). On Android it also says "SahaFitPush/fcm" when the build has its Firebase config
  *   (mobile/android/app/google-services.json): without it, the push plugin must not be called (it would stop the app).
+ * - `SAHAFIT_ANDROID_STORE=galaxy` (given by the android-release workflow) makes the Galaxy Store build: the same APK,
+ *   with "SahaFitStore/galaxy" in its user agent, for which the site shows no APK update and no download page
+ *   (androidStoreFromUserAgent in src/shared/lib/native/store-app.ts, docs/app-android.md, "Galaxy Store").
  * See docs/app-android.md, docs/app-ios.md and docs/billing.md.
  */
 /** Read when `cap sync` runs (from the repository root). */
@@ -25,6 +30,44 @@ const hasFirebase = existsSync("mobile/android/app/google-services.json");
  * (src/shared/lib/native/store-app.ts, docs/app-ios.md). Without it (local syncs, the build check), no number.
  */
 const iosBuild = /^\d+$/.test(process.env.SAHAFIT_IOS_BUILD ?? "") ? process.env.SAHAFIT_IOS_BUILD : undefined;
+
+/** The Android build to make: the APK of saha-fit.com by default, or the Galaxy Store one. Any other value stops the sync. */
+export function androidStoreFromEnv(value: string | undefined): AndroidStore {
+  if (value === undefined || value === "" || value === "site") return "site";
+  if (value === "galaxy") return "galaxy";
+  throw new Error(`SAHAFIT_ANDROID_STORE must be "site" or "galaxy", not "${value}"`);
+}
+
+/**
+ * The tokens the Android app adds to its user agent. The Galaxy Store build needs its Firebase config: without push, the
+ * site would offer it the APK of saha-fit.com to get notifications.
+ */
+export function androidAppendUserAgent({ store, hasFirebase }: { store: AndroidStore; hasFirebase: boolean }): string {
+  if (store === "galaxy" && !hasFirebase) {
+    throw new Error("The Galaxy Store build needs mobile/android/app/google-services.json (push)");
+  }
+  return ["SahaFitApp/android", store === "galaxy" ? GALAXY_STORE_TOKEN : null, hasFirebase ? "SahaFitPush/fcm" : null]
+    .filter(Boolean)
+    .join(" ");
+}
+
+const androidStore = androidStoreFromEnv(process.env.SAHAFIT_ANDROID_STORE);
+
+/**
+ * The plugins of package.json minus RevenueCat, which the Android app never calls (it pays with Stripe): without it,
+ * the APK carries no Google Play or Amazon billing code (com.android.vending.BILLING), which a store other than Google
+ * Play could take for another payment store. A new plugin must be listed here too, or the Android build leaves it out
+ * (src/shared/lib/native/capacitor-config.test.ts fails).
+ */
+const ANDROID_PLUGINS = [
+  "@capacitor-community/text-to-speech",
+  "@capacitor/app",
+  "@capacitor/browser",
+  "@capacitor/push-notifications",
+  "@capgo/background-geolocation",
+  "@capgo/capacitor-pedometer",
+  "@capgo/capacitor-social-login",
+];
 
 const config: CapacitorConfig = {
   appId: "com.software4u.sahafit",
@@ -37,7 +80,8 @@ const config: CapacitorConfig = {
   },
   android: {
     path: "mobile/android",
-    appendUserAgent: hasFirebase ? "SahaFitApp/android SahaFitPush/fcm" : "SahaFitApp/android",
+    appendUserAgent: androidAppendUserAgent({ store: androidStore, hasFirebase }),
+    includePlugins: ANDROID_PLUGINS,
     // @capgo/background-geolocation: without it, positions stop after 5 minutes in the background
     useLegacyBridge: true,
   },

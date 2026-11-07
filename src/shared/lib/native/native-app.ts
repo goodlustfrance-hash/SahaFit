@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 
-import type { NativePlatform } from "./store-app";
+import { isGalaxyStoreApp, type NativePlatform } from "./store-app";
 
 /**
  * SahaFit inside the store app (Capacitor, capacitor.config.ts): the pages of saha-fit.com run in the app's WebView
@@ -32,4 +32,13 @@ export function nativePlatform(): NativePlatform | null {
  */
 export function hasNativePush(userAgent: string = typeof navigator === "undefined" ? "" : navigator.userAgent): boolean {
   return nativePlatform() !== null && /\bSahaFitPush\/fcm\b/.test(userAgent);
+}
+
+/**
+ * The page runs in the Galaxy Store build of the Android app ("SahaFitStore/galaxy" in its user agent, store-app.ts):
+ * no APK update, no download page, no other store named. The server decides the same from the request's user agent
+ * (isGalaxyStoreApp); this answers the components that render only in the browser, such as the update banner.
+ */
+export function isGalaxyStoreBuild(userAgent: string = typeof navigator === "undefined" ? "" : navigator.userAgent): boolean {
+  return nativePlatform() === "android" && isGalaxyStoreApp(userAgent);
 }
