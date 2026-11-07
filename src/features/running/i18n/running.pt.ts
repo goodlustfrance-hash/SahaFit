@@ -97,7 +97,7 @@ export const runningPt = {
       "No Android, instale ou atualize os «Serviços de voz da Google» (Speech Services by Google) a partir do Google Play. Depois: Definições › Sistema › Idiomas › Saída de texto para voz › Motor preferido: Google e instale os dados de voz do português. Em seguida, feche completamente a aplicação SahaFit, volte a abri-la e escolha a voz aqui.",
     /** Instead of voice_android_hint in the Galaxy Store build: the phone's own settings, no store or brand named */
     voice_android_settings_hint:
-      "Para adicionar ou mudar de voz, abra as definições do telemóvel e procure «texto para voz». Escolha o motor preferido e instale os dados de voz do português. Em seguida, feche completamente a aplicação SahaFit, volte a abri-la e escolha a voz aqui.",
+      "Para adicionar uma voz ou mudá-la, abra as definições do telemóvel e procure «texto para voz». Escolha o motor preferido e instale os dados de voz do português. Em seguida, feche completamente a aplicação SahaFit, volte a abri-la e escolha a voz aqui.",
     voice_preview_failed:
       "Esta voz não disse nada. Escolha outra ou verifique se os seus dados de voz foram descarregados.",
     voice_standard: "{language} – voz predefinida",

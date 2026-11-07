@@ -16,6 +16,8 @@ export const accountEn = {
     web_subscription_app: "Your current subscription is cancelled right away.",
     store_subscription_other:
       "Your subscription bought on another phone is not cancelled automatically: cancel it from the phone you bought it on, otherwise it keeps being charged.",
+    store_subscription_elsewhere:
+      "Your subscription bought in an app store is not cancelled automatically: cancel it where you bought it, otherwise it keeps being charged.",
     confirm_label: "To confirm, type your email address: {email}",
     cancel: "Cancel",
     confirm: "Delete permanently",

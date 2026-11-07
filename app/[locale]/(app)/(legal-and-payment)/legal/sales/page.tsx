@@ -5,7 +5,7 @@ import { getI18n } from "locales/server";
 import type { Metadata } from "next";
 
 import { pageMetadata } from "@/shared/lib/page-metadata";
-import { storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
+import { isGalaxyStoreApp, storeBillingPlatformFromUserAgent } from "@/shared/lib/native/store-app";
 import { storeName } from "@/features/billing/model/store";
 import { Typography } from "@/components/ui/typography";
 
@@ -30,6 +30,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /** The website's terms: payment on saha-fit.com and in the Android app (Stripe), and in the iPhone app. */
 const websiteSections = (t: Translate) => SECTIONS.map((section) => ({ id: section, text: t(`billing.terms.${section}`) }));
+
+/**
+ * The Galaxy Store build's terms: the website's (it pays with Stripe), without the iPhone app's App Store purchases,
+ * which it cannot make and which would name another store in the app (CLAUDE.md, "Galaxy Store Rules").
+ */
+const galaxySections = (t: Translate) =>
+  SECTIONS.filter((section) => section !== "store").map((section) => ({
+    id: section,
+    text: section === "credits" ? t("billing.terms.credits_web") : t(`billing.terms.${section}`),
+  }));
 
 /**
  * The iPhone app's terms (App Store guideline 3.1.1): purchases go through the App Store only, so nothing describes the
@@ -58,12 +68,17 @@ function storeSections(t: Translate) {
 
 /**
  * Terms of sale of the SahaFit subscriptions and AI credits (linked from the offers page, the credits shop and the
- * Stripe portal). The iPhone app (its user agent) gets its own version.
+ * Stripe portal). The iPhone app and the Galaxy Store build (their user agents) get their own versions.
  */
 export default async function SalesTermsPage({ params }: PageProps) {
   const { locale } = await params;
   const [t, requestHeaders] = await Promise.all([getI18n(), headers()]);
-  const sections = storeBillingPlatformFromUserAgent(requestHeaders.get("user-agent")) ? storeSections(t) : websiteSections(t);
+  const userAgent = requestHeaders.get("user-agent");
+  const sections = storeBillingPlatformFromUserAgent(userAgent)
+    ? storeSections(t)
+    : isGalaxyStoreApp(userAgent)
+      ? galaxySections(t)
+      : websiteSections(t);
 
   return (
     <div className="bg-muted/50 py-12">

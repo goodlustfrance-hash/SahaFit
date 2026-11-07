@@ -14,6 +14,7 @@ export const accountZhCN = {
     store_manage: "在 {store} 中取消",
     web_subscription_app: "你当前的订阅会立即取消。",
     store_subscription_other: "你在另一部手机上开通的订阅不会自动取消：请在开通它的那部手机上取消，否则会继续扣费。",
+    store_subscription_elsewhere: "你在应用商店开通的订阅不会自动取消：请在开通它的地方取消，否则会继续扣费。",
     confirm_label: "请输入你的电子邮箱以确认：{email}",
     cancel: "取消",
     confirm: "永久删除",

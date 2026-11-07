@@ -108,6 +108,11 @@ export function DeleteAccountSection({ email, subscription, inApp }: DeleteAccou
               {t("account.delete.store_subscription_other")}
             </p>
           )}
+          {subscription?.kind === "unnamed_store" && (
+            <p className="rounded-2xl bg-amber-50 p-3 text-sm font-semibold text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">
+              {t("account.delete.store_subscription_elsewhere")}
+            </p>
+          )}
           <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
             <span className="break-all">{t("account.delete.confirm_label", { email })}</span>
             <input

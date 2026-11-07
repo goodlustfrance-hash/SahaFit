@@ -4,7 +4,8 @@
 # - Capacitor (capacitor-android): every plugin class and its @PluginMethod, @PermissionCallback and
 #   @ActivityCallback methods, called by name from the bridge;
 # - @capgo/capacitor-social-login: its classes, Capacitor, OkHttp, Google sign-in and Credential Manager;
-# - RevenueCat, Firebase Messaging and WorkManager (the geolocation plugin's geofence worker).
+# - Firebase Messaging and WorkManager (the geolocation plugin's geofence worker).
+# RevenueCat is not in the Android app (capacitor.config.ts, android.includePlugins): it pays with Stripe.
 # Services, receivers and activities declared in the manifests (the GPS foreground service among them) are kept by
 # the build. Methods annotated @JavascriptInterface are kept by proguard-android-optimize.txt.
 
@@ -19,4 +20,3 @@
 -keep class com.capacitorjs.plugins.pushnotifications.** { *; }
 -keep class com.getcapacitor.community.tts.** { *; }
 -keep class app.capgo.pedometer.** { *; }
--keep class com.revenuecat.purchases.capacitor.** { *; }

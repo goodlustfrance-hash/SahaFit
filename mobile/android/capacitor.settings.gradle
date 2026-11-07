@@ -22,6 +22,3 @@ project(':capgo-capacitor-pedometer').projectDir = new File('../../node_modules/
 
 include ':capgo-capacitor-social-login'
 project(':capgo-capacitor-social-login').projectDir = new File('../../node_modules/.pnpm/@capgo+capacitor-social-login@8.5.11_@capacitor+core@8.5.2/node_modules/@capgo/capacitor-social-login/android')
-
-include ':revenuecat-purchases-capacitor'
-project(':revenuecat-purchases-capacitor').projectDir = new File('../../node_modules/.pnpm/@revenuecat+purchases-capacitor@13.6.1_@capacitor+core@8.5.2/node_modules/@revenuecat/purchases-capacitor/android')

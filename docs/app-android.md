@@ -569,8 +569,8 @@ Tout se fait sur l'ordinateur :
   Chrome si son numéro est plus haut. Depuis Android 14, le téléphone demande une confirmation avant qu'une autre source
   mette l'application à jour. Les données et la connexion restent : c'est la même application.
 - **Le nom du fichier** : le Seller Portal n'accepte dans un nom de fichier que des lettres, des chiffres, `_` et `-`,
-  et jamais deux fois le même nom. L'exécution le fait déjà : les points du nom de version deviennent des `_`
-  (`sahafit-galaxy-1_3_0-15.apk`). Ne renomme pas le fichier.
+  et jamais deux fois le même nom. L'exécution le fait déjà : les points (et tout autre signe) du nom de version
+  deviennent des `_` (`sahafit-galaxy-1_3_0-15.apk`). Ne renomme pas le fichier.
 
 ### La première fiche dans le Seller Portal
 
@@ -644,11 +644,14 @@ Le site reconnaît la version Galaxy à `SahaFitStore/galaxy` et lui cache :
 - dans le choix de la voix (course, HIIT, sac de frappe), le conseil qui parle de Google Play : à la place, « ouvre les
   paramètres de ton téléphone et cherche « synthèse vocale » » ;
 - le nom Samsung : il n'apparaît nulle part dans l'application (la note « Bloqueur automatique » est sur
-  saha-fit.com/android, qui renvoie à l'accueil).
+  saha-fit.com/android, qui renvoie à l'accueil) ;
+- dans les conditions de vente, la partie sur les achats dans l'application iPhone par l'App Store : la version Galaxy
+  a les conditions du site sans elle.
 
 Rien ne change pour le reste : Stripe pour Premium, les formules Coach et les crédits IA (dans un onglet Chrome, avec le
 retour dans l'application, comme l'APK du site), la connexion Google, les notifications, le GPS et les pas écran
-verrouillé, les annonces vocales. Les conditions de vente restent celles du site.
+verrouillé, les annonces vocales. Seule exception à la règle des noms : la politique de confidentialité, la même pour
+tout le monde, nomme Apple et l'App Store parmi les sociétés qui reçoivent des données (la loi demande de les nommer).
 
 Règles à garder, car la version Galaxy charge saha-fit.com en direct :
 

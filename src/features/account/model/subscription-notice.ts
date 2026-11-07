@@ -11,11 +11,10 @@ export type SubscriptionNotice =
   | { kind: "web" }
   /** Bought in a store: the member cancels it there. */
   | { kind: "store"; store: StoreName; manageUrl: string }
-  /**
-   * Bought in a store the app must not name: the other platform's store in the iPhone app, any store in the Galaxy Store
-   * build of the Android app.
-   */
-  | { kind: "other_store" };
+  /** Bought in the other platform's store, which the iPhone app must not name: on the other phone. */
+  | { kind: "other_store" }
+  /** Bought in a store the Galaxy Store build must not name (any store): where it was bought, maybe on this phone. */
+  | { kind: "unnamed_store" };
 
 const STORE_OF_APP: Record<NativePlatform, StoreName> = { ios: "App Store", android: "Google Play" };
 
@@ -45,7 +44,7 @@ export function subscriptionNotice(
 ): SubscriptionNotice | null {
   if (!subscription) return null;
   if (subscription.provider !== "store") return { kind: "web" };
-  if (hideStores) return { kind: "other_store" };
+  if (hideStores) return { kind: "unnamed_store" };
   const store: StoreName = subscription.store === "app_store" ? "App Store" : "Google Play";
   if (app && STORE_OF_APP[app] !== store) return { kind: "other_store" };
   return { kind: "store", store, manageUrl: MANAGE_URL[store] };

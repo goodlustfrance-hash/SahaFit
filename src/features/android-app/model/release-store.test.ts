@@ -100,7 +100,7 @@ describe("store of the android-release workflow", () => {
     expect(valueOf(galaxy, "if")).toBe("${{ inputs.store == 'galaxy' }}");
     expect(valueOf(child(galaxy, "with"), "name")).toBe("sahafit-galaxy-${{ inputs.version_name }}-${{ github.run_number }}");
     expect(valueOf(step("Name the Galaxy Store APK"), "if")).toBe("${{ inputs.store == 'galaxy' }}");
-    expect(script("Name the Galaxy Store APK")).toContain("$RUNNER_TEMP/galaxy/sahafit-galaxy-${VERSION_NAME//./_}-$VERSION_CODE.apk");
+    expect(script("Name the Galaxy Store APK")).toContain("$RUNNER_TEMP/galaxy/sahafit-galaxy-${VERSION_NAME//[^0-9A-Za-z_-]/_}-$VERSION_CODE.apk");
   });
 
   it("gives the store to the sync and keeps one version counter for both stores", () => {

@@ -89,7 +89,9 @@ owner's checkout is `C:/sahafit` (Windows, PowerShell); the owner is not a devel
 - Hide such things on the server by user agent (`isGalaxyStoreApp` and `androidStoreFromUserAgent` in
   `src/shared/lib/native/store-app.ts`). `isGalaxyStoreBuild` and `useIsGalaxyStoreBuild` are the client backup, and
   the only check in client-only (`ssr: false`) components: `useIsGalaxyStoreBuild` is false on the first render.
-- Stripe stays, as in the site's APK. See `docs/app-android.md`, "Galaxy Store (Samsung)".
+- Stripe stays, as in the site's APK. The one exception is the privacy policy, the same for everyone: it names Apple and
+  the App Store among the companies that receive data, as the law requires. See `docs/app-android.md`, "Galaxy Store
+  (Samsung)".
 
 ## Payments and AI
 

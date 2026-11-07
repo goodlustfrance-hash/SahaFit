@@ -16,7 +16,6 @@ dependencies {
     implementation project(':capgo-background-geolocation')
     implementation project(':capgo-capacitor-pedometer')
     implementation project(':capgo-capacitor-social-login')
-    implementation project(':revenuecat-purchases-capacitor')
 
 }
 
