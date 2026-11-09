@@ -119,8 +119,9 @@ de SahaFit arrivent bien chez Gmail).
    - Suivi de la demande fiscale : le service financier d'Apple (Apple Media Services Finance Support,
      iTSPayments@apple.com) a accusé réception le 17 octobre 2026 de la demande « Form W-8BEN needed, Paid Apps agreement
      blocked » (dossier 22732811, Case-ID 22951376). Relance envoyée le 26 octobre 2026 en réponse à ce mail, même objet,
-     avec la ligne `Case-ID: 22951376` en tête, sans EIN ni numéro de compte. Ne pas ouvrir de nouveau dossier ; ne pas
-     signer le W-9.
+     avec la ligne `Case-ID: 22951376` en tête, sans EIN ni numéro de compte. Toujours sans réponse le 9 novembre 2026 :
+     deuxième relance envoyée ce jour-là, de la même façon, qui redemande le formulaire W-8BEN (seul associé de la LLC,
+     qui n'habite pas aux États-Unis). Ne pas ouvrir de nouveau dossier ; ne pas signer le W-9.
 2. **Apps** → **+** → **Nouvelle app** :
    - Plateformes : **iOS** ;
    - Nom : `SahaFit : muscu, boxe, course` (doit être libre sur l'App Store ; sinon `SahaFit - muscu, boxe, course`) ;
