@@ -495,6 +495,11 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   à D&B le site https://software4u.cloud (site de la société, qui affiche cette adresse), au risque d'un refus « website
   does not match application ». Le « Contact us » du Seller Portal est fermé du 14 novembre 15 h au 15 novembre 15 h
   GMT.
+- **Choix du propriétaire, 9 novembre 2026 : la voie software4u.cloud.** Le compte Samsung garde
+  contact@software4u.cloud ; le site de la société https://software4u.cloud affiche cette adresse, « © 2026 Software4u
+  LLC — Wyoming, USA » en bas de page et une page Réalisations avec SahaFit (saha-fit.com), Real3DRender et AI Darasa.
+  Chez D&B : site https://software4u.cloud, SIC 7372 (73729901), NAICS 513210, Legal Status LLC. Ne pas changer
+  l'adresse du compte Samsung ; jamais de nouveau compte.
 
 ### Paiement dans le Galaxy Store
 
