@@ -3,8 +3,9 @@ import { createI18nMiddleware } from "next-international/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
+import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
 import { LOCALE_CHOICE_COOKIE, preferredLocale, storeAppLocale } from "@/shared/constants/locale-preference";
-import { isLinkPreviewOfProgram, isMembersOnlyPath, membersSignUpHref, splitLocalePath } from "@/shared/constants/access";
+import { isLinkPreviewOfProgram, isMembersOnlyPath, isNextDataPath, membersSignUpHref, splitLocalePath } from "@/shared/constants/access";
 
 /** The language of the last address that had one, for a visitor who picked none in the selector. */
 const URL_LOCALE_COOKIE = "sahafit-url-locale";
@@ -56,6 +57,26 @@ export async function proxy(request: NextRequest) {
     return rememberUrlLocale(NextResponse.redirect(new URL(signUp, request.url)));
   }
 
+  // A page address without a language ("/tools/bag-rounds", the internal links' form) is the page in the visitor's
+  // language: opened directly, it moves to its own address ("/fr/tools/bag-rounds"), which search engines index.
+  // Served under the bare address, it was a duplicate of the French page that Google took as its canonical. Permanent
+  // (301: the same as 308 for GET and HEAD, and followed by every link-preview bot) but never cached: the target
+  // depends on the visitor's cookies, and a cached one would loop with the selector's redirect below. Left as before:
+  // other methods (Server Actions), Next's data requests, and the store apps, whose WebView shows no address.
+  if (
+    !pathLocale &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    !isNextDataPath(pathname) &&
+    !storeAppFromUserAgent(request.headers.get("user-agent"))
+  ) {
+    const response = NextResponse.redirect(new URL(`/${locale}${pathname}${request.nextUrl.search}`, request.url), {
+      status: 301,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+    if (staleLocaleCookie) response.cookies.set("Next-Locale", locale, { sameSite: "strict" });
+    return response;
+  }
+
   // Normal i18n middleware processing
   const response = rememberUrlLocale(I18nMiddleware(request));
 
@@ -81,6 +102,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|static|_next|manifest.json|favicon.ico|robots.txt|sw.js|offline.html|apple-touch-icon.png|android-chrome-.*\\.png|sahafit-.*\\.png|images|logo|icons|sitemap.xml|ads.txt).*)",
+    "/((?!api|static|_next|\\.well-known|manifest.json|favicon.ico|robots.txt|sw.js|offline.html|apple-touch-icon.png|android-chrome-.*\\.png|sahafit-.*\\.png|images|logo|icons|sitemap.xml|ads.txt).*)",
   ],
 };

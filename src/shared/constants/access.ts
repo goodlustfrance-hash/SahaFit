@@ -42,6 +42,11 @@ export const PUBLIC_PAGES: Readonly<Record<string, readonly (string | null)[]>> 
  */
 const NEXT_DATA_SUFFIX = /(\.segments\/.*|\.rsc)$/;
 
+/** A request of Next for a page's data (segment prefetch or RSC payload), not a page. */
+export function isNextDataPath(pathname: string): boolean {
+  return NEXT_DATA_SUFFIX.test(pathname);
+}
+
 /**
  * "/fr/hiit/videos" → { locale: "fr", section: "hiit", page: "videos" }; "/hiit" (locale kept in a cookie) →
  * { locale: null, section: "hiit", page: null }.
