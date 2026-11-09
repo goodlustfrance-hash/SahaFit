@@ -1,0 +1,11 @@
+Resubmission after the rejection of 9 November 2026. We fixed the three points:
+1. Industry: our D-U-N-S record now shows SIC 7372 (73729901 Application Computer Software) and NAICS 513210 (Software Publishers) instead of "nonclassifiable establishment" (D&B case 35001215).
+2. Website: our D-U-N-S record now includes our company website, https://software4u.cloud.
+3. Email: our seller email, contact@software4u.cloud, uses our corporate domain. Our official website https://software4u.cloud shows this same contact email, names Software4u LLC and lists our products, including SahaFit.
+
+Our plan for Galaxy Store:
+- Company: Software4u LLC, a Wyoming (USA) limited liability company that develops and publishes software (websites, mobile apps, online platforms), managed by its sole owner.
+- First app: SahaFit (com.software4u.sahafit, https://saha-fit.com), a fitness app: custom workouts with exercise videos and set tracking, training programs, HIIT, Tabata and round timers, GPS running, Pilates and combat sports, fitness calculators, an AI coach and an AI meal assistant.
+- Business model: free to download, with an optional Premium subscription (monthly or yearly) paid through Stripe.
+- Audience: adults who train at home, outdoors or in a gym; not directed at children.
+- Markets: United States, Europe and worldwide, in 7 languages (English, French, Spanish, Portuguese, Russian, Simplified Chinese, Arabic).

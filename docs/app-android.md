@@ -500,6 +500,13 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   LLC — Wyoming, USA » en bas de page et une page Réalisations avec SahaFit (saha-fit.com), Real3DRender et AI Darasa.
   Chez D&B : site https://software4u.cloud, SIC 7372 (73729901), NAICS 513210, Legal Status LLC. Ne pas changer
   l'adresse du compte Samsung ; jamais de nouveau compte.
+- **Fait le 9 novembre 2026 : demande envoyée à D&B, case 35001215** (même formulaire, mêmes 3 PDF) : Legal Status LLC,
+  SIC 73729901, NAICS 513210, et dans Additional Details le site https://software4u.cloud (le formulaire n'a pas de case
+  pour le site). Jusqu'à 12 jours ouvrés annoncés. Ensuite : vérifier la fiche D&B (secteur et site), attendre 5 à 10
+  jours ouvrés, puis refaire la demande de statut commercial depuis le même compte (bouton « Request Corporate
+  Commercial Seller » ou Profile → Request Commercial Seller Status), avec la banque Wise comme le 7 novembre et le
+  texte de `docs/galaxy-store/seller-request-comment-en.txt` (1 421 caractères, limite 1 500) dans « Comments to the
+  Person in Charge ».
 
 ### Paiement dans le Galaxy Store
 
