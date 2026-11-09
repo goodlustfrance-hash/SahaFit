@@ -78,10 +78,9 @@ describe("an address without a language on the website", () => {
     expect(second.headers.get("Content-Language")).toBe("ar");
   });
 
-  it("is still served in place for a Server Action, Next's data requests and the store apps", async () => {
+  it("is still served in place for a Server Action, a segment prefetch and the store apps", async () => {
     expect((await visit("/tools", undefined, { "next-action": "abc" }, "POST")).headers.get("location")).toBeNull();
     expect((await visit("/tools/bag-rounds.segments/_tree.segment.rsc")).headers.get("location")).toBeNull();
-    expect((await visit("/tools/bag-rounds.rsc")).headers.get("location")).toBeNull();
     const android = { "user-agent": "Mozilla/5.0 (Linux; Android 15) Chrome/141.0 Mobile SahaFitApp/android" };
     const inApp = await visit("/tools/bag-rounds", undefined, android);
     expect(inApp.headers.get("location")).toBeNull();

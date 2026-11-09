@@ -2,6 +2,7 @@ import path from "path";
 import { readFileSync } from "fs";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { locales } from "locales/types";
 
 import { NOTIFICATION_NAVIGATE_MESSAGE } from "@/features/push/model/notification-navigation";
 
@@ -546,6 +547,14 @@ describe("service worker: notifications", () => {
     expect(alerts.postMessage).toHaveBeenCalledWith({ type: NOTIFICATION_NAVIGATE_MESSAGE, path: "/fr/coach/alerts" });
     expect(open.postMessage).toHaveBeenCalledTimes(1);
 
+    // A notification without a language finds the window that shows its page with one (proxy.ts adds it)
+    const elsewhere = fakeWindow(`${ORIGIN}/fr/programs/generate`);
+    const coachAlerts = fakeWindow(`${ORIGIN}/fr/coach/alerts`);
+    sw.windows.splice(0, 2, elsewhere, coachAlerts);
+    await sw.clickNotification({ url: "/coach/alerts" });
+    expect(coachAlerts.postMessage).toHaveBeenCalledWith({ type: NOTIFICATION_NAVIGATE_MESSAGE, path: "/coach/alerts" });
+    expect(elsewhere.postMessage).not.toHaveBeenCalled();
+
     // A window that refuses the focus is still asked
     const refusing = fakeWindow(`${ORIGIN}/fr`);
     refusing.focus.mockRejectedValueOnce(new Error("InvalidAccessError"));
@@ -581,5 +590,13 @@ describe("service worker: notifications", () => {
     expect(sw.shown[0]).toMatchObject({ title: "Alerte", options: { tag: "alert-7", renotify: true, data: { url: "/fr/coach/alerts?student=7" } } });
     for (const url of FOREIGN_URLS) await sw.push({ title: "Alerte", url });
     expect(sw.shown.slice(1).map(({ options }) => options.data?.url)).toEqual(FOREIGN_URLS.map(() => "/"));
+  });
+});
+
+describe("the worker's languages", () => {
+  it("are the site's, so a notification without a language finds its page", () => {
+    const source = readFileSync(path.resolve(__dirname, "../../../../public/sw.js"), "utf8");
+    const list = /const LOCALES = (\[[^\]]*\]);/.exec(source)?.[1];
+    expect(list && (JSON.parse(list) as string[]).sort()).toEqual([...locales].sort());
   });
 });

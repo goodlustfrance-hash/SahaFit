@@ -354,6 +354,16 @@ function notificationTarget(value) {
 
 const pathOf = (url) => url.pathname + url.search + url.hash;
 
+/** The site's languages (locales/types.ts; service-worker.test.ts checks the list). */
+const LOCALES = ["fr", "en", "es", "pt", "ru", "zh-CN", "ar"];
+const LOCALE_PREFIX = new RegExp(`^/(?:${LOCALES.join("|")})(?=/|$)`);
+
+/**
+ * A page's pathname without its language: a notification may point to "/coach/alerts" while the window shows
+ * "/fr/coach/alerts" (proxy.ts moves an address without a language to the one with it).
+ */
+const pageOf = (pathname) => pathname.replace(LOCALE_PREFIX, "") || "/";
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -389,7 +399,7 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
       const own = windows.filter((client) => new URL(client.url).origin === self.location.origin);
-      const onPage = own.find((client) => new URL(client.url).pathname === target.pathname);
+      const onPage = own.find((client) => pageOf(new URL(client.url).pathname) === pageOf(target.pathname));
       if (data.focusOnly) {
         const page = onPage || own[0];
         return page ? page.focus() : self.clients.openWindow(target.href);
