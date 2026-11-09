@@ -42,7 +42,10 @@ export const PUBLIC_PAGES: Readonly<Record<string, readonly (string | null)[]>> 
  */
 const NEXT_DATA_SUFFIX = /(\.segments\/.*|\.rsc)$/;
 
-/** A request of Next for a page's data (segment prefetch or RSC payload), not a page. */
+/**
+ * A request of Next for a page's data with one of these suffixes, not a page. In production Next strips ".rsc" before
+ * proxy.ts, so only a segment prefetch still in its ".segments/" form is seen there.
+ */
 export function isNextDataPath(pathname: string): boolean {
   return NEXT_DATA_SUFFIX.test(pathname);
 }

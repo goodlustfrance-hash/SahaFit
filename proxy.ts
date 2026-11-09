@@ -61,8 +61,10 @@ export async function proxy(request: NextRequest) {
   // language: opened directly, it moves to its own address ("/fr/tools/bag-rounds"), which search engines index.
   // Served under the bare address, it was a duplicate of the French page that Google took as its canonical. Permanent
   // (301: the same as 308 for GET and HEAD, and followed by every link-preview bot) but never cached: the target
-  // depends on the visitor's cookies, and a cached one would loop with the selector's redirect below. Left as before:
-  // other methods (Server Actions), Next's data requests, and the store apps, whose WebView shows no address.
+  // depends on the visitor's cookies, and a cached one would loop with the selector's redirect below. Next's router
+  // follows it too: its data requests reach the proxy as the page's address (Next strips ".rsc" and the RSC headers).
+  // Left as before: other methods (Server Actions), a segment prefetch still in its ".segments/" form, and the store
+  // apps, whose WebView shows no address.
   if (
     !pathLocale &&
     (request.method === "GET" || request.method === "HEAD") &&

@@ -37,6 +37,22 @@ describe("page asked by a tapped notification (service worker message)", () => {
       path: "/fr/coach/alerts",
     });
     expect(notificationNavigation("/fr/coach/alerts", { currentPath: "/fr/coach/alerts", runInProgress: false })).toEqual({ kind: "none" });
+    // An address without a language is the same page as the one the window shows with it
+    expect(notificationNavigation("/coach/alerts", { currentPath: "/fr/coach/alerts", runInProgress: false })).toEqual({ kind: "none" });
+    expect(
+      notificationNavigation("/coach/alerts?student=7", { currentPath: "/zh-CN/coach/alerts?student=7", runInProgress: false }),
+    ).toEqual({
+      kind: "none",
+    });
+    expect(notificationNavigation("/fr", { currentPath: "/", runInProgress: false })).toEqual({ kind: "none" });
+    expect(notificationNavigation("/coach/alerts", { currentPath: "/fr/coach", runInProgress: false })).toEqual({
+      kind: "navigate",
+      path: "/coach/alerts",
+    });
+    expect(notificationNavigation("/fresh", { currentPath: "/fr/esh", runInProgress: false })).toEqual({
+      kind: "navigate",
+      path: "/fresh",
+    });
     expect(notificationNavigation("/fr/coach/alerts", { currentPath: "/fr/running", runInProgress: true })).toEqual({
       kind: "hold",
       path: "/fr/coach/alerts",

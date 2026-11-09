@@ -5,6 +5,8 @@
  * (ui/notification-navigation.tsx).
  */
 
+import { locales } from "locales/types";
+
 /** Same value as NOTIFICATION_NAVIGATE in public/sw.js (service-worker.test.ts checks it). */
 export const NOTIFICATION_NAVIGATE_MESSAGE = "notification-navigate";
 
@@ -34,6 +36,17 @@ export type NotificationNavigation = { kind: "navigate"; path: string } | { kind
  * wake lock) and gets a link instead.
  */
 export function notificationNavigation(path: string, page: { currentPath: string; runInProgress: boolean }): NotificationNavigation {
-  if (path === page.currentPath) return { kind: "none" };
+  if (withoutLocale(path) === withoutLocale(page.currentPath)) return { kind: "none" };
   return page.runInProgress ? { kind: "hold", path } : { kind: "navigate", path };
+}
+
+const LOCALE_PREFIX = new RegExp(`^/(?:${locales.join("|")})(?=[/?#]|$)`);
+
+/**
+ * A path without its language: a notification may point to "/coach/alerts" while the page shows "/fr/coach/alerts"
+ * (proxy.ts moves an address without a language to the one with it), and that is the same page.
+ */
+function withoutLocale(path: string): string {
+  const rest = path.replace(LOCALE_PREFIX, "");
+  return rest.startsWith("/") ? rest : `/${rest}`;
 }
