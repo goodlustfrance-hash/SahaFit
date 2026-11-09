@@ -481,6 +481,20 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   par Samsung IAP. Profil : « Commercial Distribution Request in Progress ». Samsung répond par e-mail en quelques jours
   ; les informations ne changent plus que par le support. Après l'accord : Seller's Home URL https://saha-fit.com dans «
   Information for Seller Page », puis la version Galaxy Store de l'application.
+- **Refus du 9 novembre 2026** (e-mail « Your sales contract app has been rejected », foryourapps@samsung.com) : ce
+  n'est pas l'application, encore jamais envoyée, mais la demande de statut commercial. Trois raisons : (1) le secteur
+  de la fiche D&B est « non-classifiable establishment » (SIC 99992222, NAICS 999990) ; (2) la fiche D&B n'a pas de site
+  web ; (3) l'e-mail du compte vendeur (l'identifiant du compte Samsung, contact@software4u.cloud) doit avoir le domaine
+  de l'e-mail affiché sur le site officiel. Correction conseillée : chez D&B, même formulaire que le case 34991019, SIC
+  7372 (73729901 Application Computer Software), NAICS 513210 (Software Publishers) et le site https://saha-fit.com ;
+  puis, dans account.samsung.com, changer l'identifiant du même compte Samsung pour contact@saha-fit.com (Profile →
+  Manage Samsung account → Email ID → Change ; le Seller Portal suit, d'après la FAQ de Samsung) ; jamais de nouveau
+  compte Samsung ni de second compte Seller Portal (un autre vendeur a été refusé pour « D-U-N-S being used in another
+  commercial seller request ») ; attendre 5 à 10 jours ouvrés après D&B, puis refaire la demande avec le plan de
+  publication dans « Comments to the Person in Charge ». Autre voie possible : garder contact@software4u.cloud et donner
+  à D&B le site https://software4u.cloud (site de la société, qui affiche cette adresse), au risque d'un refus « website
+  does not match application ». Le « Contact us » du Seller Portal est fermé du 14 novembre 15 h au 15 novembre 15 h
+  GMT.
 
 ### Paiement dans le Galaxy Store
 
