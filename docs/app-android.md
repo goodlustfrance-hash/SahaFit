@@ -507,6 +507,12 @@ et un compte Samsung ne change de pays qu'une fois tous les 180 jours.
   Commercial Seller » ou Profile → Request Commercial Seller Status), avec la banque Wise comme le 7 novembre et le
   texte de `docs/galaxy-store/seller-request-comment-en.txt` (1 421 caractères, limite 1 500) dans « Comments to the
   Person in Charge ».
+- **Réponse de D&B du 12 novembre 2026** au case 35001215 (« Resolved Inquiry », case de recherche 11259134) : le
+  secteur (« Line of Business ») est mis à jour. La forme juridique reste « Corporation » et c'est normal : D&B n'a que
+  Sole Proprietorship, Partnership et Corporation, et classe une LLC en Corporation ; ne plus la redemander. L'e-mail ne
+  dit rien du site web : vérifier sur la fiche publique (D&B Business Directory) si https://software4u.cloud y figure ;
+  sinon le demander par service.dnb.com (Log In → « Other questions on the D-U-N-S number… » → Chat ou case), avant de
+  refaire la demande Samsung.
 
 ### Paiement dans le Galaxy Store
 
