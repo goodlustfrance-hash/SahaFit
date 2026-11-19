@@ -326,7 +326,10 @@ compte Google Play.
   arrive à l'adresse du profil développeur, sans délai promis. Ticket envoyé le 19 octobre 2026 ; sans réponse au
   2 novembre 2026, relance envoyée ce jour-là par **Contact Us** (type « Issue », en citant le ticket du 19 octobre).
   Toujours sans réponse le 9 novembre 2026 (courriers indésirables compris) : attendre, puis une seule nouvelle relance
-  de la même façon vers le 16 novembre, en citant les deux envois précédents.
+  de la même façon vers le 16 novembre, en citant les deux envois précédents. Troisième message envoyé le
+  19 novembre 2026 (ticket « Issue », objet « SahaFit - Packagename com.software4u.sahafit is blocked (third
+  message) »). L'e-mail d'Uptodown reçu entre-temps sur ses nouvelles conditions (en vigueur le 19 décembre 2026) est
+  un envoi général, sans rapport avec le ticket.
 - En attendant : ne pas recliquer sur **SUBMIT FOR REVIEW**, ne pas créer d'autre compte Uptodown, ne pas changer le
   package. Les règles d'Uptodown ferment définitivement le compte de qui contourne leurs critères, et un autre package
   serait une autre application, sur laquelle les téléphones déjà équipés ne se mettent pas à jour.
