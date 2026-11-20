@@ -122,6 +122,12 @@ de SahaFit arrivent bien chez Gmail).
      avec la ligne `Case-ID: 22951376` en tête, sans EIN ni numéro de compte. Toujours sans réponse le 9 novembre 2026 :
      deuxième relance envoyée ce jour-là, de la même façon, qui redemande le formulaire W-8BEN (seul associé de la LLC,
      qui n'habite pas aux États-Unis). Ne pas ouvrir de nouveau dossier ; ne pas signer le W-9.
+   - **Réponse d'Apple du 19 novembre 2026** (iTunes Finance, Case-ID 22732811) : son système impose le W-9 à une
+     société inscrite comme américaine. Apple propose de remplir le W-9 dans App Store Connect avec le nom et le
+     numéro fiscal de la société pour activer l'accord, puis d'envoyer le W-8BEN par son lien Box (fichier nommé
+     `22732811`) et de répondre à ce mail pour qu'il le traite en interne ; la page d'App Store Connect continuerait
+     d'afficher le W-9. Le W-9 reste une déclaration signée de « personne américaine » : c'est au propriétaire de
+     décider, de préférence après l'avis d'un comptable américain. Rien n'est signé à ce jour.
 2. **Apps** → **+** → **Nouvelle app** :
    - Plateformes : **iOS** ;
    - Nom : `SahaFit : muscu, boxe, course` (doit être libre sur l'App Store ; sinon `SahaFit - muscu, boxe, course`) ;

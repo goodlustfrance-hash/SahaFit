@@ -330,6 +330,9 @@ compte Google Play.
   19 novembre 2026 (ticket « Issue », objet « SahaFit - Packagename com.software4u.sahafit is blocked (third
   message) »). L'e-mail d'Uptodown reçu entre-temps sur ses nouvelles conditions (en vigueur le 19 décembre 2026) est
   un envoi général, sans rapport avec le ticket.
+- **Réponse d'Uptodown du 19 novembre 2026** (Alberto García, demande 138537) : l'application « does not meet these
+  requirements, and thus will not be published », avec un renvoi général vers leurs critères de publication, sans dire
+  lequel. Uptodown est donc fermé pour SahaFit : ne rien renvoyer, pas d'autre compte, pas d'autre package.
 - En attendant : ne pas recliquer sur **SUBMIT FOR REVIEW**, ne pas créer d'autre compte Uptodown, ne pas changer le
   package. Les règles d'Uptodown ferment définitivement le compte de qui contourne leurs critères, et un autre package
   serait une autre application, sur laquelle les téléphones déjà équipés ne se mettent pas à jour.
