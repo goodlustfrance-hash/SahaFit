@@ -27,7 +27,7 @@ PLUS DE 900 EXERCICES
 Une bibliothèque d'exercices avec les muscles travaillés, les consignes pas à pas et des centaines de démonstrations vidéo.
 
 HIIT ET TABATA GUIDÉS
-Minuteur Tabata 20/10 ou HIIT sur mesure, avec bips, annonces à la voix et démonstration de chaque mouvement. Et des séances vidéo à suivre pour perdre du poids, du débutant à l'intermédiaire, gratuites pour tous les membres.
+Minuteur Tabata 20/10 ou HIIT sur mesure, avec bips, annonces à la voix et démonstration de chaque mouvement. Et des séances vidéo de cardio à suivre, du débutant à l'intermédiaire, gratuites pour tous les membres.
 
 SPORTS DE COMBAT
 Boxe anglaise, boxe thaï, MMA et grappling : techniques expliquées pas à pas, rounds guidés au sac ou en shadow avec les enchaînements annoncés à la voix, et programmes par discipline.

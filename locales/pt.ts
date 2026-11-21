@@ -220,7 +220,7 @@ export default {
       goal: "Objetivo",
       goals: {
         lose_fast: "Perder Peso Rapidamente",
-        lose_fast_desc: "Perder 2 lbs (1 kg) por semana - Agressivo mas eficaz",
+        lose_fast_desc: "Perder 2 lbs (1 kg) por semana - Ritmo exigente: consulte primeiro um profissional de saúde",
         lose_slow: "Perder Peso",
         lose_slow_desc: "Perder 1 lb (0,5 kg) por semana - Sustentável e saudável",
         maintain: "Manter Peso",
@@ -246,7 +246,7 @@ export default {
         carbs: "Hidratos de Carbono",
         fat: "Gordura",
         disclaimer:
-          "Estes cálculos são estimativas baseadas em fórmulas médias. As necessidades calóricas reais podem variar baseadas em fatores individuais. Consulte um profissional de saúde ou nutricionista registado para conselhos personalizados.",
+          "Esta ferramenta dá informação geral e não é um conselho médico. Estes cálculos são estimativas baseadas em fórmulas médias. As necessidades calóricas reais podem variar baseadas em fatores individuais. Consulte um profissional de saúde ou nutricionista registado para conselhos personalizados.",
       },
       faq: {
         title: "Perguntas Frequentes",
@@ -962,22 +962,22 @@ export default {
       "O IMC não distingue entre massa muscular e massa gorda. Atletas e pessoas muito musculosas podem ter um IMC alto apesar de estarem saudáveis. A idade, sexo, etnia e composição corporal também afetam a interpretação.",
 
     disclaimer:
-      "O IMC é uma ferramenta de rastreio e pode não refletir a composição corporal. Consulte profissionais de saúde para conselhos personalizados.",
+      "Esta ferramenta dá informação geral e não é um conselho médico. O IMC é um indicador e pode não refletir a composição corporal. Fale com um médico ou um profissional de saúde antes de mudar a sua alimentação ou o seu treino.",
 
     // Recommendations
     recommendations: {
       severe_thinness: {
-        medical_consultation: "Consulta médica imediata fortemente recomendada",
-        nutritional_assessment: "Avaliação nutricional abrangente necessária",
-        weight_gain_program: "Pode necessitar de programa supervisionado de ganho de peso",
-        screen_conditions: "Rastreio de condições médicas subjacentes",
-        psychological_evaluation: "Considerar avaliação psicológica se suspeita de distúrbio alimentar",
+        medical_consultation: "Fale deste resultado com um médico sem demora",
+        nutritional_assessment: "Um médico ou um nutricionista pode rever a sua alimentação consigo",
+        weight_gain_program: "Siga os conselhos de um profissional de saúde antes de tentar ganhar peso",
+        screen_conditions: "Só um médico pode dizer o que este resultado significa para a sua saúde",
+        psychological_evaluation: "Se a sua relação com a comida for motivo de preocupação, fale com um profissional de saúde",
       },
       moderate_thinness: {
         healthcare_provider: "Consultar profissional de saúde para avaliação",
         nutrient_dense_foods: "Focar em alimentos ricos em nutrientes e calorias",
         registered_dietitian: "Considerar trabalhar com nutricionista registado",
-        monitor_malnutrition: "Monitorizar sinais de desnutrição",
+        monitor_malnutrition: "Se sente cansaço ou fraqueza com frequência, fale com um médico",
         gradual_weight_gain: "Ganho de peso gradual e saudável recomendado",
       },
       mild_thinness: {
@@ -1003,24 +1003,24 @@ export default {
       },
       obese_class_1: {
         healthcare_provider: "Consultar profissional de saúde para plano de gestão de peso",
-        weight_loss_target: "Visar perda de peso de 5-10% inicialmente",
-        diet_exercise: "Combinar intervenções de dieta e exercício",
+        weight_loss_target: "Defina um objetivo realista e gradual com um profissional de saúde",
+        diet_exercise: "Combine uma alimentação equilibrada com atividade física regular",
         nutritional_counseling: "Considerar aconselhamento nutricional profissional",
-        screen_conditions: "Rastreio de condições de saúde relacionadas com o peso",
+        screen_conditions: "Um check-up regular com o seu médico é uma boa ideia",
       },
       obese_class_2: {
-        medical_supervision: "Procurar supervisão médica para gestão de peso",
-        lifestyle_programs: "Considerar programas abrangentes de intervenção de estilo de vida",
-        evaluate_conditions: "Avaliar condições de saúde relacionadas com o peso",
-        medical_treatments: "Pode beneficiar de tratamentos médicos para perda de peso",
-        bariatric_surgery: "Considerar avaliação de cirurgia bariátrica se apropriado",
+        medical_supervision: "Fale com um médico antes de mudar a sua alimentação ou o seu treino",
+        lifestyle_programs: "Peça a um profissional de saúde um acompanhamento adaptado à sua situação",
+        evaluate_conditions: "Um check-up regular com o seu médico é uma boa ideia",
+        medical_treatments: "Um médico pode dizer-lhe que opções se adequam à sua situação",
+        bariatric_surgery: "Comece a atividade física aos poucos, ao seu ritmo",
       },
       obese_class_3: {
-        medical_consultation: "Consulta médica imediata recomendada",
-        bariatric_surgery: "Considerar avaliação de cirurgia bariátrica",
-        weight_management: "Programa médico abrangente de gestão de peso",
-        health_complications: "Abordar complicações de saúde relacionadas com o peso",
-        multidisciplinary: "Abordagem multidisciplinar com equipa médica",
+        medical_consultation: "Fale deste resultado com um médico",
+        bariatric_surgery: "Um médico pode dizer-lhe que opções se adequam à sua situação",
+        weight_management: "Siga os conselhos de um profissional de saúde antes de mudar a sua alimentação ou o seu treino",
+        health_complications: "Um check-up regular com o seu médico é uma boa ideia",
+        multidisciplinary: "Comece a atividade física aos poucos, ao seu ritmo e com o acordo do seu médico",
       },
     },
   },

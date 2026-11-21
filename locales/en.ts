@@ -222,7 +222,7 @@ export default {
       goal: "Goal",
       goals: {
         lose_fast: "Lose Weight Fast",
-        lose_fast_desc: "Lose 2 lbs (1 kg) per week - Aggressive but effective",
+        lose_fast_desc: "Lose 2 lbs (1 kg) per week - A fast pace: ask a health professional first",
         lose_slow: "Lose Weight",
         lose_slow_desc: "Lose 1 lb (0.5 kg) per week - Sustainable and healthy",
         maintain: "Maintain Weight",
@@ -248,7 +248,7 @@ export default {
         carbs: "Carbohydrates",
         fat: "Fat",
         disclaimer:
-          "These calculations are estimates based on average formulas. Actual caloric needs may vary based on individual factors. Consult with a healthcare professional or registered dietitian for personalized advice.",
+          "This tool gives general information and is not medical advice. These calculations are estimates based on average formulas. Actual caloric needs may vary based on individual factors. Consult with a healthcare professional or registered dietitian for personalized advice.",
       },
       faq: {
         title: "Frequently Asked Questions",
@@ -862,22 +862,22 @@ export default {
     limitations_text:
       "BMI doesn't distinguish between muscle and fat mass. Athletes and very muscular individuals may have high BMI despite being healthy. Age, sex, ethnicity, and body composition also affect interpretation.",
 
-    disclaimer: "BMI is a screening tool and may not reflect body composition. Consult healthcare professionals for personalized advice.",
+    disclaimer: "This tool gives general information and is not medical advice. BMI is a screening measure and may not reflect body composition. Talk to a doctor or a health professional before changing your diet or training.",
 
     // Recommendations
     recommendations: {
       severe_thinness: {
-        medical_consultation: "Immediate medical consultation strongly recommended",
-        nutritional_assessment: "Comprehensive nutritional assessment needed",
-        weight_gain_program: "May require supervised weight gain program",
-        screen_conditions: "Screen for underlying medical conditions",
-        psychological_evaluation: "Consider psychological evaluation if eating disorder suspected",
+        medical_consultation: "Talk to a doctor about this result without delay",
+        nutritional_assessment: "A doctor or dietitian can review your diet with you",
+        weight_gain_program: "Follow a health professional's guidance before trying to gain weight",
+        screen_conditions: "Only a doctor can tell what this result means for your health",
+        psychological_evaluation: "If your relationship with food worries you, talk to a health professional",
       },
       moderate_thinness: {
         healthcare_provider: "Consult with healthcare provider for evaluation",
         nutrient_dense_foods: "Focus on nutrient-dense, calorie-rich foods",
         registered_dietitian: "Consider working with a registered dietitian",
-        monitor_malnutrition: "Monitor for signs of malnutrition",
+        monitor_malnutrition: "If you often feel tired or weak, tell a doctor",
         gradual_weight_gain: "Gradual, healthy weight gain recommended",
       },
       mild_thinness: {
@@ -903,24 +903,24 @@ export default {
       },
       obese_class_1: {
         healthcare_provider: "Consult with a healthcare provider for a weight management plan",
-        weight_loss_target: "Aim for 5-10% weight loss initially",
-        diet_exercise: "Combine diet and exercise interventions",
+        weight_loss_target: "Set a realistic, gradual goal with a health professional",
+        diet_exercise: "Combine balanced eating with regular physical activity",
         nutritional_counseling: "Consider professional nutritional counseling",
-        screen_conditions: "Screen for weight-related health conditions",
+        screen_conditions: "A regular check-up with your doctor is a good idea",
       },
       obese_class_2: {
-        medical_supervision: "Seek medical supervision for weight management",
-        lifestyle_programs: "Consider comprehensive lifestyle intervention programs",
-        evaluate_conditions: "Evaluate for weight-related health conditions",
-        medical_treatments: "May benefit from medical weight loss treatments",
-        bariatric_surgery: "Consider bariatric surgery evaluation if appropriate",
+        medical_supervision: "Talk to a doctor before changing your diet or training",
+        lifestyle_programs: "Ask a health professional for support that fits your situation",
+        evaluate_conditions: "A regular check-up with your doctor is a good idea",
+        medical_treatments: "A doctor can tell you which options suit your situation",
+        bariatric_surgery: "Start physical activity gradually, at your own pace",
       },
       obese_class_3: {
-        medical_consultation: "Immediate medical consultation recommended",
-        bariatric_surgery: "Consider bariatric surgery evaluation",
-        weight_management: "Comprehensive medical weight management program",
-        health_complications: "Address weight-related health complications",
-        multidisciplinary: "Multidisciplinary approach with medical team",
+        medical_consultation: "Talk to a doctor about this result",
+        bariatric_surgery: "A doctor can tell you which options suit your situation",
+        weight_management: "Follow a health professional's guidance before changing your diet or training",
+        health_complications: "A regular check-up with your doctor is a good idea",
+        multidisciplinary: "Start physical activity gradually, at your own pace, with your doctor's agreement",
       },
     },
 

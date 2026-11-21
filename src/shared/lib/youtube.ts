@@ -75,18 +75,12 @@ export function getYouTubeEmbedUrl(url: string, options: YouTubeEmbedOptions = {
     queryParams.set("autoplay", "1");
   }
 
-  // Maximum `YouTube` branding removal
-  queryParams.set("modestbranding", "1");
-  queryParams.set("rel", "0");
-  queryParams.set("showinfo", "0");
-  queryParams.set("mute", "1");
-  queryParams.set("controls", "1");
-  queryParams.set("iv_load_policy", "3"); // Hide annotations
-  queryParams.set("cc_load_policy", "0"); // Hide captions by default
-  queryParams.set("fs", "0"); // Disable fullscreen button
-  queryParams.set("disablekb", "1"); // Disable keyboard controls
-  queryParams.set("playsinline", "1"); // Mobile optimization
-  queryParams.set("origin", typeof window !== "undefined" ? window.location.origin : "");
+  // YouTube's standard player, as its developer policies ask of an embedded player: nothing here hides its logo, the
+  // video's title and link to YouTube, or a control (full screen and the keyboard stay on)
+  queryParams.set("rel", "0"); // at the end, suggestions from the video's own channel
+  queryParams.set("mute", "1"); // starts muted: the subtitles carry the explanations, the member turns the sound on
+  queryParams.set("playsinline", "1"); // plays in the page on a phone
+  if (typeof window !== "undefined") queryParams.set("origin", window.location.origin);
   queryParams.set("enablejsapi", "1"); // captions size and language set by useYouTubeCaptions
   for (const [key, value] of Object.entries(youtubeCaptionParams(options.captionLocale))) queryParams.set(key, value);
 
@@ -166,14 +160,13 @@ export function captionTrackFor(
 /**
  * Player of one video, loaded only after a tap: privacy-enhanced domain, playing at once, no suggestions from other
  * channels, subtitles in the page language from the start. `muted` while something else speaks (a timer, a coach).
+ * YouTube's logo, title and controls are left as they are (its developer policies forbid hiding them).
  */
 export function youtubePlayerUrl(videoId: string, options: { locale: string; muted?: boolean }): string {
   const params = new URLSearchParams({
     autoplay: "1",
     playsinline: "1",
     rel: "0",
-    modestbranding: "1",
-    iv_load_policy: "3",
     enablejsapi: "1",
     ...youtubeCaptionParams(options.locale),
   });
@@ -198,6 +191,11 @@ export function youtubeVideoId(url: string | null | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+/** The page of a video on YouTube itself: the credit link shown with every embedded player. */
+export function youtubeWatchUrl(videoId: string): string {
+  return `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
 }
 
 /** YouTube's 16:9 preview image of a video (320×180, without black bars), null when the address is not YouTube. */

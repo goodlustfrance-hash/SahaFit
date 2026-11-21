@@ -59,6 +59,9 @@ describe("video routines", () => {
     expect(embed.searchParams.get("rel")).toBe("0");
     expect(embed.searchParams.has("mute")).toBe(false);
     expect(embed.searchParams.has("cc_load_policy")).toBe(false);
+    // YouTube's standard player: nothing hides its branding or switches off the full screen
+    for (const parameter of ["modestbranding", "showinfo", "fs", "disablekb", "controls"])
+      expect(embed.searchParams.has(parameter)).toBe(false);
     expect(routineWatchUrl("-4aTf4TlQnI")).toBe("https://www.youtube.com/watch?v=-4aTf4TlQnI");
   });
 

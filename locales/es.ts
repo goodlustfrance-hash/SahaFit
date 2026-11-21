@@ -743,7 +743,7 @@ export default {
       goal: "Objetivo",
       goals: {
         lose_fast: "Perder peso rápido",
-        lose_fast_desc: "Perder 2 lbs (1 kg) por semana - Agresivo pero efectivo",
+        lose_fast_desc: "Perder 2 lbs (1 kg) por semana - Ritmo exigente: consulta antes a un profesional de la salud",
         lose_slow: "Perder peso",
         lose_slow_desc: "Perder 1 lb (0.5 kg) por semana - Sostenible y saludable",
         maintain: "Mantener peso",
@@ -770,7 +770,7 @@ export default {
         carbs: "Carbohidratos",
         fat: "Grasa",
         disclaimer:
-          "Estos cálculos son estimaciones basadas en fórmulas promedio. Las necesidades calóricas reales pueden variar según factores individuales. Consulta a un profesional de la salud o a un dietista-nutricionista para recibir consejos personalizados.",
+          "Esta herramienta ofrece información general y no es un consejo médico. Estos cálculos son estimaciones basadas en fórmulas promedio. Las necesidades calóricas reales pueden variar según factores individuales. Consulta a un profesional de la salud o a un dietista-nutricionista para recibir consejos personalizados.",
       },
       faq: {
         title: "Preguntas Frecuentes",
@@ -1487,22 +1487,22 @@ export default {
       "El IMC no distingue entre masa muscular y masa grasa. Los atletas y personas muy musculosas pueden tener un IMC alto a pesar de estar saludables. La edad, sexo, etnia y composición corporal también afectan la interpretación.",
 
     disclaimer:
-      "El IMC es una herramienta de detección y puede no reflejar la composición corporal. Consulta profesionales de la salud para consejos personalizados.",
+      "Esta herramienta ofrece información general y no es un consejo médico. El IMC es un indicador y puede no reflejar la composición corporal. Habla con un médico o un profesional de la salud antes de cambiar tu alimentación o tu entrenamiento.",
 
     // Recommendations
     recommendations: {
       severe_thinness: {
-        medical_consultation: "Consulta médica inmediata fuertemente recomendada",
-        nutritional_assessment: "Evaluación nutricional integral necesaria",
-        weight_gain_program: "Puede requerir programa supervisado de aumento de peso",
-        screen_conditions: "Detectar condiciones médicas subyacentes",
-        psychological_evaluation: "Considerar evaluación psicológica si se sospecha trastorno alimentario",
+        medical_consultation: "Habla de este resultado con un médico sin esperar",
+        nutritional_assessment: "Un médico o un dietista puede revisar tu alimentación contigo",
+        weight_gain_program: "Sigue los consejos de un profesional de la salud antes de intentar ganar peso",
+        screen_conditions: "Solo un médico puede decir qué significa este resultado para tu salud",
+        psychological_evaluation: "Si tu relación con la comida te preocupa, háblalo con un profesional de la salud",
       },
       moderate_thinness: {
         healthcare_provider: "Consultar con profesional de la salud para evaluación",
         nutrient_dense_foods: "Enfocarse en alimentos densos en nutrientes y calorías",
         registered_dietitian: "Considerar trabajar con un dietista registrado",
-        monitor_malnutrition: "Monitorear signos de desnutrición",
+        monitor_malnutrition: "Si a menudo sientes cansancio o debilidad, coméntalo con un médico",
         gradual_weight_gain: "Aumento de peso gradual y saludable recomendado",
       },
       mild_thinness: {
@@ -1528,24 +1528,24 @@ export default {
       },
       obese_class_1: {
         healthcare_provider: "Consultar con profesional de la salud para plan de manejo de peso",
-        weight_loss_target: "Apuntar a pérdida de peso del 5-10% inicialmente",
-        diet_exercise: "Combinar intervenciones de dieta y ejercicio",
+        weight_loss_target: "Fija un objetivo realista y gradual con un profesional de la salud",
+        diet_exercise: "Combina una alimentación equilibrada con actividad física regular",
         nutritional_counseling: "Considerar asesoramiento nutricional profesional",
-        screen_conditions: "Detectar condiciones de salud relacionadas con el peso",
+        screen_conditions: "Un chequeo regular con tu médico es una buena idea",
       },
       obese_class_2: {
-        medical_supervision: "Buscar supervisión médica para manejo de peso",
-        lifestyle_programs: "Considerar programas integrales de intervención de estilo de vida",
-        evaluate_conditions: "Evaluar condiciones de salud relacionadas con el peso",
-        medical_treatments: "Puede beneficiarse de tratamientos médicos para pérdida de peso",
-        bariatric_surgery: "Considerar evaluación de cirugía bariátrica si es apropiado",
+        medical_supervision: "Habla con un médico antes de cambiar tu alimentación o tu entrenamiento",
+        lifestyle_programs: "Pide a un profesional de la salud un acompañamiento adaptado a tu situación",
+        evaluate_conditions: "Un chequeo regular con tu médico es una buena idea",
+        medical_treatments: "Un médico puede decirte qué opciones se adaptan a tu situación",
+        bariatric_surgery: "Empieza la actividad física poco a poco, a tu ritmo",
       },
       obese_class_3: {
-        medical_consultation: "Consulta médica inmediata recomendada",
-        bariatric_surgery: "Considerar evaluación de cirugía bariátrica",
-        weight_management: "Programa médico integral de manejo de peso",
-        health_complications: "Abordar complicaciones de salud relacionadas con el peso",
-        multidisciplinary: "Enfoque multidisciplinario con equipo médico",
+        medical_consultation: "Habla de este resultado con un médico",
+        bariatric_surgery: "Un médico puede decirte qué opciones se adaptan a tu situación",
+        weight_management: "Sigue los consejos de un profesional de la salud antes de cambiar tu alimentación o tu entrenamiento",
+        health_complications: "Un chequeo regular con tu médico es una buena idea",
+        multidisciplinary: "Empieza la actividad física poco a poco, a tu ritmo y con el visto bueno de tu médico",
       },
     },
   },

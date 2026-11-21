@@ -319,15 +319,14 @@ export function routineThumbnailUrl(videoId: string): string {
 
 /**
  * Player of a routine, loaded only after the tap (no YouTube request before): privacy-enhanced domain, sound on (the
- * coach speaks), fullscreen allowed, no suggestions from other channels at the end. With `captionLocale`, subtitles in
- * that locale are on from the start (see `needsCaptions`).
+ * coach speaks), fullscreen allowed, no suggestions from other channels at the end, YouTube's logo, title and controls
+ * left as they are. With `captionLocale`, subtitles in that locale are on from the start (see `needsCaptions`).
  */
 export function routineEmbedUrl(videoId: string, captionLocale?: string): string {
   const params = new URLSearchParams({
     autoplay: "1",
     rel: "0",
     playsinline: "1",
-    modestbranding: "1",
     enablejsapi: "1",
     ...youtubeCaptionParams(captionLocale),
   });

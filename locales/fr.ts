@@ -221,7 +221,7 @@ export default {
       goal: "Objectif",
       goals: {
         lose_fast: "Perdre du Poids Rapidement",
-        lose_fast_desc: "Perdre 1 kg par semaine - Agressif mais efficace",
+        lose_fast_desc: "Perdre 1 kg par semaine - Rythme soutenu : demande d'abord l'avis d'un professionnel de santé",
         lose_slow: "Perdre du Poids",
         lose_slow_desc: "Perdre 0,5 kg par semaine - Durable et sain",
         maintain: "Maintenir le Poids",
@@ -247,7 +247,7 @@ export default {
         carbs: "Glucides",
         fat: "Lipides",
         disclaimer:
-          "Ces calculs sont des estimations basées sur des formules moyennes. Les besoins caloriques réels peuvent varier selon les facteurs individuels. Consulte un professionnel de santé ou un diététicien pour des conseils personnalisés.",
+          "Cet outil donne une information générale et n'est pas un avis médical. Ces calculs sont des estimations basées sur des formules moyennes. Les besoins caloriques réels peuvent varier selon les facteurs individuels. Consulte un professionnel de santé ou un diététicien pour des conseils personnalisés.",
       },
       faq: {
         title: "Questions Fréquemment Posées",
@@ -885,22 +885,22 @@ export default {
       "L'IMC ne fait pas la distinction entre la masse musculaire et la masse graisseuse. Les athlètes et les personnes très musclées peuvent avoir un IMC élevé tout en étant en bonne santé. L'âge, le sexe, l'origine ethnique et la composition corporelle affectent également l'interprétation.",
 
     disclaimer:
-      "L'IMC est un outil de dépistage et peut ne pas refléter la composition corporelle. Consulte des professionnels de santé pour des conseils personnalisés.",
+      "Cet outil donne une information générale et n'est pas un avis médical. L'IMC est un indicateur et peut ne pas refléter la composition corporelle. Parle à un médecin ou à un professionnel de santé avant de changer ton alimentation ou ton entraînement.",
 
     // Recommendations
     recommendations: {
       severe_thinness: {
-        medical_consultation: "Consultation médicale immédiate fortement recommandée",
-        nutritional_assessment: "Évaluation nutritionnelle complète nécessaire",
-        weight_gain_program: "Peut nécessiter un programme de prise de poids supervisé",
-        screen_conditions: "Dépistage des conditions médicales sous-jacentes",
-        psychological_evaluation: "Envisager une évaluation psychologique si trouble alimentaire suspecté",
+        medical_consultation: "Parle de ce résultat à un médecin sans attendre",
+        nutritional_assessment: "Un médecin ou un diététicien peut faire le point sur ton alimentation avec toi",
+        weight_gain_program: "Suis les conseils d'un professionnel de santé avant de chercher à prendre du poids",
+        screen_conditions: "Seul un médecin peut dire ce que ce résultat signifie pour ta santé",
+        psychological_evaluation: "Si ton rapport à l'alimentation t'inquiète, parles-en à un professionnel de santé",
       },
       moderate_thinness: {
         healthcare_provider: "Consulter un professionnel de santé pour évaluation",
         nutrient_dense_foods: "Se concentrer sur des aliments riches en nutriments et calories",
         registered_dietitian: "Envisager de travailler avec un diététicien agréé",
-        monitor_malnutrition: "Surveiller les signes de malnutrition",
+        monitor_malnutrition: "Si tu ressens souvent de la fatigue ou de la faiblesse, parles-en à un médecin",
         gradual_weight_gain: "Prise de poids graduelle et saine recommandée",
       },
       mild_thinness: {
@@ -926,24 +926,24 @@ export default {
       },
       obese_class_1: {
         healthcare_provider: "Consulter un professionnel de santé pour un plan de gestion du poids",
-        weight_loss_target: "Viser une perte de poids de 5-10% initialement",
-        diet_exercise: "Combiner interventions alimentaires et exercice",
+        weight_loss_target: "Fixe-toi un objectif réaliste et progressif avec un professionnel de santé",
+        diet_exercise: "Associe une alimentation équilibrée et une activité physique régulière",
         nutritional_counseling: "Envisager un conseil nutritionnel professionnel",
-        screen_conditions: "Dépistage des conditions de santé liées au poids",
+        screen_conditions: "Un bilan de santé régulier chez ton médecin est une bonne idée",
       },
       obese_class_2: {
-        medical_supervision: "Rechercher une supervision médicale pour la gestion du poids",
-        lifestyle_programs: "Envisager des programmes d'intervention de mode de vie complets",
-        evaluate_conditions: "Évaluer les conditions de santé liées au poids",
-        medical_treatments: "Peut bénéficier de traitements médicaux de perte de poids",
-        bariatric_surgery: "Envisager une évaluation de chirurgie bariatrique si approprié",
+        medical_supervision: "Parle à un médecin avant de changer ton alimentation ou ton entraînement",
+        lifestyle_programs: "Demande à un professionnel de santé un accompagnement adapté à ta situation",
+        evaluate_conditions: "Un bilan de santé régulier chez ton médecin est une bonne idée",
+        medical_treatments: "Un médecin peut te dire quelles solutions conviennent à ta situation",
+        bariatric_surgery: "Commence l'activité physique en douceur, à ton rythme",
       },
       obese_class_3: {
-        medical_consultation: "Consultation médicale immédiate recommandée",
-        bariatric_surgery: "Envisager une évaluation de chirurgie bariatrique",
-        weight_management: "Programme médical complet de gestion du poids",
-        health_complications: "Traiter les complications de santé liées au poids",
-        multidisciplinary: "Approche multidisciplinaire avec équipe médicale",
+        medical_consultation: "Parle de ce résultat à un médecin",
+        bariatric_surgery: "Un médecin peut te dire quelles solutions conviennent à ta situation",
+        weight_management: "Suis les conseils d'un professionnel de santé avant de changer ton alimentation ou ton entraînement",
+        health_complications: "Un bilan de santé régulier chez ton médecin est une bonne idée",
+        multidisciplinary: "Commence l'activité physique en douceur, à ton rythme, avec l'accord de ton médecin",
       },
     },
 

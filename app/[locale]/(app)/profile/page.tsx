@@ -3,6 +3,7 @@ import { ProfilePageClient } from "./profile-page-client";
 import { CoachToolsCard } from "@/features/coach/ui/coach-tools-card";
 import { BlockedCoachesCard } from "@/features/coach/ui/blocked-coaches-card";
 import { SubscriptionCard } from "@/features/billing/ui/subscription-card";
+import { AppLegalLinks } from "@/features/app-home/ui/app-legal-links";
 import { AiUsageCard } from "@/features/ai-credits/ui/ai-usage-card";
 import { NewsEmailCard } from "@/features/account/ui/news-email-card";
 import { DeleteAccountCard } from "@/features/account/ui/delete-account-card";
@@ -21,6 +22,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       blockedCoaches={<BlockedCoachesCard />}
       coachTools={<CoachToolsCard />}
       deleteAccount={<DeleteAccountCard />}
+      legalLinks={<AppLegalLinks />}
       newsEmail={<NewsEmailCard />}
       serverUser={user ? { name: user.name } : null}
       subscription={<SubscriptionCard />}
