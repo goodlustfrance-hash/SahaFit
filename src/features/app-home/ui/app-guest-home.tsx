@@ -1,12 +1,13 @@
 import { Calculator, ChevronRight, Dumbbell, PersonStanding, Swords, Target, Zap } from "lucide-react";
 
-import { GUEST_HOME_CARDS, GUEST_HOME_LEGAL_PATHS, type GuestHomeCardKey } from "../model/guest-home";
+import { APP_LEGAL_PATHS, GUEST_HOME_CARDS, GUEST_HOME_LEGAL_PATHS, type GuestHomeCardKey } from "../model/guest-home";
 import { appHomeTexts } from "../i18n/app-home-texts";
 
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import { paths } from "@/shared/constants/paths";
+import { SiteConfig } from "@/shared/config/site-config";
 import { Link } from "@/components/ui/link";
 
 const CARD_STYLE: Record<GuestHomeCardKey, { icon: LucideIcon; gradient: string }> = {
@@ -103,6 +104,12 @@ export function AppGuestHome({ locale }: { locale: string }) {
         >
           {texts.privacy}
         </Link>
+        <Link className="text-slate-500 underline-offset-4 hover:underline dark:text-slate-400" href={`/${locale}${APP_LEGAL_PATHS.about}`}>
+          {texts.about}
+        </Link>
+        <a className="text-slate-500 underline-offset-4 hover:underline dark:text-slate-400" href={`mailto:${SiteConfig.email.contact}`}>
+          {texts.contact}
+        </a>
       </nav>
     </div>
   );
