@@ -541,8 +541,8 @@ function MoveVideoSheet({ videoId, name, onClose }: { videoId: string; name: str
           <X aria-hidden className="h-5 w-5" />
         </button>
       </div>
-      <MoveVideo muted title={name} videoId={videoId} />
-      <p className="mt-2 px-1 text-xs leading-snug text-white/75">{t("hiit.demo.timer_runs")}</p>
+      <MoveVideo creditClassName="text-amber-300 hover:text-amber-200" muted title={name} videoId={videoId} />
+      <p className="mt-1 px-1 text-xs leading-snug text-white/75">{t("hiit.demo.timer_runs")}</p>
     </div>
   );
 }

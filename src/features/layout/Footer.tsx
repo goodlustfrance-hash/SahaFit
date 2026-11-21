@@ -6,6 +6,7 @@ import { WebOnly } from "./web-only";
 import { footerLinks, platformFooterLinks, type FooterLink } from "./footer-links";
 
 import { cn } from "@/shared/lib/utils";
+import { storeAppFromUserAgent } from "@/shared/lib/native/store-app";
 import { SiteConfig } from "@/shared/config/site-config";
 import { WorkoutSessionTimer } from "@/features/workout-session/ui/workout-session-timer";
 import { Link } from "@/components/ui/link";
@@ -36,11 +37,17 @@ function FooterLinkItem({ name, href, hideOnMobile }: FooterLink) {
  * /android and /iphone (footer-links.ts), left out on the server for the store apps' user agent, WebOnly being the
  * second guard in the page. Reading the user agent changes nothing to how the pages are rendered: they already are for
  * each request, getI18n reading the language from the request.
+ *
+ * The store apps (their user agent) get no footer at all, a website's furniture on every screen of an app: only the
+ * bar of the workout in progress, which lives here, stays. Their legal pages are linked from the guest home
+ * (app-guest-home.tsx) and the profile page (app-legal-links.tsx).
  */
 export const Footer = async () => {
   const [t, locale, requestHeaders] = await Promise.all([getI18n(), getCurrentLocale(), headers()]);
   const navigation = footerLinks({ about: t("commons.about"), terms: t("commons.terms"), privacy: t("commons.privacy") });
-  const platformLinks = platformFooterLinks(locale, requestHeaders.get("user-agent"));
+  const userAgent = requestHeaders.get("user-agent");
+  if (storeAppFromUserAgent(userAgent) !== null) return <WorkoutSessionTimer />;
+  const platformLinks = platformFooterLinks(locale, userAgent);
 
   return (
     <footer className="relative border-t border-base-300 dark:border-gray-800 bg-base-100 dark:bg-black px-2 sm:px-6 py-2 rounded-b-lg lg:rounded-none">

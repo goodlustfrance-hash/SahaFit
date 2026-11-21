@@ -25,6 +25,8 @@ interface ProfilePageClientProps {
   aiUsage: ReactNode;
   /** Server-rendered account deletion (with what happens to the subscription). */
   deleteAccount: ReactNode;
+  /** Server-rendered legal pages, in the store apps only (they have no footer); nothing in a browser. */
+  legalLinks: ReactNode;
   /** Server-rendered "Recevoir les nouveautés par e-mail" switch (the e-mails' unsubscribe page links to it). */
   newsEmail: ReactNode;
   /** The member signed in when the server rendered the page, null for a visitor. */
@@ -32,7 +34,7 @@ interface ProfilePageClientProps {
 }
 
 export function ProfilePageClient(props: ProfilePageClientProps) {
-  const { coachTools, blockedCoaches, subscription, aiUsage, deleteAccount, newsEmail, serverUser } = props;
+  const { coachTools, blockedCoaches, subscription, aiUsage, deleteAccount, legalLinks, newsEmail, serverUser } = props;
   const router = useRouter();
   const t = useI18n();
   const { data: sessions = [] } = useWorkoutSessions();
@@ -118,6 +120,9 @@ export function ProfilePageClient(props: ProfilePageClientProps) {
           </Button>
         </div>
       </section>
+
+      {/* 5. Store apps only: the legal pages the website's footer links for a browser */}
+      {legalLinks}
 
       {signedIn && <div className="mt-10">{deleteAccount}</div>}
     </div>

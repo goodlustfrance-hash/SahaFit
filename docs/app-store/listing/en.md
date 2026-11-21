@@ -27,7 +27,7 @@ MORE THAN 900 EXERCISES
 An exercise library with the muscles worked, step-by-step instructions and hundreds of video demos.
 
 GUIDED HIIT AND TABATA
-20/10 Tabata timer or custom HIIT, with beeps, voice cues and a demo of every move. Plus follow-along video workouts to lose weight, from beginner to intermediate level, free for every member.
+20/10 Tabata timer or custom HIIT, with beeps, voice cues and a demo of every move. Plus follow-along cardio video workouts, from beginner to intermediate level, free for every member.
 
 COMBAT SPORTS
 Boxing, Muay Thai, MMA and grappling: techniques explained step by step, guided rounds on the bag or shadowboxing with combinations called out loud, and programs for each discipline.

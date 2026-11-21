@@ -11,6 +11,7 @@ import type { MoveDemo } from "./move-media";
 
 import { cn } from "@/shared/lib/utils";
 import { useYouTubeCaptions } from "@/shared/lib/use-youtube-captions";
+import { YouTubeCredit } from "@/entities/exercise/ui/youtube-credit";
 
 /**
  * The model doing the move: the dataset's start and end photos alternate like a two-frame animation (the start photo
@@ -67,28 +68,34 @@ interface MoveVideoProps {
   /** Muted during a session (the timer speaks); the subtitles carry the coach's words. */
   muted?: boolean;
   className?: string;
+  /** Colours of the link to YouTube, for a player shown on a dark panel. */
+  creditClassName?: string;
 }
 
 /**
  * The move's video, 16:9 and at least 200 px high like YouTube asks of an embedded player, playing at once (it only
- * mounts after a tap), with subtitles in the page language.
+ * mounts after a tap), with subtitles in the page language. Nothing is drawn over the player, and the link to the
+ * video on YouTube sits under it.
  */
-export function MoveVideo({ videoId, title, muted = false, className }: MoveVideoProps) {
+export function MoveVideo({ videoId, title, muted = false, className, creditClassName }: MoveVideoProps) {
   const locale = useCurrentLocale();
   const frame = useRef<HTMLIFrameElement>(null);
   const src = moveVideoEmbedUrl(videoId, { locale, muted });
   useYouTubeCaptions(frame, { src, locale });
   return (
-    <div className={cn("relative aspect-video min-h-[200px] w-full overflow-hidden rounded-2xl bg-black", className)}>
-      <iframe
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        allowFullScreen
-        className="absolute inset-0 h-full w-full"
-        ref={frame}
-        referrerPolicy="strict-origin-when-cross-origin"
-        src={src}
-        title={title}
-      />
+    <div>
+      <div className={cn("relative aspect-video min-h-[200px] w-full overflow-hidden rounded-2xl bg-black", className)}>
+        <iframe
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          className="absolute inset-0 h-full w-full"
+          ref={frame}
+          referrerPolicy="strict-origin-when-cross-origin"
+          src={src}
+          title={title}
+        />
+      </div>
+      <YouTubeCredit className={cn("mt-1 px-1", creditClassName)} videoId={videoId} />
     </div>
   );
 }

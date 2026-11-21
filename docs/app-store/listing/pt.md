@@ -27,7 +27,7 @@ MAIS DE 900 EXERCÍCIOS
 Uma biblioteca de exercícios com os músculos trabalhados, instruções passo a passo e centenas de demonstrações em vídeo.
 
 HIIT E TABATA GUIADOS
-Temporizador Tabata 20/10 ou HIIT à medida, com sinais sonoros, indicações por voz e demonstração de cada movimento. E treinos em vídeo para perder peso, do principiante ao intermédio, gratuitos para todos os membros.
+Temporizador Tabata 20/10 ou HIIT à medida, com sinais sonoros, indicações por voz e demonstração de cada movimento. E treinos de cardio em vídeo, do principiante ao intermédio, gratuitos para todos os membros.
 
 DESPORTOS DE COMBATE
 Boxe, Muay Thai, MMA e grappling: técnicas explicadas passo a passo, rounds guiados no saco ou em shadow com as combinações anunciadas por voz, e programas por disciplina.

@@ -14,6 +14,7 @@ import type { Token } from "../model/combos";
 import { youtubePlayerUrl } from "@/shared/lib/youtube";
 import { cn } from "@/shared/lib/utils";
 import { useYouTubeCaptions } from "@/shared/lib/use-youtube-captions";
+import { YouTubeCredit } from "@/entities/exercise/ui/youtube-credit";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 /** Colour dot of a technique's side (blue lead, red rear, amber for the whole body). */
@@ -108,6 +109,8 @@ export function TechniqueDialog({ token, videoIds, inRound = false, onClose }: T
                 {inRound && <> · {t("bag_rounds.video_in_round")}</>}
               </p>
             )}
+            {/* The video's page on YouTube, where its author's channel is */}
+            {videoId && <YouTubeCredit className="-mt-2" videoId={videoId} />}
           </>
         )}
       </DialogContent>

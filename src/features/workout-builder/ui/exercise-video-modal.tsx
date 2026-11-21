@@ -8,7 +8,7 @@ import { ExerciseDemo } from "./exercise-demo";
 import type { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.types";
 
 
-import { getYouTubeEmbedUrl } from "@/shared/lib/youtube";
+import { getYouTubeEmbedUrl, youtubeVideoId } from "@/shared/lib/youtube";
 import { videoEmbedOf } from "@/shared/lib/video-embed";
 import { cn } from "@/shared/lib/utils";
 import { useYouTubeCaptions } from "@/shared/lib/use-youtube-captions";
@@ -16,6 +16,7 @@ import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation
 import { StatisticsTimeframe } from "@/shared/constants/statistics";
 import { ExerciseCharts } from "@/features/statistics/components/ExerciseStatisticsTab";
 import { TimeframeSelector } from "@/features/statistics/components";
+import { YouTubeCredit } from "@/entities/exercise/ui/youtube-credit";
 import { getExerciseAttributesValueOf } from "@/entities/exercise/shared/muscles";
 import { exerciseDescriptionHtml, exerciseIntroductionHtml } from "@/entities/exercise/lib/exercise-i18n";
 import { useExerciseInstructions, useExerciseName } from "@/entities/exercise/hooks/use-exercise-i18n";
@@ -46,7 +47,8 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
   }, []);
 
   // One tap fills the screen with the player (video, YouTube frame or animated photos), turned sideways when the phone
-  // allows it; the same button, Escape or the back gesture brings it back into the sheet
+  // allows it; the same button, Escape or the back gesture brings it back into the sheet. Kept beside the YouTube
+  // player's own full-screen button: this one also enlarges the captions (useYouTubeCaptions below)
   const toggleFullscreen = () => {
     const element = playerRef.current;
     if (!element) return;
@@ -150,57 +152,100 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
             )}
 
             {/* Vidéo */}
-            <div className="relative flex w-full aspect-video items-center justify-center bg-black" ref={playerRef}>
-              {/* On the full screen the picture keeps its 16:9 frame, so YouTube's captions stay on the video */}
-              <div className={cn("relative flex w-full items-center justify-center", fullscreen ? "aspect-video max-h-full max-w-[calc(100dvh*16/9)]" : "h-full")}>
-                {videoUrl ? (
-                  youTubeEmbedUrl ? (
+            {youTubeEmbedUrl ? (
+              // YouTube's player is shown as YouTube makes it: nothing of ours is drawn over it (its developer policies
+              // forbid it), so the full-screen button and the link to the video on YouTube sit in a bar under it, which
+              // stays under the player on the full screen. The player's own full-screen button works too.
+              <div className={cn("flex w-full flex-col", fullscreen && "bg-black")} ref={playerRef}>
+                <div className={cn("flex w-full items-center justify-center bg-black", fullscreen && "min-h-0 flex-1")}>
+                  {/* 16:9, never under the 200 px YouTube asks for; on the full screen, as large as the bar leaves room */}
+                  <div
+                    className={cn(
+                      "relative aspect-video w-full",
+                      fullscreen ? "max-h-full max-w-[calc((100dvh-3.5rem)*16/9)]" : "min-h-[200px]",
+                    )}
+                  >
                     <iframe
-                      allow="autoplay; encrypted-media"
+                      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
                       allowFullScreen
-                      className="w-full h-full border-0"
+                      className="absolute inset-0 h-full w-full border-0"
                       key={youTubeEmbedUrl}
                       ref={frameRef}
                       referrerPolicy="strict-origin-when-cross-origin"
                       src={youTubeEmbedUrl}
                       title={title ?? ""}
                     />
-                  ) : embed?.kind === "frame" ? (
-                    <iframe
-                      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                      allowFullScreen
-                      className="w-full h-full border-0"
-                      key={embed.src}
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      src={embed.src}
-                      title={title ?? ""}
-                    />
+                  </div>
+                </div>
+                <div
+                  className={cn(
+                    "flex flex-none items-center justify-between gap-3",
+                    fullscreen
+                      ? "h-14 pe-[max(0.75rem,env(safe-area-inset-right))] ps-[max(0.75rem,env(safe-area-inset-left))]"
+                      : "min-h-12 flex-wrap px-4 py-1",
+                  )}
+                >
+                  <YouTubeCredit
+                    className={fullscreen ? "text-amber-300 hover:text-amber-200" : undefined}
+                    href={videoUrl ?? undefined}
+                    videoId={youtubeVideoId(videoUrl)}
+                  />
+                  <button
+                    className={cn(
+                      "flex flex-none items-center gap-1.5 rounded-full font-semibold",
+                      fullscreen
+                        ? "bg-amber-500 px-4 py-2 text-sm text-amber-950"
+                        : "bg-slate-200 px-3 py-1.5 text-xs text-slate-800 hover:bg-amber-500 hover:text-amber-950 dark:bg-slate-700 dark:text-slate-100",
+                    )}
+                    onClick={toggleFullscreen}
+                    type="button"
+                  >
+                    {fullscreen ? <Minimize2 aria-hidden className="h-5 w-5" /> : <Maximize2 aria-hidden className="h-4 w-4" />}
+                    {fullscreen ? t("video_player.exit_fullscreen") : t("video_player.fullscreen")}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="relative flex w-full aspect-video items-center justify-center bg-black" ref={playerRef}>
+                <div className={cn("relative flex w-full items-center justify-center", fullscreen ? "aspect-video max-h-full max-w-[calc(100dvh*16/9)]" : "h-full")}>
+                  {videoUrl ? (
+                    embed?.kind === "frame" ? (
+                      <iframe
+                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                        allowFullScreen
+                        className="w-full h-full border-0"
+                        key={embed.src}
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        src={embed.src}
+                        title={title ?? ""}
+                      />
+                    ) : (
+                      <video autoPlay className="w-full h-full object-contain bg-black" controls poster="" src={videoUrl} />
+                    )
+                  ) : demoImage ? (
+                    <ExerciseDemo alt={title ?? ""} imageUrl={demoImage} />
                   ) : (
-                    <video autoPlay className="w-full h-full object-contain bg-black" controls poster="" src={videoUrl} />
-                  )
-                ) : demoImage ? (
-                  <ExerciseDemo alt={title ?? ""} imageUrl={demoImage} />
-                ) : (
-                  <div className="text-white text-center p-8">{t("workout_builder.exercise.no_video_available")}</div>
+                    <div className="text-white text-center p-8">{t("workout_builder.exercise.no_video_available")}</div>
+                  )}
+                </div>
+                {(videoUrl || demoImage) && (
+                  <button
+                    aria-label={fullscreen ? t("video_player.exit_fullscreen") : t("video_player.fullscreen")}
+                    className={cn(
+                      "absolute z-10 flex items-center gap-1.5 rounded-full font-semibold backdrop-blur",
+                      fullscreen
+                        ? "end-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] bg-amber-500 px-4 py-2.5 text-sm text-amber-950 shadow-lg ring-2 ring-black/40"
+                        : "end-2 top-2 bg-black/60 px-3 py-1.5 text-xs text-white hover:bg-amber-500 hover:text-amber-950",
+                    )}
+                    onClick={toggleFullscreen}
+                    type="button"
+                  >
+                    {fullscreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-4 w-4" />}
+                    {fullscreen ? t("video_player.exit_fullscreen") : t("video_player.fullscreen")}
+                  </button>
                 )}
               </div>
-              {(videoUrl || demoImage) && (
-                <button
-                  aria-label={fullscreen ? t("video_player.exit_fullscreen") : t("video_player.fullscreen")}
-                  className={cn(
-                    "absolute z-10 flex items-center gap-1.5 rounded-full font-semibold backdrop-blur",
-                    fullscreen
-                      ? "end-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] bg-amber-500 px-4 py-2.5 text-sm text-amber-950 shadow-lg ring-2 ring-black/40"
-                      : "end-2 top-2 bg-black/60 px-3 py-1.5 text-xs text-white hover:bg-amber-500 hover:text-amber-950",
-                  )}
-                  onClick={toggleFullscreen}
-                  type="button"
-                >
-                  {fullscreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-4 w-4" />}
-                  {fullscreen ? t("video_player.exit_fullscreen") : t("video_player.fullscreen")}
-                </button>
-              )}
-            </div>
+            )}
 
             {/* Instructions (description) */}
             {instructions.status === "ready" ? (
