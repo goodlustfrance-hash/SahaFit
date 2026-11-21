@@ -885,7 +885,7 @@ export default {
         nutrient_dense_foods: "Focus on nutrient-dense foods to gain healthy weight",
         strength_training: "Include strength training to build muscle mass",
         monitor_health: "Monitor your health regularly",
-        gradual_weight_gain: "Aim for gradual weight gain (1-2 lbs per week)",
+        gradual_weight_gain: "Aim for gradual change, at a pace agreed with a health professional",
       },
       normal: {
         maintain_weight: "Maintain your current healthy weight",
@@ -895,7 +895,7 @@ export default {
         overall_wellness: "Focus on overall wellness and body composition",
       },
       overweight: {
-        gradual_weight_loss: "Aim for gradual weight loss (1-2 lbs per week)",
+        gradual_weight_loss: "Aim for gradual change, at a pace agreed with a health professional",
         increase_activity: "Increase physical activity to 150+ minutes per week",
         portion_control: "Focus on portion control and balanced nutrition",
         healthcare_provider: "Consider consulting with a healthcare provider",

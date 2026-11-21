@@ -1510,7 +1510,7 @@ export default {
         nutrient_dense_foods: "Enfocarse en alimentos densos en nutrientes para ganar peso saludablemente",
         strength_training: "Incluir entrenamiento de fuerza para desarrollar masa muscular",
         monitor_health: "Monitorear tu salud regularmente",
-        gradual_weight_gain: "Apuntar a un aumento de peso gradual (0.5-1 kg por semana)",
+        gradual_weight_gain: "Apuntar a un cambio gradual, a un ritmo acordado con un profesional de la salud",
       },
       normal: {
         maintain_weight: "Mantener tu peso saludable actual",
@@ -1520,7 +1520,7 @@ export default {
         overall_wellness: "Enfocarse en el bienestar general y composición corporal",
       },
       overweight: {
-        gradual_weight_loss: "Apuntar a pérdida de peso gradual (0.5-1 kg por semana)",
+        gradual_weight_loss: "Apuntar a un cambio gradual, a un ritmo acordado con un profesional de la salud",
         increase_activity: "Aumentar actividad física a 150+ minutos por semana",
         portion_control: "Enfocarse en control de porciones y nutrición equilibrada",
         healthcare_provider: "Considerar consultar con un profesional de la salud",

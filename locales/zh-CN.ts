@@ -1451,7 +1451,7 @@ export default {
         nutrient_dense_foods: "专注于营养丰富的食物以健康增重",
         strength_training: "包括力量训练以增加肌肉量",
         monitor_health: "定期监测健康状况",
-        gradual_weight_gain: "目标是逐步增重（每周0.5-1公斤）",
+        gradual_weight_gain: "目标是循序渐进，节奏请与健康专业人士商定",
       },
       normal: {
         maintain_weight: "保持当前健康体重",
@@ -1461,7 +1461,7 @@ export default {
         overall_wellness: "专注于整体健康和身体成分",
       },
       overweight: {
-        gradual_weight_loss: "目标是逐步减重（每周0.5-1公斤）",
+        gradual_weight_loss: "目标是循序渐进，节奏请与健康专业人士商定",
         increase_activity: "增加体育活动至每周150+分钟",
         portion_control: "专注于控制分量和均衡营养",
         healthcare_provider: "考虑咨询医疗专业人员",

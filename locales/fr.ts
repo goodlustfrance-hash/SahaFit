@@ -908,7 +908,7 @@ export default {
         nutrient_dense_foods: "Se concentrer sur des aliments riches en nutriments pour prendre du poids sainement",
         strength_training: "Inclure l'entraînement en force pour développer la masse musculaire",
         monitor_health: "Surveiller ta santé régulièrement",
-        gradual_weight_gain: "Viser une prise de poids graduelle (0,5-1 kg par semaine)",
+        gradual_weight_gain: "Viser une évolution progressive, à un rythme vu avec un professionnel de santé",
       },
       normal: {
         maintain_weight: "Maintenir ton poids santé actuel",
@@ -918,7 +918,7 @@ export default {
         overall_wellness: "Se concentrer sur le bien-être général et la composition corporelle",
       },
       overweight: {
-        gradual_weight_loss: "Viser une perte de poids graduelle (0,5-1 kg par semaine)",
+        gradual_weight_loss: "Viser une évolution progressive, à un rythme vu avec un professionnel de santé",
         increase_activity: "Augmenter l'activité physique à 150+ minutes par semaine",
         portion_control: "Se concentrer sur le contrôle des portions et une nutrition équilibrée",
         healthcare_provider: "Envisager de consulter un professionnel de santé",

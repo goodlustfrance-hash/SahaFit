@@ -883,7 +883,7 @@ export default {
         nutrient_dense_foods: "التركيز على الأطعمة الغنية بالعناصر الغذائية لزيادة الوزن بطريقة صحية",
         strength_training: "إدراج تمارين القوة لبناء الكتلة العضلية",
         monitor_health: "مراقبة صحتك بانتظام",
-        gradual_weight_gain: "استهداف زيادة وزن تدريجية (0,5-1 kg أسبوعيًا)",
+        gradual_weight_gain: "استهداف تغيير تدريجي، بوتيرة تتفق عليها مع مختص صحي",
       },
       normal: {
         maintain_weight: "الحفاظ على وزنك الصحي الحالي",
@@ -893,7 +893,7 @@ export default {
         overall_wellness: "التركيز على العافية العامة وتركيب الجسم",
       },
       overweight: {
-        gradual_weight_loss: "استهداف خسارة وزن تدريجية (0,5-1 kg أسبوعيًا)",
+        gradual_weight_loss: "استهداف تغيير تدريجي، بوتيرة تتفق عليها مع مختص صحي",
         increase_activity: "زيادة النشاط البدني إلى 150+ دقيقة أسبوعيًا",
         portion_control: "التركيز على التحكم في كمية الحصص وعلى تغذية متوازنة",
         healthcare_provider: "ينبغي النظر في استشارة أخصائي رعاية صحية",
